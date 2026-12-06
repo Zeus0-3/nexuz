@@ -27,7 +27,7 @@ PALABRAS_POR_S = 2.4                     # ritmo de habla tranquilo
 MIN_CORTINILLA, MIN_DIAPO, MIN_ANIMACION, MIN_VIDEO = 5, 7, 35, 60
 OMITIR = {"Referencias"}                 # diapositivas de respaldo
 PALABRAS_POR_SUB = 14
-ESTILO = "FontName=Arial,FontSize=15,Outline=1,BorderStyle=3,BackColour=&H99000000,MarginV=36"
+ESTILO = "FontName=Arial,FontSize=15,Outline=1,BorderStyle=3,BackColour=&H99000000,MarginV=12"
 
 
 def hablado(nota, cortinilla):
@@ -111,10 +111,12 @@ def main():
             return
         print(f"grabando {len(diapos)} diapositivas, {total / 60:.1f} min (en tiempo real)…", flush=True)
         grabar(diapos, t0, pg)
+        pg.wait_for_timeout(2000)            # cola: que la última diapositiva no se corte
         ctx.close(); nav.close()
     recorte = diapos[0]["inicio"]
     for d in diapos:
         d["inicio"] -= recorte
+    total = diapos[-1]["inicio"] + diapos[-1]["segundos"] + 1.5   # duración real (go() se retrasa un poco)
     srt = SALIDA / "NexuZ_presentacion.srt"
     srt.write_bytes(subtitulos(diapos).encode("utf-8"))
     webm = next(tmp.glob("*.webm"))
