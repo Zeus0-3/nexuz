@@ -7,7 +7,8 @@ datos/sesiones/
 datos/etiquetas/
 datos/nltk_data/
 datos/modelo.joblib
-resultados/
+resultados/*
+!resultados/evaluacion/
 respaldo_v1/
 # producción pesada (videos y grabaciones se regeneran con los scripts)
 produccion/**/salida/

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexuZ · Calificar artículos</title>
+<style>
+  :root { --fondo:#0f1115; --panel:#181b22; --borde:#2a2f3a; --texto:#e8e6e3; --suave:#9aa3b2;
+          --si:#3ddc97; --no:#ff6b6b; --acento:#a78bfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:17px/1.6 "Segoe UI", system-ui, sans-serif;
+         min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+  main { width:min(760px, 100%); }
+  h1 { font-size:1.5rem; margin:0 0 4px; } h1 span { color:var(--acento); }
+  .suave { color:var(--suave); font-size:.95rem; }
+  .barra { height:6px; background:var(--borde); border-radius:3px; margin:18px 0; overflow:hidden; }
+  .barra div { height:100%; background:var(--acento); transition:width .3s; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:16px; padding:26px 28px;
+             animation:entra .25s ease; }
+  @keyframes entra { from { opacity:0; transform:translateY(8px); } }
+  .tarjeta h2 { font-size:1.25rem; line-height:1.35; margin:0 0 8px; }
+  .resumen { max-height:42vh; overflow:auto; color:#cfd3da; margin-top:12px; }
+  a { color:var(--acento); }
+  .botones { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  button { font:inherit; border:0; border-radius:12px; padding:14px 22px; cursor:pointer; flex:1; font-weight:600; }
+  .si { background:var(--si); color:#0b2a1d; } .no { background:var(--no); color:#2e0b0b; }
+  .gris { background:var(--borde); color:var(--texto); flex:0 0 auto; }
+  input { font:inherit; padding:12px; border-radius:10px; border:1px solid var(--borde); background:var(--panel);
+          color:var(--texto); width:100%; margin:10px 0; }
+  kbd { background:var(--borde); border-radius:4px; padding:1px 6px; font-size:.85rem; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// El pozo lo inyecta evaluacion/pozos.py. No dice qué sistema trajo cada artículo (evaluación a ciegas).
+const POZO = /*POZO*/null;
+const clave = "nexuz_" + (POZO ? POZO.clave : "vacio");
+let notas = JSON.parse(localStorage.getItem(clave) || "{}");   // openalex_id -> 1 o 0 (se guarda si cierras)
+const app = document.getElementById("app");
+const pendiente = () => POZO.tarjetas.findIndex((t) => !(t.openalex_id in notas));
+
+function guardar(id, valor) {
+  notas[id] = valor;
+  localStorage.setItem(clave, JSON.stringify(notas));
+  pintar();
+}
+
+function deshacer() {
+  const hechos = POZO.tarjetas.filter((t) => t.openalex_id in notas);
+  if (hechos.length) { delete notas[hechos[hechos.length - 1].openalex_id]; localStorage.setItem(clave, JSON.stringify(notas)); pintar(); }
+}
+
+function descargar() {
+  const quien = document.getElementById("quien").value.trim() || POZO.evaluador;
+  const filas = [["openalex_id", "relevante", "evaluador", "tema", "fecha"]];
+  for (const t of POZO.tarjetas) filas.push([t.openalex_id, notas[t.openalex_id], quien, POZO.clave, new Date().toISOString()]);
+  const csv = filas.map((f) => f.map((x) => `"${String(x).replaceAll('"', '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+  a.download = `respuestas_${POZO.clave}.csv`;
+  a.click();
+}
+
+function pintar() {
+  if (!POZO) { app.innerHTML = "<h1>Falta el pozo</h1><p class='suave'>Genera esta página con <code>python -m evaluacion.pozos</code>.</p>"; return; }
+  const total = POZO.tarjetas.length, hechos = Object.keys(notas).length, i = pendiente();
+  const encabezado = `<h1>Nexu<span>Z</span> · ${POZO.tema}</h1>
+    <p class="suave">Pregunta: <b>¿Este artículo te serviría para estudiar o investigar este tema?</b>
+    No hay respuestas correctas: califica con tu criterio. <kbd>→</kbd> sí · <kbd>←</kbd> no · <kbd>↓</kbd> deshacer</p>
+    <div class="barra"><div style="width:${(100 * hechos) / total}%"></div></div>`;
+  if (i < 0) {
+    app.innerHTML = encabezado + `<div class="tarjeta"><h2>¡Listo! Calificaste ${total} artículos.</h2>
+      <p class="suave">Escribe tu nombre (para los créditos), descarga el archivo y mándalo a Zeus por WhatsApp o correo.</p>
+      <input id="quien" placeholder="Tu nombre" value="${POZO.evaluador}">
+      <div class="botones"><button class="si" onclick="descargar()">Descargar mis respuestas (CSV)</button>
+      <button class="gris" onclick="deshacer()">Deshacer la última</button></div></div>`;
+    return;
+  }
+  const t = POZO.tarjetas[i];
+  app.innerHTML = encabezado + `<div class="tarjeta">
+    <p class="suave">Artículo ${hechos + 1} de ${total} · ${t.anio || "año ?"} · ${t.fuente || "fuente ?"}</p>
+    <h2>${t.titulo}</h2>
+    <a href="${t.enlace}" target="_blank" rel="noopener">Abrir el artículo ↗</a>
+    <div class="resumen">${t.resumen || "<i>Sin resumen en OpenAlex.</i>"}</div>
+    <div class="botones"><button class="no" onclick="guardar('${t.openalex_id}', 0)">← No me sirve</button>
+    <button class="si" onclick="guardar('${t.openalex_id}', 1)">Sí me sirve →</button>
+    <button class="gris" onclick="deshacer()">↓</button></div></div>`;
+}
+
+document.addEventListener("keydown", (e) => {
+  const i = POZO ? pendiente() : -1;
+  if (e.key === "ArrowDown") deshacer();
+  if (i < 0) return;
+  if (e.key === "ArrowRight") guardar(POZO.tarjetas[i].openalex_id, 1);
+  if (e.key === "ArrowLeft") guardar(POZO.tarjetas[i].openalex_id, 0);
+});
+pintar();
+</script>
+</body>
+</html>

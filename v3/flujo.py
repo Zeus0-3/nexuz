@@ -73,8 +73,11 @@ def consulta(s, vec, X):
 def elegir(d):
     """Ronda 1 = pozo a ciegas: top 10 de palabras clave, OpenAlex y NexuZ, revuelto."""
     s = sesion.abrir(d["id"])
-    s["opcion"] = int(d["opcion"])
-    texto = s["vista"]["pregunta"]["opciones"][s["opcion"]]["consulta_acotada"]
+    if d.get("general"):   # evaluación: la pregunta tal cual, sin acotar a un grupo
+        s["opcion"], texto = -1, s["pregunta"]
+    else:
+        s["opcion"] = int(d["opcion"])
+        texto = s["vista"]["pregunta"]["opciones"][s["opcion"]]["consulta_acotada"]
     s["acotada"] = re.sub(r'"|\b(AND|OR|NOT)\b', " ", texto)   # el LLM a veces escribe sintaxis booleana
     s["rondas"], vec, X = [], *matriz(s)
     q, _ = consulta(s, vec, X)
@@ -83,7 +86,8 @@ def elegir(d):
     por_que = [[c for c in columnas if X[i, c] > 0] for i in range(X.shape[0])]
     s["pozo"] = str(aprender.pozo_tarjetas(s["registros"], similitud, por_que, [s["acotada"]], s["pregunta"],
                                            f"sesion_{s['id']}"))
-    indices = sorted({i for o in ordenes(por_que, similitud).values() for i in o[:10]})
+    s["ordenes"] = ordenes(por_que, similitud)   # se guardan para medir P@10 y nDCG@10
+    indices = sorted({i for o in s["ordenes"].values() for i in o[:10]})
     random.Random(42).shuffle(indices)
     s["vistos"] = indices
     return vista(s, {"paso": "tarjetas", "ronda": 1, "tarjetas": [tarjeta(s["registros"][i], i) for i in indices]})

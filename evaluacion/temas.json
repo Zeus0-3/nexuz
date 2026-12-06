@@ -1,0 +1,12 @@
+[
+  {"clave": "geotermia", "tema": "Intercambiadores de calor tierra-aire (geotermia)", "evaluador": "Amigo (geotermia)",
+   "consulta": "\"earth-to-air heat exchanger\" OR \"earth-air heat exchanger\""},
+  {"clave": "eolica", "tema": "Energía eólica en México", "evaluador": "Evaluador eólica",
+   "consulta": "\"wind energy\" AND Mexico"},
+  {"clave": "disconfort", "tema": "Disconfort térmico en oficinas", "evaluador": "Evaluador disconfort (base de conocimiento)",
+   "consulta": "\"thermal discomfort\" AND office"},
+  {"clave": "ia", "tema": "LLM para revisiones sistemáticas", "evaluador": "Zeus",
+   "consulta": "\"large language model\" AND \"systematic review\" AND screening"},
+  {"clave": "pigmentos", "tema": "Secado solar y pigmentos", "evaluador": "Evaluador secado solar",
+   "consulta": "\"solar drying\" AND (pigment OR colorant OR dye OR anthocyanin OR carotenoid)"}
+]

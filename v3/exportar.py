@@ -1,4 +1,4 @@
-"""Exporta una sesion: nota Markdown (Obsidian) y BibTeX. Guarda en resultados/.
+"""Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.
 La imagen del grafo NO sale de aqui: se baja desde el navegador con
 red.canvas.frame.canvas.toDataURL("image/png") (vis-network)."""
 import json
@@ -51,12 +51,27 @@ def a_bibtex(registros):
     return "\n\n".join(entradas) + "\n"
 
 
+def a_ris(registros):
+    """Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea."""
+    bloques = []
+    for r in registros:
+        lineas = ["TY  - " + ("BOOK" if r.get("tipo") in ("book", "book-chapter") else "JOUR")]
+        lineas += [f"AU  - {a}" for a in r.get("autores") or [] if isinstance(r.get("autores"), list)]
+        for etiqueta, valor in [("TI", r.get("titulo")), ("PY", r.get("anio")), ("JO", r.get("fuente")),
+                                ("DO", r.get("doi")), ("UR", r.get("enlace")), ("AB", r.get("resumen"))]:
+            if valor:
+                lineas.append(f"{etiqueta}  - {valor}")
+        bloques.append("\n".join(lineas + ["ER  - "]))
+    return "\n\n".join(bloques) + "\n"
+
+
 def guardar(s):
     RESULTADOS.mkdir(exist_ok=True)
     base = RESULTADOS / f"sesion_{s.get('id')}"
     base.with_suffix(".md").write_text(a_markdown(s), encoding="utf-8")
     base.with_suffix(".bib").write_text(a_bibtex(s.get("registros", [])), encoding="utf-8")
-    return [str(base.with_suffix(".md")), str(base.with_suffix(".bib"))]
+    base.with_suffix(".ris").write_text(a_ris(s.get("registros", [])), encoding="utf-8")
+    return [str(base.with_suffix(e)) for e in (".md", ".bib", ".ris")]
 
 
 if __name__ == "__main__":
