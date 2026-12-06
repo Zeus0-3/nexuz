@@ -68,5 +68,7 @@ Doble clic en `NexuZ.bat`. Se abre `http://127.0.0.1:8000` en el navegador. Ctrl
 - **Evaluación a ciegas**: `evaluacion/` (ver `evaluacion/LEEME.md`).
 - Guía para modificar todo con Claude: `GUIA_PARA_CLAUDE.md`.
 
-## Publicar
-Ver [docs/PUBLICAR_GITHUB.md](docs/PUBLICAR_GITHUB.md). La app necesita Python local, así que GitHub Pages solo sirve para la guía o presentación.
+## En línea
+- **Sitio del proyecto:** https://zeus0-3.github.io/nexuz/ (demo con sesiones ya calculadas, curso, manual, presentación y PDFs).
+- La demo en línea no busca: para tus propios temas instala NexuZ en tu PC (ver el Manual).
+- El sitio se arma con `publicar/armar_sitio.py` y vive en la rama `gh-pages` (ver `publicar/COMO_FUNCIONA.md`).
