@@ -389,6 +389,10 @@ function go(n){
   cur=n;var s=slides[cur];
   s.querySelectorAll('.a').forEach(function(e){e.style.animation='none';void e.offsetWidth;e.style.animation='';});
   s.classList.add('active');teclear(s);
+  // animaciones y video arrancan desde cero al llegar (en PDF: último cuadro de la animación)
+  s.querySelectorAll('iframe').forEach(function(f){var b=f.getAttribute('src').split('?')[0];f.src=b+(PDF?'?pausa=1':'?r='+Date.now());});
+  document.querySelectorAll('video').forEach(function(v){v.pause();});
+  if(!PDF)s.querySelectorAll('video').forEach(function(v){v.currentTime=0;v.play().catch(function(){});});
   document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
   document.getElementById('posn').textContent='Diapositiva '+(cur+1)+' de '+slides.length+(s.dataset.title?' · '+s.dataset.title:'');
   document.getElementById('ntxt').textContent=s.getAttribute('data-notes')||'(sin notas)';
