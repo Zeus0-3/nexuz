@@ -8,7 +8,26 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 let modo = "", id = "", mazo = [], pos = 0, elegidas = [], red = null;
 
+// Demo (GitHub Pages no corre Python): lee respuestas ya calculadas de demo/<sesión>/ en vez de preguntar al servidor.
+const DEMO = location.hostname.endsWith("github.io") || location.search.includes("demo");
+let rondaDemo = 0;
+function archivoDemo(ruta, datos) {
+  if (ruta === "/historial") return "demo/sesiones.json";
+  if (ruta === "/abrir") { rondaDemo = 0; return `demo/${id}/enfoque.json`; }
+  if (ruta === "/elegir") return `demo/${id}/tarjetas1.json`;
+  if (ruta === "/ronda") return `demo/${id}/${datos.terminar ? "resultado" : ["tarjetas2", "tarjetas3", "resultado"][rondaDemo++] || "resultado"}.json`;
+  if (ruta === "/resultado") return `demo/${id}/resultado.json`;
+}
+
 async function pedir(ruta, datos = {}) {
+  if (DEMO) {
+    const archivo = archivoDemo(ruta, datos);
+    const r = archivo ? await fetch(archivo).then((x) => x.json())
+      : { error: "En la demo solo se recorren sesiones ya calculadas. Para buscar tus propios temas instala NexuZ (ver el Manual)." };
+    $("aviso").style.display = r.error ? "block" : "none";
+    $("aviso").textContent = r.error || "";
+    return r.error ? null : r;
+  }
   const r = await fetch(ruta, { method: "POST", body: JSON.stringify({ id, ...datos }) }).then((x) => x.json())
     .catch(() => ({ error: "NexuZ no responde: abre NexuZ.bat y deja abierta su ventana negra." }));
   $("aviso").style.display = r.error ? "block" : "none";
@@ -20,6 +39,12 @@ async function pedir(ruta, datos = {}) {
 function mostrar(paso, avance) {
   document.querySelectorAll(".paso").forEach((s) => s.classList.toggle("activo", s.id === paso));
   $("progreso").style.width = avance + "%";
+  const orden = [...document.querySelectorAll("#pasos span")].map((e) => e.dataset.paso);   // chips de arriba
+  document.querySelectorAll("#pasos span").forEach((e, k) => {
+    e.classList.toggle("actual", e.dataset.paso === paso);
+    e.classList.toggle("hecho", k < orden.indexOf(paso));
+  });
+  window.scrollTo(0, 0);
 }
 
 // Verde = acceso abierto, morado = de pago. Sin dato (caché vieja) no se pinta.
@@ -29,10 +54,11 @@ const insignia = (d) => d.acceso_abierto == null ? ""
 async function inicio() {
   id = "";
   mostrar("inicio", 0);
+  if (DEMO) { $("demo").style.display = "block"; $("demo").textContent = "Demo con sesiones ya calculadas: abre una del historial. Tus clics no cambian el resultado."; }
   const sesiones = await pedir("/historial");
   if (sesiones && sesiones.length)
     $("historial").innerHTML = sesiones.map((s) =>
-      `<div class="sesion" onclick="abrir('${s.id}')">${s.fecha} · ${s.modo} · <b>${esc(s.pregunta)}</b> <span class="nota">${s.paso || ""}</span></div>`).join("");
+      `<div class="sesion" onclick="abrir('${s.id}')"><b>${esc(s.pregunta)}</b> <span class="nota">· ${s.fecha} · ${s.modo} · ${s.paso || ""}</span></div>`).join("");
 }
 
 function elegirModo(m) {
@@ -148,13 +174,17 @@ function pintarResultado(v) {
     <div class="nota">${d.anio || ""} · ${esc(d.tipo || "")}${d.por_que ? " · por qué leerlo: " + esc(d.por_que.join(", ")) : ""}</div></div>`;
   $("lectura").innerHTML = v.lista.map(doc).join("") +
     (v.pago.length ? "<h3>Fuentes de pago (tu clave)</h3>" + v.pago.map(doc).join("") : "");
-  const nodos = v.red.nodos.map((n) => ({ id: n.id, label: n.label, value: n.tamano,
-    color: n.grupo < 0 ? "#ffffff" : COLORES[n.grupo], font: { color: "#dcddde" } }));
+  const corto = (t) => (t.length > 34 ? t.slice(0, 32) + "…" : t);   // la pregunta central puede ser larga
+  const nodos = v.red.nodos.map((n) => ({ id: n.id, label: corto(n.label), value: n.tamano,
+    color: n.grupo < 0 ? "#ffffff" : COLORES[n.grupo], font: { color: "#e7e5e0", face: "Atkinson Hyperlegible", size: n.grupo < 0 ? 20 : 15 } }));
   // Nexo a la pregunta: más corto cuanto más se repite el concepto.
   const nexos = v.red.nexos.map((e) => ({ from: e.desde, to: e.hasta, value: e.desde ? e.juntos : 1,
-    length: e.desde ? undefined : 300 / e.juntos, title: `juntos en ${e.juntos}`, color: { color: "#555", highlight: "#a88bfa" } }));
+    length: e.desde ? undefined : 90 + 900 / e.juntos, title: `juntos en ${e.juntos}`, color: { color: "#3a3f4f", highlight: "#a88bfa", hover: "#4fc1ff" } }));
   red = new vis.Network($("red"), { nodes: nodos, edges: nexos },
-    { nodes: { shape: "dot", scaling: { min: 6, max: 30 } }, interaction: { hover: true } });
+    { nodes: { shape: "dot", scaling: { min: 6, max: 30 }, borderWidth: 0 }, edges: { smooth: false, scaling: { min: 1, max: 5 } },
+      physics: { barnesHut: { gravitationalConstant: -9000, springLength: 140, avoidOverlap: 0.5 }, stabilization: { iterations: 300 } },
+      interaction: { hover: true } });
+  red.once("stabilizationIterationsDone", () => red.fit({ animation: true }));
   red.on("click", (p) => resaltar(p.nodes.length ? v.red.nodos[p.nodes[0]].label : ""));
 }
 
@@ -165,8 +195,9 @@ function resaltar(concepto) {
 }
 
 async function exportar() {
+  if (DEMO) return ($("archivos").textContent = "En la demo no se exporta: instala NexuZ para guardar .md, .bib y .ris.");
   const r = await pedir("/exportar");
-  if (r) { $("archivos").textContent = "Guardado en: " + r.archivos.join(" y "); $("progreso").style.width = "100%"; }
+  if (r) { $("archivos").textContent = "Guardado en: " + r.archivos.join(" · "); $("progreso").style.width = "100%"; }
 }
 
 function bajarPng() {
