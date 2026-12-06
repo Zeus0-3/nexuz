@@ -1,0 +1,48 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Manual de NexuZ"
+  subtitle: "Cómo instalar y usar NexuZ, paso a paso"
+  author: "Zeus Neory López Flores"
+  date: "2026-12-06"
+  language: es
+  license: "CC BY-SA 4.0 (texto) · GPL-3.0 (código)"
+  repo-url: https://github.com/zeus0-3/nexuz
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - que-es.qmd
+    - instalar.qmd
+    - arrancar.qmd
+    - recorrido.qmd
+    - exportar.qmd
+    - evaluar.qmd
+    - limitaciones.qmd
+    - citar.qmd
+    - referencias.qmd
+
+bibliography: ../../_compartido/referencias.bib
+lang: es
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../estilo-libros.css
+    code-copy: true
+    code-annotations: below
+    code-line-numbers: true
+    toc: true
+    number-sections: true
+  pdf:
+    documentclass: scrreprt
+    pdf-engine: xelatex
+    code-annotations: below
+    toc: true
+    number-sections: true
+    colorlinks: true
+  epub:
+    toc: true

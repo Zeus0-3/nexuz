@@ -1,0 +1,15 @@
+project:
+  type: default
+  output-dir: _salida
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry: [margin=2.5cm]
+    pdf-engine: xelatex
+    toc: true
+    number-sections: true
+    colorlinks: true
+    fontsize: 11pt
+lang: es
+bibliography: ../_compartido/referencias.bib

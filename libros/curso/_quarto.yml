@@ -1,0 +1,73 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "NexuZ desde cero"
+  subtitle: "Construye, paso a paso, una app que convierte una pregunta vaga en un mapa de estudio"
+  author: "Zeus Neory López Flores"
+  date: "2026-12-06"
+  language: es
+  license: "CC BY-SA 4.0 (texto) · GPL-3.0 (código)"
+  repo-url: https://github.com/zeus0-3/nexuz
+  downloads: [pdf, epub]
+  chapters:
+    - index.qmd
+    - part: "Antes de programar"
+      chapters:
+        - motivacion.qmd
+        - revision.qmd
+    - part: "I. Preparación"
+      chapters:
+        - ep00-bienvenida.qmd
+        - ep01-herramientas.qmd
+        - ep02-apis.qmd
+    - part: "II. Datos"
+      chapters:
+        - ep03-openalex.qmd
+        - ep04-cache-fuentes.qmd
+    - part: "III. La inteligencia"
+      chapters:
+        - ep05-tfidf.qmd
+        - ep06-kmeans.qmd
+        - ep07-por-que.qmd
+        - ep08-llm.qmd
+        - ep09-rocchio.qmd
+        - ep10-grafo-mmr.qmd
+        - ep11-flujo.qmd
+    - part: "IV. La interfaz"
+      chapters:
+        - ep12-backend.qmd
+        - ep13-html.qmd
+        - ep14-css.qmd
+        - ep15-javascript.qmd
+    - part: "V. Cierre"
+      chapters:
+        - ep16-exportar.qmd
+        - ep17-evaluar.qmd
+        - ep18-publicar.qmd
+        - referencias.qmd
+
+bibliography: ../../_compartido/referencias.bib
+lang: es
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    css: ../estilo-libros.css
+    code-copy: true
+    code-annotations: below
+    code-line-numbers: true
+    toc: true
+    number-sections: true
+  pdf:
+    documentclass: scrreprt
+    pdf-engine: xelatex
+    code-annotations: below
+    toc: true
+    number-sections: true
+    colorlinks: true
+  epub:
+    toc: true
