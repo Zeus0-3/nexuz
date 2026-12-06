@@ -18,8 +18,11 @@ def grafo(X, vec, dejados, grupos, consulta, n_max=40):
     # Nexo a la consulta: mas corto cuanto mas frecuente el termino.
     nexos = [{"desde": 0, "hasta": n["id"], "juntos": n["tamano"]} for n in nodos[1:]]
     juntos = (sub[:, mejores].T @ sub[:, mejores]).toarray()  # documentos en comun
-    for a in range(len(mejores)):
-        for b in range(a + 1, len(mejores)):
+    np.fill_diagonal(juntos, 0)
+    pares = set()
+    for a in range(len(mejores)):   # cada concepto se une solo con sus 3 companeros mas fuertes (si no, sale una maraña)
+        for b in np.argsort(-juntos[a])[:3]:
             if juntos[a, b] >= 2:
-                nexos.append({"desde": a + 1, "hasta": b + 1, "juntos": int(juntos[a, b])})
+                pares.add((min(a, int(b)), max(a, int(b))))
+    nexos += [{"desde": a + 1, "hasta": b + 1, "juntos": int(juntos[a, b])} for a, b in sorted(pares)]
     return {"nodos": nodos, "nexos": nexos}

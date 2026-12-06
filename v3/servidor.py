@@ -1,5 +1,6 @@
 """v3. Servidor local (biblioteca estándar): entrega web/ y responde a la página en JSON."""
 import json
+import os
 import webbrowser
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -36,7 +37,8 @@ class Manejador(SimpleHTTPRequestHandler):
 def iniciar(puerto=8000):
     servidor = ThreadingHTTPServer(("127.0.0.1", puerto), partial(Manejador, directory=str(RAIZ / "web")))
     print(f"NexuZ abierto en http://127.0.0.1:{puerto}  (Ctrl+C para cerrar)", flush=True)
-    webbrowser.open(f"http://127.0.0.1:{puerto}")
+    if not os.getenv("NEXUZ_SIN_NAVEGADOR"):   # las pruebas automáticas abren su propio navegador
+        webbrowser.open(f"http://127.0.0.1:{puerto}")
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
