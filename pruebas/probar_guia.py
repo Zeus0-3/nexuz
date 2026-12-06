@@ -123,6 +123,14 @@ def probar():
             revisa(not pg.locator(".guia.abierta").count(), "resultado: «Listo» cierra la guía")
             pg.screenshot(path=str(SALIDA / "guia_resultado_sin_guia.png"))
 
+            # En la demo los controles recortan el resultado ya calculado.
+            pg.select_option("#n", "5")
+            pg.wait_for_timeout(800)
+            revisa(pg.locator("#lectura .doc").count() == 5, "«Artículos» = 5 deja 5 en la lista")
+            pg.eval_on_selector("#conceptos", "e => { e.value = 10; e.dispatchEvent(new Event('change')); }")
+            pg.wait_for_timeout(800)
+            revisa(pg.evaluate("red.body.data.nodes.length") == 11, "«Conceptos» = 10 deja la pregunta y 10 conceptos")
+
             # Botón «Guía» reabre; Esc cierra.
             pg.click(".guia-boton")
             revisa(pg.locator(".guia.abierta").count() == 1, "el botón «Guía» la reabre")

@@ -164,7 +164,16 @@ $("tarjeta").addEventListener("dragend", (e) => {
 // Paso 5: grafo de conceptos (izquierda) y lista de lectura MMR (derecha).
 async function resultado() {
   $("valorConceptos").textContent = $("conceptos").value;
-  pintar(await pedir("/resultado", { n: $("n").value, conceptos: $("conceptos").value }));
+  const v = await pedir("/resultado", { n: $("n").value, conceptos: $("conceptos").value });
+  if (DEMO && v.red) recortarDemo(v, +$("n").value, +$("conceptos").value);
+  pintar(v);
+}
+
+// En la demo el resultado viene ya calculado (40 conceptos, 10 artículos): los controles solo recortan.
+function recortarDemo(v, n, k) {
+  v.lista = v.lista.slice(0, n); v.n = n; v.conceptos = k;
+  v.red.nodos = v.red.nodos.filter((x) => x.id <= k);   // vienen de mayor a menor; el 0 es la pregunta
+  v.red.nexos = v.red.nexos.filter((e) => e.desde <= k && e.hasta <= k);
 }
 
 function pintarResultado(v) {

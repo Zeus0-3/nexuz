@@ -29,6 +29,7 @@ con `mostrar(id, avance)`. Python hace todo el cálculo; la página solo pinta y
 - Se activa solo en `*.github.io` o con `?demo` en la dirección.
 - `archivoDemo()` traduce cada ruta a un archivo de `demo/<sesión>/` (`enfoque`, `tarjetas1..3`, `resultado`).
 - Se regenera con `python -m pruebas.grabar_demo` (usa `evaluacion/temas.json`).
+- En el resultado, «Conceptos» y «Artículos» solo recortan lo ya calculado (40 conceptos, 10 artículos): `recortarDemo()`.
 
 ## Probar después de cualquier cambio
 ```

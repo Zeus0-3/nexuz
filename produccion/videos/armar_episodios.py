@@ -1,6 +1,7 @@
 """Arma los videos de los 19 episodios del curso en dos fases, para usar bien la máquina:
   1. cola de grabación: junta los clips de todos los montajes (sin repetir) y graba varios a la vez;
-     Edge dibuja en la GPU NVIDIA y ffmpeg codifica en la GPU Intel (ver gpu.py). La grabación es en tiempo real.
+     Edge dibuja en la GPU NVIDIA y ffmpeg codifica en la GPU Intel (ver gpu.py). Se graba cuadro por cuadro
+     (grabar.py); los recorridos conviene hacerlos antes con recorrido_cuadros.py.
   2. montaje: corre armar.py por episodio, varios a la vez (los clips ya están; solo une, mezcla sonido y codifica).
 Uso: python produccion/videos/armar_episodios.py [--grabadores 4] [--montadores 3] [--solo-grabar] [--con-subtitulos] [05 11 ...]
 Sin voz se arman sin subtítulos (los aproximados tapan el código). Bitácora en salida/episodios.log."""

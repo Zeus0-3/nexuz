@@ -73,7 +73,7 @@ Campos: `id`, `salida`, `voz` (opcional), `subtitulos` (opcional), `guion` (ruta
 
 ## Notas [probado 5-dic-2026]
 - `prueba.json` (cortinilla ep05 + recorrido ep05 + animación tfidf): 385.6 s. El recorrido de ep05 dura ~5 min y grabarlo toma el mismo tiempo en tiempo real; todo el montaje tardó ~9.5 min.
-- Grabar es en tiempo real: un episodio completo tarda lo que dura. Las piezas quedan en caché.
+- [probado 6-dic-2026] Ya no se graba en tiempo real: cortinillas y animaciones van cuadro por cuadro con reloj virtual (`grabar.py`) y los recorridos con `recorrido_cuadros.py`. Los 19 recorridos (175 min de video) salieron en 31 min con 4 hilos; las 24 cortinillas y animaciones en ~6 min con 6 grabadores; el montaje de los 19 episodios con sonido (3 a la vez) en ~61 min. Total de los 19 episodios: 2.9 h de video. Las piezas quedan en caché.
 - Los montajes `cap0`, `cap1`, `cap5` solo llevan cortinilla; `cap4` usa `presentacion/assets/demo.mp4` (video de la app). Faltan por decidir las diapositivas de cada capítulo. [supuesto]
 - Los montajes `ep*` agregan una animación solo donde el tema coincide (ep05 tfidf, ep06 kmeans, ep09 rocchio, ep10 mmr, ep11 flujo). [supuesto]
 - El filtro de subtítulos corre ffmpeg dentro de `subtitulos/` y usa la fuente Arial del sistema.
