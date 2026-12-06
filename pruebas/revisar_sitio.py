@@ -25,6 +25,8 @@ with sync_playwright() as p:
         pg.goto(URL + ruta, wait_until="networkidle")
         if ruta.startswith("app"):   # abrir la primera sesión de la demo y llegar al enfoque
             pg.wait_for_selector("#historial .sesion", timeout=10000)
+            pg.wait_for_selector(".guia.abierta", state="attached", timeout=5000)   # la guía se abre sola en la demo
+            pg.keyboard.press("Escape")
             pg.locator("#historial .sesion").first.click()
             time.sleep(1.5)
         pg.screenshot(path=str(SALIDA / f"sitio_{i}.png"))
