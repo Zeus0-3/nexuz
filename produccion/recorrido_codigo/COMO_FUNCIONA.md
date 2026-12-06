@@ -13,8 +13,11 @@ línea actual iluminada; a la derecha «Qué hace», «Para qué sirve» y «Res
 ```
 python produccion/recorrido_codigo/empaquetar.py 05        # o: ejemplo | todos
 ```
-Abre `recorrido_ep05.html`. Lee `produccion/tutorial/ep05/explicaciones.json` (esquema en `REGLAS_AGENTES.md`) y el
-archivo de código que indica `archivo`. Avisa si el `codigo` de un paso no coincide con la línea real.
+Abre `recorrido_ep05.html`. Lee `produccion/tutorial/ep05/explicaciones.json` (esquema en `REGLAS_AGENTES.md`).
+- El código sale de la etiqueta git **`v1.0-codigo`** (la versión que citan los episodios), no del archivo actual.
+- Cada bloque puede traer su propio `"archivo"` (episodios de varios archivos, p. ej. ep11 `sesion.py` + `flujo.py`);
+  si falta, se deduce buscando dónde coinciden sus líneas y se guarda en el JSON. El motor cambia de archivo al cambiar de bloque.
+- Avisa si el `codigo` de un paso no coincide con la línea real [probado 6-dic: 0 avisos en los 19 episodios].
 Sin empaquetar también funciona servido por HTTP (`?ep=05`), pero no por `file://`.
 
 ## Qué se configura (parámetros de la URL)

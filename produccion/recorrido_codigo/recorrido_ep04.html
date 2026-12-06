@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recorrido de código · NexuZ</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2"); }
+:root { --fondo:#0e0f13; --panel:#171922; --borde:#2a2d3a; --acento:#a78bfa; --texto:#e8e9ef; --suave:#9a9db0; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+#escena { position:absolute; left:50%; top:50%; width:1920px; height:1080px; background:var(--fondo);
+  color:var(--texto); font:28px/1.5 "Atkinson Hyperlegible", sans-serif; transform-origin:0 0; overflow:hidden; }
+#codigo { position:absolute; left:40px; top:40px; width:1060px; height:1000px; background:var(--panel);
+  border:2px solid var(--borde); border-radius:18px; overflow:hidden; }
+#cab { height:64px; padding:0 28px; display:flex; align-items:center; gap:14px; border-bottom:2px solid var(--borde);
+  font:600 22px "JetBrains Mono", monospace; color:var(--suave); }
+#cab b { color:var(--acento); font-weight:600; }
+#vista { position:absolute; top:64px; left:0; right:0; bottom:0; overflow:hidden; }
+#lineas { position:absolute; left:0; right:0; top:0; padding:470px 0 470px; transition:transform .7s cubic-bezier(.4,0,.2,1); }
+.l { display:flex; font:400 23px/34px "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-all;
+  border-left:6px solid transparent; opacity:.55; transition:opacity .4s, background .4s; }
+.l .n { flex:0 0 76px; text-align:right; padding-right:20px; color:#5d6075; user-select:none; }
+.l .t { flex:1; padding-right:20px; }
+.l.bloque { opacity:.9; background:rgba(167,139,250,.06); }
+.l.ahora { opacity:1; background:rgba(167,139,250,.24); border-left-color:var(--acento); }
+.l.ahora .n { color:var(--acento); }
+.k { color:#c4a7ff; } .s { color:#8fd6a0; } .c { color:#6f7490; font-style:italic; } .d { color:#7cc4ff; }
+.num { color:#f3b27a; } .b { color:#7cc4ff; }
+#der { position:absolute; left:1140px; top:40px; width:740px; height:1000px; display:flex; flex-direction:column; gap:18px; }
+#bloque { padding:6px 4px 0; }
+#bloque small { display:block; color:var(--suave); font-size:20px; letter-spacing:.08em; text-transform:uppercase; }
+#bloque h2 { margin:2px 0 0; font-size:34px; line-height:1.2; color:var(--acento); }
+.p { flex:1; background:var(--panel); border:2px solid var(--borde); border-radius:18px; padding:20px 28px; overflow:hidden;
+  transition:opacity .35s; }
+.p h3 { margin:0 0 8px; font-size:21px; letter-spacing:.1em; text-transform:uppercase; color:var(--acento); }
+.p p { margin:0; font-size:29px; line-height:1.4; }
+.p code { font:600 .86em "JetBrains Mono", monospace; background:#23263a; padding:1px 8px; border-radius:6px; color:#d9ccff; }
+#prog { position:absolute; left:0; bottom:0; height:8px; background:var(--acento); width:0; }
+#portada { position:absolute; inset:0; background:var(--fondo); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:0 220px; transition:opacity .8s; z-index:5; }
+#portada.fuera { opacity:0; pointer-events:none; }
+#portada small { color:var(--suave); font-size:28px; letter-spacing:.14em; text-transform:uppercase; }
+#portada h1 { font-size:84px; line-height:1.15; margin:18px 0 26px; color:var(--acento); }
+#portada p { font-size:34px; color:var(--texto); margin:0; max-width:1400px; }
+#portada .arch { margin-top:34px; font:600 28px "JetBrains Mono", monospace; color:var(--suave); }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="codigo"><div id="cab"><b>●</b><span id="arch"></span></div><div id="vista"><div id="lineas"></div></div></div>
+  <div id="der">
+    <div id="bloque"><small id="bn"></small><h2 id="bt"></h2></div>
+    <div class="p"><h3>Qué hace</h3><p id="p1"></p></div>
+    <div class="p"><h3>Para qué sirve</h3><p id="p2"></p></div>
+    <div class="p"><h3>Resultado</h3><p id="p3"></p></div>
+  </div>
+  <div id="portada"><small id="pe"></small><h1 id="ph"></h1><p id="pi"></p><div class="arch" id="pa"></div></div>
+  <div id="prog"></div>
+</div>
+<script>
+window.RECORRIDO_DATOS = {"json": {"episodio": "04", "titulo": "Caché, saldo agotado (429) y varias fuentes", "archivo": "v3/fuentes/__init__.py", "archivos_adicionales": ["v3/sesion.py"], "intro_tecnologia": "Una caché es un cajón donde guardas lo que ya fuiste a buscar, para no volver a salir por ello. Aquí, cada respuesta de OpenAlex se guarda en un archivo cuyo nombre es una huella SHA-1 de la pregunta; si la misma pregunta vuelve a llegar, se lee el archivo y no se gasta saldo. Además, una bitácora CSV anota cada salida a internet, el error 429 (se acabó la cuota) se trata como un aviso propio, y las fuentes extra están apagadas por defecto.", "bloques": [{"titulo": "Importar las herramientas", "archivo": "v3/fuentes/__init__.py", "desde": 1, "hasta": 10, "intro": "Antes de cocinar, sacamos los utensilios del cajón. Cada `import` trae una herramienta que otra persona ya construyó.", "pasos": [{"linea": 1, "codigo": "\"\"\"Fuentes de búsqueda. Cada una tiene buscar(consulta, filtros, n) y devuelve registros con las mismas llaves.\"\"\"", "que_hace": "Es la descripción del archivo, escrita entre comillas triples (un «docstring»).", "para_que": "Para que quien lea el archivo sepa de qué trata sin leer el código.", "resultado": "Python no la ejecuta; solo es una nota que se queda pegada al archivo."}, {"linea": 2, "codigo": "import csv", "que_hace": "Trae la herramienta `csv`, que sabe leer y escribir tablas en formato CSV (texto separado por comas).", "para_que": "La bitácora de búsquedas es un archivo CSV; esta herramienta lo escribe sin que tengamos que cuidar las comas a mano.", "resultado": "Desde aquí podemos escribir `csv.writer(...)`."}, {"linea": 3, "codigo": "import hashlib", "que_hace": "Trae `hashlib`, la herramienta que calcula «huellas digitales» de un texto.", "para_que": "Con ella le daremos nombre único a cada archivo de la caché.", "resultado": "Desde aquí podemos escribir `hashlib.sha1(...)`."}, {"linea": 4, "codigo": "import json", "que_hace": "Trae `json`, que convierte datos de Python a texto y de texto a datos de Python.", "para_que": "Las respuestas de OpenAlex viajan en formato JSON y así también las guardamos en la caché.", "resultado": "Desde aquí existen `json.dumps` (a texto) y `json.loads` (a datos)."}, {"linea": 5, "codigo": "from datetime import datetime", "que_hace": "Trae solo una pieza de `datetime`: `datetime`, que nos dice la fecha y la hora de ahora.", "para_que": "Para poner la hora a cada renglón de la bitácora.", "resultado": "Desde aquí podemos escribir `datetime.now()`."}, {"linea": 7, "codigo": "import httpx", "que_hace": "Trae `httpx`, una biblioteca para hacer peticiones a internet (visitar una dirección web desde el código).", "para_que": "Es la herramienta que de verdad «sale» a pedirle datos a OpenAlex.", "resultado": "Desde aquí podemos escribir `httpx.get(...)`."}, {"linea": 9, "codigo": "from pasos import RAIZ", "que_hace": "Trae `RAIZ` del paquete `pasos`: la ruta de la carpeta principal de NexuZ.", "para_que": "Para armar rutas de archivos que funcionen sin importar desde dónde corras el programa.", "resultado": "`RAIZ` vale la carpeta `NexuZ/`."}, {"linea": 10, "codigo": "from pasos.paso1_buscar import CACHE", "que_hace": "Trae `CACHE` del paso 1: la ruta de la carpeta `datos/cache`.", "para_que": "Para usar la misma carpeta de caché que ya usaba el paso 1.", "resultado": "`CACHE` vale la ruta `NexuZ/datos/cache`."}]}, {"titulo": "Dónde vive la bitácora", "archivo": "v3/fuentes/__init__.py", "desde": 12, "hasta": 12, "intro": "Una sola línea: decimos en qué archivo anotaremos cada búsqueda.", "pasos": [{"linea": 12, "codigo": "REGISTRO = RAIZ / \"datos\" / \"registro.csv\"", "que_hace": "Crea la variable `REGISTRO` y le pone la ruta `datos/registro.csv`. El signo `/` entre rutas es de la herramienta `pathlib` y las pega como carpetas.", "para_que": "Para que todas las funciones apunten al mismo cuaderno de anotaciones.", "resultado": "`REGISTRO` vale `NexuZ/datos/registro.csv`. El archivo todavía no se crea; eso pasa al anotar."}]}, {"titulo": "El aviso especial «SinSaldo»", "archivo": "v3/fuentes/__init__.py", "desde": 15, "hasta": 16, "intro": "Inventamos nuestro propio tipo de error para poder reconocerlo y tratarlo distinto.", "pasos": [{"linea": 15, "codigo": "class SinSaldo(RuntimeError):", "que_hace": "Define una clase nueva, `SinSaldo`, que es un tipo de error (hereda de `RuntimeError`, un error genérico de Python).", "para_que": "Para poder atrapar este problema por su nombre y no confundirlo con otros fallos.", "resultado": "Existe un error llamado `SinSaldo` que podremos lanzar con `raise`."}, {"linea": 16, "codigo": "    \"\"\"La fuente respondió 429: se acabó la cuota. No se reintenta.\"\"\"", "que_hace": "Docstring: explica que `SinSaldo` significa que la fuente respondió 429 y que no se reintenta.", "para_que": "Para recordarnos la regla: si se acabó el saldo, insistir no sirve de nada.", "resultado": "Solo es documentación; no cambia el comportamiento."}]}, {"titulo": "La bitácora: anotar cada búsqueda", "archivo": "v3/fuentes/__init__.py", "desde": 19, "hasta": 27, "intro": "Idea tomada de Polaris [@prado2026]: dejar un renglón por cada consulta, con su fecha, para que la revisión se pueda repetir.", "pasos": [{"linea": 19, "codigo": "def anotar(nombre, parametros, total, estado):", "que_hace": "Define la función `anotar`, que recibe cuatro datos: nombre de la fuente, parámetros de la consulta, total de resultados y estado.", "para_que": "Para guardar una línea de la bitácora cada vez que salimos a internet.", "resultado": "Existe `anotar(...)`, que aún no hace nada hasta que alguien la llama."}, {"linea": 20, "codigo": "    \"\"\"Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado.\"\"\"", "que_hace": "Docstring: resume qué guarda la bitácora (fecha, fuente, consulta, total y estado).", "para_que": "Para que quien lea sepa qué columnas tendrá el CSV.", "resultado": "Documentación, sin efecto."}, {"linea": 21, "codigo": "    nueva = not REGISTRO.exists()", "que_hace": "Revisa si el archivo `registro.csv` todavía no existe y guarda la respuesta (`True` o `False`) en `nueva`.", "para_que": "Para saber si hay que escribir primero la fila de encabezados.", "resultado": "`nueva` es `True` solo la primera vez que se anota algo."}, {"linea": 22, "codigo": "    REGISTRO.parent.mkdir(parents=True, exist_ok=True)", "que_hace": "Crea la carpeta `datos/` si no existe (`parents=True` crea las de arriba; `exist_ok=True` evita el error si ya estaba).", "para_que": "Para que escribir el archivo no falle en una instalación recién descargada.", "resultado": "La carpeta `datos/` existe seguro."}, {"linea": 23, "codigo": "    with REGISTRO.open(\"a\", encoding=\"utf-8\", newline=\"\") as f:", "que_hace": "Abre el archivo en modo «agregar» (`\"a\"`, de append), con acentos bien guardados (`utf-8`) y sin renglones en blanco extra (`newline=\"\"`). El `with` lo cierra solo al terminar.", "para_que": "Para añadir renglones al final sin borrar los anteriores.", "resultado": "`f` es el archivo abierto, listo para escribir al final."}, {"linea": 24, "codigo": "        if nueva:", "que_hace": "Pregunta: ¿es un archivo nuevo?", "para_que": "Solo en ese caso se escribe el encabezado.", "resultado": "Si `nueva` es `False`, se salta la línea siguiente."}, {"linea": 25, "codigo": "            csv.writer(f).writerow([\"fecha\", \"fuente\", \"consulta\", \"total\", \"estado\"])", "que_hace": "Escribe la fila de títulos: fecha, fuente, consulta, total y estado.", "para_que": "Para que el CSV se entienda al abrirlo en Excel.", "resultado": "La primera línea del archivo queda con los cinco encabezados."}, {"linea": 26, "codigo": "        consulta = json.dumps(parametros, ensure_ascii=False)", "que_hace": "Convierte los parámetros de la consulta en un texto JSON (`ensure_ascii=False` deja los acentos como son).", "para_que": "Para meter toda la consulta en una sola celda del CSV.", "resultado": "`consulta` es un texto como `{\"filter\": \"has_abstract:true\", ...}`."}, {"linea": 27, "codigo": "        csv.writer(f).writerow([datetime.now().isoformat(timespec=\"seconds\"), nombre, consulta, total, estado])", "que_hace": "Escribe un renglón con la hora de ahora (hasta los segundos), la fuente, la consulta, el total y el estado.", "para_que": "Es la anotación en sí: queda constancia de qué se buscó y cuándo.", "resultado": "Una línea nueva al final de `registro.csv`."}]}, {"titulo": "Pedir con caché", "archivo": "v3/fuentes/__init__.py", "desde": 30, "hasta": 47, "intro": "La función principal del episodio. Primero mira en el cajón; solo si no está ahí, sale a internet.", "pasos": [{"linea": 30, "codigo": "def pedir(nombre, url, parametros, secreto=None, cabeceras=None):", "que_hace": "Define `pedir`, que recibe el nombre de la fuente, la dirección web, los parámetros y, opcionalmente, una clave secreta y cabeceras.", "para_que": "Es la única puerta por la que todas las fuentes salen a internet.", "resultado": "Existe `pedir(...)`; devuelve los datos de la fuente."}, {"linea": 31, "codigo": "    \"\"\"GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan.\"\"\"", "que_hace": "Docstring: dice que hay caché, que la clave secreta no entra al hash y que las respuestas vacías no se guardan.", "para_que": "Para recordar tres reglas importantes de un vistazo.", "resultado": "Documentación, sin efecto."}, {"linea": 32, "codigo": "    hash_ = hashlib.sha1(json.dumps([nombre, url, parametros], sort_keys=True).encode()).hexdigest()", "que_hace": "Mete nombre, dirección y parámetros en una lista, la convierte a texto (con `sort_keys=True` para que el orden no cambie el resultado), la pasa a bytes con `.encode()` y calcula su huella SHA-1 en 40 caracteres hexadecimales.", "para_que": "Mismas preguntas dan siempre la misma huella; preguntas distintas, huellas distintas. Es el nombre del archivo de caché. La clave secreta se deja fuera a propósito.", "resultado": "`hash_` es algo como `f111664e…bdfe` (40 caracteres)."}, {"linea": 33, "codigo": "    ruta = CACHE / f\"{nombre}_{hash_}.json\"", "que_hace": "Arma la ruta del archivo de caché: carpeta `CACHE`, nombre de la fuente, guion bajo y la huella.", "para_que": "Para saber dónde buscar (o dónde guardar) esta respuesta.", "resultado": "`ruta` es algo como `datos/cache/openalex_f111…json`."}, {"linea": 34, "codigo": "    if ruta.exists():", "que_hace": "Pregunta si ese archivo ya existe.", "para_que": "Si existe, ya hicimos esta misma pregunta antes.", "resultado": "Si es `True`, entra a la línea siguiente."}, {"linea": 35, "codigo": "        return json.loads(ruta.read_text(encoding=\"utf-8\"))", "que_hace": "Lee el archivo guardado y lo convierte otra vez en datos de Python, y termina la función ahí (`return`).", "para_que": "Es el ahorro: no hay internet, no se gasta saldo y es instantáneo.", "resultado": "Devuelve las mismas respuestas de la primera vez."}, {"linea": 36, "codigo": "    r = httpx.get(url, params={**parametros, **(secreto or {})}, headers=cabeceras, timeout=30)", "que_hace": "Sale a internet con `httpx.get`: junta los parámetros con la clave secreta (si hay), manda las cabeceras y espera como máximo 30 segundos.", "para_que": "Es la única línea que realmente gasta cuota de la fuente.", "resultado": "`r` es la respuesta del servidor, con un código de estado (200 = bien, 429 = demasiadas peticiones)."}, {"linea": 37, "codigo": "    if r.status_code == 429:", "que_hace": "Pregunta si el servidor contestó con el código 429.", "para_que": "El 429 significa «demasiadas peticiones»; aquí el código lo trata como «se acabó tu cuota».", "resultado": "Si es así, entra a las dos líneas siguientes."}, {"linea": 38, "codigo": "        anotar(nombre, parametros, \"\", \"sin_saldo\")", "que_hace": "Anota en la bitácora el intento con total vacío y estado `sin_saldo`.", "para_que": "Para que quede registrado cuándo y con qué consulta se acabó el saldo.", "resultado": "Un renglón nuevo en `registro.csv` con `sin_saldo`."}, {"linea": 39, "codigo": "        raise SinSaldo(f\"{nombre}: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.\")", "que_hace": "Lanza (`raise`) el error `SinSaldo` con un mensaje amable: se acabó la cuota, intenta más tarde o usa la caché.", "para_que": "Para detener el programa en ese punto con un mensaje claro y sin reintentar.", "resultado": "Quien llamó a `pedir` recibe una excepción `SinSaldo` en lugar de datos."}, {"linea": 40, "codigo": "    r.raise_for_status()", "que_hace": "Si el servidor contestó con cualquier otro error (404, 500…), lanza una excepción de `httpx`.", "para_que": "Para no seguir como si todo hubiera salido bien.", "resultado": "Con una respuesta buena, no pasa nada y el programa sigue."}, {"linea": 41, "codigo": "    datos = r.json()", "que_hace": "Convierte el cuerpo de la respuesta (texto JSON) en datos de Python.", "para_que": "Para poder contar y recorrer lo que llegó.", "resultado": "`datos` es un diccionario (o lista) con los resultados."}, {"linea": 42, "codigo": "    total = datos.get(\"meta\", {}).get(\"count\", \"\") if isinstance(datos, dict) else len(datos)", "que_hace": "Calcula `total`: si `datos` es un diccionario, toma `meta.count` (cuántos resultados hay en total en OpenAlex); si es lista, cuenta sus elementos.", "para_que": "Para anotar en la bitácora cuántos resultados existen.", "resultado": "`total` es un número; por ejemplo, 421 en la respuesta guardada en la caché para la consulta de geotermia [probado]."}, {"linea": 43, "codigo": "    anotar(nombre, parametros, total, \"ok\")", "que_hace": "Anota en la bitácora la búsqueda con su total y el estado `ok`.", "para_que": "Dejar constancia de cada consulta exitosa.", "resultado": "Otro renglón en `registro.csv`."}, {"linea": 44, "codigo": "    if datos:", "que_hace": "Pregunta si `datos` trae algo: un diccionario o una lista vacíos cuentan como `False`.", "para_que": "No queremos guardar en la caché respuestas vacías, porque taparían resultados futuros.", "resultado": "Solo si hay algo, se ejecutan las líneas 45 y 46. Ojo: una respuesta de OpenAlex con `meta` y `results` vacío sigue siendo un diccionario con contenido, así que sí se guardaría."}, {"linea": 45, "codigo": "        CACHE.mkdir(parents=True, exist_ok=True)", "que_hace": "Crea la carpeta de caché si no existe.", "para_que": "Para que guardar no falle la primera vez.", "resultado": "La carpeta `datos/cache/` existe."}, {"linea": 46, "codigo": "        ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding=\"utf-8\")", "que_hace": "Guarda los datos como texto JSON en el archivo de la caché, con acentos bien escritos.", "para_que": "Para que la próxima vez la línea 34 diga `True` y no se gaste saldo.", "resultado": "Aparece un archivo nuevo en `datos/cache/`."}, {"linea": 47, "codigo": "    return datos", "que_hace": "Devuelve los datos recién descargados a quien llamó a `pedir`.", "para_que": "Para que el resto del programa los use.", "resultado": "El llamador recibe los resultados."}]}, {"titulo": "Importar y preparar sesion.py", "archivo": "v3/sesion.py", "desde": 1, "hasta": 11, "intro": "Ahora pasamos al archivo `v3/sesion.py`, donde se usa todo lo anterior. Solo veremos la parte que importa hoy: la función `buscar`.", "pasos": [{"linea": 1, "codigo": "\"\"\"v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión.\"\"\"", "que_hace": "Docstring: «v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión».", "para_que": "Dice de qué trata este archivo.", "resultado": "Solo documentación."}, {"linea": 2, "codigo": "import json", "que_hace": "Trae `json`.", "para_que": "Para guardar y leer sesiones como texto JSON (más adelante en el archivo).", "resultado": "Desde aquí podemos usar `json`."}, {"linea": 3, "codigo": "from datetime import datetime", "que_hace": "Trae `datetime` para la fecha y la hora.", "para_que": "Se usa en `nueva` para ponerle fecha e identificador a la sesión.", "resultado": "Desde aquí podemos usar `datetime.now()`."}, {"linea": 5, "codigo": "from pasos import RAIZ", "que_hace": "Trae `RAIZ`, la carpeta principal de NexuZ.", "para_que": "Para ubicar la carpeta `datos/sesiones`.", "resultado": "`RAIZ` vale `NexuZ/`."}, {"linea": 6, "codigo": "from v3 import fuentes", "que_hace": "Trae el paquete `fuentes` (el archivo que acabamos de leer).", "para_que": "Para usar `fuentes.openalex` y las demás fuentes.", "resultado": "Existe el nombre `fuentes` dentro de este archivo."}, {"linea": 7, "codigo": "from v3.fuentes import doab, doaj, openalex, pago, semanticscholar, unpaywall  # noqa: F401  (se cargan para getattr)", "que_hace": "Trae cada fuente por separado: DOAB, DOAJ, OpenAlex, la de pago (un paquete con varios conectores), Semantic Scholar y Unpaywall. El comentario `noqa` le dice al revisor automático que no se queje de las que no se usan directamente por su nombre.", "para_que": "Para que `getattr` (línea 21) pueda encontrar cualquier fuente por su nombre: al importar cada una, queda colgada del paquete `fuentes`.", "resultado": "Todas las fuentes quedan cargadas; `fuentes.doab`, `fuentes.doaj`, etc. ya existen."}, {"linea": 9, "codigo": "SESIONES = RAIZ / \"datos\" / \"sesiones\"", "que_hace": "Define `SESIONES`: la carpeta `datos/sesiones`.", "para_que": "Ahí se guardará cada búsqueda para el historial.", "resultado": "`SESIONES` vale `NexuZ/datos/sesiones`."}, {"linea": 10, "codigo": "# Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.", "que_hace": "Comentario: dice que las intenciones solo cambian la búsqueda en estos casos y que las demás solo reordenan después.", "para_que": "Para que quien lea entienda por qué el diccionario siguiente es tan corto.", "resultado": "Solo documentación."}, {"linea": 11, "codigo": "INTENCIONES = {\"ya_lo_hizo\": {\"sort\": \"cited_by_count:desc\"}, \"como_lo_hicieron\": {\"tipo\": \"article|review\"}}", "que_hace": "Define un diccionario con las dos intenciones que cambian lo que se pide a OpenAlex: «ya lo hizo» pide ordenar por citas y «cómo lo hicieron» pide solo artículos y revisiones.", "para_que": "Para traducir lo que el usuario quiere hacer en filtros de búsqueda.", "resultado": "`INTENCIONES` tiene dos entradas con su filtro."}]}, {"titulo": "La función buscar", "archivo": "v3/sesion.py", "desde": 14, "hasta": 24, "intro": "Esta función une todo: busca en OpenAlex y, si tú lo pides, también en otras fuentes.", "pasos": [{"linea": 14, "codigo": "def buscar(s, n=100):", "que_hace": "Define `buscar`, que recibe la sesión `s` y cuántos resultados traer (`n`, 100 si no dices otra cosa).", "para_que": "Es el paso 1 del flujo: de la pregunta a una lista de registros.", "resultado": "Existe `buscar(s, n=100)`."}, {"linea": 15, "codigo": "    \"\"\"Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache.\"\"\"", "que_hace": "Docstring: dice que busca en OpenAlex y, si las encendieron, en DOAB y DOAJ, usando la caché.", "para_que": "Para recordar que las fuentes extra son opcionales.", "resultado": "Solo documentación."}, {"linea": 16, "codigo": "    intencion = INTENCIONES.get(s.get(\"intencion\"), {})", "que_hace": "Mira la intención guardada en la sesión y busca su filtro en `INTENCIONES`; si no hay intención conocida, usa un diccionario vacío.", "para_que": "Para saber si hay que ordenar o filtrar por tipo.", "resultado": "`intencion` es un diccionario como `{\"tipo\": \"article|review\"}` o `{}`."}, {"linea": 17, "codigo": "    f = {**s, \"tipo_intencion\": intencion.get(\"tipo\"), \"sort\": intencion.get(\"sort\")}", "que_hace": "Arma el diccionario de filtros `f`: copia todo lo de la sesión y agrega el tipo y el orden de la intención.", "para_que": "Es lo que recibirán las fuentes para construir su consulta.", "resultado": "`f` trae los filtros del usuario más `tipo_intencion` y `sort`."}, {"linea": 18, "codigo": "    registros = fuentes.openalex.buscar(s[\"pregunta\"], f, n)", "que_hace": "Busca en OpenAlex la pregunta de la sesión y guarda los resultados en `registros`. Aquí es donde entra la caché de `pedir`.", "para_que": "OpenAlex es la fuente principal: siempre se consulta. Esta línea no está dentro del `try`: si OpenAlex falla (por ejemplo, con `SinSaldo`), la búsqueda completa falla.", "resultado": "`registros` es una lista de hasta 100 trabajos científicos; en nuestra demo, 100."}, {"linea": 19, "codigo": "    for nombre in s.get(\"fuentes_extra\", []):   # apagadas por defecto", "que_hace": "Recorre la lista `fuentes_extra` de la sesión, nombre por nombre; si la sesión no la trae, usa una lista vacía.", "para_que": "Las demás fuentes están apagadas por defecto: solo corren si el usuario las enciende.", "resultado": "Sin fuentes extra, el ciclo no da ninguna vuelta."}, {"linea": 20, "codigo": "        try:   # si una fuente falla, las demás siguen", "que_hace": "Inicia un bloque `try`: «intenta esto; si algo sale mal, ve al `except`».", "para_que": "Para que una fuente caída no tumbe toda la búsqueda.", "resultado": "Lo que está debajo se ejecuta protegido."}, {"linea": 21, "codigo": "            registros += getattr(fuentes, nombre).buscar(s[\"pregunta\"], f, n)", "que_hace": "Con `getattr` busca dentro de `fuentes` la fuente que se llama como `nombre` (por ejemplo `doab`), le pide sus resultados y los suma a `registros`.", "para_que": "Así se agregan fuentes nuevas sin escribir un `if` por cada una.", "resultado": "`registros` crece con los resultados de esa fuente."}, {"linea": 22, "codigo": "        except Exception as error:", "que_hace": "Si hubo un error de cualquier tipo, atrapa el error y lo llama `error`.", "para_que": "Es el «plan B» del `try`.", "resultado": "El programa no se detiene."}, {"linea": 23, "codigo": "            s.setdefault(\"avisos_fuentes\", []).append(f\"{nombre} no respondió: {type(error).__name__}\")", "que_hace": "Agrega a la lista de avisos de la sesión un mensaje: «<fuente> no respondió: <tipo de error>». `setdefault` crea la lista si todavía no existía.", "para_que": "Para que el usuario sepa qué fuente falló, sin ver un error feo.", "resultado": "En la demo: `'doab no respondió: SinSaldo'`."}, {"linea": 24, "codigo": "    return unpaywall.corregir_acceso(registros)   # solo actúa si hay UNPAYWALL_EMAIL en .env", "que_hace": "Pasa los registros por Unpaywall y devuelve el resultado. Unpaywall solo revisa (hasta 20) los que están marcados como de pago y tienen DOI, y solo actúa si hay un correo en `.env`.", "para_que": "Es lo que `buscar` entrega al resto del flujo.", "resultado": "La lista de registros; si había correo en `.env`, algunos de pago pueden quedar marcados como de acceso abierto."}]}], "salida": "salida.txt"}, "codigo": {"v3/sesion.py": "\"\"\"v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión.\"\"\"\nimport json\nfrom datetime import datetime\n\nfrom pasos import RAIZ\nfrom v3 import fuentes\nfrom v3.fuentes import doab, doaj, openalex, pago, semanticscholar, unpaywall  # noqa: F401  (se cargan para getattr)\n\nSESIONES = RAIZ / \"datos\" / \"sesiones\"\n# Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.\nINTENCIONES = {\"ya_lo_hizo\": {\"sort\": \"cited_by_count:desc\"}, \"como_lo_hicieron\": {\"tipo\": \"article|review\"}}\n\n\ndef buscar(s, n=100):\n    \"\"\"Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache.\"\"\"\n    intencion = INTENCIONES.get(s.get(\"intencion\"), {})\n    f = {**s, \"tipo_intencion\": intencion.get(\"tipo\"), \"sort\": intencion.get(\"sort\")}\n    registros = fuentes.openalex.buscar(s[\"pregunta\"], f, n)\n    for nombre in s.get(\"fuentes_extra\", []):   # apagadas por defecto\n        try:   # si una fuente falla, las demás siguen\n            registros += getattr(fuentes, nombre).buscar(s[\"pregunta\"], f, n)\n        except Exception as error:\n            s.setdefault(\"avisos_fuentes\", []).append(f\"{nombre} no respondió: {type(error).__name__}\")\n    return unpaywall.corregir_acceso(registros)   # solo actúa si hay UNPAYWALL_EMAIL en .env\n\n\ndef nueva(s):\n    \"\"\"Busca y guarda la sesión en datos/sesiones/ para el historial.\"\"\"\n    s[\"registros\"] = buscar(s)\n    s[\"pago\"], s[\"avisos\"] = pago.buscar(s[\"pregunta\"])   # [] si no hay claves en .env\n    s[\"avisos\"] += s.pop(\"avisos_fuentes\", [])\n    s[\"paso\"] = \"buscado\"\n    s[\"id\"] = datetime.now().strftime(\"%Y%m%d-%H%M%S\")\n    s[\"fecha\"] = datetime.now().strftime(\"%d/%m/%Y %H:%M\")\n    return guardar(s)\n\n\ndef guardar(s):\n    \"\"\"Escribe la sesión tal como va (así se puede retomar en cualquier paso).\"\"\"\n    SESIONES.mkdir(parents=True, exist_ok=True)\n    (SESIONES / f\"{s['id']}.json\").write_text(json.dumps(s, ensure_ascii=False), encoding=\"utf-8\")\n    return s\n\n\ndef historial():\n    \"\"\"Lista de sesiones guardadas, la más nueva primero (sin los registros).\"\"\"\n    todas = [json.loads(p.read_text(encoding=\"utf-8\")) for p in sorted(SESIONES.glob(\"*.json\"), reverse=True)]\n    return [{k: v for k, v in s.items() if k in (\"id\", \"fecha\", \"modo\", \"pregunta\", \"paso\")} for s in todas]\n\n\ndef abrir(id_sesion):\n    return json.loads((SESIONES / f\"{id_sesion}.json\").read_text(encoding=\"utf-8\"))\n", "v3/fuentes/__init__.py": "\"\"\"Fuentes de búsqueda. Cada una tiene buscar(consulta, filtros, n) y devuelve registros con las mismas llaves.\"\"\"\nimport csv\nimport hashlib\nimport json\nfrom datetime import datetime\n\nimport httpx\n\nfrom pasos import RAIZ\nfrom pasos.paso1_buscar import CACHE\n\nREGISTRO = RAIZ / \"datos\" / \"registro.csv\"\n\n\nclass SinSaldo(RuntimeError):\n    \"\"\"La fuente respondió 429: se acabó la cuota. No se reintenta.\"\"\"\n\n\ndef anotar(nombre, parametros, total, estado):\n    \"\"\"Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado.\"\"\"\n    nueva = not REGISTRO.exists()\n    REGISTRO.parent.mkdir(parents=True, exist_ok=True)\n    with REGISTRO.open(\"a\", encoding=\"utf-8\", newline=\"\") as f:\n        if nueva:\n            csv.writer(f).writerow([\"fecha\", \"fuente\", \"consulta\", \"total\", \"estado\"])\n        consulta = json.dumps(parametros, ensure_ascii=False)\n        csv.writer(f).writerow([datetime.now().isoformat(timespec=\"seconds\"), nombre, consulta, total, estado])\n\n\ndef pedir(nombre, url, parametros, secreto=None, cabeceras=None):\n    \"\"\"GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan.\"\"\"\n    hash_ = hashlib.sha1(json.dumps([nombre, url, parametros], sort_keys=True).encode()).hexdigest()\n    ruta = CACHE / f\"{nombre}_{hash_}.json\"\n    if ruta.exists():\n        return json.loads(ruta.read_text(encoding=\"utf-8\"))\n    r = httpx.get(url, params={**parametros, **(secreto or {})}, headers=cabeceras, timeout=30)\n    if r.status_code == 429:\n        anotar(nombre, parametros, \"\", \"sin_saldo\")\n        raise SinSaldo(f\"{nombre}: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.\")\n    r.raise_for_status()\n    datos = r.json()\n    total = datos.get(\"meta\", {}).get(\"count\", \"\") if isinstance(datos, dict) else len(datos)\n    anotar(nombre, parametros, total, \"ok\")\n    if datos:\n        CACHE.mkdir(parents=True, exist_ok=True)\n        ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding=\"utf-8\")\n    return datos\n"}};
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var MS_FIJO = Q.get("ms") ? +Q.get("ms") : 0;
+  var PORTADA_MS = Q.get("portada") ? +Q.get("portada") : 6000;
+  var esc = document.getElementById("escena");
+  function escalar() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    esc.style.transform = "scale(" + s + ") translate(-50%,-50%)";
+  }
+  addEventListener("resize", escalar); escalar();
+
+  function html(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function texto(t) { return html(t).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+
+  // Resaltado de sintaxis simple (por línea, recordando si estamos dentro de comillas triples)
+  var KW = /^(def|class|return|import|from|as|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|lambda|yield|pass|break|continue|raise|global|assert)$/;
+  var BI = /^(print|len|range|int|float|str|list|dict|set|tuple|min|max|sum|sorted|enumerate|zip|open|isinstance|abs|round|any|all|map|filter)$/;
+  function resaltar(lineas) {
+    var triple = null, out = [];
+    lineas.forEach(function (ln) {
+      var i = 0, r = "", m;
+      while (i < ln.length) {
+        if (triple) {
+          var f = ln.indexOf(triple, i);
+          var fin = f < 0 ? ln.length : f + 3;
+          r += '<span class="s">' + html(ln.slice(i, fin)) + "</span>";
+          if (f >= 0) triple = null; i = fin; continue;
+        }
+        var rest = ln.slice(i);
+        if ((m = /^[rbfRBF]{0,2}("""|''')/.exec(rest))) {
+          var q = m[1], ini = i; i += m[0].length;
+          var f2 = ln.indexOf(q, i);
+          if (f2 < 0) { triple = q; i = ln.length; } else i = f2 + 3;
+          r += '<span class="s">' + html(ln.slice(ini, i)) + "</span>"; continue;
+        }
+        if (rest[0] === "#") { r += '<span class="c">' + html(rest) + "</span>"; break; }
+        if ((m = /^[rbfRBF]{0,2}("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/.exec(rest))) {
+          r += '<span class="s">' + html(m[0]) + "</span>"; i += m[0].length; continue;
+        }
+        if ((m = /^[A-Za-z_]\w*/.exec(rest))) {
+          var w = m[0], cls = KW.test(w) ? "k" : BI.test(w) ? "b" : "";
+          if (/def\s+$|class\s+$/.test(ln.slice(0, i))) cls = "d";
+          r += cls ? '<span class="' + cls + '">' + w + "</span>" : w; i += w.length; continue;
+        }
+        if ((m = /^\d+(\.\d+)?/.exec(rest))) { r += '<span class="num">' + m[0] + "</span>"; i += m[0].length; continue; }
+        r += html(rest[0]); i++;
+      }
+      out.push(r);
+    });
+    return out;
+  }
+
+  function arrancar(D, codigos) {
+    // codigos: texto de un archivo o {archivo: texto}; cada bloque puede traer su propio "archivo"
+    if (typeof codigos === "string") { var c1 = {}; c1[D.archivo] = codigos; codigos = c1; }
+    var cont = document.getElementById("lineas"), els = [], actual = null;
+    function pintar(a) {
+      if (a === actual) return;
+      actual = a; cont.innerHTML = ""; els = [];
+      var lineas = (codigos[a] || "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+      document.getElementById("arch").textContent = a;
+      resaltar(lineas).forEach(function (h, i) {
+        var d = document.createElement("div"); d.className = "l";
+        d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
+        cont.appendChild(d); els.push(d);
+      });
+    }
+    function archivoDe(b) { return b.archivo || D.archivo; }
+    pintar(archivoDe(D.bloques[0]));
+
+    // Línea de tiempo: portada + un paso por cada elemento
+    var pasos = [];
+    D.bloques.forEach(function (b, bi) {
+      b.pasos.forEach(function (p) {
+        var n = (p.que_hace + p.para_que + p.resultado).length;
+        pasos.push({ b: b, bi: bi, p: p, ms: MS_FIJO || Math.max(5000, Math.min(9000, 2800 + 38 * n)) });
+      });
+    });
+    var total = PORTADA_MS; pasos.forEach(function (s) { total += s.ms; });
+    window.RECORRIDO_MS = total;
+    window.RECORRIDO_PASOS = pasos.length;
+
+    document.getElementById("pe").textContent = "Episodio " + D.episodio;
+    document.getElementById("ph").textContent = D.titulo;
+    document.getElementById("pi").textContent = D.intro_tecnologia || "";
+    document.getElementById("pa").textContent = D.bloques.map(archivoDe).filter(function (a, i, t) { return t.indexOf(a) === i; }).join(" · ");
+
+    var idx = -1, t0 = Date.now(), tPaso = 0, pausa = false, manual = false;
+    var portada = document.getElementById("portada");
+    function mostrar(i) {
+      idx = i;
+      if (i < 0) { portada.classList.remove("fuera"); return; }
+      portada.classList.add("fuera");
+      var s = pasos[i], b = s.b;
+      pintar(archivoDe(b));
+      els.forEach(function (e, k) {
+        var n = k + 1;
+        e.className = "l" + (n >= b.desde && n <= b.hasta ? " bloque" : "") + (n === s.p.linea ? " ahora" : "");
+      });
+      var e = els[s.p.linea - 1];
+      if (e) {
+        var vh = document.getElementById("vista").clientHeight;
+        cont.style.transform = "translateY(" + (-(e.offsetTop + e.offsetHeight / 2 - vh / 2)) + "px)";
+      }
+      document.getElementById("bn").textContent = "Bloque " + (s.bi + 1) + " de " + D.bloques.length;
+      document.getElementById("bt").textContent = b.titulo;
+      document.getElementById("p1").innerHTML = texto(s.p.que_hace);
+      document.getElementById("p2").innerHTML = texto(s.p.para_que);
+      document.getElementById("p3").innerHTML = texto(s.p.resultado);
+      tPaso = Date.now();
+    }
+    function ir(i) { mostrar(Math.max(-1, Math.min(pasos.length - 1, i))); t0 = Date.now() - inicio(idx); }
+    function inicio(i) { var a = i < 0 ? 0 : PORTADA_MS; for (var k = 0; k < i; k++) a += pasos[k].ms; return a; }
+    addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "PageDown") ir(idx + 1);
+      else if (ev.key === "ArrowLeft" || ev.key === "PageUp") ir(idx - 1);
+      else if (ev.key === " ") pausa = !pausa;
+      else if (ev.key === "Home") ir(-1);
+      else if (ev.key === "End") ir(pasos.length - 1);
+    });
+    var hasta = Q.get("paso"); // ?paso=N muestra ese paso fijo (para capturas)
+    if (hasta !== null) { pausa = true; mostrar(+hasta); }
+    else mostrar(-1);
+    var pT = 0;
+    (function tick() {
+      var ahora = Date.now();
+      if (pausa) { t0 += ahora - (pT || ahora); }
+      pT = ahora;
+      var t = ahora - t0, j = -1, a = PORTADA_MS;
+      if (t >= PORTADA_MS) { j = 0; while (j < pasos.length - 1 && t >= a + pasos[j].ms) { a += pasos[j].ms; j++; } }
+      if (!pausa && j !== idx) mostrar(j);
+      document.getElementById("prog").style.width = Math.min(100, 100 * t / total) + "%";
+      if (t >= total && !pausa) window.RECORRIDO_FIN = true;
+      requestAnimationFrame(tick);
+    })();
+    window.RECORRIDO_LISTO = true;
+  }
+
+  if (window.RECORRIDO_DATOS) arrancar(window.RECORRIDO_DATOS.json, window.RECORRIDO_DATOS.codigo);
+  else {
+    var ep = Q.get("ep") || "05", base = "../tutorial/ep" + ep + "/explicaciones.json";
+    fetch(Q.get("json") || base).then(function (r) { return r.json(); }).then(function (D) {
+      return fetch("../../" + D.archivo).then(function (r) { return r.text(); }).then(function (c) { arrancar(D, c); });
+    }).catch(function (e) {
+      document.body.insertAdjacentHTML("beforeend", '<p style="color:#fff;font:24px sans-serif;padding:40px">No se pudo cargar (¿abriste por file://?). Usa empaquetar.py. ' + e + "</p>");
+    });
+  }
+})();
+</script>
+</body>
+</html>

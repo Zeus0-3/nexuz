@@ -11,6 +11,19 @@ Dos scripts (Python del sistema con Playwright y Edge; `ffmpeg` y `ffprobe` en e
 - `voz/` (aquí pones `ep05.m4a`), `subtitulos/` (`ep05.srt` real; los aproximados salen como `*.aprox.srt`),
   `clips/` (piezas ya grabadas, caché), `salida/` (videos finales). Los .mp4/.webm/.m4a/.srt no van a git.
 
+## Video de la presentación completa
+`python produccion/videos/video_presentacion.py [--texto]` graba `presentacion/NexuZ_presentacion.html` diapositiva por
+diapositiva (≈9.5 min, tiempo real) y saca en `salida/`: `NexuZ_presentacion.mp4` (subtítulos quemados),
+`NexuZ_presentacion_sin_subtitulos.mp4` (pista de silencio, para montar la voz) y `NexuZ_presentacion.srt`.
+- Texto y duración de cada diapositiva: `presentacion/guion/hablado.json` (lo que se dice, sin indicaciones de escena).
+  Zeus puede leerlo tal cual para grabar su voz encima del video.
+- Ajustes arriba del script: `PALABRAS_POR_S`, mínimos por tipo de diapositiva, `OMITIR`, `ESTILO` de subtítulos.
+- Rehacer cuando haya resultados: `python presentacion/armar.py` y luego este script.
+
+## Episodios sin voz
+Los subtítulos aproximados tapan el código y no van sincronizados: los episodios se arman con `--sin-subtitulos`
+hasta que exista la voz real (`python produccion/videos/armar.py produccion/videos/montajes/ep05.json --sin-subtitulos`).
+
 ## Formato del montaje (JSON; YAML también si está PyYAML, que hoy no está instalado)
 Campos: `id`, `salida`, `voz` (opcional), `subtitulos` (opcional), `guion` (ruta desde la raíz del repo, para el .srt aproximado),
 `piezas` (en orden). Las rutas relativas cuentan desde `produccion/videos/`. Tipos de pieza:

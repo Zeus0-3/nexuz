@@ -113,16 +113,23 @@ html, body { margin:0; height:100%; background:#000; overflow:hidden; }
     return out;
   }
 
-  function arrancar(D, codigo) {
-    var lineas = codigo.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
-    var hl = resaltar(lineas);
-    document.getElementById("arch").textContent = D.archivo;
-    var cont = document.getElementById("lineas"), els = [];
-    hl.forEach(function (h, i) {
-      var d = document.createElement("div"); d.className = "l";
-      d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
-      cont.appendChild(d); els.push(d);
-    });
+  function arrancar(D, codigos) {
+    // codigos: texto de un archivo o {archivo: texto}; cada bloque puede traer su propio "archivo"
+    if (typeof codigos === "string") { var c1 = {}; c1[D.archivo] = codigos; codigos = c1; }
+    var cont = document.getElementById("lineas"), els = [], actual = null;
+    function pintar(a) {
+      if (a === actual) return;
+      actual = a; cont.innerHTML = ""; els = [];
+      var lineas = (codigos[a] || "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+      document.getElementById("arch").textContent = a;
+      resaltar(lineas).forEach(function (h, i) {
+        var d = document.createElement("div"); d.className = "l";
+        d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
+        cont.appendChild(d); els.push(d);
+      });
+    }
+    function archivoDe(b) { return b.archivo || D.archivo; }
+    pintar(archivoDe(D.bloques[0]));
 
     // Línea de tiempo: portada + un paso por cada elemento
     var pasos = [];
@@ -139,7 +146,7 @@ html, body { margin:0; height:100%; background:#000; overflow:hidden; }
     document.getElementById("pe").textContent = "Episodio " + D.episodio;
     document.getElementById("ph").textContent = D.titulo;
     document.getElementById("pi").textContent = D.intro_tecnologia || "";
-    document.getElementById("pa").textContent = D.archivo;
+    document.getElementById("pa").textContent = D.bloques.map(archivoDe).filter(function (a, i, t) { return t.indexOf(a) === i; }).join(" · ");
 
     var idx = -1, t0 = Date.now(), tPaso = 0, pausa = false, manual = false;
     var portada = document.getElementById("portada");
@@ -148,6 +155,7 @@ html, body { margin:0; height:100%; background:#000; overflow:hidden; }
       if (i < 0) { portada.classList.remove("fuera"); return; }
       portada.classList.add("fuera");
       var s = pasos[i], b = s.b;
+      pintar(archivoDe(b));
       els.forEach(function (e, k) {
         var n = k + 1;
         e.className = "l" + (n >= b.desde && n <= b.hasta ? " bloque" : "") + (n === s.p.linea ? " ahora" : "");

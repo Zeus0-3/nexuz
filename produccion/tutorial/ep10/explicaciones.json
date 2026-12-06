@@ -1,7 +1,7 @@
 {
   "episodio": "10",
   "titulo": "El mapa de conceptos y la lista MMR",
-  "archivo": "v3/conceptos.py y v3/aprender.py (función mmr)",
+  "archivo": "v3/conceptos.py",
   "intro_tecnologia": "Un grafo (o mapa de conceptos) es un dibujo de bolitas, llamadas nodos, unidas por rayitas, llamadas nexos. En NexuZ cada bolita es un concepto (una palabra o par de palabras) y cada rayita dice que dos conceptos salen juntos en los mismos documentos: eso se llama co-ocurrencia. MMR (relevancia marginal máxima) es una forma de armar una lista que sea relevante pero no repetida [@carbonell1998]; se explica en el libro.",
   "bloques": [
     {

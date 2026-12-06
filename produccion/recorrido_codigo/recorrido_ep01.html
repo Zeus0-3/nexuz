@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recorrido de código · NexuZ</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2"); }
+:root { --fondo:#0e0f13; --panel:#171922; --borde:#2a2d3a; --acento:#a78bfa; --texto:#e8e9ef; --suave:#9a9db0; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+#escena { position:absolute; left:50%; top:50%; width:1920px; height:1080px; background:var(--fondo);
+  color:var(--texto); font:28px/1.5 "Atkinson Hyperlegible", sans-serif; transform-origin:0 0; overflow:hidden; }
+#codigo { position:absolute; left:40px; top:40px; width:1060px; height:1000px; background:var(--panel);
+  border:2px solid var(--borde); border-radius:18px; overflow:hidden; }
+#cab { height:64px; padding:0 28px; display:flex; align-items:center; gap:14px; border-bottom:2px solid var(--borde);
+  font:600 22px "JetBrains Mono", monospace; color:var(--suave); }
+#cab b { color:var(--acento); font-weight:600; }
+#vista { position:absolute; top:64px; left:0; right:0; bottom:0; overflow:hidden; }
+#lineas { position:absolute; left:0; right:0; top:0; padding:470px 0 470px; transition:transform .7s cubic-bezier(.4,0,.2,1); }
+.l { display:flex; font:400 23px/34px "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-all;
+  border-left:6px solid transparent; opacity:.55; transition:opacity .4s, background .4s; }
+.l .n { flex:0 0 76px; text-align:right; padding-right:20px; color:#5d6075; user-select:none; }
+.l .t { flex:1; padding-right:20px; }
+.l.bloque { opacity:.9; background:rgba(167,139,250,.06); }
+.l.ahora { opacity:1; background:rgba(167,139,250,.24); border-left-color:var(--acento); }
+.l.ahora .n { color:var(--acento); }
+.k { color:#c4a7ff; } .s { color:#8fd6a0; } .c { color:#6f7490; font-style:italic; } .d { color:#7cc4ff; }
+.num { color:#f3b27a; } .b { color:#7cc4ff; }
+#der { position:absolute; left:1140px; top:40px; width:740px; height:1000px; display:flex; flex-direction:column; gap:18px; }
+#bloque { padding:6px 4px 0; }
+#bloque small { display:block; color:var(--suave); font-size:20px; letter-spacing:.08em; text-transform:uppercase; }
+#bloque h2 { margin:2px 0 0; font-size:34px; line-height:1.2; color:var(--acento); }
+.p { flex:1; background:var(--panel); border:2px solid var(--borde); border-radius:18px; padding:20px 28px; overflow:hidden;
+  transition:opacity .35s; }
+.p h3 { margin:0 0 8px; font-size:21px; letter-spacing:.1em; text-transform:uppercase; color:var(--acento); }
+.p p { margin:0; font-size:29px; line-height:1.4; }
+.p code { font:600 .86em "JetBrains Mono", monospace; background:#23263a; padding:1px 8px; border-radius:6px; color:#d9ccff; }
+#prog { position:absolute; left:0; bottom:0; height:8px; background:var(--acento); width:0; }
+#portada { position:absolute; inset:0; background:var(--fondo); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:0 220px; transition:opacity .8s; z-index:5; }
+#portada.fuera { opacity:0; pointer-events:none; }
+#portada small { color:var(--suave); font-size:28px; letter-spacing:.14em; text-transform:uppercase; }
+#portada h1 { font-size:84px; line-height:1.15; margin:18px 0 26px; color:var(--acento); }
+#portada p { font-size:34px; color:var(--texto); margin:0; max-width:1400px; }
+#portada .arch { margin-top:34px; font:600 28px "JetBrains Mono", monospace; color:var(--suave); }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="codigo"><div id="cab"><b>●</b><span id="arch"></span></div><div id="vista"><div id="lineas"></div></div></div>
+  <div id="der">
+    <div id="bloque"><small id="bn"></small><h2 id="bt"></h2></div>
+    <div class="p"><h3>Qué hace</h3><p id="p1"></p></div>
+    <div class="p"><h3>Para qué sirve</h3><p id="p2"></p></div>
+    <div class="p"><h3>Resultado</h3><p id="p3"></p></div>
+  </div>
+  <div id="portada"><small id="pe"></small><h1 id="ph"></h1><p id="pi"></p><div class="arch" id="pa"></div></div>
+  <div id="prog"></div>
+</div>
+<script>
+window.RECORRIDO_DATOS = {"json": {"episodio": "01", "titulo": "Herramientas: Python, la terminal, VS Code, venv y pip", "archivo": "requirements.txt", "intro_tecnologia": "Python es un lenguaje de programación: una forma de escribir instrucciones en texto para que la computadora las ejecute. Lo acompañan la terminal (donde escribes comandos), VS Code (donde escribes el código), el entorno virtual .venv (una caja con tu propia copia de Python y bibliotecas) y pip (el instalador de bibliotecas).", "bloques": [{"titulo": "requirements.txt: la lista de compras de bibliotecas", "archivo": "requirements.txt", "desde": 1, "hasta": 10, "pasos": [{"linea": 1, "codigo": "numpy", "que_hace": "Pide instalar numpy, una biblioteca para trabajar con números en bloques (arreglos).", "para_que": "Las matrices de TF-IDF y los cálculos de distancia se hacen con arreglos.", "resultado": "pip descarga e instala numpy en el .venv."}, {"linea": 2, "codigo": "scipy", "que_hace": "Pide scipy, una biblioteca de matemáticas científicas.", "para_que": "scikit-learn la necesita por dentro para guardar matrices con muchos ceros de forma compacta [doc].", "resultado": "pip instala scipy; tú no la llamas directamente."}, {"linea": 3, "codigo": "pandas", "que_hace": "Pide pandas, una biblioteca para manejar tablas (filas y columnas).", "para_que": "Los pasos de NexuZ (tablas de métricas, resultados por grupo) usan tablas de pandas.", "resultado": "pip instala pandas."}, {"linea": 4, "codigo": "scikit-learn", "que_hace": "Pide scikit-learn, la biblioteca de aprendizaje automático.", "para_que": "Aquí viven el TF-IDF y el K-means de NexuZ.", "resultado": "pip instala scikit-learn (se importa como sklearn)."}, {"linea": 5, "codigo": "nltk", "que_hace": "Pide nltk, una biblioteca para trabajar con texto.", "para_que": "Da la lista de palabras vacías («de», «la», «the») que se quitan antes de TF-IDF.", "resultado": "pip instala nltk."}, {"linea": 6, "codigo": "httpx", "que_hace": "Pide httpx, una biblioteca para hacer peticiones por internet.", "para_que": "Con ella NexuZ le pregunta a OpenAlex por los artículos.", "resultado": "pip instala httpx."}, {"linea": 7, "codigo": "python-dotenv", "que_hace": "Pide python-dotenv, una biblioteca para leer un archivo .env.", "para_que": "Las claves se guardan en .env y no en el código.", "resultado": "pip instala python-dotenv (se importa como dotenv)."}, {"linea": 8, "codigo": "matplotlib", "que_hace": "Pide matplotlib, una biblioteca para dibujar gráficas.", "para_que": "En los pasos del curso dibuja el mapa 2D (una imagen PNG) donde se ven los grupos de artículos.", "resultado": "pip instala matplotlib."}, {"linea": 9, "codigo": "joblib", "que_hace": "Pide joblib, una biblioteca para guardar objetos de Python en disco.", "para_que": "En el paso del clasificador guarda el modelo ya entrenado en disco y lo carga sin repetir el entrenamiento.", "resultado": "pip instala joblib."}, {"linea": 10, "codigo": "ollama", "que_hace": "Pide ollama, la biblioteca para hablar con Ollama, el programa que corre el LLM en tu compu.", "para_que": "Permite la única llamada al LLM local que hace NexuZ.", "resultado": "pip instala ollama."}]}, {"titulo": "NexuZ.bat: arrancar la app con doble clic", "archivo": "NexuZ.bat", "desde": 1, "hasta": 5, "pasos": [{"linea": 1, "codigo": "@echo off", "que_hace": "Apaga el eco: Windows no imprime cada comando antes de ejecutarlo.", "para_que": "Que la ventana se vea limpia.", "resultado": "Solo se verán los mensajes del programa."}, {"linea": 2, "codigo": "cd /d \"%~dp0\"", "que_hace": "Entra a la carpeta donde está NexuZ.bat (%~dp0 es esa carpeta).", "para_que": "Para que funcione sin importar desde dónde hagas doble clic.", "resultado": "La terminal queda parada en la raíz del proyecto."}, {"linea": 3, "codigo": "call .venv\\Scripts\\activate", "que_hace": "Activa el entorno virtual .venv.", "para_que": "Para usar el Python y las bibliotecas del proyecto, no las del sistema.", "resultado": "Aparece (.venv) al inicio del renglón de la terminal."}, {"linea": 4, "codigo": "python -m v3.servidor", "que_hace": "Corre el módulo v3.servidor con Python.", "para_que": "Arranca el servidor local de NexuZ y abre la página en tu navegador.", "resultado": "La app queda disponible en http://127.0.0.1:8000."}, {"linea": 5, "codigo": "pause", "que_hace": "Pausa la ventana hasta que presiones una tecla.", "para_que": "Para alcanzar a leer cualquier error antes de que se cierre.", "resultado": "Windows muestra «Presione una tecla para continuar…»."}]}], "salida": "salida.txt"}, "codigo": {"requirements.txt": "numpy\nscipy\npandas\nscikit-learn\nnltk\nhttpx\npython-dotenv\nmatplotlib\njoblib\nollama\n", "NexuZ.bat": "@echo off\ncd /d \"%~dp0\"\ncall .venv\\Scripts\\activate\npython -m v3.servidor\npause\n"}};
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var MS_FIJO = Q.get("ms") ? +Q.get("ms") : 0;
+  var PORTADA_MS = Q.get("portada") ? +Q.get("portada") : 6000;
+  var esc = document.getElementById("escena");
+  function escalar() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    esc.style.transform = "scale(" + s + ") translate(-50%,-50%)";
+  }
+  addEventListener("resize", escalar); escalar();
+
+  function html(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function texto(t) { return html(t).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+
+  // Resaltado de sintaxis simple (por línea, recordando si estamos dentro de comillas triples)
+  var KW = /^(def|class|return|import|from|as|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|lambda|yield|pass|break|continue|raise|global|assert)$/;
+  var BI = /^(print|len|range|int|float|str|list|dict|set|tuple|min|max|sum|sorted|enumerate|zip|open|isinstance|abs|round|any|all|map|filter)$/;
+  function resaltar(lineas) {
+    var triple = null, out = [];
+    lineas.forEach(function (ln) {
+      var i = 0, r = "", m;
+      while (i < ln.length) {
+        if (triple) {
+          var f = ln.indexOf(triple, i);
+          var fin = f < 0 ? ln.length : f + 3;
+          r += '<span class="s">' + html(ln.slice(i, fin)) + "</span>";
+          if (f >= 0) triple = null; i = fin; continue;
+        }
+        var rest = ln.slice(i);
+        if ((m = /^[rbfRBF]{0,2}("""|''')/.exec(rest))) {
+          var q = m[1], ini = i; i += m[0].length;
+          var f2 = ln.indexOf(q, i);
+          if (f2 < 0) { triple = q; i = ln.length; } else i = f2 + 3;
+          r += '<span class="s">' + html(ln.slice(ini, i)) + "</span>"; continue;
+        }
+        if (rest[0] === "#") { r += '<span class="c">' + html(rest) + "</span>"; break; }
+        if ((m = /^[rbfRBF]{0,2}("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/.exec(rest))) {
+          r += '<span class="s">' + html(m[0]) + "</span>"; i += m[0].length; continue;
+        }
+        if ((m = /^[A-Za-z_]\w*/.exec(rest))) {
+          var w = m[0], cls = KW.test(w) ? "k" : BI.test(w) ? "b" : "";
+          if (/def\s+$|class\s+$/.test(ln.slice(0, i))) cls = "d";
+          r += cls ? '<span class="' + cls + '">' + w + "</span>" : w; i += w.length; continue;
+        }
+        if ((m = /^\d+(\.\d+)?/.exec(rest))) { r += '<span class="num">' + m[0] + "</span>"; i += m[0].length; continue; }
+        r += html(rest[0]); i++;
+      }
+      out.push(r);
+    });
+    return out;
+  }
+
+  function arrancar(D, codigos) {
+    // codigos: texto de un archivo o {archivo: texto}; cada bloque puede traer su propio "archivo"
+    if (typeof codigos === "string") { var c1 = {}; c1[D.archivo] = codigos; codigos = c1; }
+    var cont = document.getElementById("lineas"), els = [], actual = null;
+    function pintar(a) {
+      if (a === actual) return;
+      actual = a; cont.innerHTML = ""; els = [];
+      var lineas = (codigos[a] || "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+      document.getElementById("arch").textContent = a;
+      resaltar(lineas).forEach(function (h, i) {
+        var d = document.createElement("div"); d.className = "l";
+        d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
+        cont.appendChild(d); els.push(d);
+      });
+    }
+    function archivoDe(b) { return b.archivo || D.archivo; }
+    pintar(archivoDe(D.bloques[0]));
+
+    // Línea de tiempo: portada + un paso por cada elemento
+    var pasos = [];
+    D.bloques.forEach(function (b, bi) {
+      b.pasos.forEach(function (p) {
+        var n = (p.que_hace + p.para_que + p.resultado).length;
+        pasos.push({ b: b, bi: bi, p: p, ms: MS_FIJO || Math.max(5000, Math.min(9000, 2800 + 38 * n)) });
+      });
+    });
+    var total = PORTADA_MS; pasos.forEach(function (s) { total += s.ms; });
+    window.RECORRIDO_MS = total;
+    window.RECORRIDO_PASOS = pasos.length;
+
+    document.getElementById("pe").textContent = "Episodio " + D.episodio;
+    document.getElementById("ph").textContent = D.titulo;
+    document.getElementById("pi").textContent = D.intro_tecnologia || "";
+    document.getElementById("pa").textContent = D.bloques.map(archivoDe).filter(function (a, i, t) { return t.indexOf(a) === i; }).join(" · ");
+
+    var idx = -1, t0 = Date.now(), tPaso = 0, pausa = false, manual = false;
+    var portada = document.getElementById("portada");
+    function mostrar(i) {
+      idx = i;
+      if (i < 0) { portada.classList.remove("fuera"); return; }
+      portada.classList.add("fuera");
+      var s = pasos[i], b = s.b;
+      pintar(archivoDe(b));
+      els.forEach(function (e, k) {
+        var n = k + 1;
+        e.className = "l" + (n >= b.desde && n <= b.hasta ? " bloque" : "") + (n === s.p.linea ? " ahora" : "");
+      });
+      var e = els[s.p.linea - 1];
+      if (e) {
+        var vh = document.getElementById("vista").clientHeight;
+        cont.style.transform = "translateY(" + (-(e.offsetTop + e.offsetHeight / 2 - vh / 2)) + "px)";
+      }
+      document.getElementById("bn").textContent = "Bloque " + (s.bi + 1) + " de " + D.bloques.length;
+      document.getElementById("bt").textContent = b.titulo;
+      document.getElementById("p1").innerHTML = texto(s.p.que_hace);
+      document.getElementById("p2").innerHTML = texto(s.p.para_que);
+      document.getElementById("p3").innerHTML = texto(s.p.resultado);
+      tPaso = Date.now();
+    }
+    function ir(i) { mostrar(Math.max(-1, Math.min(pasos.length - 1, i))); t0 = Date.now() - inicio(idx); }
+    function inicio(i) { var a = i < 0 ? 0 : PORTADA_MS; for (var k = 0; k < i; k++) a += pasos[k].ms; return a; }
+    addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "PageDown") ir(idx + 1);
+      else if (ev.key === "ArrowLeft" || ev.key === "PageUp") ir(idx - 1);
+      else if (ev.key === " ") pausa = !pausa;
+      else if (ev.key === "Home") ir(-1);
+      else if (ev.key === "End") ir(pasos.length - 1);
+    });
+    var hasta = Q.get("paso"); // ?paso=N muestra ese paso fijo (para capturas)
+    if (hasta !== null) { pausa = true; mostrar(+hasta); }
+    else mostrar(-1);
+    var pT = 0;
+    (function tick() {
+      var ahora = Date.now();
+      if (pausa) { t0 += ahora - (pT || ahora); }
+      pT = ahora;
+      var t = ahora - t0, j = -1, a = PORTADA_MS;
+      if (t >= PORTADA_MS) { j = 0; while (j < pasos.length - 1 && t >= a + pasos[j].ms) { a += pasos[j].ms; j++; } }
+      if (!pausa && j !== idx) mostrar(j);
+      document.getElementById("prog").style.width = Math.min(100, 100 * t / total) + "%";
+      if (t >= total && !pausa) window.RECORRIDO_FIN = true;
+      requestAnimationFrame(tick);
+    })();
+    window.RECORRIDO_LISTO = true;
+  }
+
+  if (window.RECORRIDO_DATOS) arrancar(window.RECORRIDO_DATOS.json, window.RECORRIDO_DATOS.codigo);
+  else {
+    var ep = Q.get("ep") || "05", base = "../tutorial/ep" + ep + "/explicaciones.json";
+    fetch(Q.get("json") || base).then(function (r) { return r.json(); }).then(function (D) {
+      return fetch("../../" + D.archivo).then(function (r) { return r.text(); }).then(function (c) { arrancar(D, c); });
+    }).catch(function (e) {
+      document.body.insertAdjacentHTML("beforeend", '<p style="color:#fff;font:24px sans-serif;padding:40px">No se pudo cargar (¿abriste por file://?). Usa empaquetar.py. ' + e + "</p>");
+    });
+  }
+})();
+</script>
+</body>
+</html>

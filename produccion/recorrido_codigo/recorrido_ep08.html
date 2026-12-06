@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recorrido de código · NexuZ</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2"); }
+:root { --fondo:#0e0f13; --panel:#171922; --borde:#2a2d3a; --acento:#a78bfa; --texto:#e8e9ef; --suave:#9a9db0; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+#escena { position:absolute; left:50%; top:50%; width:1920px; height:1080px; background:var(--fondo);
+  color:var(--texto); font:28px/1.5 "Atkinson Hyperlegible", sans-serif; transform-origin:0 0; overflow:hidden; }
+#codigo { position:absolute; left:40px; top:40px; width:1060px; height:1000px; background:var(--panel);
+  border:2px solid var(--borde); border-radius:18px; overflow:hidden; }
+#cab { height:64px; padding:0 28px; display:flex; align-items:center; gap:14px; border-bottom:2px solid var(--borde);
+  font:600 22px "JetBrains Mono", monospace; color:var(--suave); }
+#cab b { color:var(--acento); font-weight:600; }
+#vista { position:absolute; top:64px; left:0; right:0; bottom:0; overflow:hidden; }
+#lineas { position:absolute; left:0; right:0; top:0; padding:470px 0 470px; transition:transform .7s cubic-bezier(.4,0,.2,1); }
+.l { display:flex; font:400 23px/34px "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-all;
+  border-left:6px solid transparent; opacity:.55; transition:opacity .4s, background .4s; }
+.l .n { flex:0 0 76px; text-align:right; padding-right:20px; color:#5d6075; user-select:none; }
+.l .t { flex:1; padding-right:20px; }
+.l.bloque { opacity:.9; background:rgba(167,139,250,.06); }
+.l.ahora { opacity:1; background:rgba(167,139,250,.24); border-left-color:var(--acento); }
+.l.ahora .n { color:var(--acento); }
+.k { color:#c4a7ff; } .s { color:#8fd6a0; } .c { color:#6f7490; font-style:italic; } .d { color:#7cc4ff; }
+.num { color:#f3b27a; } .b { color:#7cc4ff; }
+#der { position:absolute; left:1140px; top:40px; width:740px; height:1000px; display:flex; flex-direction:column; gap:18px; }
+#bloque { padding:6px 4px 0; }
+#bloque small { display:block; color:var(--suave); font-size:20px; letter-spacing:.08em; text-transform:uppercase; }
+#bloque h2 { margin:2px 0 0; font-size:34px; line-height:1.2; color:var(--acento); }
+.p { flex:1; background:var(--panel); border:2px solid var(--borde); border-radius:18px; padding:20px 28px; overflow:hidden;
+  transition:opacity .35s; }
+.p h3 { margin:0 0 8px; font-size:21px; letter-spacing:.1em; text-transform:uppercase; color:var(--acento); }
+.p p { margin:0; font-size:29px; line-height:1.4; }
+.p code { font:600 .86em "JetBrains Mono", monospace; background:#23263a; padding:1px 8px; border-radius:6px; color:#d9ccff; }
+#prog { position:absolute; left:0; bottom:0; height:8px; background:var(--acento); width:0; }
+#portada { position:absolute; inset:0; background:var(--fondo); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:0 220px; transition:opacity .8s; z-index:5; }
+#portada.fuera { opacity:0; pointer-events:none; }
+#portada small { color:var(--suave); font-size:28px; letter-spacing:.14em; text-transform:uppercase; }
+#portada h1 { font-size:84px; line-height:1.15; margin:18px 0 26px; color:var(--acento); }
+#portada p { font-size:34px; color:var(--texto); margin:0; max-width:1400px; }
+#portada .arch { margin-top:34px; font:600 28px "JetBrains Mono", monospace; color:var(--suave); }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="codigo"><div id="cab"><b>●</b><span id="arch"></span></div><div id="vista"><div id="lineas"></div></div></div>
+  <div id="der">
+    <div id="bloque"><small id="bn"></small><h2 id="bt"></h2></div>
+    <div class="p"><h3>Qué hace</h3><p id="p1"></p></div>
+    <div class="p"><h3>Para qué sirve</h3><p id="p2"></p></div>
+    <div class="p"><h3>Resultado</h3><p id="p3"></p></div>
+  </div>
+  <div id="portada"><small id="pe"></small><h1 id="ph"></h1><p id="pi"></p><div class="arch" id="pa"></div></div>
+  <div id="prog"></div>
+</div>
+<script>
+window.RECORRIDO_DATOS = {"json": {"episodio": "08", "titulo": "El LLM local: una sola llamada con respaldo", "archivo": "v3/llm.py", "intro_tecnologia": "Un LLM (modelo grande de lenguaje) es un programa que, tras leer muchísimo texto, aprendió a predecir qué palabra viene después y por eso puede redactar respuestas. Ollama es la aplicación que lo corre en tu propia computadora, sin enviar tus datos a internet. En NexuZ lo usamos una sola vez por sesión y con respaldo: si falla, tarda o responde mal, la app sigue sin él.", "bloques": [{"titulo": "Importar herramientas y fijar modelos y límite", "archivo": "v3/llm.py", "desde": 1, "hasta": 7, "pasos": [{"linea": 1, "codigo": "\"\"\"Una sola llamada al LLM por sesion: propone como acotar la busqueda.\"\"\"", "que_hace": "Es una descripción (docstring) entre comillas triples: dice en una frase qué hace el archivo.", "para_que": "Que quien abra el archivo entienda de inmediato su objetivo: una sola llamada al LLM por sesión.", "resultado": "No ejecuta nada; Python la guarda como documentación del módulo."}, {"linea": 2, "codigo": "import concurrent.futures as cf", "que_hace": "Trae la herramienta `concurrent.futures` y le pone el apodo `cf`.", "para_que": "Nos da la forma de mandar un trabajo a un hilo aparte y esperarlo con límite de tiempo [doc].", "resultado": "Desde aquí podemos escribir `cf.ThreadPoolExecutor` en vez del nombre largo."}, {"linea": 3, "codigo": "import json", "que_hace": "Trae la biblioteca `json`, que convierte texto en datos de Python.", "para_que": "El LLM contesta con texto; con `json` lo volvemos listas y diccionarios.", "resultado": "Queda disponible `json.loads(...)`."}, {"linea": 4, "codigo": "import ollama", "que_hace": "Trae la biblioteca `ollama`, el cliente de Python para hablar con Ollama.", "para_que": "Es el puente entre nuestro programa y el LLM que corre en tu computadora.", "resultado": "Queda disponible `ollama.list()` y `ollama.chat(...)`."}, {"linea": 6, "codigo": "MODELOS = {\"rapido\": \"gemma3:4b\", \"cuidadoso\": \"qwen3.5:9b\"}", "que_hace": "Crea el diccionario `MODELOS` con dos apodos: `rapido` y `cuidadoso`, cada uno con el nombre real de un modelo.", "para_que": "Así el resto del código habla de «cuidadoso» y solo aquí se decide qué modelo es.", "resultado": "`MODELOS['cuidadoso']` vale `'qwen3.5:9b'`."}, {"linea": 7, "codigo": "LIMITE = 180  # segundos maximos de espera (qwen con 6 grupos tarda >120 s)", "que_hace": "Define `LIMITE = 180`, los segundos máximos que esperaremos al LLM; el comentario explica por qué tanto.", "para_que": "Un LLM local puede tardar minutos; sin tope, la persona se quedaría esperando para siempre.", "resultado": "Una constante de 180 que se usa más abajo en `tarea.result(timeout=LIMITE)`."}]}, {"titulo": "El esquema JSON: la forma de la respuesta", "archivo": "v3/llm.py", "desde": 9, "hasta": 21, "pasos": [{"linea": 9, "codigo": "# Forma que debe tener la respuesta del LLM", "que_hace": "Es un comentario (empieza con `#`): Python lo ignora y nosotros lo leemos.", "para_que": "Avisa que lo que sigue es la forma exacta que exigimos a la respuesta del LLM.", "resultado": "No ejecuta nada."}, {"linea": 10, "codigo": "ESQUEMA = {", "que_hace": "Abre el diccionario `ESQUEMA`: la descripción, en formato JSON Schema, de la respuesta que queremos.", "para_que": "Ollama puede obligar al modelo a responder con esta forma [doc: parámetro `format`].", "resultado": "Una variable `ESQUEMA` lista para pasarla a `ollama.chat`."}, {"linea": 11, "codigo": "    \"type\": \"object\",", "que_hace": "Dice que la respuesta completa es un objeto (`object`): algo con nombres y valores.", "para_que": "Pedimos un «formulario» con campos, no un párrafo libre.", "resultado": "El LLM no podrá contestar solo con texto suelto."}, {"linea": 12, "codigo": "    \"properties\": {", "que_hace": "Abre `properties`: la lista de campos que tendrá ese objeto.", "para_que": "Aquí enumeramos cada campo y de qué tipo es.", "resultado": "Se declaran los campos `pregunta` y `opciones`."}, {"linea": 13, "codigo": "        \"pregunta\": {\"type\": \"string\"},", "que_hace": "Declara el campo `pregunta` como texto (`string`).", "para_que": "Es la pregunta corta que verá la persona para elegir enfoque.", "resultado": "Un campo de texto obligatorio (se exige en la línea 20)."}, {"linea": 14, "codigo": "        \"opciones\": {\"type\": \"array\", \"items\": {", "que_hace": "Declara el campo `opciones` como lista (`array`) y empieza a describir qué tiene cada elemento.", "para_que": "Queremos varias opciones, una por grupo de artículos.", "resultado": "Una lista cuyos elementos se describen en las líneas siguientes."}, {"linea": 15, "codigo": "            \"type\": \"object\",", "que_hace": "Dice que cada elemento de la lista es a su vez un objeto con campos.", "para_que": "Cada opción lleva más de un dato.", "resultado": "Cada opción será un pequeño «formulario»."}, {"linea": 16, "codigo": "            \"properties\": {\"texto\": {\"type\": \"string\"},", "que_hace": "Declara el campo `texto` (lo que se lee en el botón) como texto.", "para_que": "Es la frase que verá la persona en cada opción.", "resultado": "Cada opción tendrá un `texto`."}, {"linea": 17, "codigo": "                           \"consulta_acotada\": {\"type\": \"string\"}},", "que_hace": "Declara el campo `consulta_acotada` como texto; es la segunda línea de la misma propiedad.", "para_que": "Es la consulta en inglés que NexuZ mandará a OpenAlex si la persona elige esa opción.", "resultado": "Cada opción tendrá también una `consulta_acotada`."}, {"linea": 18, "codigo": "            \"required\": [\"texto\", \"consulta_acotada\"]}},", "que_hace": "Exige (`required`) que cada opción traiga `texto` y `consulta_acotada`, y cierra con las llaves que acaban esta parte.", "para_que": "Evita opciones a medias.", "resultado": "Si falta alguno de los dos campos, la respuesta no cumple el esquema."}, {"linea": 19, "codigo": "    },", "que_hace": "Cierra con `}` el bloque de `properties` del objeto principal.", "para_que": "Termina la lista de campos.", "resultado": "Solo cierra la estructura."}, {"linea": 20, "codigo": "    \"required\": [\"pregunta\", \"opciones\"],", "que_hace": "Exige que la respuesta traiga `pregunta` y `opciones`.", "para_que": "Sin esos dos campos no hay nada que mostrar.", "resultado": "Una respuesta sin alguno de ellos no cumple el esquema."}, {"linea": 21, "codigo": "}", "que_hace": "Cierra con `}` el diccionario `ESQUEMA`.", "para_que": "Termina la definición.", "resultado": "`ESQUEMA` queda completo."}]}, {"titulo": "El respaldo y la validación", "archivo": "v3/llm.py", "desde": 24, "hasta": 35, "pasos": [{"linea": 24, "codigo": "def respaldo(grupos, consulta):", "que_hace": "Define la función `respaldo`, que recibe los `grupos` de artículos y la `consulta`.", "para_que": "Es el plan B: una respuesta que se arma sin LLM.", "resultado": "Cuando la llamas, devuelve una pregunta con opciones."}, {"linea": 25, "codigo": "    \"\"\"Respuesta fija sin LLM: una opcion por grupo con su etiqueta.\"\"\"", "que_hace": "Docstring: explica que da una respuesta fija, una opción por grupo.", "para_que": "Documentar qué hace la función.", "resultado": "No ejecuta nada."}, {"linea": 26, "codigo": "    opciones = [{\"texto\": g[\"etiqueta\"], \"consulta_acotada\": f\"{consulta} {g['etiqueta']}\"}", "que_hace": "Arma la lista `opciones` con una compresión de lista: por cada grupo `g` crea un diccionario con `texto` (su etiqueta) y `consulta_acotada` (tu consulta más la etiqueta).", "para_que": "Cada grupo se vuelve una opción clicable sin que ningún modelo intervenga.", "resultado": "Una lista de diccionarios; con 6 grupos, 6 opciones."}, {"linea": 27, "codigo": "                for g in grupos]", "que_hace": "Segunda mitad de la compresión: dice sobre qué grupos se repite (`for g in grupos`).", "para_que": "Cierra la lista: una opción por cada grupo, en el mismo orden.", "resultado": "La lista `opciones` queda terminada."}, {"linea": 28, "codigo": "    return {\"pregunta\": \"¿Cuál de estos temas se acerca más a lo que buscas?\",", "que_hace": "Empieza a devolver (`return`) un diccionario con la pregunta fija «¿Cuál de estos temas se acerca más a lo que buscas?».", "para_que": "Una pregunta neutral que sirve para cualquier tema.", "resultado": "Esa frase aparecerá en pantalla cuando no hay LLM."}, {"linea": 29, "codigo": "            \"opciones\": opciones, \"generado_por_llm\": False}", "que_hace": "Agrega `opciones` y la marca `generado_por_llm: False`, y cierra el diccionario.", "para_que": "Esa marca le dice a la app (y a quien lea) que esto vino del respaldo, no del modelo. Nada se hace pasar por LLM.", "resultado": "El diccionario completo sale de la función."}, {"linea": 32, "codigo": "def valido(r, grupos):", "que_hace": "Define `valido`, que recibe la respuesta `r` y los `grupos`.", "para_que": "El LLM puede equivocarse; antes de creerle, lo revisamos.", "resultado": "Devuelve `True` si la respuesta sirve, `False` si no."}, {"linea": 33, "codigo": "    \"\"\"Revisa que haya una opcion por grupo y ninguna consulta vacia.\"\"\"", "que_hace": "Docstring: dice qué revisa (una opción por grupo, ninguna consulta vacía).", "para_que": "Dejar claras las dos reglas.", "resultado": "No ejecuta nada."}, {"linea": 34, "codigo": "    ops = r.get(\"opciones\", [])", "que_hace": "Saca la lista `opciones` de la respuesta; si no existe, usa una lista vacía (`[]`).", "para_que": "Con `get` no se rompe aunque falte el campo.", "resultado": "`ops` es una lista, quizá vacía."}, {"linea": 35, "codigo": "    return len(ops) == len(grupos) and all(o.get(\"consulta_acotada\", \"\").strip() for o in ops)", "que_hace": "Revisa dos cosas con `and`: que haya tantas opciones como grupos y que todas tengan `consulta_acotada` con algo más que espacios (`strip()`).", "para_que": "Si el modelo inventa 4 opciones para 6 grupos o deja una consulta vacía, habría opciones sin consulta que buscar.", "resultado": "`True` o `False`. [probado] En el demo, quitar una opción o dejar una consulta con espacios da `False`."}]}, {"titulo": "Armar la pregunta para el LLM", "archivo": "v3/llm.py", "desde": 38, "hasta": 46, "pasos": [{"linea": 38, "codigo": "def preguntar_enfoque(grupos, consulta, modo, modelo=\"cuidadoso\"):", "que_hace": "Define `preguntar_enfoque`, la función principal; `modelo=\"cuidadoso\"` es el valor por defecto.", "para_que": "Es el único punto donde NexuZ le habla al LLM.", "resultado": "Cuando la llamas, devuelve un diccionario con pregunta, opciones y la marca `generado_por_llm`."}, {"linea": 39, "codigo": "    \"\"\"grupos: [{'etiqueta': str, 'titulos': [str]}]. Devuelve {pregunta, opciones, generado_por_llm}.\"\"\"", "que_hace": "Docstring: describe qué entra y qué sale.", "para_que": "Que se sepa la forma de `grupos`.", "resultado": "No ejecuta nada."}, {"linea": 40, "codigo": "    nombre = MODELOS.get(modelo, modelo)", "que_hace": "Busca el apodo en `MODELOS`; si no es un apodo, usa el texto tal cual como nombre de modelo.", "para_que": "Podemos pasar `\"cuidadoso\"` o directamente `\"gemma3:4b\"`.", "resultado": "`nombre` vale `'qwen3.5:9b'` con el valor por defecto."}, {"linea": 41, "codigo": "    lista = \"\\n\".join(f\"{i+1}. {g['etiqueta']}: \" + \"; \".join(g.get(\"titulos\", [])[:3])", "que_hace": "Empieza a armar `lista`: un renglón por grupo con número, etiqueta y los primeros 3 títulos (`[:3]`); `enumerate` da el número.", "para_que": "El LLM necesita ver de qué trata cada grupo para redactar opciones.", "resultado": "Un texto de varias líneas, p. ej. «1. etiqueta: título; título; título»."}, {"linea": 42, "codigo": "                      for i, g in enumerate(grupos))", "que_hace": "Termina la compresión (`for i, g in enumerate(grupos)`) y cierra el `join` que une los renglones con saltos de línea.", "para_que": "Une todo en un solo bloque de texto.", "resultado": "`lista` queda como texto multilínea."}, {"linea": 43, "codigo": "    texto = (f\"Un {modo} busco: '{consulta}'. Los articulos se agruparon asi:\\n{lista}\\n\"", "que_hace": "Empieza `texto`, la instrucción al LLM (el *prompt*); dice el modo, la consulta y cómo se agruparon los artículos.", "para_que": "Le da contexto: qué buscas y qué grupos salieron.", "resultado": "Primera parte del mensaje."}, {"linea": 44, "codigo": "             f\"Escribe en espanol una pregunta corta para que elija enfoque y exactamente \"", "que_hace": "Pide una pregunta corta en español y exactamente tantas opciones como grupos, una por grupo y en el mismo orden.", "para_que": "Si el número de opciones no coincide con el de grupos, `valido` lo detectará y usaremos el respaldo (el orden no se revisa: solo se le pide al modelo).", "resultado": "Segunda parte del mensaje."}, {"linea": 45, "codigo": "             f\"{len(grupos)} opciones, una por grupo y en el mismo orden, cada una con una \"", "que_hace": "Sigue la instrucción: cada opción con una `consulta_acotada` en inglés para OpenAlex.", "para_que": "Las consultas a OpenAlex van en inglés; esa consulta es la que NexuZ usaría después.", "resultado": "Tercera parte del mensaje."}, {"linea": 46, "codigo": "             \"consulta_acotada en ingles para OpenAlex. No juzgues la calidad de los articulos.\")", "que_hace": "Cierra con la regla clave: «No juzgues la calidad de los articulos».", "para_que": "Es nuestra frase central: NexuZ filtra y acerca, no juzga. Se lo pedimos al modelo explícitamente.", "resultado": "`texto` queda completo."}]}, {"titulo": "La llamada con límite de tiempo", "archivo": "v3/llm.py", "desde": 47, "hasta": 62, "pasos": [{"linea": 47, "codigo": "    try:", "que_hace": "Abre un `try`: «intenta esto; si algo falla, salta al `except`».", "para_que": "Hablar con Ollama puede fallar de muchas formas.", "resultado": "Todo lo que sigue hasta la línea 56 queda protegido."}, {"linea": 48, "codigo": "        nombres = [m.model for m in ollama.list().models]", "que_hace": "Le pide a Ollama la lista de modelos instalados y se queda con el nombre de cada uno.", "para_que": "Antes de gastar tiempo, comprobamos que el modelo exista.", "resultado": "`nombres` es una lista; si Ollama está apagado, aquí salta el error. [probado] En esta máquina: `['qwen3.5:9b']`."}, {"linea": 49, "codigo": "        if not any(n.startswith(nombre) for n in nombres):", "que_hace": "Si ningún modelo instalado empieza con `nombre`, entra al `if`.", "para_que": "Evita esperar a un modelo que no está.", "resultado": "Condición verdadera solo cuando falta el modelo."}, {"linea": 50, "codigo": "            return respaldo(grupos, consulta)  # modelo no instalado", "que_hace": "Devuelve el respaldo y termina la función.", "para_que": "Sin modelo no hay LLM: seguimos sin él.", "resultado": "[probado] El demo con un modelo inexistente tarda menos de 0.1 s y marca `generado_por_llm: False`."}, {"linea": 51, "codigo": "        ex = cf.ThreadPoolExecutor(1)  # hilo aparte para poder cortar por tiempo", "que_hace": "Crea un ejecutor con 1 hilo (`ThreadPoolExecutor(1)`): un «ayudante» que trabaja aparte.", "para_que": "Si llamáramos a Ollama directo, el programa quedaría congelado esperando. Con un hilo aparte podemos cortar la espera.", "resultado": "`ex` es el ayudante."}, {"linea": 52, "codigo": "        tarea = ex.submit(ollama.chat, model=nombre, format=ESQUEMA, think=False,", "que_hace": "Le encarga al ayudante `ollama.chat` con el modelo, el esquema (`format=ESQUEMA`) y `think=False` (sin razonamiento largo) [doc].", "para_que": "Aquí ocurre la llamada al LLM, obligando la forma de la respuesta.", "resultado": "`tarea` es una promesa del resultado; el programa sigue sin esperar."}, {"linea": 53, "codigo": "                          messages=[{\"role\": \"user\", \"content\": texto}])", "que_hace": "Segunda línea del encargo: el mensaje de la persona (`role: user`) con el contenido `texto`.", "para_que": "Es el prompt armado arriba.", "resultado": "Completa la llamada."}, {"linea": 54, "codigo": "        ex.shutdown(wait=False)", "que_hace": "`ex.shutdown(wait=False)`: avisa que no habrá más trabajos y que no espere a terminar.", "para_que": "Para que el programa no se quede bloqueado aquí [doc].", "resultado": "Sigue de inmediato. El hilo no se mata; si se pasa el tiempo, seguirá pensando solo."}, {"linea": 55, "codigo": "        r = tarea.result(timeout=LIMITE)", "que_hace": "Espera el resultado de `tarea`, pero como máximo `LIMITE` segundos.", "para_que": "Ésta es la espera con tope: pasado el límite, Python levanta un error.", "resultado": "Si llega a tiempo, `r` es la respuesta; si no, salta al `except`. [probado] Con LIMITE=3 saltó a los 3.0 s."}, {"linea": 56, "codigo": "        datos = json.loads(r.message.content)", "que_hace": "Convierte el texto de la respuesta (`r.message.content`) de JSON a datos de Python.", "para_que": "Pasamos de texto a diccionarios y listas que el código puede revisar.", "resultado": "`datos` es un diccionario; si el JSON está roto, salta el error."}, {"linea": 57, "codigo": "    except Exception:", "que_hace": "`except Exception`: atrapa cualquier error ocurrido dentro del `try`.", "para_que": "Así nada del LLM puede tumbar la app.", "resultado": "Entra aquí si Ollama está apagado, se pasó el tiempo o el JSON está roto."}, {"linea": 58, "codigo": "        return respaldo(grupos, consulta)  # Ollama apagado, lento o JSON roto", "que_hace": "Devuelve el respaldo; el comentario enumera los tres casos de falla.", "para_que": "El usuario siempre recibe una pregunta con opciones.", "resultado": "Un diccionario con `generado_por_llm: False`."}, {"linea": 59, "codigo": "    if not valido(datos, grupos):", "que_hace": "Si la respuesta llegó pero `valido` dice que no sirve (opciones de menos o consulta vacía), entra al `if`.", "para_que": "JSON bien formado no significa respuesta útil.", "resultado": "Condición verdadera solo con respuestas inservibles."}, {"linea": 60, "codigo": "        return respaldo(grupos, consulta)", "que_hace": "Devuelve el respaldo.", "para_que": "Cae al plan B también por contenido malo.", "resultado": "El respaldo sale de la función."}, {"linea": 61, "codigo": "    datos[\"generado_por_llm\"] = True", "que_hace": "Agrega la marca `generado_por_llm = True` a la respuesta buena.", "para_que": "Etiqueta honesta: esta sí la escribió el LLM.", "resultado": "`datos` queda con los tres campos."}, {"linea": 62, "codigo": "    return datos", "que_hace": "Devuelve `datos`.", "para_que": "Es la salida de la función cuando todo salió bien.", "resultado": "Un diccionario con `pregunta`, `opciones` y `generado_por_llm: True`."}]}], "salida": "salida.txt"}, "codigo": {"v3/llm.py": "\"\"\"Una sola llamada al LLM por sesion: propone como acotar la busqueda.\"\"\"\nimport concurrent.futures as cf\nimport json\nimport ollama\n\nMODELOS = {\"rapido\": \"gemma3:4b\", \"cuidadoso\": \"qwen3.5:9b\"}\nLIMITE = 180  # segundos maximos de espera (qwen con 6 grupos tarda >120 s)\n\n# Forma que debe tener la respuesta del LLM\nESQUEMA = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"pregunta\": {\"type\": \"string\"},\n        \"opciones\": {\"type\": \"array\", \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\"texto\": {\"type\": \"string\"},\n                           \"consulta_acotada\": {\"type\": \"string\"}},\n            \"required\": [\"texto\", \"consulta_acotada\"]}},\n    },\n    \"required\": [\"pregunta\", \"opciones\"],\n}\n\n\ndef respaldo(grupos, consulta):\n    \"\"\"Respuesta fija sin LLM: una opcion por grupo con su etiqueta.\"\"\"\n    opciones = [{\"texto\": g[\"etiqueta\"], \"consulta_acotada\": f\"{consulta} {g['etiqueta']}\"}\n                for g in grupos]\n    return {\"pregunta\": \"¿Cuál de estos temas se acerca más a lo que buscas?\",\n            \"opciones\": opciones, \"generado_por_llm\": False}\n\n\ndef valido(r, grupos):\n    \"\"\"Revisa que haya una opcion por grupo y ninguna consulta vacia.\"\"\"\n    ops = r.get(\"opciones\", [])\n    return len(ops) == len(grupos) and all(o.get(\"consulta_acotada\", \"\").strip() for o in ops)\n\n\ndef preguntar_enfoque(grupos, consulta, modo, modelo=\"cuidadoso\"):\n    \"\"\"grupos: [{'etiqueta': str, 'titulos': [str]}]. Devuelve {pregunta, opciones, generado_por_llm}.\"\"\"\n    nombre = MODELOS.get(modelo, modelo)\n    lista = \"\\n\".join(f\"{i+1}. {g['etiqueta']}: \" + \"; \".join(g.get(\"titulos\", [])[:3])\n                      for i, g in enumerate(grupos))\n    texto = (f\"Un {modo} busco: '{consulta}'. Los articulos se agruparon asi:\\n{lista}\\n\"\n             f\"Escribe en espanol una pregunta corta para que elija enfoque y exactamente \"\n             f\"{len(grupos)} opciones, una por grupo y en el mismo orden, cada una con una \"\n             \"consulta_acotada en ingles para OpenAlex. No juzgues la calidad de los articulos.\")\n    try:\n        nombres = [m.model for m in ollama.list().models]\n        if not any(n.startswith(nombre) for n in nombres):\n            return respaldo(grupos, consulta)  # modelo no instalado\n        ex = cf.ThreadPoolExecutor(1)  # hilo aparte para poder cortar por tiempo\n        tarea = ex.submit(ollama.chat, model=nombre, format=ESQUEMA, think=False,\n                          messages=[{\"role\": \"user\", \"content\": texto}])\n        ex.shutdown(wait=False)\n        r = tarea.result(timeout=LIMITE)\n        datos = json.loads(r.message.content)\n    except Exception:\n        return respaldo(grupos, consulta)  # Ollama apagado, lento o JSON roto\n    if not valido(datos, grupos):\n        return respaldo(grupos, consulta)\n    datos[\"generado_por_llm\"] = True\n    return datos\n"}};
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var MS_FIJO = Q.get("ms") ? +Q.get("ms") : 0;
+  var PORTADA_MS = Q.get("portada") ? +Q.get("portada") : 6000;
+  var esc = document.getElementById("escena");
+  function escalar() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    esc.style.transform = "scale(" + s + ") translate(-50%,-50%)";
+  }
+  addEventListener("resize", escalar); escalar();
+
+  function html(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function texto(t) { return html(t).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+
+  // Resaltado de sintaxis simple (por línea, recordando si estamos dentro de comillas triples)
+  var KW = /^(def|class|return|import|from|as|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|lambda|yield|pass|break|continue|raise|global|assert)$/;
+  var BI = /^(print|len|range|int|float|str|list|dict|set|tuple|min|max|sum|sorted|enumerate|zip|open|isinstance|abs|round|any|all|map|filter)$/;
+  function resaltar(lineas) {
+    var triple = null, out = [];
+    lineas.forEach(function (ln) {
+      var i = 0, r = "", m;
+      while (i < ln.length) {
+        if (triple) {
+          var f = ln.indexOf(triple, i);
+          var fin = f < 0 ? ln.length : f + 3;
+          r += '<span class="s">' + html(ln.slice(i, fin)) + "</span>";
+          if (f >= 0) triple = null; i = fin; continue;
+        }
+        var rest = ln.slice(i);
+        if ((m = /^[rbfRBF]{0,2}("""|''')/.exec(rest))) {
+          var q = m[1], ini = i; i += m[0].length;
+          var f2 = ln.indexOf(q, i);
+          if (f2 < 0) { triple = q; i = ln.length; } else i = f2 + 3;
+          r += '<span class="s">' + html(ln.slice(ini, i)) + "</span>"; continue;
+        }
+        if (rest[0] === "#") { r += '<span class="c">' + html(rest) + "</span>"; break; }
+        if ((m = /^[rbfRBF]{0,2}("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/.exec(rest))) {
+          r += '<span class="s">' + html(m[0]) + "</span>"; i += m[0].length; continue;
+        }
+        if ((m = /^[A-Za-z_]\w*/.exec(rest))) {
+          var w = m[0], cls = KW.test(w) ? "k" : BI.test(w) ? "b" : "";
+          if (/def\s+$|class\s+$/.test(ln.slice(0, i))) cls = "d";
+          r += cls ? '<span class="' + cls + '">' + w + "</span>" : w; i += w.length; continue;
+        }
+        if ((m = /^\d+(\.\d+)?/.exec(rest))) { r += '<span class="num">' + m[0] + "</span>"; i += m[0].length; continue; }
+        r += html(rest[0]); i++;
+      }
+      out.push(r);
+    });
+    return out;
+  }
+
+  function arrancar(D, codigos) {
+    // codigos: texto de un archivo o {archivo: texto}; cada bloque puede traer su propio "archivo"
+    if (typeof codigos === "string") { var c1 = {}; c1[D.archivo] = codigos; codigos = c1; }
+    var cont = document.getElementById("lineas"), els = [], actual = null;
+    function pintar(a) {
+      if (a === actual) return;
+      actual = a; cont.innerHTML = ""; els = [];
+      var lineas = (codigos[a] || "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+      document.getElementById("arch").textContent = a;
+      resaltar(lineas).forEach(function (h, i) {
+        var d = document.createElement("div"); d.className = "l";
+        d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
+        cont.appendChild(d); els.push(d);
+      });
+    }
+    function archivoDe(b) { return b.archivo || D.archivo; }
+    pintar(archivoDe(D.bloques[0]));
+
+    // Línea de tiempo: portada + un paso por cada elemento
+    var pasos = [];
+    D.bloques.forEach(function (b, bi) {
+      b.pasos.forEach(function (p) {
+        var n = (p.que_hace + p.para_que + p.resultado).length;
+        pasos.push({ b: b, bi: bi, p: p, ms: MS_FIJO || Math.max(5000, Math.min(9000, 2800 + 38 * n)) });
+      });
+    });
+    var total = PORTADA_MS; pasos.forEach(function (s) { total += s.ms; });
+    window.RECORRIDO_MS = total;
+    window.RECORRIDO_PASOS = pasos.length;
+
+    document.getElementById("pe").textContent = "Episodio " + D.episodio;
+    document.getElementById("ph").textContent = D.titulo;
+    document.getElementById("pi").textContent = D.intro_tecnologia || "";
+    document.getElementById("pa").textContent = D.bloques.map(archivoDe).filter(function (a, i, t) { return t.indexOf(a) === i; }).join(" · ");
+
+    var idx = -1, t0 = Date.now(), tPaso = 0, pausa = false, manual = false;
+    var portada = document.getElementById("portada");
+    function mostrar(i) {
+      idx = i;
+      if (i < 0) { portada.classList.remove("fuera"); return; }
+      portada.classList.add("fuera");
+      var s = pasos[i], b = s.b;
+      pintar(archivoDe(b));
+      els.forEach(function (e, k) {
+        var n = k + 1;
+        e.className = "l" + (n >= b.desde && n <= b.hasta ? " bloque" : "") + (n === s.p.linea ? " ahora" : "");
+      });
+      var e = els[s.p.linea - 1];
+      if (e) {
+        var vh = document.getElementById("vista").clientHeight;
+        cont.style.transform = "translateY(" + (-(e.offsetTop + e.offsetHeight / 2 - vh / 2)) + "px)";
+      }
+      document.getElementById("bn").textContent = "Bloque " + (s.bi + 1) + " de " + D.bloques.length;
+      document.getElementById("bt").textContent = b.titulo;
+      document.getElementById("p1").innerHTML = texto(s.p.que_hace);
+      document.getElementById("p2").innerHTML = texto(s.p.para_que);
+      document.getElementById("p3").innerHTML = texto(s.p.resultado);
+      tPaso = Date.now();
+    }
+    function ir(i) { mostrar(Math.max(-1, Math.min(pasos.length - 1, i))); t0 = Date.now() - inicio(idx); }
+    function inicio(i) { var a = i < 0 ? 0 : PORTADA_MS; for (var k = 0; k < i; k++) a += pasos[k].ms; return a; }
+    addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "PageDown") ir(idx + 1);
+      else if (ev.key === "ArrowLeft" || ev.key === "PageUp") ir(idx - 1);
+      else if (ev.key === " ") pausa = !pausa;
+      else if (ev.key === "Home") ir(-1);
+      else if (ev.key === "End") ir(pasos.length - 1);
+    });
+    var hasta = Q.get("paso"); // ?paso=N muestra ese paso fijo (para capturas)
+    if (hasta !== null) { pausa = true; mostrar(+hasta); }
+    else mostrar(-1);
+    var pT = 0;
+    (function tick() {
+      var ahora = Date.now();
+      if (pausa) { t0 += ahora - (pT || ahora); }
+      pT = ahora;
+      var t = ahora - t0, j = -1, a = PORTADA_MS;
+      if (t >= PORTADA_MS) { j = 0; while (j < pasos.length - 1 && t >= a + pasos[j].ms) { a += pasos[j].ms; j++; } }
+      if (!pausa && j !== idx) mostrar(j);
+      document.getElementById("prog").style.width = Math.min(100, 100 * t / total) + "%";
+      if (t >= total && !pausa) window.RECORRIDO_FIN = true;
+      requestAnimationFrame(tick);
+    })();
+    window.RECORRIDO_LISTO = true;
+  }
+
+  if (window.RECORRIDO_DATOS) arrancar(window.RECORRIDO_DATOS.json, window.RECORRIDO_DATOS.codigo);
+  else {
+    var ep = Q.get("ep") || "05", base = "../tutorial/ep" + ep + "/explicaciones.json";
+    fetch(Q.get("json") || base).then(function (r) { return r.json(); }).then(function (D) {
+      return fetch("../../" + D.archivo).then(function (r) { return r.text(); }).then(function (c) { arrancar(D, c); });
+    }).catch(function (e) {
+      document.body.insertAdjacentHTML("beforeend", '<p style="color:#fff;font:24px sans-serif;padding:40px">No se pudo cargar (¿abriste por file://?). Usa empaquetar.py. ' + e + "</p>");
+    });
+  }
+})();
+</script>
+</body>
+</html>

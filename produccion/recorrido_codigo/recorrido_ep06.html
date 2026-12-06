@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recorrido de código · NexuZ</title>
+<style>
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2"); }
+:root { --fondo:#0e0f13; --panel:#171922; --borde:#2a2d3a; --acento:#a78bfa; --texto:#e8e9ef; --suave:#9a9db0; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+#escena { position:absolute; left:50%; top:50%; width:1920px; height:1080px; background:var(--fondo);
+  color:var(--texto); font:28px/1.5 "Atkinson Hyperlegible", sans-serif; transform-origin:0 0; overflow:hidden; }
+#codigo { position:absolute; left:40px; top:40px; width:1060px; height:1000px; background:var(--panel);
+  border:2px solid var(--borde); border-radius:18px; overflow:hidden; }
+#cab { height:64px; padding:0 28px; display:flex; align-items:center; gap:14px; border-bottom:2px solid var(--borde);
+  font:600 22px "JetBrains Mono", monospace; color:var(--suave); }
+#cab b { color:var(--acento); font-weight:600; }
+#vista { position:absolute; top:64px; left:0; right:0; bottom:0; overflow:hidden; }
+#lineas { position:absolute; left:0; right:0; top:0; padding:470px 0 470px; transition:transform .7s cubic-bezier(.4,0,.2,1); }
+.l { display:flex; font:400 23px/34px "JetBrains Mono", monospace; white-space:pre-wrap; word-break:break-all;
+  border-left:6px solid transparent; opacity:.55; transition:opacity .4s, background .4s; }
+.l .n { flex:0 0 76px; text-align:right; padding-right:20px; color:#5d6075; user-select:none; }
+.l .t { flex:1; padding-right:20px; }
+.l.bloque { opacity:.9; background:rgba(167,139,250,.06); }
+.l.ahora { opacity:1; background:rgba(167,139,250,.24); border-left-color:var(--acento); }
+.l.ahora .n { color:var(--acento); }
+.k { color:#c4a7ff; } .s { color:#8fd6a0; } .c { color:#6f7490; font-style:italic; } .d { color:#7cc4ff; }
+.num { color:#f3b27a; } .b { color:#7cc4ff; }
+#der { position:absolute; left:1140px; top:40px; width:740px; height:1000px; display:flex; flex-direction:column; gap:18px; }
+#bloque { padding:6px 4px 0; }
+#bloque small { display:block; color:var(--suave); font-size:20px; letter-spacing:.08em; text-transform:uppercase; }
+#bloque h2 { margin:2px 0 0; font-size:34px; line-height:1.2; color:var(--acento); }
+.p { flex:1; background:var(--panel); border:2px solid var(--borde); border-radius:18px; padding:20px 28px; overflow:hidden;
+  transition:opacity .35s; }
+.p h3 { margin:0 0 8px; font-size:21px; letter-spacing:.1em; text-transform:uppercase; color:var(--acento); }
+.p p { margin:0; font-size:29px; line-height:1.4; }
+.p code { font:600 .86em "JetBrains Mono", monospace; background:#23263a; padding:1px 8px; border-radius:6px; color:#d9ccff; }
+#prog { position:absolute; left:0; bottom:0; height:8px; background:var(--acento); width:0; }
+#portada { position:absolute; inset:0; background:var(--fondo); display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; padding:0 220px; transition:opacity .8s; z-index:5; }
+#portada.fuera { opacity:0; pointer-events:none; }
+#portada small { color:var(--suave); font-size:28px; letter-spacing:.14em; text-transform:uppercase; }
+#portada h1 { font-size:84px; line-height:1.15; margin:18px 0 26px; color:var(--acento); }
+#portada p { font-size:34px; color:var(--texto); margin:0; max-width:1400px; }
+#portada .arch { margin-top:34px; font:600 28px "JetBrains Mono", monospace; color:var(--suave); }
+</style>
+</head>
+<body>
+<div id="escena">
+  <div id="codigo"><div id="cab"><b>●</b><span id="arch"></span></div><div id="vista"><div id="lineas"></div></div></div>
+  <div id="der">
+    <div id="bloque"><small id="bn"></small><h2 id="bt"></h2></div>
+    <div class="p"><h3>Qué hace</h3><p id="p1"></p></div>
+    <div class="p"><h3>Para qué sirve</h3><p id="p2"></p></div>
+    <div class="p"><h3>Resultado</h3><p id="p3"></p></div>
+  </div>
+  <div id="portada"><small id="pe"></small><h1 id="ph"></h1><p id="pi"></p><div class="arch" id="pa"></div></div>
+  <div id="prog"></div>
+</div>
+<script>
+window.RECORRIDO_DATOS = {"json": {"episodio": "06", "titulo": "Agrupar con K-means, silhouette y mapa 2D", "archivo": "pasos/paso3_agrupar.py", "intro_tecnologia": "K-means es un método para agrupar cosas parecidas sin que nadie le diga cuáles son los grupos. Reparte los artículos en k grupos y a cada grupo le calcula un centro, el «artículo promedio». La silhouette es una calificación que ayuda a elegir cuántos grupos (k) conviene, y el mapa 2D es un dibujo plano donde cada artículo es un punto.", "bloques": [{"titulo": "Importar las herramientas", "desde": 1, "hasta": 6, "pasos": [{"linea": 1, "codigo": "\"\"\"Paso 3. Agrupar con K-means, elegir k con la silhouette y nombrar cada grupo.\"\"\"", "que_hace": "Es la descripción del archivo, escrita entre tres comillas (un «docstring»: texto que Python guarda como nota de la pieza).", "para_que": "Te dice de un vistazo que este archivo agrupa los artículos, elige cuántos grupos con la silhouette y les pone nombre.", "resultado": "No ejecuta nada; es solo documentación."}, {"linea": 2, "codigo": "import numpy as np", "que_hace": "Trae la biblioteca numpy y le pone el apodo np.", "para_que": "numpy hace cuentas con bloques de números; la usamos para la máscara, los promedios y los conteos.", "resultado": "Desde aquí, escribir np.algo usa numpy."}, {"linea": 3, "codigo": "from sklearn.cluster import KMeans", "que_hace": "Trae KMeans, el algoritmo que forma los grupos, desde scikit-learn.", "para_que": "Es el corazón del paso: reparte los artículos en k grupos parecidos entre sí.", "resultado": "KMeans queda disponible para usarse como una herramienta."}, {"linea": 4, "codigo": "from sklearn.decomposition import TruncatedSVD", "que_hace": "Trae TruncatedSVD, una técnica que reduce muchas columnas a unas pocas.", "para_que": "La usaremos para pasar de 1945 columnas a solo 2 y poder dibujar el mapa.", "resultado": "TruncatedSVD queda disponible."}, {"linea": 5, "codigo": "from sklearn.metrics import silhouette_score", "que_hace": "Trae silhouette_score, la medida que dice qué tan bien separados quedaron los grupos.", "para_que": "Con ella decidimos cuántos grupos es mejor usar.", "resultado": "silhouette_score queda disponible."}, {"linea": 6, "codigo": "from sklearn.preprocessing import normalize", "que_hace": "Trae normalize, que ajusta cada renglón de la matriz para que mida exactamente 1.", "para_que": "Después de quitar columnas hay que volver a dejar todos los artículos en la misma escala.", "resultado": "normalize queda disponible."}]}, {"titulo": "Encontrar las palabras de la consulta", "desde": 9, "hasta": 17, "pasos": [{"linea": 9, "codigo": "def terminos_consulta(vec, consulta):", "que_hace": "Define la función terminos_consulta; recibe vec (el vectorizador TF-IDF del episodio anterior) y consulta (el texto buscado).", "para_que": "Encuentra qué columnas de la matriz corresponden a lo que preguntaste.", "resultado": "Todavía no corre; solo queda definida para cuando se llame."}, {"linea": 10, "codigo": "    \"\"\"Palabras de la consulta que están en el vocabulario, también en plural o singular", "que_hace": "Primera línea de la nota de la función: dice que busca las palabras de la consulta que están en el vocabulario.", "para_que": "Documenta la idea para quien lea el código.", "resultado": "No ejecuta nada."}, {"linea": 11, "codigo": "    (OpenAlex trae \"agrivoltaics\" aunque busques \"agrivoltaic\").\"\"\"", "que_hace": "Segunda línea de la nota: explica que OpenAlex puede traer la palabra en plural aunque busques en singular.", "para_que": "Por eso se prueban también variantes con y sin «s».", "resultado": "No ejecuta nada."}, {"linea": 12, "codigo": "    terminos = []", "que_hace": "Crea terminos como una lista vacía: una caja donde iremos guardando palabras.", "para_que": "Aquí se acumulan las palabras de la consulta que sí existen en el vocabulario.", "resultado": "terminos vale []."}, {"linea": 13, "codigo": "    for p in vec.build_analyzer()(consulta):", "que_hace": "Recorre con un for cada palabra o par de palabras (p) que el vectorizador saca de la consulta; build_analyzer es la forma de cortar texto que usa el vectorizador [doc].", "para_que": "Usa la misma limpieza que recibieron los artículos, así «to» y «OR» desaparecen y quedan earth, air, heat, exchanger y sus pares.", "resultado": "p toma 15 valores en la geotermia, uno por vuelta [probado]."}, {"linea": 14, "codigo": "        for v in [p, p + \"s\", p + \"es\", p.removesuffix(\"s\"), p.removesuffix(\"es\")]:", "que_hace": "Para cada p arma una lista de variantes (tal cual, con «s», con «es», sin «s», sin «es») y las recorre con otro for.", "para_que": "OpenAlex a veces escribe «exchangers» aunque tú escribiste «exchanger».", "resultado": "v toma cada variante de p."}, {"linea": 15, "codigo": "            if v in vec.vocabulary_ and v not in terminos:", "que_hace": "Pregunta con if si la variante existe en vec.vocabulary_ (el diccionario de términos y su número de columna) y si todavía no está guardada.", "para_que": "Solo sirven las palabras que de verdad son columnas de la matriz, y sin repetir.", "resultado": "Es verdadero o falso; si es verdadero, entra a la línea siguiente."}, {"linea": 16, "codigo": "                terminos.append(v)", "que_hace": "Agrega la variante a la lista con append.", "para_que": "Va armando la lista final de columnas que pertenecen a la consulta.", "resultado": "terminos crece una palabra."}, {"linea": 17, "codigo": "    return terminos", "que_hace": "Devuelve la lista con return.", "para_que": "Quien llamó a la función recibe las palabras de la consulta.", "resultado": "En geotermia: earth, air, heat, exchanger, exchangers y cinco pares [probado]."}]}, {"titulo": "Apagar las palabras de la consulta", "desde": 20, "hasta": 25, "pasos": [{"linea": 20, "codigo": "def sin_consulta(X, vec, terminos):", "que_hace": "Define la función sin_consulta; recibe X (la matriz), vec y la lista terminos.", "para_que": "Prepara una copia de la matriz donde la consulta ya no pesa.", "resultado": "Queda definida."}, {"linea": 21, "codigo": "    \"\"\"Copia de X con las columnas de la consulta en cero. Casi todos los artículos las", "que_hace": "Primera línea de la nota: la copia de X lleva en cero las columnas de la consulta.", "para_que": "Explica el objetivo: apagar esas columnas.", "resultado": "No ejecuta nada."}, {"linea": 22, "codigo": "    tienen, así que no ayudan a separarlos. Luego cada renglón vuelve a medir 1.\"\"\"", "que_hace": "Segunda línea de la nota: dice por qué (casi todos los artículos tienen esas palabras) y que luego cada renglón vuelve a medir 1.", "para_que": "Una palabra que está en todos no ayuda a separar a unos de otros.", "resultado": "No ejecuta nada."}, {"linea": 23, "codigo": "    mascara = np.ones(X.shape[1])", "que_hace": "Crea mascara, una fila de unos con tantos elementos como columnas tiene X (X.shape[1]).", "para_que": "Es como una plantilla: un 1 significa «déjala pasar».", "resultado": "Vector de 1945 unos en la geotermia [probado]."}, {"linea": 24, "codigo": "    mascara[[vec.vocabulary_[t] for t in terminos]] = 0", "que_hace": "Busca el número de columna de cada término de la consulta y pone un 0 en esas posiciones de la máscara.", "para_que": "Un 0 significa «apágala».", "resultado": "La máscara queda con 10 ceros y el resto unos."}, {"linea": 25, "codigo": "    return normalize(X.multiply(mascara).tocsr())", "que_hace": "Multiplica cada columna de X por 0 o 1 (multiply), la guarda en formato compacto (tocsr) y vuelve a normalizar cada renglón a 1 (normalize).", "para_que": "Así los grupos se forman por lo que distingue a los artículos, no por la consulta que todos comparten.", "resultado": "Devuelve Xg; el peso de «earth» pasa de 0.047 a 0.000 y la norma del renglón vuelve a 1.0 [probado]."}]}, {"titulo": "Elegir cuántos grupos con la silhouette", "desde": 28, "hasta": 40, "pasos": [{"linea": 28, "codigo": "def elegir_k(Xg, k_min=3, k_max=6, tam_min=5):", "que_hace": "Define elegir_k; recibe la matriz Xg y tres opciones con valor por defecto: k_min=3, k_max=6, tam_min=5.", "para_que": "Prueba varios números de grupos y escoge el mejor.", "resultado": "Si no dices nada, prueba de 3 a 6 y exige grupos de al menos 5 artículos."}, {"linea": 29, "codigo": "    \"\"\"Prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos.\"\"\"", "que_hace": "Nota de la función: prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos.", "para_que": "Resume la regla de decisión.", "resultado": "No ejecuta nada."}, {"linea": 30, "codigo": "    tabla, modelos = [], {}", "que_hace": "Crea dos cajas vacías: tabla (una lista) y modelos (un diccionario, que guarda pares clave→valor).", "para_que": "En tabla anotamos las medidas de cada k; en modelos, el K-means ya entrenado de cada k.", "resultado": "tabla = [] y modelos = {}."}, {"linea": 31, "codigo": "    for k in range(k_min, k_max + 1):", "que_hace": "Repite con un for para k = 3, 4, 5 y 6 (range no incluye el final, por eso el +1).", "para_que": "Cada vuelta prueba un número distinto de grupos.", "resultado": "Cuatro vueltas."}, {"linea": 32, "codigo": "        km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(Xg)", "que_hace": "Crea un KMeans con k grupos y lo entrena con fit sobre Xg. n_init=10 lo corre 10 veces con centros iniciales distintos y conserva la mejor [doc]; random_state=42 fija el azar para que siempre salga igual.", "para_que": "Aquí es donde de verdad se forman los grupos.", "resultado": "km tiene los centros (cluster_centers_) y la etiqueta de cada artículo (labels_)."}, {"linea": 33, "codigo": "        modelos[k] = km", "que_hace": "Guarda ese modelo en el diccionario con k como clave.", "para_que": "Más tarde devolvemos el del k ganador sin volver a calcularlo.", "resultado": "modelos[3], modelos[4]… van llenándose."}, {"linea": 34, "codigo": "        tabla.append({\"k\": k,", "que_hace": "Agrega a la tabla un diccionario con las medidas de este k; empieza con la clave «k».", "para_que": "Guardar las medidas deja ver por qué se eligió un k.", "resultado": "Abre el diccionario con k: 3, por ejemplo."}, {"linea": 35, "codigo": "                      \"silhouette\": float(silhouette_score(Xg, km.labels_, metric=\"cosine\")),", "que_hace": "Calcula la silhouette: para cada artículo compara qué tan cerca está de su grupo contra qué tan cerca está del grupo vecino y promedia. metric=\"cosine\" mide cercanía por ángulo [doc].", "para_que": "Es la medida que decide el k: más alta, grupos mejor separados (va de -1 a 1).", "resultado": "En la geotermia salen valores cercanos a 0: 0.0067, 0.0079, 0.0027 y 0.0096 [probado]."}, {"linea": 36, "codigo": "                      \"inercia\": float(km.inertia_),", "que_hace": "Guarda la inercia (km.inertia_): la suma de distancias al cuadrado de cada artículo a su centro.", "para_que": "Es otra medida de qué tan apretados quedaron los grupos; baja casi siempre al subir k, por eso no basta para decidir.", "resultado": "Va de 89.65 (k=3) a 85.99 (k=6) [probado]."}, {"linea": 37, "codigo": "                      \"grupo_mas_chico\": int(np.bincount(km.labels_).min())})", "que_hace": "Cuenta cuántos artículos hay en cada grupo (np.bincount) y toma el menor (min).", "para_que": "Evita elegir un k que deje un grupo con casi nadie.", "resultado": "6 artículos en el grupo más chico con k=6 [probado]."}, {"linea": 38, "codigo": "    validos = [f for f in tabla if f[\"grupo_mas_chico\"] >= tam_min] or tabla", "que_hace": "Se queda solo con las filas de tabla cuyo grupo más chico tiene al menos tam_min artículos; si no queda ninguna, usa toda la tabla (or).", "para_que": "Es el filtro de tamaño.", "resultado": "En la geotermia los cuatro k pasan el filtro."}, {"linea": 39, "codigo": "    mejor = max(validos, key=lambda f: f[\"silhouette\"])", "que_hace": "Escoge con max la fila con la silhouette más alta.", "para_que": "Esa regla elige el número de grupos.", "resultado": "mejor es la fila de k=6 en la geotermia [probado]."}, {"linea": 40, "codigo": "    return modelos[mejor[\"k\"]], tabla", "que_hace": "Devuelve el modelo del k ganador y la tabla completa, dos cosas separadas por coma.", "para_que": "Quien llame usa el modelo y puede mostrar la tabla.", "resultado": "Salen el KMeans con 6 grupos y la tabla de 4 filas."}]}, {"titulo": "Ponerle nombre a cada grupo", "desde": 43, "hasta": 53, "pasos": [{"linea": 43, "codigo": "def nombrar_grupos(km, Xg, vec, terminos, n=5):", "que_hace": "Define nombrar_grupos; recibe el modelo km, la matriz Xg, el vectorizador, los términos de la consulta y n=5 (cuántas palabras por grupo).", "para_que": "Le pone a cada grupo una etiqueta hecha de sus palabras más características.", "resultado": "Queda definida."}, {"linea": 44, "codigo": "    \"\"\"Los n términos que el grupo tiene más que el promedio, sin palabras de la consulta.\"\"\"", "que_hace": "Nota de la función: los n términos que el grupo tiene más que el promedio, sin palabras de la consulta.", "para_que": "Explica cómo se elige el nombre.", "resultado": "No ejecuta nada."}, {"linea": 45, "codigo": "    nombres = vec.get_feature_names_out()", "que_hace": "Pide al vectorizador la lista de todos los términos en el orden de las columnas.", "para_que": "Sirve para traducir un número de columna a su palabra.", "resultado": "Lista de 1945 términos."}, {"linea": 46, "codigo": "    media = np.asarray(Xg.mean(axis=0)).ravel()", "que_hace": "Calcula el peso promedio de cada término sobre todos los artículos (mean) y lo aplana a una lista simple (ravel).", "para_que": "Es el punto de comparación: qué es normal en todo el conjunto.", "resultado": "media tiene 1945 números."}, {"linea": 47, "codigo": "    palabras_consulta = set(\" \".join(terminos).split())", "que_hace": "Une los términos de la consulta en un texto, lo parte en palabras sueltas y las guarda en un set (conjunto sin repetidos).", "para_que": "Ahora podemos revisar rápido si una palabra pertenece a la consulta.", "resultado": "En la geotermia: earth, air, heat, exchanger, exchangers [probado]."}, {"linea": 48, "codigo": "    etiquetas = []", "que_hace": "Crea la lista vacía etiquetas.", "para_que": "Aquí se guardan las palabras de cada grupo.", "resultado": "etiquetas = []."}, {"linea": 49, "codigo": "    for centro in km.cluster_centers_:", "que_hace": "Recorre cada centro del modelo (km.cluster_centers_): el centro es el artículo «promedio» del grupo, con un peso por término.", "para_que": "Hacemos una etiqueta por grupo.", "resultado": "Seis vueltas con k=6."}, {"linea": 50, "codigo": "        orden = np.argsort(media - centro)   # primero lo que más supera al promedio", "que_hace": "Resta media - centro y ordena con argsort, que devuelve las posiciones de menor a mayor.", "para_que": "Donde el centro supera a la media la resta es muy negativa, así que esos términos quedan primero.", "resultado": "orden lista las columnas, de más a menos característica del grupo."}, {"linea": 51, "codigo": "        buenos = [str(nombres[j]) for j in orden[:50] if not set(nombres[j].split()) & palabras_consulta]", "que_hace": "Toma las 50 primeras palabras de ese orden y descarta las que compartan alguna palabra con la consulta (el & revisa si hay intersección).", "para_que": "Así las etiquetas hablan de lo que distingue al grupo, no de «earth» o «heat».", "resultado": "buenos es una lista de palabras limpias."}, {"linea": 52, "codigo": "        etiquetas.append(buenos[:n])", "que_hace": "Guarda en etiquetas solo las primeras n palabras de buenos.", "para_que": "Cinco palabras bastan para entender de qué trata el grupo.", "resultado": "Se agrega una lista de 5 palabras, por ejemplo: pipe, velocity, effect, inlet, outlet."}, {"linea": 53, "codigo": "    return etiquetas", "que_hace": "Devuelve la lista de etiquetas.", "para_que": "Quien llame las muestra al usuario y se las pasa al LLM.", "resultado": "Una lista de seis listas de palabras."}]}, {"titulo": "El mapa 2D", "desde": 56, "hasta": 59, "pasos": [{"linea": 56, "codigo": "def mapa_2d(Xg):", "que_hace": "Define mapa_2d; recibe la matriz Xg.", "para_que": "Calcula dónde dibujar cada artículo en una hoja plana.", "resultado": "Queda definida."}, {"linea": 57, "codigo": "    \"\"\"Dos coordenadas por artículo para dibujarlo. Es como el PCA de clase, pero acepta", "que_hace": "Primera línea de la nota: da dos coordenadas por artículo para dibujarlo; es como el PCA de clase pero acepta matrices dispersas (con muchos ceros).", "para_que": "Conecta con lo visto en el curso.", "resultado": "No ejecuta nada."}, {"linea": 58, "codigo": "    matrices dispersas. Al pasar a 2 dimensiones se pierde información.\"\"\"", "que_hace": "Segunda línea de la nota: avisa que al pasar a 2 dimensiones se pierde información.", "para_que": "Recuerda que el mapa es una aproximación.", "resultado": "No ejecuta nada."}, {"linea": 59, "codigo": "    return TruncatedSVD(n_components=2, random_state=42).fit_transform(Xg)", "que_hace": "Crea TruncatedSVD con 2 componentes (random_state=42 fija el azar) y con fit_transform lo ajusta a Xg y devuelve las coordenadas.", "para_que": "Es el mapa 2D de la app: cada punto es un artículo y su color es el grupo.", "resultado": "Una matriz de 100 renglones y 2 columnas, por ejemplo (0.288, -0.183) para el primer artículo [probado]."}]}], "salida": "salida.txt"}, "codigo": {"pasos/paso3_agrupar.py": "\"\"\"Paso 3. Agrupar con K-means, elegir k con la silhouette y nombrar cada grupo.\"\"\"\nimport numpy as np\nfrom sklearn.cluster import KMeans\nfrom sklearn.decomposition import TruncatedSVD\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import normalize\n\n\ndef terminos_consulta(vec, consulta):\n    \"\"\"Palabras de la consulta que están en el vocabulario, también en plural o singular\n    (OpenAlex trae \"agrivoltaics\" aunque busques \"agrivoltaic\").\"\"\"\n    terminos = []\n    for p in vec.build_analyzer()(consulta):\n        for v in [p, p + \"s\", p + \"es\", p.removesuffix(\"s\"), p.removesuffix(\"es\")]:\n            if v in vec.vocabulary_ and v not in terminos:\n                terminos.append(v)\n    return terminos\n\n\ndef sin_consulta(X, vec, terminos):\n    \"\"\"Copia de X con las columnas de la consulta en cero. Casi todos los artículos las\n    tienen, así que no ayudan a separarlos. Luego cada renglón vuelve a medir 1.\"\"\"\n    mascara = np.ones(X.shape[1])\n    mascara[[vec.vocabulary_[t] for t in terminos]] = 0\n    return normalize(X.multiply(mascara).tocsr())\n\n\ndef elegir_k(Xg, k_min=3, k_max=6, tam_min=5):\n    \"\"\"Prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos.\"\"\"\n    tabla, modelos = [], {}\n    for k in range(k_min, k_max + 1):\n        km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(Xg)\n        modelos[k] = km\n        tabla.append({\"k\": k,\n                      \"silhouette\": float(silhouette_score(Xg, km.labels_, metric=\"cosine\")),\n                      \"inercia\": float(km.inertia_),\n                      \"grupo_mas_chico\": int(np.bincount(km.labels_).min())})\n    validos = [f for f in tabla if f[\"grupo_mas_chico\"] >= tam_min] or tabla\n    mejor = max(validos, key=lambda f: f[\"silhouette\"])\n    return modelos[mejor[\"k\"]], tabla\n\n\ndef nombrar_grupos(km, Xg, vec, terminos, n=5):\n    \"\"\"Los n términos que el grupo tiene más que el promedio, sin palabras de la consulta.\"\"\"\n    nombres = vec.get_feature_names_out()\n    media = np.asarray(Xg.mean(axis=0)).ravel()\n    palabras_consulta = set(\" \".join(terminos).split())\n    etiquetas = []\n    for centro in km.cluster_centers_:\n        orden = np.argsort(media - centro)   # primero lo que más supera al promedio\n        buenos = [str(nombres[j]) for j in orden[:50] if not set(nombres[j].split()) & palabras_consulta]\n        etiquetas.append(buenos[:n])\n    return etiquetas\n\n\ndef mapa_2d(Xg):\n    \"\"\"Dos coordenadas por artículo para dibujarlo. Es como el PCA de clase, pero acepta\n    matrices dispersas. Al pasar a 2 dimensiones se pierde información.\"\"\"\n    return TruncatedSVD(n_components=2, random_state=42).fit_transform(Xg)\n"}};
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var MS_FIJO = Q.get("ms") ? +Q.get("ms") : 0;
+  var PORTADA_MS = Q.get("portada") ? +Q.get("portada") : 6000;
+  var esc = document.getElementById("escena");
+  function escalar() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    esc.style.transform = "scale(" + s + ") translate(-50%,-50%)";
+  }
+  addEventListener("resize", escalar); escalar();
+
+  function html(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function texto(t) { return html(t).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+
+  // Resaltado de sintaxis simple (por línea, recordando si estamos dentro de comillas triples)
+  var KW = /^(def|class|return|import|from|as|if|elif|else|for|while|in|not|and|or|is|None|True|False|try|except|finally|with|lambda|yield|pass|break|continue|raise|global|assert)$/;
+  var BI = /^(print|len|range|int|float|str|list|dict|set|tuple|min|max|sum|sorted|enumerate|zip|open|isinstance|abs|round|any|all|map|filter)$/;
+  function resaltar(lineas) {
+    var triple = null, out = [];
+    lineas.forEach(function (ln) {
+      var i = 0, r = "", m;
+      while (i < ln.length) {
+        if (triple) {
+          var f = ln.indexOf(triple, i);
+          var fin = f < 0 ? ln.length : f + 3;
+          r += '<span class="s">' + html(ln.slice(i, fin)) + "</span>";
+          if (f >= 0) triple = null; i = fin; continue;
+        }
+        var rest = ln.slice(i);
+        if ((m = /^[rbfRBF]{0,2}("""|''')/.exec(rest))) {
+          var q = m[1], ini = i; i += m[0].length;
+          var f2 = ln.indexOf(q, i);
+          if (f2 < 0) { triple = q; i = ln.length; } else i = f2 + 3;
+          r += '<span class="s">' + html(ln.slice(ini, i)) + "</span>"; continue;
+        }
+        if (rest[0] === "#") { r += '<span class="c">' + html(rest) + "</span>"; break; }
+        if ((m = /^[rbfRBF]{0,2}("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/.exec(rest))) {
+          r += '<span class="s">' + html(m[0]) + "</span>"; i += m[0].length; continue;
+        }
+        if ((m = /^[A-Za-z_]\w*/.exec(rest))) {
+          var w = m[0], cls = KW.test(w) ? "k" : BI.test(w) ? "b" : "";
+          if (/def\s+$|class\s+$/.test(ln.slice(0, i))) cls = "d";
+          r += cls ? '<span class="' + cls + '">' + w + "</span>" : w; i += w.length; continue;
+        }
+        if ((m = /^\d+(\.\d+)?/.exec(rest))) { r += '<span class="num">' + m[0] + "</span>"; i += m[0].length; continue; }
+        r += html(rest[0]); i++;
+      }
+      out.push(r);
+    });
+    return out;
+  }
+
+  function arrancar(D, codigos) {
+    // codigos: texto de un archivo o {archivo: texto}; cada bloque puede traer su propio "archivo"
+    if (typeof codigos === "string") { var c1 = {}; c1[D.archivo] = codigos; codigos = c1; }
+    var cont = document.getElementById("lineas"), els = [], actual = null;
+    function pintar(a) {
+      if (a === actual) return;
+      actual = a; cont.innerHTML = ""; els = [];
+      var lineas = (codigos[a] || "").replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+      document.getElementById("arch").textContent = a;
+      resaltar(lineas).forEach(function (h, i) {
+        var d = document.createElement("div"); d.className = "l";
+        d.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (h || " ") + "</span>";
+        cont.appendChild(d); els.push(d);
+      });
+    }
+    function archivoDe(b) { return b.archivo || D.archivo; }
+    pintar(archivoDe(D.bloques[0]));
+
+    // Línea de tiempo: portada + un paso por cada elemento
+    var pasos = [];
+    D.bloques.forEach(function (b, bi) {
+      b.pasos.forEach(function (p) {
+        var n = (p.que_hace + p.para_que + p.resultado).length;
+        pasos.push({ b: b, bi: bi, p: p, ms: MS_FIJO || Math.max(5000, Math.min(9000, 2800 + 38 * n)) });
+      });
+    });
+    var total = PORTADA_MS; pasos.forEach(function (s) { total += s.ms; });
+    window.RECORRIDO_MS = total;
+    window.RECORRIDO_PASOS = pasos.length;
+
+    document.getElementById("pe").textContent = "Episodio " + D.episodio;
+    document.getElementById("ph").textContent = D.titulo;
+    document.getElementById("pi").textContent = D.intro_tecnologia || "";
+    document.getElementById("pa").textContent = D.bloques.map(archivoDe).filter(function (a, i, t) { return t.indexOf(a) === i; }).join(" · ");
+
+    var idx = -1, t0 = Date.now(), tPaso = 0, pausa = false, manual = false;
+    var portada = document.getElementById("portada");
+    function mostrar(i) {
+      idx = i;
+      if (i < 0) { portada.classList.remove("fuera"); return; }
+      portada.classList.add("fuera");
+      var s = pasos[i], b = s.b;
+      pintar(archivoDe(b));
+      els.forEach(function (e, k) {
+        var n = k + 1;
+        e.className = "l" + (n >= b.desde && n <= b.hasta ? " bloque" : "") + (n === s.p.linea ? " ahora" : "");
+      });
+      var e = els[s.p.linea - 1];
+      if (e) {
+        var vh = document.getElementById("vista").clientHeight;
+        cont.style.transform = "translateY(" + (-(e.offsetTop + e.offsetHeight / 2 - vh / 2)) + "px)";
+      }
+      document.getElementById("bn").textContent = "Bloque " + (s.bi + 1) + " de " + D.bloques.length;
+      document.getElementById("bt").textContent = b.titulo;
+      document.getElementById("p1").innerHTML = texto(s.p.que_hace);
+      document.getElementById("p2").innerHTML = texto(s.p.para_que);
+      document.getElementById("p3").innerHTML = texto(s.p.resultado);
+      tPaso = Date.now();
+    }
+    function ir(i) { mostrar(Math.max(-1, Math.min(pasos.length - 1, i))); t0 = Date.now() - inicio(idx); }
+    function inicio(i) { var a = i < 0 ? 0 : PORTADA_MS; for (var k = 0; k < i; k++) a += pasos[k].ms; return a; }
+    addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowRight" || ev.key === "PageDown") ir(idx + 1);
+      else if (ev.key === "ArrowLeft" || ev.key === "PageUp") ir(idx - 1);
+      else if (ev.key === " ") pausa = !pausa;
+      else if (ev.key === "Home") ir(-1);
+      else if (ev.key === "End") ir(pasos.length - 1);
+    });
+    var hasta = Q.get("paso"); // ?paso=N muestra ese paso fijo (para capturas)
+    if (hasta !== null) { pausa = true; mostrar(+hasta); }
+    else mostrar(-1);
+    var pT = 0;
+    (function tick() {
+      var ahora = Date.now();
+      if (pausa) { t0 += ahora - (pT || ahora); }
+      pT = ahora;
+      var t = ahora - t0, j = -1, a = PORTADA_MS;
+      if (t >= PORTADA_MS) { j = 0; while (j < pasos.length - 1 && t >= a + pasos[j].ms) { a += pasos[j].ms; j++; } }
+      if (!pausa && j !== idx) mostrar(j);
+      document.getElementById("prog").style.width = Math.min(100, 100 * t / total) + "%";
+      if (t >= total && !pausa) window.RECORRIDO_FIN = true;
+      requestAnimationFrame(tick);
+    })();
+    window.RECORRIDO_LISTO = true;
+  }
+
+  if (window.RECORRIDO_DATOS) arrancar(window.RECORRIDO_DATOS.json, window.RECORRIDO_DATOS.codigo);
+  else {
+    var ep = Q.get("ep") || "05", base = "../tutorial/ep" + ep + "/explicaciones.json";
+    fetch(Q.get("json") || base).then(function (r) { return r.json(); }).then(function (D) {
+      return fetch("../../" + D.archivo).then(function (r) { return r.text(); }).then(function (c) { arrancar(D, c); });
+    }).catch(function (e) {
+      document.body.insertAdjacentHTML("beforeend", '<p style="color:#fff;font:24px sans-serif;padding:40px">No se pudo cargar (¿abriste por file://?). Usa empaquetar.py. ' + e + "</p>");
+    });
+  }
+})();
+</script>
+</body>
+</html>
