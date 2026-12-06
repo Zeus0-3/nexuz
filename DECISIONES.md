@@ -21,3 +21,10 @@ Marcas: **[zeus]** lo decidió Zeus · **[supuesto]** lo decidió Claude mientra
 - [supuesto] Para el pozo de evaluación se usa el enfoque general (la pregunta tal cual, sin acotar a un grupo),
   para no sesgar al evaluador con una elección que no hizo.
 - [supuesto] Nada se publica en GitHub ni se manda a evaluadores sin Zeus.
+
+## 6-dic-2026 · Cambios a la app después de congelar (`v1.0-codigo`)
+- [supuesto] La etiqueta `v1.0-codigo` sigue siendo la que citan los tutoriales (`empaquetar.py` lee de ella).
+  En `main` la app puede mejorar; cada cambio queda anotado aquí.
+- Guía interactiva de la demo: `web/guia.js` y `web/guia.css` (2 líneas añadidas al final de `web/index.html`).
+- `web/app.js`: el grafo apaga su física al estabilizarse (antes los nodos podían salirse del cuadro) y las flechas
+  de las tarjetas ya no desplazan la página. Reportado por el agente de la guía.

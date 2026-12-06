@@ -1,0 +1,10 @@
+{
+  "id": "prueba_sonido",
+  "nota": "Prueba del diseño sonoro con clips ya grabados: cortinilla ep05 + animación flujo, sin voz.",
+  "salida": "salida/prueba_sonido.mp4",
+  "voz": "voz/prueba_sonido.m4a",
+  "piezas": [
+    {"tipo": "cortinilla", "id": "ep05"},
+    {"tipo": "animacion", "nombre": "flujo"}
+  ]
+}

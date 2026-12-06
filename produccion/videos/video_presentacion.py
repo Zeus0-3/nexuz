@@ -1,10 +1,10 @@
 """Graba la presentación completa como un solo video, con subtítulos sacados de las notas de cada diapositiva.
 
-Uso: python produccion/videos/video_presentacion.py [--texto]
+Uso: python produccion/videos/video_presentacion.py [--texto] [--sin-sonidos]
   --texto  solo muestra qué dirá cada diapositiva y cuánto dura (no graba).
 Sale en produccion/videos/salida/:
   NexuZ_presentacion.mp4                (con subtítulos quemados)
-  NexuZ_presentacion_sin_subtitulos.mp4 (para montar la voz de Zeus encima)
+  NexuZ_presentacion_sin_subtitulos.mp4 (para montar la voz de Zeus encima; ya trae efectos y fondo)
   NexuZ_presentacion.srt                (para subirlo aparte a YouTube)
 Texto de cada diapositiva: presentacion/guion/hablado.json (si falta, se limpia su nota).
 Cada diapositiva dura lo que tarda en leerse su texto (PALABRAS_POR_S), con los mínimos de abajo.
@@ -18,6 +18,9 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+from gpu import NAVEGADOR, codec   # dibuja en la GPU NVIDIA, codifica en la GPU Intel
+from sonidos import pista          # teclas, transiciones y fondo (produccion/sonidos)
 
 RAIZ = Path(__file__).resolve().parents[2]
 HTML = RAIZ / "presentacion" / "NexuZ_presentacion.html"
@@ -46,7 +49,7 @@ def hablado(nota, cortinilla):
 
 def plan(pg):
     diapos = pg.evaluate("""slides.map((s, i) => ({i, titulo: s.dataset.title || s.getAttribute('data-titulo') || '',
-        nota: s.getAttribute('data-notes') || '', cortinilla: s.hasAttribute('data-comando'),
+        nota: s.getAttribute('data-notes') || '', cortinilla: s.hasAttribute('data-comando'), comando: s.getAttribute('data-comando') || '',
         animacion: !!s.querySelector('iframe'), video: !!s.querySelector('video')}))""")
     limpio = json.loads(HABLADO.read_text(encoding="utf-8")) if HABLADO.exists() else {}
     salida = []
@@ -82,6 +85,21 @@ def subtitulos(diapos):
     return "\n".join(f"{i}\n{hora(a)} --> {hora(b)}\n{t}\n" for i, (a, b, t) in enumerate(filas, 1))
 
 
+def efectos(diapos, total, wav):
+    """Teclas al teclear cada cortinilla (55 ms por letra, como teclear() de index.html), «aparece» con su título
+    y «transicion» en cada cambio de diapositiva; fondo musical suave debajo."""
+    ev = []
+    for k, d in enumerate(diapos):
+        if k:
+            ev.append({"t": max(0, d["inicio"] - 0.25), "tipo": "transicion"})
+        if d["cortinilla"] and d["comando"]:
+            n = len(d["comando"])
+            ev.append({"t": d["inicio"] + 0.055, "tipo": "teclas", "texto": d["comando"], "ms_por_letra": 55,
+                       "enter": True, "enter_ms": 250})
+            ev.append({"t": d["inicio"] + 0.055 * n + 0.35, "tipo": "aparece"})
+    pista(ev, total, str(wav))
+
+
 def grabar(diapos, pg_inicio, pg):
     for d in diapos:
         pg.evaluate(f"go({d['i']})")
@@ -94,7 +112,7 @@ def main():
     tmp = SALIDA / "_tmp_presentacion"
     shutil.rmtree(tmp, ignore_errors=True)
     with sync_playwright() as p:
-        nav = p.chromium.launch(channel="msedge", args=["--autoplay-policy=no-user-gesture-required"])
+        nav = p.chromium.launch(channel="msedge", args=NAVEGADOR)
         ctx = nav.new_context(viewport={"width": 1920, "height": 1080}, record_video_dir=str(tmp),
                               record_video_size={"width": 1920, "height": 1080})
         t0 = time.time()
@@ -117,19 +135,28 @@ def main():
     for d in diapos:
         d["inicio"] -= recorte
     total = diapos[-1]["inicio"] + diapos[-1]["segundos"] + 1.5   # duración real (go() se retrasa un poco)
+    tiempos = [{k: d[k] for k in ("i", "titulo", "inicio", "segundos", "cortinilla", "comando")} for d in diapos]
+    (SALIDA / "NexuZ_presentacion_tiempos.json").write_bytes(json.dumps(tiempos, ensure_ascii=False, indent=1).encode("utf-8"))
     srt = SALIDA / "NexuZ_presentacion.srt"
     srt.write_bytes(subtitulos(diapos).encode("utf-8"))
     webm = next(tmp.glob("*.webm"))
+    wav = SALIDA / "_efectos_presentacion.wav"
+    if "--sin-sonidos" in sys.argv:
+        audio = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+    else:
+        efectos(diapos, total, wav)
+        audio = ["-i", str(wav)]
     limpio = SALIDA / "NexuZ_presentacion_sin_subtitulos.mp4"
     base = ["ffmpeg", "-y", "-loglevel", "error"]
-    subprocess.run(base + ["-ss", f"{recorte:.2f}", "-i", str(webm), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
-                           "-t", f"{total:.2f}", "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-crf", "18",
-                           "-c:a", "aac", "-shortest", str(limpio)], check=True)   # pista de silencio para la voz
+    subprocess.run(base + ["-ss", f"{recorte:.2f}", "-i", str(webm), *audio,
+                           "-t", f"{total:.2f}", "-vf", "fps=30", *codec(),
+                           "-c:a", "aac", "-shortest", str(limpio)], check=True)   # efectos y fondo (o silencio con --sin-sonidos)
     # el filtro subtitles no acepta 'C:\' en la ruta: ffmpeg corre dentro de SALIDA con nombres cortos
     subprocess.run(base + ["-i", limpio.name, "-vf", f"subtitles={srt.name}:force_style='{ESTILO}'",
-                           "-c:v", "libx264", "-crf", "18", "-c:a", "copy", "NexuZ_presentacion.mp4"],
+                           *codec(), "-c:a", "copy", "NexuZ_presentacion.mp4"],
                    check=True, cwd=SALIDA)
     shutil.rmtree(tmp, ignore_errors=True)
+    wav.unlink(missing_ok=True)
     print("listo:", SALIDA / "NexuZ_presentacion.mp4", f"({total / 60:.1f} min)")
 
 

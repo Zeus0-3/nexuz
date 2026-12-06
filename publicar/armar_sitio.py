@@ -38,7 +38,7 @@ def armar():
         (SITIO / destino).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(RAIZ / origen, SITIO / destino)
     (SITIO / ".nojekyll").write_bytes(b"")   # que GitHub sirva carpetas que empiezan con _
-    total = sum(f.stat().st_size for f in SITIO.rglob("*") if f.is_file())
+    total = sum(f.stat().st_size for f in SITIO.rglob("*") if f.is_file() and ".git" not in f.parts)
     print(f"sitio listo en {SITIO} ({total / 1e6:.1f} MB)")
 
 

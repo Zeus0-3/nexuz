@@ -31,3 +31,5 @@ presentacion/NexuZ_presentacion.pdf
 produccion/**/capturas/
 *.aprox.srt
 _sitio/
+produccion/videos/clips/
+produccion/videos/salida/

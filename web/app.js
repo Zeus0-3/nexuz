@@ -150,6 +150,7 @@ async function terminarRonda(terminar) {
 document.addEventListener("keydown", (e) => {
   if (!$("tarjetas").classList.contains("activo")) return;
   const destino = { ArrowLeft: "tirados", ArrowRight: "dejados", ArrowUp: "saltados" }[e.key];
+  if (destino || e.key === "ArrowDown") e.preventDefault();   // que las flechas no muevan la página
   if (destino) mover(destino);
   if (e.key === "ArrowDown") deshacer();
 });
@@ -184,7 +185,7 @@ function pintarResultado(v) {
     { nodes: { shape: "dot", scaling: { min: 6, max: 30 }, borderWidth: 0 }, edges: { smooth: false, scaling: { min: 1, max: 5 } },
       physics: { barnesHut: { gravitationalConstant: -9000, springLength: 140, avoidOverlap: 0.5 }, stabilization: { iterations: 300 } },
       interaction: { hover: true } });
-  red.once("stabilizationIterationsDone", () => red.fit({ animation: true }));
+  red.once("stabilizationIterationsDone", () => { red.setOptions({ physics: false }); red.fit({ animation: true }); });   // quieto tras acomodarse
   red.on("click", (p) => resaltar(p.nodes.length ? v.red.nodos[p.nodes[0]].label : ""));
 }
 
