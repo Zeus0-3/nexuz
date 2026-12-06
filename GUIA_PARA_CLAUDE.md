@@ -23,6 +23,7 @@ Plan vigente: `PLAN_FINAL.md` · decisiones: `DECISIONES.md` · avance: `PASOS.m
 | `pruebas/` | recorrido en navegador (Playwright+Edge), grabar demo | docstrings |
 | `produccion/` | animaciones, cortinillas, motor de recorrido de código, videos, presentación | `produccion/*/COMO_FUNCIONA.md` |
 | `libros/`, `informe/` | Quarto: curso «NexuZ desde cero», manual e informe | `_quarto.yml` de cada uno |
+| `publicar/` | arma el sitio de GitHub Pages en `_sitio/` (portada, demo, libros, presentación, PDFs) | `publicar/COMO_FUNCIONA.md` |
 
 ## Cómo correr
 ```
@@ -32,6 +33,8 @@ python pruebas/recorrido_app.py "agrivoltaic"   # recorrido completo en navegado
 .venv\Scripts\python -m evaluacion.pozos    # pozos de evaluación
 .venv\Scripts\python -m evaluacion.metricas # métricas con las respuestas
 .venv\Scripts\python -m pruebas.grabar_demo # demo para Pages
+.venv\Scripts\python publicar\armar_sitio.py  # sitio completo en _sitio/
+python pruebas/revisar_sitio.py             # revisa el sitio en Edge
 ```
 
 ## Trampas conocidas

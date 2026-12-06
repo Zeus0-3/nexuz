@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NexuZ · de una pregunta vaga a un mapa de estudio</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+main{max-width:1000px;width:100%;padding:72px 24px 40px;flex:1}
+.term{font-family:Mono,monospace;color:var(--acento-2);font-size:15px}
+h1{font-size:clamp(44px,7vw,76px);margin:8px 0 4px;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{font-size:22px;color:var(--suave);margin:0 0 40px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+a.pieza{display:block;padding:24px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);
+  color:inherit;text-decoration:none;transition:transform .2s,border-color .2s}
+a.pieza:hover{transform:translateY(-3px);border-color:var(--acento)}
+a.pieza b{display:block;font-size:21px;margin-bottom:4px}
+a.pieza span{color:var(--suave);font-size:16px}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+footer a{color:var(--acento)}
+</style>
+</head>
+<body>
+<main>
+  <div class="term">$ nexuz --que-leo</div>
+  <h1>NexuZ</h1>
+  <p class="lema">De una pregunta vaga a un mapa de estudio y una lista de lectura corta.<br>NexuZ filtra y acerca, no juzga.</p>
+  <div class="rejilla">
+    <a class="pieza" href="app/?demo"><b>Probar la demo</b><span>Sesiones ya calculadas de 5 temas reales. Para buscar tus temas, instala NexuZ.</span></a>
+    <a class="pieza" href="curso/"><b>Curso «NexuZ desde cero»</b><span>19 episodios, línea por línea, para quien nunca ha programado. HTML, PDF y EPUB.</span></a>
+    <a class="pieza" href="manual/"><b>Manual de uso</b><span>Instalar, arrancar, cada paso con capturas, exportar y cómo citar.</span></a>
+    <a class="pieza" href="presentacion/"><b>Presentación</b><span>10 minutos en 7 capítulos, con animaciones. </span></a>
+    <a class="pieza" href="pdf/NexuZ_informe.pdf"><b>Informe (PDF)</b><span>Objetivo, alcance, metodología, resultados, limitaciones y conclusiones.</span></a>
+    <a class="pieza" href="https://github.com/zeus0-3/nexuz"><b>Código fuente</b><span>Python + HTML/CSS/JS. Doble clic en NexuZ.bat para correrlo en tu PC.</span></a>
+  </div>
+  <p class="term" style="margin-top:28px">$ descargar → <a style="color:var(--acento)" href="pdf/NexuZ_informe.pdf">informe.pdf</a> · <a style="color:var(--acento)" href="pdf/NexuZ_presentacion.pdf">presentacion.pdf</a> · <a style="color:var(--acento)" href="curso/NexuZ-desde-cero.pdf">curso.pdf</a> · <a style="color:var(--acento)" href="curso/NexuZ-desde-cero.epub">curso.epub</a> · <a style="color:var(--acento)" href="manual/Manual-de-NexuZ.pdf">manual.pdf</a></p>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · © 2026 Zeus Neory López Flores<br>
+Código <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · contenidos <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a> · datos de <a href="https://openalex.org">OpenAlex</a> (CC0)</footer>
+</body>
+</html>
