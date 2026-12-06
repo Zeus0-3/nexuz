@@ -1,0 +1,34 @@
+/* NexuZ v3: oscuro tipo Obsidian. Verde = acceso abierto, morado = de pago. */
+:root { --fondo: #1e1e1e; --panel: #262626; --borde: #3a3a3a; --texto: #dcddde; --tenue: #8a8a8a;
+        --acento: #a88bfa; --verde: #3fb950; --morado: #8957e5; --rojo: #c06060; }
+body { font-family: system-ui, Arial, sans-serif; max-width: 1100px; margin: 0 auto; padding: 16px; background: var(--fondo); color: var(--texto); }
+h1 { color: var(--acento); margin: 0 0 8px; } a { color: var(--acento); }
+.barra { height: 6px; background: var(--borde); border-radius: 3px; margin-bottom: 16px; }
+.barra div { height: 100%; background: var(--acento); border-radius: 3px; transition: width .4s; }
+.paso { display: none; } .paso.activo { display: block; animation: entra .3s; }
+@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+.fila { display: flex; gap: 16px; flex-wrap: wrap; }
+.caja { flex: 1 1 260px; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 20px; }
+.clic { cursor: pointer; } .clic:hover { border-color: var(--acento); }
+label { display: block; margin: 10px 0 4px; color: var(--tenue); }
+input, select, button { background: var(--panel); color: var(--texto); border: 1px solid #555; border-radius: 6px; padding: 8px; font-size: 15px; }
+#pregunta { width: 100%; box-sizing: border-box; }
+button { background: var(--acento); color: #111; cursor: pointer; margin: 10px 6px 0 0; }
+button.gris { background: #444; color: var(--texto); }
+.nota { color: var(--tenue); font-size: 13px; }
+.sesion, .doc { border-top: 1px solid var(--borde); padding: 8px 0; }
+.sesion { cursor: pointer; } .doc.luz { background: #3a2f55; }
+#aviso { display: none; background: #5a2a2a; border: 1px solid var(--rojo); padding: 14px; border-radius: 8px; margin: 12px 0; }
+#aviso.grande { font-size: 22px; padding: 30px; text-align: center; }
+.insignia { font-size: 12px; padding: 2px 8px; border-radius: 10px; color: #fff; }
+.abierto { background: var(--verde); } .pago { background: var(--morado); }
+.girando { width: 40px; height: 40px; border: 4px solid var(--borde); border-top-color: var(--acento); border-radius: 50%; animation: gira 1s linear infinite; margin: 20px auto; }
+@keyframes gira { to { transform: rotate(360deg); } }
+#tarjeta { max-width: 640px; margin: 20px auto; cursor: grab; transition: transform .35s, opacity .35s; user-select: none; }
+#tarjeta.basura { transform: translateX(-120%) rotate(-12deg); opacity: 0; }
+#tarjeta.queda { transform: translateX(120%) rotate(12deg); opacity: 0; }
+#tarjeta.salta { transform: translateY(-60px); opacity: 0; }
+.botones { text-align: center; }
+#red { flex: 3 1 500px; height: 600px; background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; }
+#lectura { flex: 2 1 320px; max-height: 600px; overflow: auto; }
+#mapa { width: 100%; max-width: 500px; background: var(--panel); border-radius: 10px; }

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexuZ</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 1100px; margin: 0 auto; padding: 16px; color: #222; background: #fafafa; }
+  .nota { color: #666; font-size: 14px; }
+  .fila { display: flex; gap: 16px; flex-wrap: wrap; }
+  .caja { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 12px; flex: 1 1 280px; }
+  .grupo { border-left: 6px solid; cursor: pointer; }
+  .termino { display: inline-block; background: #eee; border-radius: 4px; padding: 2px 6px; margin: 2px; font-size: 13px; cursor: pointer; }
+  .articulo { border-top: 1px solid #eee; padding: 8px 0; }
+  .elegido { background: #fff8dc; }
+  table { border-collapse: collapse; font-size: 14px; }
+  td, th { border: 1px solid #ddd; padding: 3px 8px; }
+  button { border: 1px solid #bbb; border-radius: 4px; background: white; padding: 4px 10px; cursor: pointer; }
+  button.si { background: #2E8B57; color: white; }
+  button.no { background: #C0602A; color: white; }
+  input { padding: 5px; width: 260px; max-width: 60%; }
+  #estado { color: #C0602A; }
+</style>
+</head>
+<body>
+<h1>NexuZ</h1>
+<form id="buscador">
+  <input id="consulta" placeholder="Nueva búsqueda, por ejemplo: solar drying"> <button>Buscar</button>
+  <span id="estado"></span>
+</form>
+<p id="resumen" class="nota"></p>
+<div class="fila">
+  <div class="caja">
+    <h3>Mapa de los artículos</h3>
+    <svg id="mapa" viewBox="0 0 400 300" width="100%"></svg>
+    <p class="nota">Cada punto es un artículo, con el color de su grupo. Clic para verlo abajo.
+      Está reducido a 2 dimensiones, así que grupos encimados pueden estar separados en realidad.</p>
+  </div>
+  <div class="caja">
+    <h3>¿Cuántos grupos?</h3>
+    <table id="tabla"></table>
+    <p class="nota">Se elige la silhouette más alta sin grupos de menos de 5 artículos.
+      Cerca de 0 quiere decir grupos poco separados, algo común en textos cortos.
+      Los grupos ayudan a navegar; no son categorías exactas.</p>
+  </div>
+</div>
+<h2>Grupos</h2>
+<p class="nota">Clic en un grupo para ver solo sus artículos. Clic en un término para refinar la búsqueda con él.</p>
+<div id="grupos" class="fila"></div>
+<h2 id="titulo-lista">Artículos</h2>
+<div id="lista"></div>
+<h2>Evaluación: etiquetar a ciegas</h2>
+<p class="nota">Son los 10 primeros de cada sistema (palabras clave, OpenAlex y NexuZ), revueltos y sin decir quién trajo cada uno.
+  ¿Sirve para tu pregunta? Cada clic se guarda en datos/etiquetas/.</p>
+<div id="pozo"></div>
+<p><button onclick="evaluar()">Calcular P@10, nDCG@10 y clasificador</button></p>
+<div id="evaluacion"></div>
+
+<script>
+const R = __DATOS__;
+const COLORES = ["#2E6FBF", "#2E8B57", "#C0602A", "#8E5BB5", "#B8860B", "#2A9D8F"];
+const limpio = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+// 1. Resumen de la búsqueda
+document.getElementById("resumen").innerHTML =
+  `Consulta: <b>${limpio(R.consulta)}</b> · ${R.recibidos} artículos de OpenAlex · ${R.repetidos} repetidos quitados · ` +
+  `vocabulario de ${R.vocabulario} términos · palabras de la consulta: ${R.palabras.join(", ")}`;
+
+// 2. Tabla de k contra silhouette
+let filas = "<tr><th>k</th><th>silhouette</th><th>inercia</th><th>grupo más chico</th></tr>";
+for (const f of R.tabla) {
+  filas += `<tr${f.k === R.k ? ' style="font-weight:bold"' : ""}><td>${f.k}${f.k === R.k ? " ← elegido" : ""}</td>` +
+    `<td>${f.silhouette.toFixed(4)}</td><td>${f.inercia.toFixed(1)}</td><td>${f.grupo_mas_chico}</td></tr>`;
+}
+document.getElementById("tabla").innerHTML = filas;
+
+// 3. Mapa: se escalan x e y al tamaño del dibujo
+const xs = R.registros.map(d => d.x), ys = R.registros.map(d => d.y);
+const escala = (v, lista, largo) => 10 + (v - Math.min(...lista)) / (Math.max(...lista) - Math.min(...lista)) * (largo - 20);
+document.getElementById("mapa").innerHTML = R.registros.map((d, i) =>
+  `<circle cx="${escala(d.x, xs, 400)}" cy="${300 - escala(d.y, ys, 300)}" r="3.5" fill="${COLORES[d.grupo]}"
+     style="cursor:pointer" onclick="mostrar(${d.grupo}, ${i})"><title>${limpio(d.titulo)}</title></circle>`).join("");
+
+// 4. Tarjetas de grupo
+document.getElementById("grupos").innerHTML = R.grupos.map((g, n) =>
+  `<div class="caja grupo" style="border-left-color:${COLORES[n]}" onclick="mostrar(${n})">
+     <b>Grupo ${n + 1}</b> · ${g.tamano} artículos<br>` +
+  g.etiquetas.map(t => `<span class="termino" onclick="event.stopPropagation(); refinar('${t}')">${t}</span>`).join("") +
+  `</div>`).join("") + `<div class="caja" style="cursor:pointer" onclick="mostrar()"><b>Ver todos</b></div>`;
+
+// Pide algo al servidor local (paso8_servidor.py) y devuelve su respuesta JSON
+async function pedir(ruta, datos) {
+  const estado = document.getElementById("estado");
+  try {
+    const respuesta = await (await fetch(ruta, { method: "POST", body: JSON.stringify(datos) })).json();
+    if (respuesta.error) throw new Error(respuesta.error);
+    return respuesta;
+  } catch (e) {
+    estado.textContent = location.protocol === "file:" ? "Los botones funcionan si abres la página con python nexuz.py" : e.message;
+    throw e;
+  }
+}
+
+async function buscar(base, terminos) {
+  if (!base) return;
+  document.getElementById("estado").textContent = "Buscando y agrupando...";
+  location.href = (await pedir("/buscar", { base, terminos })).pagina;
+}
+const refinar = termino => buscar(R.base, [...R.terminos, termino]);
+document.getElementById("buscador").onsubmit = e => { e.preventDefault(); buscar(document.getElementById("consulta").value.trim(), []); };
+
+// 5. Lista de artículos en el orden de NexuZ, con "por qué apareció"
+function mostrar(grupo = null, elegido = null) {
+  const indices = R.orden.nexuz.filter(i => grupo === null || R.registros[i].grupo === grupo);
+  document.getElementById("titulo-lista").textContent =
+    grupo === null ? `Artículos (${indices.length})` : `Artículos del grupo ${grupo + 1} (${indices.length})`;
+  document.getElementById("lista").innerHTML = indices.map(i => {
+    const d = R.registros[i];
+    const suma = Object.entries(d.por_que).map(([t, v]) => `${t} ${v}`).join(" + ");
+    const porQue = suma ? `${suma} = ${d.similitud}` : "no comparte palabras con la consulta (OpenAlex lo trajo por otra razón)";
+    const prob = d.prob === null ? "" : ` · prob. de ser relevante ${d.prob}`;
+    return `<div class="articulo ${i === elegido ? "elegido" : ""}" id="a${i}">
+      <span style="color:${COLORES[d.grupo]}">●</span> <a href="${limpio(d.enlace)}" target="_blank">${limpio(d.titulo)}</a><br>
+      <span class="nota">${limpio(d.autores.slice(0, 3).join(", "))} · ${d.anio} · ${limpio(d.fuente || "sin revista")} · idioma ${d.idioma} · grupo ${d.grupo + 1}</span><br>
+      <span class="nota">Por qué apareció: ${porQue} · puesto en NexuZ ${d.puesto_nexuz}, en OpenAlex ${d.posicion_openalex}, en su grupo ${d.puesto_grupo}${prob}</span>
+    </div>`;
+  }).join("");
+  if (elegido !== null) document.getElementById("a" + elegido).scrollIntoView({ block: "center" });
+}
+mostrar();
+
+// 6. Evaluación: botones Sí/No sobre el pozo (sin grupo, puntaje ni puesto, para no sesgar)
+const indice = Object.fromEntries(R.registros.map((d, i) => [d.openalex_id, i]));
+function dibujarPozo(etiquetas) {
+  const ids = Object.keys(etiquetas);
+  const hechas = ids.filter(id => etiquetas[id] !== "").length;
+  document.getElementById("pozo").innerHTML = `<p class="nota">${hechas} de ${ids.length} etiquetados</p>` +
+    ids.map(id => `<div class="articulo">
+      <button class="${etiquetas[id] === "1" ? "si" : ""}" onclick="etiquetar('${id}', 1)">Sí</button>
+      <button class="${etiquetas[id] === "0" ? "no" : ""}" onclick="etiquetar('${id}', 0)">No</button>
+      <a href="${limpio(R.registros[indice[id]].enlace)}" target="_blank">${limpio(R.registros[indice[id]].titulo)}</a></div>`).join("");
+}
+async function etiquetar(id, valor) {
+  dibujarPozo(await pedir("/etiqueta", { pozo: R.pozo, openalex_id: id, relevante: valor }));
+}
+async function evaluar() {
+  const caja = document.getElementById("evaluacion");
+  caja.innerHTML = "Calculando...";
+  caja.innerHTML = await pedir("/evaluar", {}).then(r => r.html, () => "");   // si falla, el aviso sale arriba
+}
+pedir("/etiqueta", { pozo: R.pozo }).then(dibujarPozo);   // etiquetas ya guardadas
+</script>
+</body>
+</html>

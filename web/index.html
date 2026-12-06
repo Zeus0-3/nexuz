@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexuZ</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>NexuZ</h1>
+<div class="barra"><div id="progreso" style="width:0%"></div></div>
+<div id="aviso"></div>
+
+<section class="paso activo" id="inicio">
+  <div class="fila">
+    <div class="caja clic" onclick="elegirModo('estudiante')"><h2>Estudiante</h2>¿Qué estudiamos hoy?</div>
+    <div class="caja clic" onclick="elegirModo('cientifico')"><h2>Científico</h2>¿Qué investigamos hoy?</div>
+  </div>
+  <h3>Historial</h3><div id="historial" class="nota">Sin sesiones todavía.</div>
+</section>
+
+<section class="paso" id="paso1">
+  <h2 id="titulo1"></h2>
+  <input id="pregunta" placeholder="Escribe tu pregunta (en inglés salen más resultados)">
+  <label>Intención</label><select id="intencion"></select>
+  <div id="cajaNivel"><label>Nivel</label>
+    <select id="nivel"><option value="cero">Empiezo de cero</option><option value="basico">Sé lo básico</option><option value="profundo">Quiero profundizar</option></select></div>
+  <label>Tipo de documento</label>
+  <select id="tipo"><option value="">Cualquiera</option><option value="articulo">Artículos</option><option value="libro">Libros</option><option value="tesis">Tesis</option></select>
+  <label>Años</label><input id="desde" type="number" placeholder="desde" style="width:90px"> <input id="hasta" type="number" placeholder="hasta" style="width:90px">
+  <label>Idioma</label><select id="idioma"><option value="">Cualquiera</option><option value="en">Inglés</option><option value="es">Español</option></select>
+  <label>País de los autores (código, ej. mx)</label><input id="pais" maxlength="2" style="width:60px">
+  <label><input id="abierto" type="checkbox"> Solo acceso abierto</label>
+  <label>Fuentes extra (abiertas, gastan su propia consulta)</label>
+  <label><input type="checkbox" class="extra" value="doab"> DOAB (libros)</label>
+  <label><input type="checkbox" class="extra" value="doaj"> DOAJ (revistas)</label>
+  <label><input type="checkbox" class="extra" value="semanticscholar"> Semantic Scholar</label>
+  <button class="gris" onclick="inicio()">Atrás</button><button onclick="buscar()">Siguiente</button>
+</section>
+
+<section class="paso" id="espera">
+  <h2>Pensando…</h2><div class="girando"></div>
+  <p class="nota" id="textoEspera">Agrupando documentos y pidiendo al LLM la pregunta de enfoque (puede tardar ~1 min).</p>
+  <button class="gris" onclick="enfoque(true)">Seguir sin LLM</button>
+</section>
+
+<section class="paso" id="enfoque">
+  <h2 id="preguntaEnfoque"></h2><p class="nota" id="origenEnfoque"></p>
+  <div id="opciones"></div>
+  <h3>Mapa de los documentos (color = grupo)</h3><svg id="mapa" viewBox="-5 -5 110 110"></svg>
+</section>
+
+<section class="paso" id="tarjetas">
+  <h2 id="tituloRonda"></h2><p class="nota" id="avisoRonda"></p>
+  <div class="caja" id="tarjeta" draggable="true"></div>
+  <div class="botones">
+    <button class="gris" onclick="mover('tirados')">← Basura</button>
+    <button class="gris" onclick="mover('saltados')">↑ Saltar</button>
+    <button class="gris" onclick="deshacer()">↓ Deshacer</button>
+    <button onclick="mover('dejados')">Me lo quedo →</button>
+  </div>
+  <p class="nota" id="cuenta" style="text-align:center"></p>
+  <div class="botones"><button class="gris" onclick="terminarRonda(true)">Ver resultado ya</button></div>
+</section>
+
+<section class="paso" id="resultado">
+  <h2 id="tituloResultado"></h2>
+  <label>Conceptos: <span id="valorConceptos"></span> <input id="conceptos" type="range" min="10" max="40" onchange="resultado()"></label>
+  <label>Artículos en la lista <select id="n" onchange="resultado()"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+  <div class="fila"><div id="red"></div><div id="lectura"></div></div>
+  <button onclick="exportar()">Exportar .md y .bib</button><button onclick="bajarPng()">Bajar grafo .png</button>
+  <button class="gris" onclick="inicio()">Nueva sesión</button>
+  <p class="nota" id="archivos"></p>
+</section>
+<script src="lib/vis-network.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

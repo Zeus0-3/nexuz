@@ -1,0 +1,22 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+datos/cache/
+datos/sesiones/
+datos/etiquetas/
+datos/nltk_data/
+datos/modelo.joblib
+resultados/
+respaldo_v1/
+# producción pesada (videos y grabaciones se regeneran con los scripts)
+produccion/**/salida/
+*.mp4
+*.webm
+*.wav
+*.m4a
+node_modules/
+_book/
+_site/
+.quarto/
+!evaluacion/pozos/
