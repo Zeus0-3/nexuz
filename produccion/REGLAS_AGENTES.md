@@ -14,7 +14,7 @@ Raíz del repo: `C:\Users\Zeusl\Documents\Proyectos\Proyecto_Final_Antonio_del_R
   (ronda 1 a ciegas para evaluar; rondas 2–3 con Rocchio) → grafo de conceptos + lista de lectura MMR → exportar
   .md/.bib/.ris.
 - Trabajo relacionado clave: Polaris (Prado, Vanos y Rosales Chavez, 2026): **recupera** de varias bases y exporta RIS;
-  no filtra ni prioriza. NexuZ ataca el paso siguiente.
+  su resumen no describe filtrado ni priorización (di «según su resumen», nunca «no filtra»). NexuZ ataca el paso siguiente.
 - Evaluación: 5 temas reales calificados a ciegas por un experto cada uno (geotermia EAHE, eólica en México,
   disconfort térmico en oficinas, LLM para revisiones sistemáticas, secado solar de pigmentos). P@10 y nDCG@10 de tres
   sistemas (palabras clave, orden de OpenAlex, NexuZ). **Los resultados aún no existen**: nunca escribas números de

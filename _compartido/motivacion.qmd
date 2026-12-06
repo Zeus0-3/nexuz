@@ -1,0 +1,19 @@
+## La necesidad
+
+Fíjate en lo que me pasaba. Cada vez que empezaba un proyecto nuevo, la revisión bibliográfica se hacía más larga. Pasó en el cubículo de Alberto, pasó en la base de conocimiento y pasó en el museo virtual. Escribía una pregunta en un buscador académico y me devolvía cientos de artículos, sin un orden que me ayudara a decidir por dónde empezar. Yo tenía que abrir, leer resúmenes y agrupar a mano.
+
+No me faltaban artículos. Me faltaba una forma de **acercarme** a ellos. [CONFIRMAR ZEUS: si quieres citar un número de horas o de artículos de alguna de esas revisiones, escríbelo aquí. Las fuentes no lo traen.]
+
+## La inspiración
+
+En el curso de inteligencia artificial del profesor Antonio del Río (IER-UNAM) vimos vectorización de textos con TF-IDF, agrupamiento con K-means, aprendizaje supervisado y un modelo de lenguaje que corre en la propia computadora. Por otro lado, yo ya venía armando proyectos personales de aprendizaje y automatización.
+
+NexuZ nace de juntar las dos cosas. Lo visto en clase deja de ser ejercicio de cuaderno y se convierte en una herramienta que sí uso para resolver mi problema de revisiones largas. Existen trabajos parecidos que **recuperan** artículos de varias bases de datos, como Polaris [@prado2026]. Según su resumen, Polaris no describe un paso de filtrado o priorización; NexuZ ataca el paso que sigue: ordenar y acercar lo que ya se recuperó.
+
+## La finalidad
+
+La finalidad de NexuZ es **ayudar a una persona a pasar de una pregunta vaga a un mapa de estudio y una lista de lectura corta**, entendiendo por qué aparece cada resultado. Una idea guía lo resume: **NexuZ filtra y acerca, no juzga.** No dice si un artículo es bueno o malo. Dice qué se parece a qué y qué te conviene leer primero. La decisión sigue siendo tuya.
+
+## El tema
+
+El tema del proyecto es la **organización automática de resultados de búsqueda académica**, con vectorización de texto (TF-IDF), agrupamiento (K-means) y un modelo de lenguaje local, aplicada a metadatos abiertos de OpenAlex [@priem2022].

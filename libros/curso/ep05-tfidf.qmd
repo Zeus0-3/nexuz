@@ -1,0 +1,255 @@
+# Limpiar texto y TF-IDF {#sec-ep05}
+
+¡Bienvenida, bienvenido! En el episodio anterior aprendimos a traer artículos de OpenAlex (un catálogo gratuito de artículos científicos). También los guardamos en una caché, que es una copia local para no gastar saldo dos veces. Ya tenemos cien resúmenes en la computadora, pero siguen siendo texto. Y una computadora no entiende texto: entiende números.
+
+En este episodio vamos a dar ese paso. Primero limpiamos el texto. Después lo convertimos en una tabla de números con una técnica que se llama TF-IDF [@salton1988]. No te preocupes si ahora suena raro: cada palabra nueva se explica la primera vez que aparece. Vamos con calma, una línea a la vez.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep05 -->
+:::
+
+## ¿Qué es scikit-learn, y qué es TF-IDF?
+
+**scikit-learn** es una biblioteca de Python. Python es el lenguaje de programación que usamos en todo el curso: la forma de darle instrucciones a la computadora. Una biblioteca es un conjunto de herramientas que otra gente ya construyó y que tú puedes usar sin escribirlas desde cero. Piensa en una cocina equipada: no fabricas la licuadora, solo la enciendes.
+
+scikit-learn trae herramientas para que la computadora encuentre patrones en datos. Nosotros usamos dos. Una es `TfidfVectorizer` (este episodio). La otra es K-means (el siguiente), que sirve para agrupar cosas parecidas.
+
+Para trabajar con texto necesitamos tres ideas más:
+
+- **Token**: un pedacito de texto que contamos, casi siempre una palabra. «earth air heat» son tres tokens.
+- **Stopwords** (palabras vacías): palabras como «the», «de» o «que». Salen en todos lados y no dicen de qué trata un texto. Por eso las ignoramos.
+- **TF-IDF**: dos ideas multiplicadas.
+  - **TF** (*term frequency*, frecuencia del término) cuenta cuántas veces sale una palabra en *un* artículo. Si «exchanger» sale mucho en un artículo, probablemente de eso habla.
+  - **IDF** (*inverse document frequency*, frecuencia inversa en documentos) mide qué tan rara es la palabra en *todos* los artículos. Una palabra que sale en los cien artículos no distingue a ninguno; una que sale en tres sí.
+  - **TF por IDF** da el **peso**, que es un número: más alto si la palabra es frecuente en este artículo y rara en los demás.
+
+Una aclaración: en lo que sigue, «término» quiere decir una palabra o un par de palabras seguidas. «Vectorizar» quiere decir convertir un texto en una fila de números (un vector es solo eso: una lista de números).
+
+Una analogía: imagina un salón donde todos hablan de comida. Si alguien menciona «pozole» tres veces, sabes de qué habla. Pero si menciona «comer» tres veces, no aprendes nada: todos lo dicen. TF-IDF le da mucho peso a «pozole» y casi nada a «comer».
+
+El resultado es una **matriz**: una tabla con un renglón por artículo y una columna por término. Cada celda guarda el peso de ese término en ese artículo. Casi todas las celdas valen cero. Es normal: cada artículo usa solo unas pocas de todas las palabras del conjunto, y cero significa «este artículo no menciona ese término».
+
+## ¿Para qué lo usamos en NexuZ?
+
+Este es el paso 2 del flujo: pregunta, búsqueda en OpenAlex, **limpieza y TF-IDF**, K-means, pregunta de enfoque, tarjetas, grafo y lista de lectura. K-means (episodio 06) necesita números para agrupar los artículos por tema, y la matriz TF-IDF se los da. También la usamos después para acercar artículos parecidos.
+
+Recuerda la frase de NexuZ: filtra y acerca, no juzga. Esta matriz mide qué tan parecidos son los textos, no qué tan buenos son.
+
+## El código, línea por línea
+
+Abre el archivo `pasos/paso2_limpiar.py`. Un archivo `.py` es solo un texto con instrucciones de Python, y lo puedes abrir con cualquier editor. Lo recorremos en seis bloques. En cada bloque verás números en círculo junto al código. Cada número corresponde a una explicación que va justo debajo. Un detalle: algunas líneas son solo un docstring, que es un texto entre comillas triples que describe el código. A esas les pusimos la marca después de las comillas, solo para el libro.
+
+### 1. Importar las herramientas
+
+Antes de hacer nada, Python necesita saber qué herramientas vamos a usar. Es como sacar los utensilios antes de cocinar. La palabra clave es `import`, que significa «trae esta herramienta para que yo la pueda usar». Un módulo es un archivo de herramientas ya hecho.
+
+```python
+"""Paso 2. Limpiar los textos, quitar artículos repetidos y convertirlos en vectores TF-IDF."""  # <1>
+import re  # <2>
+
+import nltk  # <3>
+from nltk.corpus import stopwords  # <4>
+from sklearn.feature_extraction.text import TfidfVectorizer, strip_accents_unicode  # <5>
+
+from pasos import RAIZ  # <6>
+
+nltk.data.path.append(str(RAIZ / "datos" / "nltk_data"))  # <7>
+```
+1. Es la descripción del archivo, escrita entre comillas triples (un «docstring»). *Para qué:* Para que cualquiera que abra el archivo sepa de inmediato qué hace. *Resultado:* No ejecuta nada: Python solo la guarda como documentación.
+2. Trae el módulo `re`, las «expresiones regulares»: una forma de describir patrones de texto. *Para qué:* Lo usamos para buscar y reemplazar pedacitos de texto (etiquetas, fórmulas, símbolos). *Resultado:* Desde aquí podemos escribir `re.sub` y `re.findall`.
+3. Trae `nltk`, una biblioteca para trabajar con lenguaje humano. *Para qué:* De ella sacamos las listas de palabras vacías (stopwords). *Resultado:* Queda disponible el nombre `nltk`.
+4. Del módulo de corpus de NLTK trae solo `stopwords`. *Para qué:* Es el «diccionario» de palabras como «the», «de» o «que». *Resultado:* Podemos llamar `stopwords.words("english")`.
+5. De scikit-learn trae dos cosas: `TfidfVectorizer` (el que calcula TF-IDF) y `strip_accents_unicode` (quita acentos). *Para qué:* Con la primera convertimos textos en números; con la segunda hacemos que «análisis» y «analisis» cuenten igual. *Resultado:* Ambos nombres quedan listos para usarse.
+6. Trae `RAIZ`, la ruta de la carpeta principal de NexuZ, desde el paquete `pasos`. *Para qué:* Para encontrar los datos sin importar desde dónde corras el programa. *Resultado:* Podemos armar rutas como `RAIZ / "datos"`.
+7. Le dice a NLTK que busque sus listas también en la carpeta `datos/nltk_data` del proyecto. *Para qué:* Así las stopwords viajan con el proyecto y no hay que descargarlas de internet. *Resultado:* NLTK ya sabe dónde está la lista de palabras vacías.
+
+### 2. Qué es una palabra
+
+Para una persona, una palabra es obvia. Para la computadora hay que definirla con una regla. Esa regla se escribe con una expresión regular, que es un código corto y compacto para describir cómo luce un texto. No hace falta que lo memorices: basta con ver qué hace.
+
+```python
+# Una "palabra" son 3 letras o más, sin números (así "2023" o "co2" no entran).
+PATRON = r"(?u)\b[^\W\d_]{3,}\b"  # <1>
+```
+1. Define `PATRON`, la regla de qué es una «palabra»: letras solas, 3 o más seguidas. `[^\W\d_]` significa «una letra, y no un número ni guion bajo»; `{3,}` significa «3 o más»; `\b` marca el borde de la palabra. *Para qué:* Para que números como «2023» o códigos como «co2» no entren al análisis. *Resultado:* «heat» pasa; «co2», «2023» y «de» (2 letras) no.
+
+### 3. Palabras que se ignoran
+
+Aquí armamos la lista de palabras vacías (stopwords): las que no ayudan a distinguir un artículo de otro. En Python, una lista es una colección ordenada de cosas entre corchetes `[ ]`, separadas por comas. Una función es una receta con nombre: la escribes una vez y la usas cuantas veces quieras.
+
+```python
+# Palabras que salen en casi cualquier artículo científico y no dicen de qué trata.
+DOMINIO = ["study", "studies", "results", "result", "paper", "using", "used", "use", "based",  # <1>
+           "method", "methods", "approach", "analysis", "propose", "proposed", "show", "shows",  # <2>
+           "also", "however", "abstract", "background", "objective", "conclusion", "elsevier",  # <3>
+           "rights", "reserved", "research", "article", "findings", "authors",  # <4>
+           "estudio", "resultados", "articulo", "trabajo", "mediante", "analisis", "objetivo"]  # <5>
+
+
+def lista_stopwords():  # <6>
+    """Stopwords de NLTK en inglés y español, más las de dominio, sin acentos.
+    Se cortan con el mismo PATRON que el texto ("don't" queda como "don")."""  # <7>
+    palabras = stopwords.words("english") + stopwords.words("spanish") + DOMINIO  # <8>
+    return sorted({t for p in palabras for t in re.findall(PATRON, strip_accents_unicode(p.lower()))})  # <9>
+```
+1. Empieza la lista `DOMINIO`: palabras muy comunes en artículos científicos («study», «results», «paper»…). *Para qué:* No dicen de qué trata un artículo, solo que es un artículo. *Resultado:* Se guarda una lista de textos; los puntos siguientes la completan.
+2. Sigue la lista: «method», «approach», «analysis», «propose»… *Para qué:* Palabras de método que aparecen en casi cualquier resumen. *Resultado:* La lista crece.
+3. Sigue la lista: «also», «however», «abstract», «conclusion», «elsevier»… *Para qué:* Conectores y etiquetas de la editorial que ensucian el texto. *Resultado:* La lista crece.
+4. Sigue la lista: «rights», «reserved», «research», «article», «findings», «authors». *Para qué:* Restos de la nota de derechos y palabras genéricas. *Resultado:* La lista crece.
+5. Cierra la lista con las versiones en español («estudio», «resultados», «mediante»…) y el corchete `]`. *Para qué:* Los resúmenes pueden venir en español; sin acentos, para que coincidan con el texto ya limpio. *Resultado:* `DOMINIO` queda como una lista de 37 palabras.
+6. Define la función `lista_stopwords`. Una función es una receta con nombre que podemos usar muchas veces. *Para qué:* Para armar en un solo lugar la lista completa de palabras que se ignoran. *Resultado:* Cuando la llamemos, devolverá esa lista.
+7. Docstring de la función, primera línea: dice qué devuelve. Docstring, segunda línea: aclara que las palabras se cortan con el mismo `PATRON` («don't» queda como «don»). *Para qué:* Así la lista y los textos se limpian exactamente igual. *Resultado:* No ejecuta nada.
+8. Junta tres listas con `+`: stopwords de NLTK en inglés, en español y las de `DOMINIO`. *Para qué:* Para ignorar las palabras vacías de los dos idiomas y las del mundo científico. *Resultado:* `palabras` queda como una lista larga, con repeticiones.
+9. Para cada palabra: la pasa a minúsculas, le quita acentos, la corta con `PATRON` y guarda los pedazos en un conjunto `{...}` (que no repite); `sorted` los ordena. *Para qué:* Para tener una lista limpia, sin repetidos y en el mismo formato que los textos. *Resultado:* Devuelve la lista final: en la demo son 433 palabras.
+
+### 4. Armar el texto de un artículo
+
+Cada artículo tiene título y resumen. Los juntamos y quitamos lo que no son palabras: restos de HTML (las etiquetas como `<p>` que usan las páginas web), de LaTeX (el código con que se escriben fórmulas matemáticas) y la nota de derechos.
+
+```python
+def texto(registro):  # <1>
+    """Título + resumen, sin etiquetas como <p>, sin LaTeX (como infty o $x$) y sin la nota de derechos (©...)."""  # <2>
+    resumen = re.sub(r"©.*", "", registro["resumen"] or "")  # <3>
+    return re.sub(r"<[^>]+>|\\[a-zA-Z]+|\$[^$]*\$", " ", registro["titulo"] + ". " + resumen)  # <4>
+```
+1. Define la función `texto`, que recibe un `registro` (un artículo, guardado como diccionario). *Para qué:* Para armar el texto que sí se va a analizar de cada artículo. *Resultado:* Cuando la llamemos, devolverá un solo texto limpio.
+2. Docstring: título + resumen, sin etiquetas, sin LaTeX y sin la nota de derechos. *Para qué:* Para recordar qué limpia la función. *Resultado:* No ejecuta nada.
+3. Toma el resumen (`or ""` evita fallar si viene vacío) y borra desde el símbolo © hasta el final de la línea. *Para qué:* La nota de derechos es igual en miles de artículos y confundiría al análisis. *Resultado:* `resumen` queda sin el © ni el resto de esa línea (el punto `.` de la expresión no cruza saltos de línea).
+4. Une el título, un punto y el resumen, y reemplaza por un espacio tres cosas: etiquetas como `<p>`, comandos LaTeX como `\infty` y fórmulas entre `$ $`. *Para qué:* Los resúmenes de OpenAlex a veces traen restos de HTML y matemáticas que no son palabras. *Resultado:* Devuelve un solo texto de título + resumen listo para vectorizar.
+
+### 5. Quitar artículos repetidos
+
+Si buscas en varias fuentes, un mismo artículo puede llegar dos veces. Aquí nos quedamos con una copia. Para reconocerlos usamos tres «huellas»: el id de OpenAlex, el DOI (el número de identificación único que tiene cada artículo científico) y el título. Aparece un `for`, que es un ciclo: repite las mismas líneas una vez por cada artículo de la lista.
+
+```python
+def quitar_repetidos(registros):  # <1>
+    """Se queda con el primero de cada artículo que repita id, DOI o título."""  # <2>
+    vistos, unicos = set(), []  # <3>
+    for r in registros:  # <4>
+        titulo = re.sub(r"\W+", " ", strip_accents_unicode(r["titulo"].lower())).strip()  # <5>
+        claves = {r["openalex_id"], r["doi"], titulo} - {"", None}  # <6>
+        if not claves & vistos:  # <7>
+            unicos.append(r)  # <8>
+        vistos |= claves  # <9>
+    return unicos  # <10>
+```
+1. Define la función `quitar_repetidos`, que recibe la lista de artículos. *Para qué:* Una búsqueda puede traer el mismo artículo dos veces. *Resultado:* Devolverá la lista sin repetidos.
+2. Docstring: se queda con el primero de cada artículo que repita id, DOI o título. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Crea dos cosas vacías: `vistos` (un conjunto de claves ya vistas) y `unicos` (una lista de artículos que se quedan). *Para qué:* Son las dos «cajas» donde iremos guardando. *Resultado:* Ambas empiezan vacías.
+4. Recorre los artículos uno por uno; en cada vuelta `r` es un artículo. *Para qué:* Para revisar cada uno. *Resultado:* Las líneas siguientes se repiten por artículo.
+5. Toma el título, lo pasa a minúsculas, le quita acentos, cambia signos y espacios múltiples por un solo espacio y recorta las orillas. *Para qué:* Para que «Design of EAHE!» y «design of eahe» se reconozcan como el mismo título. *Resultado:* `titulo` queda normalizado.
+6. Arma el conjunto `claves` con el id de OpenAlex, el DOI y el título normalizado, y le resta los vacíos (`""` y `None`). *Para qué:* Un artículo puede repetirse por cualquiera de esas tres vías; sin DOI no queremos que «vacío» cuente como repetido. *Resultado:* `claves` tiene hasta 3 elementos.
+7. Pregunta: ¿alguna de estas claves ya estaba en `vistos`? (`&` es la intersección). *Para qué:* Si no hay ninguna en común, el artículo es nuevo. *Resultado:* Verdadero para artículos nuevos.
+8. Agrega el artículo a `unicos`. *Para qué:* Es la lista que vamos a devolver. *Resultado:* Los repetidos nunca llegan aquí.
+9. Agrega las claves de este artículo a `vistos` (`|=` es «unir»). *Para qué:* Para reconocer a los siguientes que se repitan. *Resultado:* `vistos` crece.
+10. Devuelve la lista `unicos`. *Para qué:* Es el resultado de la función. *Resultado:* En la demo: 100 artículos entran y 100 salen, es decir, no había repetidos.
+
+### 6. Crear el vectorizador y la matriz
+
+La parte central: convertir los textos en la matriz de números. Primero armamos la máquina que hace las cuentas (el vectorizador) y luego se la ponemos a trabajar con nuestros textos.
+
+```python
+def crear_vectorizador():  # <1>
+    """TF-IDF con palabras sueltas y pares de palabras que salgan en al menos 2 artículos."""  # <2>
+    return TfidfVectorizer(strip_accents="unicode", stop_words=lista_stopwords(), token_pattern=PATRON,  # <3>
+                           ngram_range=(1, 2), min_df=2, sublinear_tf=True)  # <4>
+
+
+def vectorizar(textos):  # <5>
+    """Devuelve el vectorizador y la matriz X (un renglón por artículo, cada renglón mide 1)."""  # <6>
+    vec = crear_vectorizador()  # <7>
+    return vec, vec.fit_transform(textos)  # <8>
+```
+1. Define `crear_vectorizador`, que arma la máquina que calcula TF-IDF. *Para qué:* Dejar la configuración en un solo lugar. *Resultado:* Devolverá un `TfidfVectorizer` configurado.
+2. Docstring: TF-IDF con palabras sueltas y pares de palabras que salgan en al menos 2 artículos. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Crea el `TfidfVectorizer`: `strip_accents="unicode"` quita acentos, `stop_words` recibe nuestra lista, `token_pattern=PATRON` define qué es una palabra. *Para qué:* Para que el texto se limpie igual que la lista de stopwords. *Resultado:* Empieza la configuración (continúa en la línea siguiente).
+4. `ngram_range=(1, 2)` toma palabras sueltas y pares seguidos (un «n-grama» es un grupo de n palabras juntas). `min_df=2` descarta términos que salen en un solo artículo. `sublinear_tf=True` suaviza el conteo de repeticiones: así una palabra repetida veinte veces no pesa veinte veces más (por dentro usa 1 + log(tf)) [doc]. *Para qué:* Los pares como «heat exchanger» significan más que las palabras sueltas, y lo que sale en un solo artículo no sirve para comparar. *Resultado:* Devuelve el vectorizador, aún sin haber leído ningún texto.
+5. Define `vectorizar`, que recibe la lista de textos. *Para qué:* Es la función que usa el resto de NexuZ. *Resultado:* Devolverá dos cosas.
+6. Docstring: devuelve el vectorizador y la matriz X (un renglón por artículo, cada renglón mide 1). *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+7. Crea un vectorizador nuevo llamándolo con la función anterior. *Para qué:* Para empezar siempre con la misma configuración. *Resultado:* `vec` es un vectorizador sin entrenar.
+8. `fit_transform` hace dos cosas: aprende el vocabulario y los IDF de los textos (`fit`) y los convierte en la matriz (`transform`); devuelve `vec` y `X`. *Para qué:* `X` es la entrada de K-means en el siguiente episodio; `vec` sirve para saber qué palabra es cada columna. *Resultado:* En la demo: una matriz de 100 renglones por 1945 columnas.
+
+## Pruébalo tú
+
+Abre una terminal (la ventana donde escribes órdenes a la computadora) en la raíz del proyecto, es decir, la carpeta `NexuZ`. Después escribe estas dos líneas. La primera pide que los acentos se vean bien; la segunda corre el demo con el Python del entorno virtual (una copia de Python que ya trae las bibliotecas del proyecto):
+
+```
+set PYTHONIOENCODING=utf-8
+.venv\Scripts\python.exe produccion\tutorial\ep05\demo.py
+```
+
+El demo es un programa corto que solo sirve para mostrarte cada paso. Usa la caché de la consulta de geotermia (intercambiadores de calor tierra-aire), así que no gasta saldo ni necesita internet. Esto fue lo que salió en mi computadora [probado]:
+
+```
+== 1. Quitar repetidos ==
+artículos en la caché: 100 | sin repetidos: 100
+
+== 2. Limpiar un texto ==
+título: Design of earth–air heat exchanger system
+texto limpio (primeros 200 caracteres):
+Design of earth–air heat exchanger system. The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the
+
+== 3. Stopwords ==
+cuántas palabras se ignoran: 433
+algunas: ['about', 'above', 'abstract', 'after', 'again', 'against', 'ain', 'algo', 'algunas', 'algunos', 'all', 'also']
+
+== 4. Vectorizar todo ==
+forma de la matriz (artículos, términos): (100, 1945)
+celdas distintas de cero: 9984 de 194500
+norma del primer renglón: 1.0
+
+== 5. Una matriz pequeña: 3 documentos y sus 6 términos con más peso ==
+término                            doc1   doc2   doc3
+optimization                       0.000  0.157  0.151
+eahe system                        0.087  0.111  0.106
+developed                          0.140  0.103  0.058
+system                             0.071  0.084  0.071
+eahe                               0.078  0.074  0.071
+model                              0.041  0.102  0.070
+doc1: Design of earth–air heat exchanger system
+doc2: SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+doc3: Parametric Optimization of Earth to Air Heat Exchanger Using Response 
+
+== 6. Los términos con más peso del primer artículo ==
+equations                    0.177
+design equations             0.171
+developed                    0.140
+calculate                    0.134
+heat transfer                0.131
+```
+
+Fíjate en tres cosas.
+
+1. La matriz tiene 100 renglones (artículos) y 1945 columnas (términos). De sus 194 500 celdas, solo 9 984 tienen un valor distinto de cero.
+2. La norma del primer renglón vale 1.0. La norma es una forma de medir «qué tan grande» es una fila de números. scikit-learn ajusta cada renglón para que mida 1, y así los textos largos no pesan más que los cortos.
+3. En la matriz pequeña de tres artículos, «optimization» pesa 0.000 en el primero, que no la menciona, y más de 0.15 en el segundo y el tercero.
+
+## Resumen
+
+- Una computadora necesita números, así que convertimos cada artículo en un renglón de una matriz.
+- Primero se limpia: se quitan etiquetas, fórmulas, notas de derechos, números y palabras vacías.
+- **TF** cuenta cuánto sale una palabra en un artículo; **IDF** premia a las palabras raras en el conjunto.
+- Con `ngram_range=(1, 2)` también cuentan pares de palabras como «heat exchanger».
+- `min_df=2` descarta lo que sale en un solo artículo.
+- `vectorizar(textos)` devuelve el vectorizador y la matriz `X`, que K-means usará en el siguiente episodio.
+
+## Ejercicio
+
+Cambia `min_df=2` por `min_df=5` en una copia del demo (no en el archivo original) y vuelve a correr. ¿Cuántas columnas tiene ahora la matriz?
+
+*Pista:* sigue estos pasos en `demo.py`, después de la línea `vec, X = p2.vectorizar(textos)`.
+
+1. Escribe `from sklearn.feature_extraction.text import TfidfVectorizer` para traer la herramienta.
+2. Crea tu propio vectorizador, `vec2`, con los mismos argumentos de las líneas 50 y 51 de `paso2_limpiar.py`. Usa `p2.lista_stopwords()` y `p2.PATRON` para `stop_words` y `token_pattern`. Cambia solo `min_df`.
+3. Llama `X2 = vec2.fit_transform(textos)` e imprime `X2.shape`.
+
+Antes de correrlo, piensa: ¿deberían ser más columnas o menos? (Si tardas, no pasa nada: equivocarse aquí es parte de aprender.)
+
+## El archivo en GitHub
+
+[`pasos/paso2_limpiar.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso2_limpiar.py)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

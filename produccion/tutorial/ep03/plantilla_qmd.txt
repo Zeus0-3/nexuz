@@ -1,0 +1,86 @@
+# Primera búsqueda en OpenAlex {#sec-ep03}
+
+¡Bienvenida, bienvenido de nuevo! En el episodio anterior vimos qué es una API: una «ventanilla» por la que un programa le pide datos a otro por internet. Hoy vamos a usar una de verdad. Haremos nuestra primera búsqueda en OpenAlex, un catálogo abierto de obras académicas [@priem2022], y vamos a leer cada línea del código que la hace. No te preocupes si nunca has programado: vamos juntos, un paso a la vez.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube.
+<!-- VIDEO: ep03 -->
+:::
+
+## ¿Qué es una petición web y qué es OpenAlex?
+
+Imagina que entras a una biblioteca enorme y le dices a la persona del mostrador: «Quiero artículos sobre intercambiadores de calor tierra-aire». Ella camina por los pasillos y vuelve con una pila de fichas. Una **petición web** es lo mismo, pero el mostrador es un servidor en internet y la pila de fichas llega como texto.
+
+**OpenAlex** es ese mostrador: un catálogo abierto con millones de obras académicas. Lo que nos devuelve viene en **JSON**, un formato de texto que organiza datos como una libreta de «nombre: valor». Por ejemplo, `{"anio": 2015, "idioma": "en"}` dice que el año es 2015 y el idioma es inglés. Python lo convierte en *diccionarios* (parejas llave y valor) y *listas* (cosas en orden).
+
+Para hacer la petición usamos **httpx**, una biblioteca de Python. Una *biblioteca* es un conjunto de herramientas ya hechas que podemos traer a nuestro programa. A la petición le añadimos **parámetros**: son los datos de la solicitud, como la consulta («qué busco»), cuántos resultados por página y qué campos queremos. Y con un **filtro** le pedimos, por ejemplo, solo obras que tengan resumen.
+
+Un detalle curioso: OpenAlex no manda el resumen como un párrafo, sino como un **índice invertido**: para cada palabra, la lista de posiciones donde aparece. Es como una lista de «la palabra *tierra* está en los lugares 1 y 9». Nuestro código lo acomoda de vuelta en una frase normal.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Es el **primer paso del flujo**. NexuZ recibe tu pregunta, se la hace a OpenAlex y se trae unos 100 artículos con título, autores, año, enlace y resumen. Todo lo demás (limpiar texto, agrupar, hacer el mapa) trabaja con esa lista. NexuZ filtra y acerca, no juzga: aquí solo reúne la materia prima.
+
+Hay dos archivos involucrados:
+
+- `pasos/paso1_buscar.py`: la versión original, de la que vienen `CLAVE`, `URL` y `reconstruir_resumen`.
+- `v3/fuentes/openalex.py`: la versión de la app, que añade filtros (año, idioma, país, acceso abierto, tipo de obra) y reutiliza lo anterior.
+
+## El código, línea por línea
+
+Esta es la versión congelada del código. Cada línea con contenido lleva un número; debajo de cada bloque está la explicación de ese número. Las líneas en blanco no se explican porque solo separan.
+
+### Primero, `pasos/paso1_buscar.py`
+
+{{CODIGO_PASO1}}
+
+### Después, `v3/fuentes/openalex.py`
+
+Este archivo reutiliza `CLAVE`, `URL` y `reconstruir_resumen` del anterior. Fíjate cómo empieza importándolos en lugar de copiarlos.
+
+{{CODIGO_OPENALEX}}
+
+## Pruébalo tú
+
+Desde la carpeta principal de NexuZ ejecuta:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep03\demo.py
+```
+
+El demo usa solo la copia guardada (caché) de la consulta de geotermia, así que no gasta saldo de OpenAlex. Esto fue lo que salió en mi computadora:
+
+```
+{{SALIDA}}
+```
+
+Fíjate en el punto 2: las palabras estaban desordenadas en el índice y salieron en orden. Y en el punto 4: los 100 artículos traen su resumen reconstruido.
+
+## Resumen
+
+- Una **petición web** es preguntarle algo a un servidor; **httpx** la hace desde Python.
+- Los **parámetros** dicen qué buscamos y los **filtros** limitan los resultados.
+- La respuesta viene en **JSON**, que Python convierte en diccionarios y listas.
+- El resumen llega como **índice invertido**; `reconstruir_resumen` ordena por posición y une las palabras.
+- `convertir` deja en cada artículo solo los campos que usa NexuZ.
+- La **caché** guarda cada búsqueda en un archivo para no pedirla dos veces.
+
+## Ejercicio
+
+Abre una terminal en la carpeta de NexuZ, escribe `.venv\Scripts\python.exe` y pulsa Enter para entrar a Python. Ahí importa la función y pruébala con tu propio índice invertido, escrito con palabras desordenadas:
+
+```python
+from pasos.paso1_buscar import reconstruir_resumen
+reconstruir_resumen({"mundo": [1], "Hola": [0]})
+```
+
+¿Qué crees que regresará? Cámbialo para armar una frase tuya con cinco palabras.
+
+*Pista:* cada palabra va con una lista de posiciones, y la posición 0 es la primera palabra. Si una palabra aparece dos veces, su lista tiene dos números.
+
+## Código en GitHub
+
+- [`pasos/paso1_buscar.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso1_buscar.py)
+- [`v3/fuentes/openalex.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/fuentes/openalex.py)
+
+*Código GPL-3.0, contenidos CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

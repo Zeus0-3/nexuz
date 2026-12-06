@@ -1,0 +1,189 @@
+# Tarjetas y Rocchio: aprender de lo que eliges
+
+¡Hola otra vez! En el episodio anterior le pedimos al modelo de lenguaje local una sola pregunta de enfoque y tú elegiste una de sus opciones. Hoy toca lo más bonito de la app. NexuZ te muestra **tarjetas**: cada una es un artículo resumido, con su título y unas líneas, como una ficha de biblioteca. Tú decides cuáles dejas y cuáles tiras. El programa aprende de esas decisiones y te muestra tarjetas cada vez más cercanas a lo que buscas. Lo hace con una fórmula de 1971 que cabe en cuatro líneas. Vamos con calma. No necesitas saber programar, y si ves matemáticas, te las explico con flechas.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep09 -->
+:::
+
+## ¿Qué es un vector y qué es Rocchio?
+
+Imagina que estás en una taquería y le dices al taquero: «quiero algo como el pastor, pero menos picoso». Él no te pide una fórmula. Toma lo que pediste, lo mezcla con lo que te gustó antes y se aleja de lo que dejaste en el plato. Eso es, en esencia, lo que hace **Rocchio**.
+
+Una computadora no entiende «picoso» ni «parecido», pero sí entiende números. Por eso necesitamos convertir las ideas en números. Aquí aparecen tres palabras nuevas, y las vamos a ir viendo una por una:
+
+- **Vector.** Una lista ordenada de números. Una forma fácil de verlo: una **flecha** que apunta en cierta dirección. En NexuZ, cada artículo es una flecha con un número por cada palabra. Ese número viene de TF-IDF, que vimos en el episodio 05: mientras más característica es una palabra del artículo, más grande es su número. Tu **consulta** (lo que escribiste para buscar) también es una flecha. Los artículos cuya flecha apunta casi igual que la de tu consulta son los más parecidos.
+- **Promedio de vectores.** Si juntas varias flechas y sacas su «punto medio», obtienes una flecha que resume al grupo. Es el promedio de toda la vida, el que sacas con tus calificaciones, solo que hecho palabra por palabra.
+- **Rocchio.** Una receta para mover la flecha de tu consulta. La acercas al promedio de lo que **dejaste** y la alejas un poco del promedio de lo que **tiraste**. La propuso J. J. Rocchio en 1971 [@rocchio1971]. Hoy se estudia como una técnica clásica de «retroalimentación de relevancia» [@ruthven2003], que quiere decir simplemente: usar tus reacciones para mejorar la búsqueda. La fórmula es:
+
+$$
+q_{\text{nueva}} = \alpha\, q + \beta\, \overline{\text{dejados}} - \gamma\, \overline{\text{tirados}}
+$$
+
+Léela así: $q$ es tu consulta de siempre; la rayita encima de «dejados» y de «tirados» significa «promedio de»; y las letras griegas $\alpha$ (alfa), $\beta$ (beta) y $\gamma$ (gamma) son **pesos**, como perillas de volumen que dicen cuánto cuenta cada parte.
+
+Estos son los pesos que usa NexuZ:
+
+- $\alpha = 1$: tu consulta cuenta completa.
+- $\beta = 0.75$: lo que dejas jala fuerte.
+- $\gamma = 0.15$: lo que tiras empuja poco.
+
+En la app, la consulta $q$ que entra a esta fórmula ya incluye 0.5 veces el centro del grupo que elegiste y 0.3 veces unas pistas de tu intención [probado: `v3/flujo.py:65-67`]. En la ronda 1 todavía no hay nada dejado ni tirado; ahí la fórmula solo conserva $q$.
+
+Al final, cualquier número negativo se convierte en cero. Una palabra puede dejar de importar, pero no puede «importar al revés».
+
+## ¿Para qué lo usamos en NexuZ?
+
+Entra en el paso de las **tarjetas en tres rondas**: pregunta → búsqueda → limpieza + TF-IDF → K-means → pregunta de enfoque → **tarjetas (rondas 2 y 3 con Rocchio)** → grafo de conceptos y lista de lectura → exportar.
+
+La **ronda 1 es a ciegas**. Quiere decir que tú no sabes de dónde viene cada tarjeta. Salen de tres formas distintas de ordenar los artículos (los diez primeros de cada una) y vienen revueltas. Así, después se puede medir qué orden funcionó mejor, sin que nadie haga trampa sin querer.
+
+En cuanto marcas esa ronda, `rocchio` calcula tu consulta nueva. Una **función** es un pedacito de código con nombre que hace una tarea; `rocchio` es la que hace esta. NexuZ te muestra entonces diez tarjetas que todavía no habías visto, las más cercanas a esa flecha. Otra función, `aviso_ronda`, te dice con palabras qué aprendió: «suben estas palabras, bajan estas otras».
+
+Recuerda la idea central: **NexuZ filtra y acerca, no juzga**. Rocchio no sabe si un artículo es «bueno». Solo se acerca a lo que tú dijiste que te sirve.
+
+Dos detalles de cómo lo usa la app [probado: `v3/flujo.py`]:
+
+- La «consulta» que recibe `rocchio` ya no es solo tu pregunta. Es tu pregunta acotada, más el centro del grupo que elegiste y unas pistas de tu intención.
+- Lo que dejas y lo que tiras se acumula de una ronda a la siguiente. Así NexuZ no se olvida de lo que ya le dijiste.
+
+## El código, línea por línea
+
+Leemos `v3/aprender.py`, en su versión congelada (quiere decir que ya no se le hacen cambios, para que lo que ves aquí sea siempre igual). Este archivo tiene también `mmr` (lo veremos en el episodio 10) y `pozo_tarjetas` (sirve para la evaluación). Hoy nos quedamos con el encabezado y tres funciones: `_media`, `rocchio` y `aviso_ronda`.
+
+Cómo leer los bloques: cada línea de código lleva un número chiquito al final, como `# <1>`. Justo debajo del bloque encuentras la explicación con ese mismo número. Primero qué hace la línea, luego para qué sirve y al final qué resultado deja.
+
+### Archivo `v3/aprender.py`
+
+
+#### Encabezado: la nota del archivo y las herramientas
+
+Antes de cocinar sacamos los utensilios. Aquí también viene una nota que describe el archivo.
+
+```python
+"""Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir."""  # <1>
+import numpy as np  # <2>
+
+from pasos.paso6_metricas import guardar_pozo, ordenes  # <3>
+```
+1. **Es la descripción del archivo, entre comillas triples (un «docstring»): dice que aquí se aprende de las tarjetas que dejas o tiras.** Sirve para: que quien abra el archivo sepa de qué trata sin leer el código. Resultado: Python no la ejecuta; solo es una nota pegada al archivo.
+2. **Trae `numpy`, la biblioteca para trabajar con listas de números como si fueran flechas y tablas, y le pone el apodo `np`.** Sirve para: Rocchio es pura aritmética con flechas (vectores), y numpy la hace rápida y corta. Una **biblioteca** es una caja de herramientas que alguien más ya construyó y que nosotros solo traemos. Resultado: desde aquí podemos escribir `np.asarray`, `np.zeros`, `np.clip`, `np.argsort`.
+3. **Trae dos funciones del paso 6, `guardar_pozo` y `ordenes`.** Sirve para: las usa `pozo_tarjetas`, al final del archivo, para medir después qué tan bien ordenó NexuZ. Las funciones de este episodio no las necesitan. Resultado: desde aquí existen los nombres `guardar_pozo` y `ordenes` dentro de este archivo.
+
+#### _media: el promedio de unas filas
+
+Esta pequeña función saca el «punto medio» de varios artículos. Es la pieza que Rocchio usa dos veces.
+
+```python
+def _media(X, filas):  # <1>
+    """Promedio de las filas pedidas (ceros si no hay ninguna)."""  # <2>
+    X = np.asarray(X.todense() if hasattr(X, "todense") else X, dtype=float)  # <3>
+    return X[filas].mean(axis=0) if len(filas) else np.zeros(X.shape[1])  # <4>
+```
+1. **Define la función `_media`. Recibe `X`, la tabla con todos los artículos (un artículo por fila), y `filas`, los números de los artículos que nos interesan. El guion bajo del inicio avisa que es una ayudante interna.** Sirve para: que otras funciones pidan «el promedio de estos artículos» con una sola palabra. Resultado: existe `_media(...)`; todavía no hace nada hasta que alguien la llama.
+2. **Docstring: dice que devuelve el promedio de las filas pedidas, o ceros si no se pidió ninguna.** Sirve para: recordar la regla de la lista vacía de un vistazo. Resultado: es documentación; no cambia el comportamiento.
+3. **Convierte `X` en una tabla normal de números decimales. La tabla de TF-IDF es «dispersa»: casi todo son ceros, así que se guarda de forma compacta para ocupar poco espacio. Si es el caso, primero la expandimos con `todense()`; la pregunta `hasattr` revisa si la tabla sabe expandirse.** Sirve para: que el resto de la función trabaje siempre con el mismo tipo de tabla, venga de donde venga. Resultado: `X` queda como una tabla de numpy con un artículo por fila y un término por columna.
+4. **Si `filas` trae algo, toma esas filas de `X` y promedia columna por columna (`mean(axis=0)`); si viene vacía, devuelve una fila de ceros del mismo ancho (`np.zeros`).** Sirve para: obtener un solo vector que represente el «centro» de los artículos elegidos; con la lista vacía evita dividir entre cero. Resultado: devuelve un vector con un número por término. Con las filas 0 y 2 del ejemplo da `[0.95 0.05 0.]`; sin filas da `[0. 0. 0.]`.
+
+#### rocchio: la fórmula que aprende de lo que eliges
+
+La función principal. Mueve la «flecha» de la consulta hacia lo que dejaste y la aleja de lo que tiraste.
+
+```python
+def rocchio(q, X, dejados, tirados, alfa=1, beta=0.75, gamma=0.15):  # <1>
+    """Nueva consulta = alfa*q + beta*media(dejados) - gamma*media(tirados); sin negativos."""  # <2>
+    nueva = alfa * np.asarray(q, dtype=float) + beta * _media(X, dejados) - gamma * _media(X, tirados)  # <3>
+    return np.clip(nueva, 0, None)  # <4>
+```
+1. **Define `rocchio`. Recibe la consulta `q`, la tabla `X`, los artículos `dejados` y los `tirados`. Recibe también tres pesos opcionales: `alfa=1`, `beta=0.75` y `gamma=0.15`. «Opcionales» quiere decir que traen un valor ya puesto, y si no lo cambias, se usa ese.** Sirve para: que cada ronda de tarjetas pueda pedir «una consulta nueva» y que los tres pesos se puedan cambiar sin tocar la fórmula. Resultado: existe `rocchio(...)`. Si no pasas los pesos, usa 1, 0.75 y 0.15.
+2. **Docstring: escribe la fórmula en palabras y avisa que no quedan números negativos.** Sirve para: que la fórmula quede a la vista junto al código. Resultado: es documentación; no cambia el comportamiento.
+3. **Calcula la consulta nueva: `alfa` veces la consulta original, más `beta` veces el promedio de lo dejado, menos `gamma` veces el promedio de lo tirado. Antes convierte `q` en números decimales con `np.asarray`.** Sirve para: es la fórmula de Rocchio [@rocchio1971]: se queda con lo que ya preguntabas, se acerca a lo que te gustó y se aleja un poco de lo que no. Resultado: `nueva` es un vector del mismo tamaño que `q`; puede tener números negativos en los términos que más aparecen en lo tirado.
+4. **Recorta con `np.clip(nueva, 0, None)`: todo número menor que 0 se vuelve 0 y los demás se quedan igual.** Sirve para: una palabra no puede tener «peso negativo» en una búsqueda; con esto lo tirado solo resta hasta llegar a cero. Un **término** es cada palabra (o pareja de palabras) que cuenta TF-IDF. Resultado: devuelve la consulta nueva sin negativos. En el ejemplo, `[1, 0.75, -0.15]` se vuelve `[1, 0.75, 0]`.
+
+#### aviso_ronda: qué palabras suben y cuáles bajan
+
+Después de cada ronda, NexuZ te cuenta qué aprendió. Esta función saca esas palabras.
+
+```python
+def aviso_ronda(X, vec, dejados, tirados, k=5):  # <1>
+    """Terminos que mas separan lo dejado de lo tirado (media dejados - media tirados)."""  # <2>
+    diferencia = _media(X, dejados) - _media(X, tirados)  # <3>
+    nombres = vec.get_feature_names_out()  # <4>
+    orden = np.argsort(-diferencia)  # <5>
+    return {"suben": [nombres[i] for i in orden[:k] if diferencia[i] > 0],  # <6>
+            "bajan": [nombres[i] for i in orden[::-1][:k] if diferencia[i] < 0]}  # <7>
+```
+1. **Define `aviso_ronda`. Recibe la tabla `X`, el vectorizador `vec` (el objeto del episodio 05 que sabe qué palabra es cada columna), los `dejados`, los `tirados` y `k=5`, que es cuántas palabras mostrar de cada lado.** Sirve para: que la pantalla pueda decir «con tus elecciones, estas palabras suben y estas bajan». Resultado: existe `aviso_ronda(...)`; por omisión muestra hasta 5 palabras de cada lado.
+2. **Docstring: dice que busca los términos que más separan lo dejado de lo tirado.** Sirve para: recordar la idea: la diferencia entre dos promedios. Resultado: es documentación; no cambia el comportamiento.
+3. **Resta el promedio de los tirados al promedio de los dejados, término por término, reutilizando `_media`.** Sirve para: un número positivo grande significa «aparece mucho en lo que dejaste y poco en lo que tiraste»; uno negativo grande, lo contrario. Resultado: `diferencia` es un vector con un número por término.
+4. **Le pide al vectorizador la lista de palabras, en el mismo orden que las columnas de `X`.** Sirve para: convertir posiciones (columna 12, columna 40…) en palabras que se puedan leer. Resultado: `nombres` es una lista; `nombres[3]` es la palabra de la columna 3.
+5. **Ordena las posiciones de mayor a menor diferencia. El signo menos en `-diferencia` invierte el orden normal (`argsort` ordena de menor a mayor).** Sirve para: tener al frente los términos que más suben y, al final, los que más bajan. Resultado: `orden` es una lista de posiciones: la primera es el término con la diferencia más grande.
+6. **Arma la primera mitad de la respuesta, `suben`: toma las `k` primeras posiciones de `orden`, se queda solo con las que tienen diferencia mayor que 0 y las cambia por su palabra.** Sirve para: el filtro `> 0` evita decir que algo «sube» cuando en realidad no cambió. Resultado: una lista de hasta `k` palabras que suben, por ejemplo `['simulation', 'campus', …]`.
+7. **Arma la segunda mitad, `bajan`: da la vuelta a `orden` con `[::-1]` (así quedan primero las diferencias más negativas), toma `k` y se queda con las menores que 0.** Sirve para: mismo truco que antes, pero mirando el otro extremo de la lista. Resultado: una lista de hasta `k` palabras que bajan, y el diccionario `{"suben": …, "bajan": …}` queda devuelto.
+
+## Pruébalo tú
+
+Un **demo** es un programita de demostración, hecho para que veas el código funcionar con ejemplos. Ábrelo desde la carpeta principal de NexuZ, en la terminal de PowerShell (la ventana negra o azul donde se escriben comandos). No usa internet: lee los artículos de geotermia que ya están guardados en la **caché**, que es una copia local de una búsqueda anterior.
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+.venv\Scripts\python.exe produccion\tutorial\ep09\demo.py
+```
+
+Esto es lo que salió cuando lo corrimos [probado]:
+
+```text
+== 1. Vectores de 3 números, a mano ==
+media de las filas 0 y 2: [0.95 0.05 0.  ]
+media de ninguna fila:    [0. 0. 0.]
+rocchio, deja la fila 1 y tira la 3: [1.   0.75 0.  ]
+(sin clip habría salido [1, 0.75, -0.15]; el -0.15 se convierte en 0)
+
+== 2. Con los artículos reales de geotermia (caché) ==
+artículos: 100 | términos: 1945
+dejados (simulados): [53, 63, 8]
+   - Experimental and Co-Simulation Performance Evaluation of an Earth-to-Air Heat Ex
+   - ANNUAL PREDICTION METHOD FOR THE THERMAL PERFORMANCE OF EARTH-TO-AIR HEAT EXCHAN
+   - Parametric Study of Earth-to-Air Heat Exchanger in Malaysian Climate
+tirados (simulados): [0, 7, 6]
+
+consulta original, mejores términos: [('heat exchanger', 0.392), ('exchanger', 0.388), ('heat', 0.373), ('earth', 0.373), ('earth air', 0.373), ('air heat', 0.373)]
+consulta nueva,    mejores términos: [('heat exchanger', 0.423), ('exchanger', 0.419), ('air', 0.412), ('heat', 0.409), ('air heat', 0.403), ('earth air', 0.403)]
+¿algún negativo en la consulta nueva? False
+
+== 3. El aviso de ronda ==
+suben: ['simulation', 'campus', 'technology', 'parameters', 'parametric earth']
+bajan: ['humidity', 'many', 'arid', 'ensure', 'arid regions']
+```
+
+Fíjate en tres cosas.
+
+1. En la parte 1, la fila 3 (la que tiramos) tenía un 1 en el tercer número. Por eso salió `-0.15` y el recorte lo volvió `0`.
+2. En la parte 2, nadie eligió de verdad. El programa «dejó» y «tiró» artículos por una regla, para que el demo siempre dé lo mismo [supuesto: no es una persona real].
+3. En la parte 3, las palabras de «suben» son las que pesan más en lo «dejado» que en lo «tirado». Las de «bajan» son al revés.
+
+## Resumen
+
+- Un **vector** es una lista de números; verlo como una **flecha** ayuda a entender qué es «parecido».
+- `_media` saca el punto medio de unos artículos y devuelve ceros si no le das ninguno.
+- `rocchio` calcula: `alfa * consulta + beta * media(dejados) - gamma * media(tirados)`, con α=1, β=0.75 y γ=0.15.
+- Después de la fórmula se recorta todo a mínimo cero: **sin negativos**.
+- `aviso_ronda` resta el promedio de lo tirado al de lo dejado y muestra las palabras que más suben y que más bajan.
+- La ronda 1 es a ciegas; las rondas 2 y 3 usan Rocchio. NexuZ filtra y acerca, no juzga.
+
+## Ejercicio
+
+En `demo.py`, cambia `"simulation"` por `"temperature"` en la línea que empieza con `col_sim, col_suelo =`. Corre el demo otra vez. ¿Qué palabras suben ahora?
+
+*Pista:* solo cambia el texto entre comillas de esa línea. El resto del demo se ajusta solo, porque `dejados` se calcula a partir de `col_sim`. Verás que las palabras de «suben» ahora giran en torno a la temperatura, porque cambiaron los artículos que «dejaste» [probado: salen `soil temperature`, `temperature`, `outside temperature`…]. No te preocupes si algo no sale: puedes volver a escribir `"simulation"` y todo queda como antes.
+
+Si quieres ir más lejos, en la llamada a `aprender.rocchio` agrega `beta=0` y observa cómo ya no hay jalón hacia lo dejado.
+
+## Código en GitHub
+
+Archivos de este episodio: [`v3/aprender.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/aprender.py) y [`produccion/tutorial/ep09/demo.py`](https://github.com/zeus0-3/nexuz/blob/main/produccion/tutorial/ep09/demo.py).
+
+------------------------------------------------------------------------
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

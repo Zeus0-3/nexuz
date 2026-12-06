@@ -1,0 +1,15 @@
+1) Archivos de configuración
+   .env.example, línea de la clave: OPENALEX_API_KEY=
+   ¿existe .env? True
+   ¿tiene clave puesta? (no se muestra) sí
+   ¿.env está en .gitignore? True
+
+2) Una consulta a OpenAlex, leída de la caché (0 llamadas, 0 USD)
+   consulta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+   artículos en caché: 100
+   - (2015) Design of earth–air heat exchanger system
+   - (2025) SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+   - (2019) Parametric Optimization of Earth to Air Heat Exchanger Using Response 
+
+3) Ollama (LLM local) en http://localhost:11434
+   modelo instalado: qwen3.5:9b - 9.7B

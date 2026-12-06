@@ -22,3 +22,11 @@ _site/
 .quarto/
 !evaluacion/pozos/
 pruebas/salida/
+# salidas generadas (se regeneran con quarto render / armar.py / pdf.py)
+informe/_salida/
+libros/*/_book/
+libros/curso/*.tex
+presentacion/capturas/*.png
+presentacion/NexuZ_presentacion.pdf
+produccion/**/capturas/
+*.aprox.srt

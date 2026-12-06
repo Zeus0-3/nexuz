@@ -1,0 +1,38 @@
+# Cómo citar y licencias {#sec-citar}
+
+## Cómo citar NexuZ
+
+Según `NOTICE.md`:
+
+> López Flores, Z. N. (2026). *NexuZ: de una pregunta vaga a un mapa de estudio* [software]. IER-UNAM.
+
+Si usas la evaluación o el método, cita también los trabajos en los que se apoya (ver el último capítulo, «Referencias»).
+
+## Licencias
+
+| Qué | Licencia |
+|---|---|
+| **Código** (`v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y scripts) | GNU GPL-3.0 |
+| **Libros, informe, guiones, videos y figuras** (incluye este manual) | CC BY-SA 4.0 |
+| Metadatos de OpenAlex | CC0 |
+| vis-network (el dibujo de grafos) | Apache-2.0 / MIT |
+
+En palabras sencillas [doc: `NOTICE.md`]:
+
+- **Código (GPL-3.0).** Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada debes dar crédito al autor original y publicarla con la misma licencia y su código abierto.
+- **Contenidos (CC BY-SA 4.0).** Puedes copiar y adaptar con atribución y compartiendo igual. <https://creativecommons.org/licenses/by-sa/4.0/deed.es>
+
+::: {.callout-warning}
+## Aviso de inconsistencia
+`README.md` del repositorio dice «licencia MIT», pero `NOTICE.md` y el pie de la app dicen GPL-3.0. Este manual sigue `NOTICE.md`. Hay que corregir el README.
+:::
+
+## Terceros
+
+scikit-learn, numpy, pandas, httpx, nltk, matplotlib y ollama tienen sus propias licencias (BSD, MIT o Apache). Las fuentes de pago se usan solo con la clave del usuario y bajo sus términos.
+
+## Inspiración
+
+El diseño del flujo se inspira en Polaris [@prado2026]. No se copió su código. [doc: `NOTICE.md`]
+
+© 2026 Zeus Neory López Flores.

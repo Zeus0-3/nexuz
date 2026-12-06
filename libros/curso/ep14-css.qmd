@@ -1,0 +1,432 @@
+# Frontend II: CSS y la interfaz de lujo {#sec-ep14}
+
+¡Hola de nuevo! En el episodio anterior armamos el esqueleto de la página con HTML: las seis pantallas, los campos y los botones, pero todo «desnudo», con el aspecto gris que tiene cualquier página sin diseño. Hoy le ponemos ropa. Vamos a leer `web/estilo.css`, un archivo de 123 líneas que convierte ese esqueleto en una interfaz oscura, con tarjetas que se van volando. Un archivo `.css` es simplemente un documento de texto con instrucciones de diseño. No necesitas haber programado nunca: te explico cada línea con calma, y si un término suena raro, lo encontrarás explicado en este mismo capítulo.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep14 -->
+:::
+
+## ¿Qué es CSS?
+
+CSS significa «hojas de estilo en cascada». Suena complicado, pero la idea es sencilla. El **navegador** es el programa con el que ves páginas web (Edge, Chrome, Firefox). CSS es el lenguaje que le dice al navegador **cómo se ve** una página: de qué color es el fondo, qué letra se usa, cuánto espacio hay entre las cajas, qué tan redondas son las esquinas y cómo se mueven las cosas. HTML dice *qué hay* (un título, un botón); CSS dice *cómo se ve*.
+
+Una analogía cotidiana: HTML es una casa recién construida, con paredes y puertas pero sin pintar. CSS es la pintura, las cortinas y la iluminación. Y lo más cómodo: si decides cambiar el color de toda la casa, no repintas pared por pared; cambias la lata de pintura que todas comparten. En CSS esa «lata» se llama **variable**.
+
+Una regla de CSS tiene tres partes. Primero, **a quién** le hablamos: el **selector**. Después, entre llaves `{ }`, **qué queremos cambiar**: la **propiedad**. Y por último, **cómo** lo queremos: el **valor**. Se ve así:
+
+```css
+button { color: red; }
+```
+
+Aquí `button` es el selector (todos los botones), `color` es la propiedad y `red` (rojo) es el valor. Fíjate en los signos: dos puntos `:` entre propiedad y valor, y punto y coma `;` al final. Son como la puntuación de este idioma. [doc]
+
+## ¿Para qué lo usamos en NexuZ?
+
+CSS no es un paso del flujo de cálculo (pregunta, búsqueda, TF-IDF, K-means…); es lo que hace que ese flujo se *sienta* bien. Entra en cada pantalla de la app: la barra de pasos de arriba, las cajas de elegir enfoque, el mapa 2D, las tarjetas de las tres rondas y el grafo final. Tres ideas importantes:
+
+- **Un solo lugar para el look.** Los colores, las letras y los tamaños viven en el bloque `:root`; para cambiar la apariencia de toda la app editas solo ese bloque.
+- **Fuentes locales.** Las letras vienen en la carpeta `web/fuentes/`, así que la app se ve igual sin internet.
+- **Movimiento con intención.** Las tarjetas se van a la derecha, a la izquierda o arriba con una animación; las pantallas aparecen suavemente.
+
+Recuerda: **NexuZ filtra y acerca, no juzga.** El diseño solo ayuda a que decidas con calma; no dice qué artículo es mejor.
+
+## Conceptos que vas a encontrar
+
+- **Variable:** un nombre para un valor, como `--acento`. Se crea con dos guiones y se usa con `var(--acento)`.
+- **Clase e id:** son «etiquetas» que el HTML (el episodio anterior) le pone a un elemento, como un gafete con nombre. Una clase se puede repetir en muchos elementos; un id es único.
+- **Selector:** quién recibe el estilo. `button` son todos los botones; `.clic` (con punto) los que tienen la clase `clic`; `#tarjeta` (con gato) el elemento con id `tarjeta`.
+- **`div` y `span`:** dos «cajas sin nada especial» del HTML. Sirven para agrupar cosas y ponerles estilo. El `div` ocupa una línea completa; el `span` solo el ancho de su contenido.
+- **Colores como `#0e0f13`:** son códigos de color. Después del gato vienen tres pares de números y letras: cuánto rojo, verde y azul. `#000000` es negro y `#ffffff` es blanco. No necesitas calcularlos: los copias de un selector de color.
+- **Medidas:** `px` son píxeles, los puntitos de la pantalla (16px es un poquito de espacio). `rem` es un múltiplo del tamaño de letra base: `2rem` es el doble de grande. `%` es una parte del espacio disponible: `100%` es todo el ancho. `vh` es una centésima parte del alto de la ventana: `60vh` es el 60 % de su alto.
+- **Degradado:** un color que se va transformando poco a poco en otro, como el atardecer.
+- **Flex y grid:** dos formas de acomodar cajas. *Flex* las pone en fila o columna; *grid* en una cuadrícula.
+- **Transición y animación:** una transición suaviza un cambio (por ejemplo, al pasar el mouse); una animación (`@keyframes`, «cuadros clave») describe un movimiento completo.
+- **Seudoclase `:hover`:** «cuando el mouse está encima». **`:focus`:** «cuando haces clic dentro de un campo y está listo para escribir».
+
+## El código, línea por línea
+
+El archivo completo tiene 123 líneas. Lo partimos en 13 bloques, para ir de poquito en poquito.
+
+Los números `<1>`, `<2>`… señalan la explicación que aparece debajo de cada bloque. Cada explicación dice tres cosas: qué hace la línea, para qué sirve y qué resultado da. Las líneas en blanco no se explican.
+
+Algunas líneas guardan varias reglas parecidas juntas. En ese caso, una sola explicación las cubre todas, porque hacen lo mismo con distinto nombre o valor.
+
+Un consejo: no intentes memorizar nada. Lee, mira el resultado y, si algo se te escapa, sigue adelante; con la práctica se vuelve familiar.
+
+### Comentario y variables en :root (líneas 1–19)
+
+```css
+/* NexuZ: estilo oscuro tipo Obsidian. Para cambiar el look, edita SOLO este bloque :root (ver web/COMO_FUNCIONA.md). */  /* <1> */
+:root {  /* <2> */
+  --fondo: #0e0f13;        /* fondo de la página */  /* <3> */
+  --panel: #171920;        /* cajas y tarjetas */  /* <4> */
+  --panel-2: #1f222b;      /* cajas al pasar el mouse */  /* <5> */
+  --borde: #2a2e3a;  /* <6> */
+  --texto: #e7e5e0;  /* <7> */
+  --tenue: #9097a6;  /* <8> */
+  --acento: #a78bfa;       /* morado NexuZ */  /* <9> */
+  --acento-2: #4fc1ff;     /* azul del degradado */  /* <10> */
+  --si: #3ddc97;           /* me lo quedo / acceso abierto */  /* <11> */
+  --no: #ff6b6b;           /* basura */  /* <12> */
+  --pago: #8957e5;         /* de pago */  /* <13> */
+  --radio: 16px;  /* <14> */
+  --sombra: 0 10px 40px rgba(0, 0, 0, .35);  /* <15> */
+  --letra: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;  /* <16> */
+  --mono: "JetBrains Mono", Consolas, monospace;  /* <17> */
+  --tamano: 17px;  /* <18> */
+}  /* <19> */
+```
+
+1. **Qué hace:** Es un comentario: texto para humanos que el navegador ignora. **Para qué:** Avisa que para cambiar el look basta con editar el bloque :root. **Resultado:** No cambia nada en pantalla; es una nota para ti.
+2. **Qué hace:** Abre la regla :root, que es la «raíz» de la página (como la raíz de un árbol, de la que cuelga todo lo demás). **Para qué:** Ahí se guardan variables que todo el archivo puede usar. **Resultado:** Las variables quedan disponibles en toda la página.
+3. **Qué hace:** Crea la variable --fondo con el color #0e0f13 (casi negro; es un código de color, ya lo vimos arriba). **Para qué:** Tener el color de fondo en un solo lugar. **Resultado:** Todo lo que escriba var(--fondo) se pinta de ese tono.
+4. **Qué hace:** Crea --panel, un gris oscuro para cajas y tarjetas. **Para qué:** Que todas las cajas tengan el mismo color. **Resultado:** Cajas un poco más claras que el fondo.
+5. **Qué hace:** Crea --panel-2, un gris un poco más claro. **Para qué:** Marcar la caja cuando pasas el mouse encima. **Resultado:** La caja se «ilumina» ligeramente al pasar el mouse.
+6. **Qué hace:** Crea --borde, el gris de las líneas finas. **Para qué:** Dibujar los contornos de cajas y campos. **Resultado:** Bordes discretos, no estorban.
+7. **Qué hace:** Crea --texto, un blanco cálido. **Para qué:** Color de la letra normal. **Resultado:** Texto cómodo de leer sobre fondo oscuro.
+8. **Qué hace:** Crea --tenue, un gris azulado. **Para qué:** Texto secundario: notas, subtítulos, etiquetas. **Resultado:** Lo importante resalta y lo secundario baja de volumen.
+9. **Qué hace:** Crea --acento, el morado de NexuZ. **Para qué:** El color de marca: enlaces, botones, enfoque. **Resultado:** Es la variable más usada (15 veces); cambiarla aquí repinta casi toda la app.
+10. **Qué hace:** Crea --acento-2, un azul claro. **Para qué:** Ser el segundo color de los degradados. **Resultado:** Degradados morado → azul.
+11. **Qué hace:** Crea --si, un verde. **Para qué:** Marcar «me lo quedo» y el acceso abierto. **Resultado:** Lo bueno se ve verde.
+12. **Qué hace:** Crea --no, un rojo suave. **Para qué:** Marcar «basura» y los avisos de error. **Resultado:** Lo descartado se ve rojo.
+13. **Qué hace:** Crea --pago, un morado más oscuro. **Para qué:** Distinguir los artículos de pago. **Resultado:** Una insignia morada para «de pago».
+14. **Qué hace:** Crea --radio con valor 16px. **Para qué:** Definir qué tan redondeadas son las esquinas. **Resultado:** Todas las cajas grandes tienen la misma curva.
+15. **Qué hace:** Crea --sombra: una sombra desplazada 10px hacia abajo, difuminada 40px y negra al 35 % (`rgba` es otra forma de escribir un color: rojo, verde, azul y cuánta transparencia). **Para qué:** Dar sensación de profundidad a las tarjetas. **Resultado:** La tarjeta parece flotar sobre el fondo.
+16. **Qué hace:** Crea --letra: lista de tipografías en orden de preferencia. **Para qué:** Si falta la primera, el navegador prueba la siguiente. **Resultado:** Usa Atkinson Hyperlegible y, si no está, la letra del sistema.
+17. **Qué hace:** Crea --mono: tipografía de ancho fijo (`monospace` significa «un solo espacio»: todas las letras miden igual). **Para qué:** El texto tipo terminal y código. **Resultado:** Cada letra ocupa el mismo ancho, como en una consola.
+18. **Qué hace:** Crea --tamano con 17px. **Para qué:** El tamaño base de la letra. **Resultado:** Subir este número agranda toda la lectura.
+19. **Qué hace:** Cierra la regla :root con una llave. **Para qué:** Marca dónde terminan las variables. **Resultado:** Fin del bloque de variables.
+
+### Fuentes locales (líneas 20–22)
+
+```css
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }  /* <1> */
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }  /* <2> */
+@font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(fuentes/JetBrainsMono-400.woff2) format("woff2"); }  /* <3> */
+```
+
+1. **Qué hace:** Declara con \@font-face la fuente Atkinson Hyperlegible en grosor normal (400) y dice dónde está su archivo .woff2. **Para qué:** Que la página traiga su propia letra, sin internet. **Resultado:** El navegador lee fuentes/AtkinsonHyperlegible-400.woff2 desde la carpeta.
+2. **Qué hace:** Hace lo mismo para el grosor negrita (700). **Para qué:** Tener letra en negritas de la misma familia. **Resultado:** Los títulos en negrita usan su archivo propio.
+3. **Qué hace:** Declara JetBrains Mono para los grosores de 400 a 600. **Para qué:** Letra de terminal también local. **Resultado:** El texto tipo consola se ve igual en cualquier computadora.
+
+### Base de la página (líneas 24–29)
+
+```css
+* { box-sizing: border-box; }  /* <1> */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: var(--tamano)/1.6 var(--letra);  /* <2> */
+       color: var(--texto); background: radial-gradient(1200px 600px at 80% -10%, #1d1733 0%, transparent 60%), var(--fondo); }  /* <3> */
+main { width: min(1200px, 100%); margin: 0 auto; padding: 8px 24px 40px; flex: 1; }  /* <4> */
+a { color: var(--acento); text-decoration: none; } a:hover { text-decoration: underline; }  /* <5> */
+h1, h2, h3 { line-height: 1.25; } h2 { font-size: 1.7rem; margin: 18px 0 8px; } h3 { color: var(--tenue); font-weight: 400; }  /* <6> */
+```
+
+1. **Qué hace:** El asterisco * elige TODOS los elementos; box-sizing: border-box hace que el ancho incluya borde y relleno (el «relleno», o *padding*, es el espacio entre el borde de la caja y su contenido, como el hueco entre una foto y su marco). **Para qué:** Evitar que las cajas se «inflen» más de lo esperado. **Resultado:** Las medidas se comportan como uno imagina.
+2. **Qué hace:** Reglas del body (el cuerpo de la página, donde vive todo lo visible): sin margen (el «margen» es el espacio por fuera de la caja), alto mínimo de pantalla completa, display: flex en columna y la letra con el tamaño y tipografía de las variables. **Para qué:** Armar el esqueleto: lo de arriba, el contenido y el pie apilados. **Resultado:** Una columna que ocupa toda la ventana.
+3. **Qué hace:** Sigue en body: color de texto y un fondo con un resplandor morado (degradado radial) sobre el color --fondo. **Para qué:** Dar ambiente sin imágenes. **Resultado:** Fondo oscuro con un brillo morado arriba a la derecha.
+4. **Qué hace:** main: ancho de hasta 1200px, centrado con margin auto, relleno y flex: 1 para ocupar el espacio libre. **Para qué:** Que el contenido no se estire demasiado en pantallas grandes. **Resultado:** Contenido centrado y cómodo; el pie queda abajo.
+5. **Qué hace:** Los enlaces (a) usan el color de acento y sin subrayado; al pasar el mouse (:hover) se subrayan. **Para qué:** Que se note qué es clic. **Resultado:** Enlaces morados que se subrayan al apuntarlos.
+6. **Qué hace:** Los títulos h1, h2 y h3 con interlineado ajustado; el h2 más grande y el h3 tenue y delgado. **Para qué:** Jerarquía visual de títulos. **Resultado:** Títulos claros, subtítulos suaves.
+
+### Encabezado y barra de pasos (líneas 31–41)
+
+```css
+/* Encabezado con los pasos */  /* <1> */
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px 10px;  /* <2> */
+         width: min(1200px, 100%); margin: 0 auto; flex-wrap: wrap; }  /* <3> */
+.marca { font-size: 1.6rem; font-weight: 700; cursor: pointer; letter-spacing: .5px; }  /* <4> */
+.marca b { color: var(--acento); } .logo { color: var(--acento-2); }  /* <5> */
+#pasos { display: flex; gap: 6px; flex-wrap: wrap; }  /* <6> */
+#pasos span { font-size: .85rem; color: var(--tenue); padding: 4px 12px; border: 1px solid var(--borde); border-radius: 99px; }  /* <7> */
+#pasos span.hecho { color: var(--texto); border-color: #3b3555; }  /* <8> */
+#pasos span.actual { color: #120d22; background: var(--acento); border-color: var(--acento); font-weight: 700; }  /* <9> */
+.barra { height: 3px; background: var(--borde); width: min(1152px, calc(100% - 48px)); margin: 0 auto 10px; border-radius: 3px; }  /* <10> */
+.barra div { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--acento), var(--acento-2)); transition: width .5s; }  /* <11> */
+```
+
+1. **Qué hace:** Comentario que titula la sección del encabezado. **Para qué:** Orientarte al leer el archivo. **Resultado:** Sin efecto visual.
+2. **Qué hace:** header en flex: elementos en fila, centrados verticalmente, con espacio entre ellos (justify-content: space-between) y separación de 16px. **Para qué:** Poner la marca a un lado y los pasos al otro. **Resultado:** Marca a la izquierda, pasos a la derecha.
+3. **Qué hace:** Sigue en header: ancho máximo 1200px, centrado, y flex-wrap permite que pase a otra línea si no cabe. **Para qué:** Que se adapte a pantallas angostas. **Resultado:** En el celular los pasos bajan debajo de la marca.
+4. **Qué hace:** La clase .marca: letra grande, negrita, cursor de manita y letras un poco separadas. **Para qué:** El nombre NexuZ arriba a la izquierda. **Resultado:** Un logotipo en texto que parece clicable.
+5. **Qué hace:** Dentro de .marca, la parte en <b> (texto en negritas del HTML) y la clase .logo toman colores de acento. **Para qué:** Resaltar la «Z» y el símbolo. **Resultado:** Parte del nombre en morado y el logo en azul.
+6. **Qué hace:** #pasos (el # elige por id): flex en fila con separación de 6px y que puedan bajar de línea. **Para qué:** Alinear los chips de los pasos. **Resultado:** Una hilera de etiquetas de paso.
+7. **Qué hace:** Cada span dentro de #pasos: letra chica, color tenue, relleno, borde fino y border-radius: 99px (muy redondo). **Para qué:** Dibujar cada paso como una pastilla. **Resultado:** Pastillas grises con borde.
+8. **Qué hace:** Si el span tiene la clase hecho: texto normal y borde morado oscuro. **Para qué:** Marcar los pasos ya completados. **Resultado:** Los pasos hechos se ven más brillantes.
+9. **Qué hace:** Si tiene la clase actual: fondo de acento, texto oscuro y negrita. **Para qué:** Destacar en qué paso vas. **Resultado:** El paso actual es una pastilla morada.
+10. **Qué hace:** Clase .barra: franja de 3px de alto, gris, del ancho de la página y con esquinas redondeadas. **Para qué:** El riel de la barra de progreso. **Resultado:** Una línea delgada bajo el encabezado.
+11. **Qué hace:** El div dentro de .barra: relleno con degradado morado → azul y transition: width .5s. **Para qué:** La parte que avanza. **Resultado:** Al cambiar el ancho, la barra crece suavemente en medio segundo.
+
+### Pantallas y animación de entrada (líneas 43–54)
+
+```css
+/* Pantallas */  /* <1> */
+.paso { display: none; } .paso.activo { display: block; animation: entra .35s ease; }  /* <2> */
+.paso.centrado.activo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; }  /* <3> */
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }  /* <4> */
+.fila { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }  /* <5> */
+.caja, .panel { flex: 1 1 280px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px; }  /* <6> */
+.clic { cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }  /* <7> */
+.clic:hover { transform: translateY(-3px); border-color: var(--acento); background: var(--panel-2); }  /* <8> */
+.nota { color: var(--tenue); font-size: .88rem; } .centro { text-align: center; }  /* <9> */
+.terminal { font-family: var(--mono); color: var(--si); font-size: .95rem; }  /* <10> */
+.terminal::after { content: "▍"; animation: parpadea 1s steps(1) infinite; margin-left: 2px; }  /* <11> */
+@keyframes parpadea { 50% { opacity: 0; } }  /* <12> */
+```
+
+1. **Qué hace:** Comentario que titula la sección de pantallas. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** Las pantallas .paso están ocultas (display: none); la que tiene .activo se muestra como bloque y ejecuta la animación entra durante .35s. **Para qué:** Mostrar una pantalla a la vez. **Resultado:** Al cambiar de paso, la pantalla aparece con suavidad.
+3. **Qué hace:** Si además es .centrado: display flex en columna, centrada en ambos ejes, con alto mínimo de 60vh y texto centrado. **Para qué:** Centrar contenidos cortos, como la espera. **Resultado:** El texto queda en medio de la pantalla.
+4. **Qué hace:** \@keyframes entra: la animación parte de transparente (opacity 0) y 10px más abajo, y termina en el estado normal. **Para qué:** Definir el movimiento de entrada. **Resultado:** Las pantallas suben un poquito mientras aparecen.
+5. **Qué hace:** Clase .fila: flex con separación de 18px, que baja de línea si no cabe y alinea arriba. **Para qué:** Poner cajas lado a lado. **Resultado:** Cajas en hilera que se apilan en pantallas chicas.
+6. **Qué hace:** Las clases .caja y .panel (separadas por coma comparten reglas): fondo, borde, esquinas con --radio, relleno y flex: 1 1 280px (crecen, se encogen, base 280px). **Para qué:** El bloque básico de contenido. **Resultado:** Tarjetas oscuras del mismo tamaño mínimo.
+7. **Qué hace:** La clase .clic: cursor de manita y transition para transform, borde y fondo en .2s. **Para qué:** Avisar que la caja es clicable y suavizar el cambio. **Resultado:** Los cambios de abajo ocurren con animación.
+8. **Qué hace:** Al pasar el mouse (.clic:hover): sube 3px (translateY(-3px)), el borde se pone morado y el fondo se aclara. **Para qué:** Dar retroalimentación al apuntar. **Resultado:** La caja se «levanta» y se ilumina.
+9. **Qué hace:** Clase .nota: texto tenue y pequeño. Clase .centro: texto centrado. **Para qué:** Dos ayudas rápidas. **Resultado:** Notas discretas y textos centrados.
+10. **Qué hace:** Clase .terminal: letra mono, color verde y tamaño ligeramente menor. **Para qué:** El texto de espera tipo consola. **Resultado:** Letras verdes de terminal.
+11. **Qué hace:** ::after (un «seudoelemento») agrega contenido después del texto, sin tocar el HTML: un cursor «▍» con la animación parpadea (1s, steps(1), infinite). **Para qué:** Simular el cursor de una terminal. **Resultado:** Un cursor que parpadea sin parar.
+12. **Qué hace:** \@keyframes parpadea: a la mitad (50%) la opacidad baja a 0. **Para qué:** Definir el parpadeo. **Resultado:** El cursor aparece y desaparece.
+
+### Inicio (líneas 56–64)
+
+```css
+/* Inicio */  /* <1> */
+.heroe { padding: 40px 0 26px; }  /* <2> */
+.heroe h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 8px 0 12px; }  /* <3> */
+.heroe em { font-style: normal; background: linear-gradient(90deg, var(--acento), var(--acento-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }  /* <4> */
+.subtitulo { font-size: 1.2rem; color: var(--tenue); max-width: 680px; }  /* <5> */
+.modo { position: relative; padding: 30px; } .modo h2 { margin: 10px 0 2px; } .modo p { color: var(--tenue); margin: 0; }  /* <6> */
+.icono { font-size: 2rem; } .flecha { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--acento); }  /* <7> */
+.sesion { cursor: pointer; padding: 12px 16px; border: 1px solid var(--borde); border-radius: 12px; margin: 8px 0; background: var(--panel); }  /* <8> */
+.sesion:hover { border-color: var(--acento); }  /* <9> */
+```
+
+1. **Qué hace:** Comentario de la sección Inicio. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** Clase .heroe (la cabecera grande): relleno de 40px arriba y 26px abajo. **Para qué:** Dar aire al título de bienvenida. **Resultado:** Espacio generoso arriba y abajo.
+3. **Qué hace:** El h1 del héroe: tamaño con clamp(mínimo, ideal, máximo) y márgenes. **Para qué:** Título que crece con la pantalla sin pasarse. **Resultado:** Título grande en computadora y moderado en celular.
+4. **Qué hace:** La parte en <em>: sin cursiva, con degradado de fondo recortado al texto (background-clip: text) y color transparente. **Para qué:** Palabra con color degradado. **Resultado:** El texto se ve con degradado morado → azul.
+5. **Qué hace:** Clase .subtitulo: letra mayor, color tenue y ancho máximo de 680px. **Para qué:** Una bajada de texto legible. **Resultado:** Líneas cortas que se leen fácil.
+6. **Qué hace:** Clase .modo: posición relativa (la caja sirve de «punto de referencia» para colocar cosas dentro de ella) y relleno de 30px; su h2 con márgenes propios y su p en color tenue y sin margen. **Para qué:** Las tarjetas de elegir modo de uso. **Resultado:** Tarjetas grandes con título y descripción.
+7. **Qué hace:** Clase .icono: letra grande. Clase .flecha: posición absoluta (se coloca donde le indiques dentro de su caja, en vez de seguir el orden normal) a la derecha, centrada vertical con translateY(-50%) (se desplaza hacia arriba la mitad de su propia altura), color de acento. **Para qué:** El emoji y la flecha de cada modo. **Resultado:** Una flecha morada al borde derecho de la tarjeta.
+8. **Qué hace:** Clase .sesion: manita, relleno, borde, esquinas redondas, margen y fondo --panel. **Para qué:** Cada sesión guardada del historial. **Resultado:** Filas con aspecto de botón.
+9. **Qué hace:** Al pasar el mouse sobre .sesion, el borde se vuelve morado. **Para qué:** Retroalimentación al apuntar. **Resultado:** La fila se resalta.
+
+### Formularios (líneas 66–75)
+
+```css
+/* Formularios */  /* <1> */
+label { display: block; margin: 12px 0 6px; color: var(--tenue); font-size: .9rem; }  /* <2> */
+label.casilla { display: flex; gap: 8px; align-items: center; color: var(--texto); }  /* <3> */
+input, select { font: inherit; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }  /* <4> */
+input:focus, select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(167, 139, 250, .25); }  /* <5> */
+#pregunta { width: 100%; font-size: 1.25rem; padding: 16px 18px; margin: 8px 0 6px; }  /* <6> */
+#desde, #hasta { width: 110px; } #pais { width: 80px; }  /* <7> */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 18px; }  /* <8> */
+details { margin-top: 14px; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 16px; background: rgba(23, 25, 32, .6); }  /* <9> */
+summary { cursor: pointer; color: var(--tenue); }  /* <10> */
+```
+
+1. **Qué hace:** Comentario de la sección Formularios. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** label (etiqueta de un campo): bloque con márgenes, color tenue y letra pequeña. **Para qué:** Que cada etiqueta quede encima de su campo. **Resultado:** Etiquetas discretas.
+3. **Qué hace:** label.casilla (etiqueta con la clase casilla): flex alineado al centro, con separación de 8px y color normal. **Para qué:** Poner la casilla junto a su texto. **Resultado:** Casilla y texto en la misma línea.
+4. **Qué hace:** input y select (campos): heredan la letra de la página (font: inherit), con fondo, color, borde y esquinas redondas. **Para qué:** Que los campos combinen con el tema oscuro. **Resultado:** Campos oscuros en lugar de los blancos por defecto.
+5. **Qué hace:** Cuando el campo está seleccionado (:focus): sin contorno del navegador, borde morado y un halo morado (box-shadow). **Para qué:** Mostrar dónde estás escribiendo. **Resultado:** El campo brilla en morado.
+6. **Qué hace:** #pregunta (la caja de tu pregunta): ancho 100 %, letra de 1.25rem, más relleno y márgenes. **Para qué:** Es el campo principal de la app. **Resultado:** Un cuadro grande, ancho y cómodo.
+7. **Qué hace:** #desde, #hasta y #pais: anchos fijos de 110px, 110px y 80px. **Para qué:** Campos cortos para años y país. **Resultado:** Cajitas pequeñas y ordenadas.
+8. **Qué hace:** Clase .rejilla: display: grid con columnas automáticas (repeat(auto-fit, minmax(220px, 1fr))) y huecos de 4px y 18px. **Para qué:** Acomodar opciones en columnas que se adaptan. **Resultado:** Más columnas en pantallas anchas, una en celular.
+9. **Qué hace:** details (sección desplegable): margen, borde, esquinas redondas, relleno y fondo semitransparente. **Para qué:** El panel de «Filtros». **Resultado:** Un cuadro desplegable discreto.
+10. **Qué hace:** summary (el título del desplegable): manita y color tenue. **Para qué:** Indicar que se puede abrir. **Resultado:** Título gris que invita al clic.
+
+### Botones (líneas 77–83)
+
+```css
+/* Botones */  /* <1> */
+button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 20px; margin: 12px 8px 0 0; cursor: pointer;  /* <2> */
+         color: #120d22; background: linear-gradient(90deg, var(--acento), #8fb4ff); transition: transform .15s, filter .15s; }  /* <3> */
+button:hover { transform: translateY(-1px); filter: brightness(1.08); }  /* <4> */
+button.gris { background: var(--panel-2); color: var(--texto); border: 1px solid var(--borde); }  /* <5> */
+button.si { background: var(--si); color: #062b1b; } button.no { background: var(--no); color: #2e0b0b; }  /* <6> */
+.acciones { margin-top: 18px; } .botones { text-align: center; }  /* <7> */
+```
+
+1. **Qué hace:** Comentario de la sección Botones. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** button: heredar letra, negrita, sin borde, esquinas redondas, relleno, margen, manita. **Para qué:** Quitar el botón gris del navegador y poner el nuestro. **Resultado:** Botones redondeados y a tono.
+3. **Qué hace:** Sigue en button: texto oscuro, fondo con degradado de acento a azul, y transiciones de transform y filter en .15s. **Para qué:** Dar el estilo de marca y suavizar los cambios. **Resultado:** Botones con degradado que reaccionan suavemente.
+4. **Qué hace:** Al pasar el mouse sobre button: sube 1px y brilla 8 % más (brightness(1.08)). **Para qué:** Indicar que es clicable. **Resultado:** El botón se levanta y se ilumina un poco.
+5. **Qué hace:** button.gris: fondo --panel-2, texto normal y borde. **Para qué:** Botón secundario. **Resultado:** Botón discreto, menos llamativo.
+6. **Qué hace:** button.si en verde con texto verde oscuro; button.no en rojo con texto rojo oscuro. **Para qué:** Botones de «me lo quedo» y «basura». **Resultado:** Verde para quedarse, rojo para descartar.
+7. **Qué hace:** Clase .acciones: margen arriba de 18px. Clase .botones: texto centrado. **Para qué:** Ordenar los grupos de botones. **Resultado:** Botones separados y centrados.
+
+### Espera: anillos que giran (líneas 85–90)
+
+```css
+/* Espera */  /* <1> */
+.orbita { position: relative; width: 90px; height: 90px; margin-bottom: 10px; }  /* <2> */
+.orbita span { position: absolute; inset: 0; border: 3px solid transparent; border-top-color: var(--acento); border-radius: 50%; animation: gira 1.2s linear infinite; }  /* <3> */
+.orbita span:nth-child(2) { inset: 12px; border-top-color: var(--acento-2); animation-duration: 1.8s; }  /* <4> */
+.orbita span:nth-child(3) { inset: 24px; border-top-color: var(--si); animation-duration: 2.4s; }  /* <5> */
+@keyframes gira { to { transform: rotate(360deg); } }  /* <6> */
+```
+
+1. **Qué hace:** Comentario de la sección Espera. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** Clase .orbita: contenedor de 90 × 90px con posición relativa y margen inferior. **Para qué:** El «reloj» de espera. **Resultado:** Un cuadrado donde giran los anillos.
+3. **Qué hace:** Cada span dentro de .orbita: posición absoluta, inset: 0 (llena el contenedor), círculo con borde transparente salvo arriba (morado), border-radius: 50% y animación gira infinita de 1.2s. **Para qué:** Dibujar un anillo que gira. **Resultado:** Un anillo morado girando.
+4. **Qué hace:** El segundo anillo: más chico (inset: 12px), borde superior azul y más lento (1.8s). **Para qué:** Anillo intermedio. **Resultado:** Un anillo azul girando dentro del morado.
+5. **Qué hace:** El tercer anillo: aún más chico (inset: 24px), verde y todavía más lento (2.4s). **Para qué:** Anillo interior. **Resultado:** Tres anillos a distinta velocidad.
+6. **Qué hace:** \@keyframes gira: al final (to) la figura rota 360 grados. **Para qué:** Definir la vuelta completa. **Resultado:** Con linear e infinite, el giro es continuo.
+
+### Enfoque y mapa (líneas 92–96)
+
+```css
+/* Enfoque */  /* <1> */
+#opciones { flex: 1 1 420px; display: grid; gap: 12px; }  /* <2> */
+#opciones .caja b { font-size: 1.1rem; }  /* <3> */
+#mapa { width: 100%; background: #101218; border-radius: 12px; }  /* <4> */
+#mapa circle { transition: r .2s; } #mapa circle:hover { r: 2.6; }  /* <5> */
+```
+
+1. **Qué hace:** Comentario de la sección Enfoque. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** #opciones: flex 1 1 420px y display: grid con separación de 12px. **Para qué:** Apilar las opciones de enfoque. **Resultado:** Opciones en una columna, separadas.
+3. **Qué hace:** El texto en negritas de las cajas de #opciones: tamaño 1.1rem. **Para qué:** Resaltar el título de cada opción. **Resultado:** Títulos un poco más grandes.
+4. **Qué hace:** #mapa: ancho 100 %, fondo casi negro y esquinas redondas. **Para qué:** El lienzo del mapa 2D. **Resultado:** Un recuadro oscuro para los puntos.
+5. **Qué hace:** Los círculos del mapa tienen transition: r .2s; al apuntar (:hover) el radio r pasa a 2.6. **Para qué:** Que cada punto crezca al apuntarlo. **Resultado:** El punto se agranda suavemente.
+
+### Tarjetas que se van volando (líneas 98–105)
+
+```css
+/* Tarjetas: se van a la derecha (me lo quedo), izquierda (basura) o arriba (saltar) */  /* <1> */
+#tarjeta { max-width: 760px; margin: 22px auto; cursor: grab; user-select: none; box-shadow: var(--sombra);  /* <2> */
+           transition: transform .35s ease, opacity .35s ease; padding: 28px 32px; }  /* <3> */
+#tarjeta h3 { color: var(--texto); font-size: 1.3rem; margin-top: 0; }  /* <4> */
+#tarjeta p:last-child { max-height: 40vh; overflow: auto; color: #cfd3da; }  /* <5> */
+#tarjeta.basura { transform: translateX(-130%) rotate(-14deg); opacity: 0; }  /* <6> */
+#tarjeta.queda { transform: translateX(130%) rotate(14deg); opacity: 0; }  /* <7> */
+#tarjeta.salta { transform: translateY(-80px) scale(.95); opacity: 0; }  /* <8> */
+```
+
+1. **Qué hace:** Comentario de la sección Tarjetas: explica las tres direcciones de salida. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** #tarjeta: ancho máximo 760px, centrada, cursor de agarrar (grab), texto no seleccionable y sombra --sombra. **Para qué:** La tarjeta que arrastras. **Resultado:** Una tarjeta centrada con sombra.
+3. **Qué hace:** Sigue en #tarjeta: transiciones de transform y opacity de .35s con ease, y relleno interior. **Para qué:** Que al moverla no salte de golpe. **Resultado:** Cuando cambie una clase, la tarjeta se mueve con suavidad.
+4. **Qué hace:** El h3 de la tarjeta: color normal, tamaño 1.3rem y sin margen superior. **Para qué:** El título del artículo. **Resultado:** Título claro y legible.
+5. **Qué hace:** El último párrafo (:last-child): alto máximo del 40 % de la pantalla, scroll si sobra texto y color gris claro. **Para qué:** Resúmenes largos sin romper la tarjeta. **Resultado:** El resumen tiene su propia barra de desplazamiento.
+6. **Qué hace:** Clase .basura: se desplaza 130 % a la izquierda, gira -14 grados y se vuelve transparente. **Para qué:** Animar el descarte. **Resultado:** La tarjeta sale volando a la izquierda.
+7. **Qué hace:** Clase .queda: igual pero hacia la derecha y +14 grados. **Para qué:** Animar «me lo quedo». **Resultado:** La tarjeta sale volando a la derecha.
+8. **Qué hace:** Clase .salta: sube 80px, se encoge a 95 % y desaparece. **Para qué:** Animar «saltar». **Resultado:** La tarjeta se va hacia arriba.
+
+### Resultado (líneas 107–115)
+
+```css
+/* Resultado */  /* <1> */
+.barra-herramientas { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }  /* <2> */
+.barra-herramientas h2 { margin-right: auto; }  /* <3> */
+.barra-herramientas label { display: flex; gap: 8px; align-items: center; margin: 0; }  /* <4> */
+input[type=range] { accent-color: var(--acento); padding: 0; }  /* <5> */
+#red { flex: 3 1 560px; height: 620px; background: radial-gradient(circle at 50% 50%, #171a24, #0f1016); border: 1px solid var(--borde); border-radius: var(--radio); }  /* <6> */
+#lectura { flex: 2 1 340px; max-height: 620px; overflow: auto; padding-right: 6px; }  /* <7> */
+.doc { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; transition: background .2s; }  /* <8> */
+.doc.luz { background: #2b2246; border-color: var(--acento); }  /* <9> */
+```
+
+1. **Qué hace:** Comentario de la sección Resultado. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** Clase .barra-herramientas: flex, separación de 24px, alineada al centro y que puede bajar de línea. **Para qué:** La barra con el título y los controles. **Resultado:** Una hilera ordenada.
+3. **Qué hace:** El h2 de esa barra tiene margin-right: auto. **Para qué:** Empujar los controles hacia la derecha. **Resultado:** El título queda a la izquierda.
+4. **Qué hace:** Las etiquetas de esa barra: flex alineado al centro, separación 8px y sin margen. **Para qué:** Etiqueta junto al control. **Resultado:** Controles compactos.
+5. **Qué hace:** input[type=range] (las barras deslizantes): color de acento y sin relleno. **Para qué:** Pintar el deslizador de morado. **Resultado:** Deslizadores a tono con la app.
+6. **Qué hace:** #red: flex 3 1 560px, alto de 620px, fondo con degradado radial, borde y esquinas redondas. **Para qué:** El lienzo del grafo de conceptos. **Resultado:** Un panel grande oscuro.
+7. **Qué hace:** #lectura: flex 2 1 340px, alto máximo de 620px, overflow: auto (scroll) y relleno derecho. **Para qué:** La lista de lectura al lado del grafo. **Resultado:** La lista se desplaza sin crecer más que el grafo.
+8. **Qué hace:** Clase .doc: fondo, borde, esquinas, relleno, margen inferior y transición de fondo de .2s. **Para qué:** Cada artículo de la lista. **Resultado:** Tarjetitas apiladas.
+9. **Qué hace:** Clase .doc.luz: fondo morado oscuro y borde de acento. **Para qué:** Resaltar los artículos que mencionan el concepto que eliges en el grafo. **Resultado:** El artículo se enciende con un fondo morado oscuro.
+
+### Insignias y avisos (líneas 117–123)
+
+```css
+/* Insignias y avisos */  /* <1> */
+.insignia { font-size: .72rem; padding: 2px 9px; border-radius: 99px; color: #fff; white-space: nowrap; }  /* <2> */
+.abierto { background: #1f8f5f; } .pago { background: var(--pago); }  /* <3> */
+#aviso { display: none; width: min(1152px, calc(100% - 48px)); margin: 10px auto; background: #3a1c1c; border: 1px solid var(--no); padding: 14px 18px; border-radius: 12px; }  /* <4> */
+#aviso.grande { font-size: 1.4rem; padding: 30px; text-align: center; }  /* <5> */
+#demo { display: none; width: min(1152px, calc(100% - 48px)); margin: 6px auto; padding: 8px 14px; border: 1px dashed var(--acento); border-radius: 10px; }  /* <6> */
+footer { text-align: center; padding: 18px; }  /* <7> */
+```
+
+1. **Qué hace:** Comentario de la sección Insignias y avisos. **Para qué:** Orientarte. **Resultado:** Sin efecto visual.
+2. **Qué hace:** Clase .insignia: letra pequeña, relleno, esquinas muy redondas, texto blanco y sin saltos de línea (white-space: nowrap). **Para qué:** Etiquetas pequeñas. **Resultado:** Píldoras compactas.
+3. **Qué hace:** Clase .abierto con fondo verde y .pago con --pago. **Para qué:** Distinguir acceso abierto y de pago. **Resultado:** Verde para abierto, morado para de pago.
+4. **Qué hace:** #aviso: oculto por defecto (display: none), ancho de página, margen, fondo rojo oscuro, borde rojo, relleno y esquinas redondas. **Para qué:** Mensaje de error. **Resultado:** Aparece solo cuando algo falla.
+5. **Qué hace:** #aviso.grande: letra de 1.4rem, más relleno y texto centrado. **Para qué:** Avisos importantes. **Resultado:** Un aviso grande al centro.
+6. **Qué hace:** #demo: oculto por defecto, ancho de página, borde punteado (dashed) de acento y esquinas redondas. **Para qué:** La franja del modo demo. **Resultado:** Solo se muestra en GitHub Pages (o con ?demo en la dirección); el código de app.js lo activa.
+7. **Qué hace:** footer: texto centrado y relleno de 18px. **Para qué:** El pie de página. **Resultado:** Pie ordenado.
+
+## Pruébalo tú
+
+Ahora te toca a ti. Abre la terminal (la ventana de texto donde se escriben órdenes) dentro de la carpeta principal del proyecto, que llamamos «la raíz». Ahí corre este demo, que es un script, o sea, un programa cortito. Solo lee `web/estilo.css` y lo cuenta; no usa internet ni gasta consultas:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep14\demo.py
+```
+
+Esto fue lo que salió [probado]:
+
+```
+Archivo: web\estilo.css (123 líneas)
+
+Variables en :root: 16
+  --fondo    = #0e0f13                                      usada 1 veces
+  --panel    = #171920                                      usada 4 veces
+  --panel-2  = #1f222b                                      usada 2 veces
+  --borde    = #2a2e3a                                      usada 9 veces
+  --texto    = #e7e5e0                                      usada 6 veces
+  --tenue    = #9097a6                                      usada 7 veces
+  --acento   = #a78bfa                                      usada 15 veces
+  --acento-2 = #4fc1ff                                      usada 4 veces
+  --si       = #3ddc97                                      usada 3 veces
+  --no       = #ff6b6b                                      usada 2 veces
+  --pago     = #8957e5                                      usada 1 veces
+  --radio    = 16px                                         usada 2 veces
+  --sombra   = 0 10px 40px rgba(0, 0, 0, .35)               usada 1 veces
+  --letra    = "Atkinson Hyperlegible", "Segoe UI", system- usada 1 veces
+  --mono     = "JetBrains Mono", Consolas, monospace        usada 1 veces
+  --tamano   = 17px                                         usada 1 veces
+
+Fuentes locales (\@font-face):
+  fuentes/AtkinsonHyperlegible-400.woff2     16 KB
+  fuentes/AtkinsonHyperlegible-700.woff2     17 KB
+  fuentes/JetBrainsMono-400.woff2            30 KB
+
+Animaciones (@keyframes): entra, parpadea, gira
+Reglas con transition:
+  .barra div     -> width .5s
+  .clic          -> transform .2s, border-color .2s, background .2s
+  button         -> transform .15s, filter .15s
+  #mapa circle   -> r .2s
+  #tarjeta       -> transform .35s ease, opacity .35s ease
+  .doc           -> background .2s
+
+Veces que aparece «display: flex»: 8
+
+Veces que aparece «display: grid»: 2
+
+Si cambiara --acento a naranja, el color nuevo se aplicaría en 15 sitios sin tocar ninguna otra línea.
+```
+
+Fíjate en dos cosas. Primera: `--acento` se usa 15 veces, así que cambiarlo en un solo lugar repinta casi toda la app. Segunda: `JetBrainsMono-600.woff2` está en la carpeta, pero el CSS solo carga el archivo de grosor 400. Ese archivo de más no estorba; es un detalle del código congelado.
+
+Para verlo con tus ojos, abre `web/estilo.css`, cambia `--acento: #a78bfa;` por `--acento: #ff8a3d;`, guarda y recarga la página de la app: todo lo morado se vuelve naranja. Cuando termines, regresa el valor original.
+
+## Resumen
+
+- CSS le dice al navegador cómo se ve la página; HTML dice qué hay.
+- Una regla tiene selector, propiedades y valores.
+- Las variables de `:root` concentran colores, letras y tamaños: un solo lugar para cambiar el look.
+- Las fuentes con `@font-face` son archivos locales, así que la app funciona sin internet.
+- `display: flex` acomoda en fila o columna y `display: grid` en cuadrícula.
+- `transition` suaviza cambios y `@keyframes` define animaciones; con ellas giran los anillos y vuelan las tarjetas.
+
+## Ejercicio
+
+Cambia el redondeo de las cajas. Pista: busca la variable `--radio` en el bloque `:root` (línea 14), cámbiala de `16px` a `4px` y recarga la app. Después prueba con `30px` y observa qué pasa con las cajas y el grafo. Responde: ¿por qué bastó cambiar una sola línea? (Pista: cuántas reglas usan `var(--radio)`.)
+
+## Código en GitHub
+
+[`web/estilo.css`](https://github.com/zeus0-3/nexuz/blob/main/web/estilo.css)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

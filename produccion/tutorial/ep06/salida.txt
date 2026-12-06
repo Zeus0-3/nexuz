@@ -1,0 +1,39 @@
+Matriz de TF-IDF (artículos, términos): (100, 1945)
+
+== 1. Palabras de la consulta que están en el vocabulario ==
+['earth', 'air', 'heat', 'exchanger', 'exchangers', 'earth air', 'air heat', 'heat exchanger', 'heat exchangers', 'exchanger earth']
+artículos que contienen 'earth': 99 de 100
+
+== 2. Quitar esas columnas ==
+peso de 'earth' antes: 0.047 | después: 0.000
+norma del primer renglón después: 1.0
+
+== 3. Elegir k con la silhouette ==
+k   silhouette   inercia   grupo más chico
+3   0.0067       89.65     14
+4   0.0079       88.33     7
+5   0.0027       87.30     13
+6   0.0096       85.99     6
+k elegido: 6
+
+== 4. Tamaño y nombre de cada grupo ==
+grupo 0 (11 artículos): transfer, global, models, technique, eahe systems
+   ejemplo: Design of earth–air heat exchanger system
+grupo 1 (20 artículos): improve, summer, ground, campus, green
+   ejemplo: Parametric Study of Earth-to-Air Heat Exchanger in Malaysian Climate
+grupo 2 (13 artículos): eahx, progress, ventilation, energy saving, saving
+   ejemplo: Greenhouse Earth to Air Heat Exchanger and its Research Progress
+grupo 3 (40 artículos): pipe, velocity, effect, inlet, outlet
+   ejemplo: SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+grupo 4 (10 artículos): ducts, thermal potential, galvanized, cold, potential
+   ejemplo: Analysis of the Energy Efficiency of the Earth-To-Air Heat Exchanger
+grupo 5 (6 artículos): chimney, solar chimney, heating system, solar, array
+   ejemplo: Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+
+== 5. Mapa 2D: coordenadas de los primeros 5 artículos ==
+forma: (100, 2)
+( 0.288, -0.183) grupo 0  Design of earth–air heat exchanger system
+( 0.418,  0.017) grupo 3  SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+( 0.338, -0.083) grupo 3  Parametric Optimization of Earth to Air Heat Excha
+( 0.334, -0.231) grupo 3  Modelling and performance analysis of an earth-to-
+( 0.289, -0.081) grupo 0  A Review on Earth to Air Heat Exchanger (EAHE) Sys

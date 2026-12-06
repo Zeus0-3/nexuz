@@ -1,0 +1,18 @@
+{
+  "id": "cap2",
+  "nota": "Video del capítulo de la presentación. Las diapositivas no se graban aquí: agrega piezas tipo html/imagen si hacen falta. cap0, cap1 y cap5 solo llevan cortinilla por ahora.",
+  "salida": "salida/cap2.mp4",
+  "voz": "voz/cap2.m4a",
+  "subtitulos": "subtitulos/cap2.srt",
+  "guion": "presentacion/guion/cap2.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "cap2"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "flujo"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+Archivo: web/app.js (219 líneas)
+
+Funciones declaradas:
+  línea  14: archivoDemo(ruta, datos)
+  línea  22: async pedir(ruta, datos = {})
+  línea  39: mostrar(paso, avance)
+  línea  54: async inicio()
+  línea  64: elegirModo(m)
+  línea  73: async buscar()
+  línea  88: async enfoque(sinLlm)
+  línea  95: pintarEnfoque(v)
+  línea 108: async elegir(k)
+  línea 111: pintarTarjetas(v)
+  línea 121: pintarTarjeta()
+  línea 130: mover(destino)
+  línea 138: deshacer()
+  línea 144: async terminarRonda(terminar)
+  línea 164: async resultado()
+  línea 169: pintarResultado(v)
+  línea 192: resaltar(concepto)
+  línea 197: async exportar()
+  línea 203: bajarPng()
+  línea 211: pintar(v)
+  línea 217: async abrir(sesion)
+
+Pantallas e ids que toca con $("..."):
+  abierto, archivos, aviso, avisoRonda, cajaNivel, conceptos, cuenta, demo, espera, historial, intencion, lectura, mapa, n, nivel, opciones, origenEnfoque, pregunta, preguntaEnfoque, progreso, red, tarjeta, tarjetas, textoEspera, titulo1, tituloResultado, tituloRonda, valorConceptos
+
+Rutas que pide al servidor con pedir(...):
+  /abrir, /elegir, /enfoque, /exportar, /historial, /nueva, /resultado, /ronda
+
+web/demo/sesiones.json: 5 sesiones
+  20261205-214516 · Intercambiadores de calor tierra-aire (geotermia)
+  20261205-214519 · Energía eólica en México
+  20261205-214522 · Disconfort térmico en oficinas
+  20261205-214525 · LLM para revisiones sistemáticas
+  20261205-214529 · Secado solar y pigmentos
+
+Archivos de la primera sesión (web\demo\20261205-214516):
+  enfoque.json (4754 bytes)
+  resultado.json (19239 bytes)
+  tarjetas1.json (24929 bytes)
+  tarjetas2.json (10261 bytes)
+  tarjetas3.json (10191 bytes)
+
+enfoque.json -> lo que pinta pintarEnfoque:
+  claves: paso, pregunta, grupos, puntos
+  pregunta de enfoque: ¿Cuál de estos temas se acerca más a lo que buscas?
+  opciones: 6
+  puntos del mapa: 100 | primer punto [x, y, grupo]: [0.288, -0.183, 0]

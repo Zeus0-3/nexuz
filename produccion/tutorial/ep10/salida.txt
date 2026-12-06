@@ -1,0 +1,37 @@
+== 1. El mapa de conceptos (8 nodos) ==
+  nodo 0: geotermia EAHE         tamaño 10 grupo -1
+  nodo 1: air                    tamaño 10 grupo  3
+  nodo 2: earth                  tamaño 10 grupo  3
+  nodo 3: air heat               tamaño 10 grupo  3
+  nodo 4: earth air              tamaño 10 grupo  3
+  nodo 5: heat                   tamaño 10 grupo  3
+  nodo 6: exchangers             tamaño  9 grupo  3
+  nodo 7: heat exchanger         tamaño  9 grupo  3
+  nodo 8: exchanger              tamaño  9 grupo  3
+  nexos con la consulta: 8
+  nexos entre conceptos: 18
+    air <-> earth | documentos juntos: 10
+    air <-> air heat | documentos juntos: 10
+    air <-> earth air | documentos juntos: 10
+    air <-> heat | documentos juntos: 10
+    air <-> exchangers | documentos juntos: 9
+
+== 2. Un ejemplo chiquito de MMR (3 documentos) ==
+  similitud a la consulta: [1.0, 0.9, 0.6] (el 0 y el 1 son casi iguales)
+  lambda=1.0 (solo relevancia): [0, 1]
+  lambda=0.7 (la de NexuZ)    : [0, 2]
+
+== 3. Lista de lectura real: top 10 por similitud contra MMR ==
+  Top 10 por similitud -> parecido promedio entre sí: 0.088
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+     11  0.153  Analysis of the Energy Efficiency of the Earth-To-Air Heat Exchanger
+  Lista MMR (lambda 0.7) -> parecido promedio entre sí: 0.087
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     72  0.149  Machine Learning-Based Forecasting of Outlet Air Temperature in an Ear
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+  En ambas listas: 9 de 10

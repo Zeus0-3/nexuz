@@ -1,0 +1,884 @@
+{
+  "episodio": "14",
+  "titulo": "Frontend II: CSS y la interfaz de lujo",
+  "archivo": "web/estilo.css",
+  "intro_tecnologia": "CSS (hojas de estilo en cascada) es el lenguaje que le dice al navegador cómo se ve una página: colores, letras, tamaños, espacios, esquinas y movimiento. HTML pone las piezas y CSS las viste.",
+  "bloques": [
+    {
+      "titulo": "Comentario y variables en :root",
+      "desde": 1,
+      "hasta": 19,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "/* NexuZ: estilo oscuro tipo Obsidian. Para cambiar el look, edita SOLO este bloque :root (ver web/COMO_FUNCIONA.md). */",
+          "que_hace": "Es un comentario: texto para humanos que el navegador ignora.",
+          "para_que": "Avisa que para cambiar el look basta con editar el bloque :root.",
+          "resultado": "No cambia nada en pantalla; es una nota para ti."
+        },
+        {
+          "linea": 2,
+          "codigo": ":root {",
+          "que_hace": "Abre la regla :root, que es la «raíz» de la página.",
+          "para_que": "Ahí se guardan variables que todo el archivo puede usar.",
+          "resultado": "Las variables quedan disponibles en toda la página."
+        },
+        {
+          "linea": 3,
+          "codigo": "  --fondo: #0e0f13;        /* fondo de la página */",
+          "que_hace": "Crea la variable --fondo con el color #0e0f13 (casi negro).",
+          "para_que": "Tener el color de fondo en un solo lugar.",
+          "resultado": "Todo lo que escriba var(--fondo) se pinta de ese tono."
+        },
+        {
+          "linea": 4,
+          "codigo": "  --panel: #171920;        /* cajas y tarjetas */",
+          "que_hace": "Crea --panel, un gris oscuro para cajas y tarjetas.",
+          "para_que": "Que todas las cajas tengan el mismo color.",
+          "resultado": "Cajas un poco más claras que el fondo."
+        },
+        {
+          "linea": 5,
+          "codigo": "  --panel-2: #1f222b;      /* cajas al pasar el mouse */",
+          "que_hace": "Crea --panel-2, un gris un poco más claro.",
+          "para_que": "Marcar la caja cuando pasas el mouse encima.",
+          "resultado": "La caja se «ilumina» ligeramente al pasar el mouse."
+        },
+        {
+          "linea": 6,
+          "codigo": "  --borde: #2a2e3a;",
+          "que_hace": "Crea --borde, el gris de las líneas finas.",
+          "para_que": "Dibujar los contornos de cajas y campos.",
+          "resultado": "Bordes discretos, no estorban."
+        },
+        {
+          "linea": 7,
+          "codigo": "  --texto: #e7e5e0;",
+          "que_hace": "Crea --texto, un blanco cálido.",
+          "para_que": "Color de la letra normal.",
+          "resultado": "Texto cómodo de leer sobre fondo oscuro."
+        },
+        {
+          "linea": 8,
+          "codigo": "  --tenue: #9097a6;",
+          "que_hace": "Crea --tenue, un gris azulado.",
+          "para_que": "Texto secundario: notas, subtítulos, etiquetas.",
+          "resultado": "Lo importante resalta y lo secundario baja de volumen."
+        },
+        {
+          "linea": 9,
+          "codigo": "  --acento: #a78bfa;       /* morado NexuZ */",
+          "que_hace": "Crea --acento, el morado de NexuZ.",
+          "para_que": "El color de marca: enlaces, botones, enfoque.",
+          "resultado": "Es la variable más usada (15 veces); cambiarla aquí repinta casi toda la app."
+        },
+        {
+          "linea": 10,
+          "codigo": "  --acento-2: #4fc1ff;     /* azul del degradado */",
+          "que_hace": "Crea --acento-2, un azul claro.",
+          "para_que": "Ser el segundo color de los degradados.",
+          "resultado": "Degradados morado → azul."
+        },
+        {
+          "linea": 11,
+          "codigo": "  --si: #3ddc97;           /* me lo quedo / acceso abierto */",
+          "que_hace": "Crea --si, un verde.",
+          "para_que": "Marcar «me lo quedo» y el acceso abierto.",
+          "resultado": "Lo bueno se ve verde."
+        },
+        {
+          "linea": 12,
+          "codigo": "  --no: #ff6b6b;           /* basura */",
+          "que_hace": "Crea --no, un rojo suave.",
+          "para_que": "Marcar «basura» y los avisos de error.",
+          "resultado": "Lo descartado se ve rojo."
+        },
+        {
+          "linea": 13,
+          "codigo": "  --pago: #8957e5;         /* de pago */",
+          "que_hace": "Crea --pago, un morado más oscuro.",
+          "para_que": "Distinguir los artículos de pago.",
+          "resultado": "Una insignia morada para «de pago»."
+        },
+        {
+          "linea": 14,
+          "codigo": "  --radio: 16px;",
+          "que_hace": "Crea --radio con valor 16px.",
+          "para_que": "Definir qué tan redondeadas son las esquinas.",
+          "resultado": "Todas las cajas grandes tienen la misma curva."
+        },
+        {
+          "linea": 15,
+          "codigo": "  --sombra: 0 10px 40px rgba(0, 0, 0, .35);",
+          "que_hace": "Crea --sombra: una sombra desplazada 10px hacia abajo, difuminada 40px y negra al 35 %.",
+          "para_que": "Dar sensación de profundidad a las tarjetas.",
+          "resultado": "La tarjeta parece flotar sobre el fondo."
+        },
+        {
+          "linea": 16,
+          "codigo": "  --letra: \"Atkinson Hyperlegible\", \"Segoe UI\", system-ui, sans-serif;",
+          "que_hace": "Crea --letra: lista de tipografías en orden de preferencia.",
+          "para_que": "Si falta la primera, el navegador prueba la siguiente.",
+          "resultado": "Usa Atkinson Hyperlegible y, si no está, la letra del sistema."
+        },
+        {
+          "linea": 17,
+          "codigo": "  --mono: \"JetBrains Mono\", Consolas, monospace;",
+          "que_hace": "Crea --mono: tipografía de ancho fijo.",
+          "para_que": "El texto tipo terminal y código.",
+          "resultado": "Cada letra ocupa el mismo ancho, como en una consola."
+        },
+        {
+          "linea": 18,
+          "codigo": "  --tamano: 17px;",
+          "que_hace": "Crea --tamano con 17px.",
+          "para_que": "El tamaño base de la letra.",
+          "resultado": "Subir este número agranda toda la lectura."
+        },
+        {
+          "linea": 19,
+          "codigo": "}",
+          "que_hace": "Cierra la regla :root con una llave.",
+          "para_que": "Marca dónde terminan las variables.",
+          "resultado": "Fin del bloque de variables."
+        }
+      ]
+    },
+    {
+      "titulo": "Fuentes locales",
+      "desde": 20,
+      "hasta": 22,
+      "pasos": [
+        {
+          "linea": 20,
+          "codigo": "@font-face { font-family: \"Atkinson Hyperlegible\"; font-weight: 400; src: url(fuentes/AtkinsonHyperlegible-400.woff2) format(\"woff2\"); }",
+          "que_hace": "Declara con @font-face la fuente Atkinson Hyperlegible en grosor normal (400) y dice dónde está su archivo .woff2.",
+          "para_que": "Que la página traiga su propia letra, sin internet.",
+          "resultado": "El navegador lee fuentes/AtkinsonHyperlegible-400.woff2 desde la carpeta."
+        },
+        {
+          "linea": 21,
+          "codigo": "@font-face { font-family: \"Atkinson Hyperlegible\"; font-weight: 700; src: url(fuentes/AtkinsonHyperlegible-700.woff2) format(\"woff2\"); }",
+          "que_hace": "Hace lo mismo para el grosor negrita (700).",
+          "para_que": "Tener letra en negritas de la misma familia.",
+          "resultado": "Los títulos en negrita usan su archivo propio."
+        },
+        {
+          "linea": 22,
+          "codigo": "@font-face { font-family: \"JetBrains Mono\"; font-weight: 400 600; src: url(fuentes/JetBrainsMono-400.woff2) format(\"woff2\"); }",
+          "que_hace": "Declara JetBrains Mono para los grosores de 400 a 600.",
+          "para_que": "Letra de terminal también local.",
+          "resultado": "El texto tipo consola se ve igual en cualquier computadora."
+        }
+      ]
+    },
+    {
+      "titulo": "Base de la página",
+      "desde": 24,
+      "hasta": 29,
+      "pasos": [
+        {
+          "linea": 24,
+          "codigo": "* { box-sizing: border-box; }",
+          "que_hace": "El asterisco * elige TODOS los elementos; box-sizing: border-box hace que el ancho incluya borde y relleno.",
+          "para_que": "Evitar que las cajas se «inflen» más de lo esperado.",
+          "resultado": "Las medidas se comportan como uno imagina."
+        },
+        {
+          "linea": 25,
+          "codigo": "body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: var(--tamano)/1.6 var(--letra);",
+          "que_hace": "Reglas del body (el cuerpo de la página): sin margen, alto mínimo de pantalla completa, display: flex en columna y la letra con el tamaño y tipografía de las variables.",
+          "para_que": "Armar el esqueleto: lo de arriba, el contenido y el pie apilados.",
+          "resultado": "Una columna que ocupa toda la ventana."
+        },
+        {
+          "linea": 26,
+          "codigo": "       color: var(--texto); background: radial-gradient(1200px 600px at 80% -10%, #1d1733 0%, transparent 60%), var(--fondo); }",
+          "que_hace": "Sigue en body: color de texto y un fondo con un resplandor morado (degradado radial) sobre el color --fondo.",
+          "para_que": "Dar ambiente sin imágenes.",
+          "resultado": "Fondo oscuro con un brillo morado arriba a la derecha."
+        },
+        {
+          "linea": 27,
+          "codigo": "main { width: min(1200px, 100%); margin: 0 auto; padding: 8px 24px 40px; flex: 1; }",
+          "que_hace": "main: ancho de hasta 1200px, centrado con margin auto, relleno y flex: 1 para ocupar el espacio libre.",
+          "para_que": "Que el contenido no se estire demasiado en pantallas grandes.",
+          "resultado": "Contenido centrado y cómodo; el pie queda abajo."
+        },
+        {
+          "linea": 28,
+          "codigo": "a { color: var(--acento); text-decoration: none; } a:hover { text-decoration: underline; }",
+          "que_hace": "Los enlaces (a) usan el color de acento y sin subrayado; al pasar el mouse (:hover) se subrayan.",
+          "para_que": "Que se note qué es clic.",
+          "resultado": "Enlaces morados que se subrayan al apuntarlos."
+        },
+        {
+          "linea": 29,
+          "codigo": "h1, h2, h3 { line-height: 1.25; } h2 { font-size: 1.7rem; margin: 18px 0 8px; } h3 { color: var(--tenue); font-weight: 400; }",
+          "que_hace": "Los títulos h1, h2 y h3 con interlineado ajustado; el h2 más grande y el h3 tenue y delgado.",
+          "para_que": "Jerarquía visual de títulos.",
+          "resultado": "Títulos claros, subtítulos suaves."
+        }
+      ]
+    },
+    {
+      "titulo": "Encabezado y barra de pasos",
+      "desde": 31,
+      "hasta": 41,
+      "pasos": [
+        {
+          "linea": 31,
+          "codigo": "/* Encabezado con los pasos */",
+          "que_hace": "Comentario que titula la sección del encabezado.",
+          "para_que": "Orientarte al leer el archivo.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 32,
+          "codigo": "header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px 10px;",
+          "que_hace": "header en flex: elementos en fila, centrados verticalmente, con espacio entre ellos (justify-content: space-between) y separación de 16px.",
+          "para_que": "Poner la marca a un lado y los pasos al otro.",
+          "resultado": "Marca a la izquierda, pasos a la derecha."
+        },
+        {
+          "linea": 33,
+          "codigo": "         width: min(1200px, 100%); margin: 0 auto; flex-wrap: wrap; }",
+          "que_hace": "Sigue en header: ancho máximo 1200px, centrado, y flex-wrap permite que pase a otra línea si no cabe.",
+          "para_que": "Que se adapte a pantallas angostas.",
+          "resultado": "En el celular los pasos bajan debajo de la marca."
+        },
+        {
+          "linea": 34,
+          "codigo": ".marca { font-size: 1.6rem; font-weight: 700; cursor: pointer; letter-spacing: .5px; }",
+          "que_hace": "La clase .marca: letra grande, negrita, cursor de manita y letras un poco separadas.",
+          "para_que": "El nombre NexuZ arriba a la izquierda.",
+          "resultado": "Un logotipo en texto que parece clicable."
+        },
+        {
+          "linea": 35,
+          "codigo": ".marca b { color: var(--acento); } .logo { color: var(--acento-2); }",
+          "que_hace": "Dentro de .marca, la parte en <b> y la clase .logo toman colores de acento.",
+          "para_que": "Resaltar la «Z» y el símbolo.",
+          "resultado": "Parte del nombre en morado y el logo en azul."
+        },
+        {
+          "linea": 36,
+          "codigo": "#pasos { display: flex; gap: 6px; flex-wrap: wrap; }",
+          "que_hace": "#pasos (el # elige por id): flex en fila con separación de 6px y que puedan bajar de línea.",
+          "para_que": "Alinear los chips de los pasos.",
+          "resultado": "Una hilera de etiquetas de paso."
+        },
+        {
+          "linea": 37,
+          "codigo": "#pasos span { font-size: .85rem; color: var(--tenue); padding: 4px 12px; border: 1px solid var(--borde); border-radius: 99px; }",
+          "que_hace": "Cada span dentro de #pasos: letra chica, color tenue, relleno, borde fino y border-radius: 99px (muy redondo).",
+          "para_que": "Dibujar cada paso como una pastilla.",
+          "resultado": "Pastillas grises con borde."
+        },
+        {
+          "linea": 38,
+          "codigo": "#pasos span.hecho { color: var(--texto); border-color: #3b3555; }",
+          "que_hace": "Si el span tiene la clase hecho: texto normal y borde morado oscuro.",
+          "para_que": "Marcar los pasos ya completados.",
+          "resultado": "Los pasos hechos se ven más brillantes."
+        },
+        {
+          "linea": 39,
+          "codigo": "#pasos span.actual { color: #120d22; background: var(--acento); border-color: var(--acento); font-weight: 700; }",
+          "que_hace": "Si tiene la clase actual: fondo de acento, texto oscuro y negrita.",
+          "para_que": "Destacar en qué paso vas.",
+          "resultado": "El paso actual es una pastilla morada."
+        },
+        {
+          "linea": 40,
+          "codigo": ".barra { height: 3px; background: var(--borde); width: min(1152px, calc(100% - 48px)); margin: 0 auto 10px; border-radius: 3px; }",
+          "que_hace": "Clase .barra: franja de 3px de alto, gris, del ancho de la página y con esquinas redondeadas.",
+          "para_que": "El riel de la barra de progreso.",
+          "resultado": "Una línea delgada bajo el encabezado."
+        },
+        {
+          "linea": 41,
+          "codigo": ".barra div { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--acento), var(--acento-2)); transition: width .5s; }",
+          "que_hace": "El div dentro de .barra: relleno con degradado morado → azul y transition: width .5s.",
+          "para_que": "La parte que avanza.",
+          "resultado": "Al cambiar el ancho, la barra crece suavemente en medio segundo."
+        }
+      ]
+    },
+    {
+      "titulo": "Pantallas y animación de entrada",
+      "desde": 43,
+      "hasta": 54,
+      "pasos": [
+        {
+          "linea": 43,
+          "codigo": "/* Pantallas */",
+          "que_hace": "Comentario que titula la sección de pantallas.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 44,
+          "codigo": ".paso { display: none; } .paso.activo { display: block; animation: entra .35s ease; }",
+          "que_hace": "Las pantallas .paso están ocultas (display: none); la que tiene .activo se muestra como bloque y ejecuta la animación entra durante .35s.",
+          "para_que": "Mostrar una pantalla a la vez.",
+          "resultado": "Al cambiar de paso, la pantalla aparece con suavidad."
+        },
+        {
+          "linea": 45,
+          "codigo": ".paso.centrado.activo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; }",
+          "que_hace": "Si además es .centrado: display flex en columna, centrada en ambos ejes, con alto mínimo de 60vh y texto centrado.",
+          "para_que": "Centrar contenidos cortos, como la espera.",
+          "resultado": "El texto queda en medio de la pantalla."
+        },
+        {
+          "linea": 46,
+          "codigo": "@keyframes entra { from { opacity: 0; transform: translateY(10px); } }",
+          "que_hace": "@keyframes entra: la animación parte de transparente (opacity 0) y 10px más abajo, y termina en el estado normal.",
+          "para_que": "Definir el movimiento de entrada.",
+          "resultado": "Las pantallas suben un poquito mientras aparecen."
+        },
+        {
+          "linea": 47,
+          "codigo": ".fila { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }",
+          "que_hace": "Clase .fila: flex con separación de 18px, que baja de línea si no cabe y alinea arriba.",
+          "para_que": "Poner cajas lado a lado.",
+          "resultado": "Cajas en hilera que se apilan en pantallas chicas."
+        },
+        {
+          "linea": 48,
+          "codigo": ".caja, .panel { flex: 1 1 280px; background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px; }",
+          "que_hace": "Las clases .caja y .panel (separadas por coma comparten reglas): fondo, borde, esquinas con --radio, relleno y flex: 1 1 280px (crecen, se encogen, base 280px).",
+          "para_que": "El bloque básico de contenido.",
+          "resultado": "Tarjetas oscuras del mismo tamaño mínimo."
+        },
+        {
+          "linea": 49,
+          "codigo": ".clic { cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }",
+          "que_hace": "La clase .clic: cursor de manita y transition para transform, borde y fondo en .2s.",
+          "para_que": "Avisar que la caja es clicable y suavizar el cambio.",
+          "resultado": "Los cambios de abajo ocurren con animación."
+        },
+        {
+          "linea": 50,
+          "codigo": ".clic:hover { transform: translateY(-3px); border-color: var(--acento); background: var(--panel-2); }",
+          "que_hace": "Al pasar el mouse (.clic:hover): sube 3px (translateY(-3px)), el borde se pone morado y el fondo se aclara.",
+          "para_que": "Dar retroalimentación al apuntar.",
+          "resultado": "La caja se «levanta» y se ilumina."
+        },
+        {
+          "linea": 51,
+          "codigo": ".nota { color: var(--tenue); font-size: .88rem; } .centro { text-align: center; }",
+          "que_hace": "Clase .nota: texto tenue y pequeño. Clase .centro: texto centrado.",
+          "para_que": "Dos ayudas rápidas.",
+          "resultado": "Notas discretas y textos centrados."
+        },
+        {
+          "linea": 52,
+          "codigo": ".terminal { font-family: var(--mono); color: var(--si); font-size: .95rem; }",
+          "que_hace": "Clase .terminal: letra mono, color verde y tamaño ligeramente menor.",
+          "para_que": "El texto de espera tipo consola.",
+          "resultado": "Letras verdes de terminal."
+        },
+        {
+          "linea": 53,
+          "codigo": ".terminal::after { content: \"▍\"; animation: parpadea 1s steps(1) infinite; margin-left: 2px; }",
+          "que_hace": "::after agrega contenido después del texto: un cursor «▍» con la animación parpadea (1s, steps(1), infinite).",
+          "para_que": "Simular el cursor de una terminal.",
+          "resultado": "Un cursor que parpadea sin parar."
+        },
+        {
+          "linea": 54,
+          "codigo": "@keyframes parpadea { 50% { opacity: 0; } }",
+          "que_hace": "@keyframes parpadea: a la mitad (50%) la opacidad baja a 0.",
+          "para_que": "Definir el parpadeo.",
+          "resultado": "El cursor aparece y desaparece."
+        }
+      ]
+    },
+    {
+      "titulo": "Inicio",
+      "desde": 56,
+      "hasta": 64,
+      "pasos": [
+        {
+          "linea": 56,
+          "codigo": "/* Inicio */",
+          "que_hace": "Comentario de la sección Inicio.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 57,
+          "codigo": ".heroe { padding: 40px 0 26px; }",
+          "que_hace": "Clase .heroe (la cabecera grande): relleno de 40px arriba y 26px abajo.",
+          "para_que": "Dar aire al título de bienvenida.",
+          "resultado": "Espacio generoso arriba y abajo."
+        },
+        {
+          "linea": 58,
+          "codigo": ".heroe h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 8px 0 12px; }",
+          "que_hace": "El h1 del héroe: tamaño con clamp(mínimo, ideal, máximo) y márgenes.",
+          "para_que": "Título que crece con la pantalla sin pasarse.",
+          "resultado": "Título grande en computadora y moderado en celular."
+        },
+        {
+          "linea": 59,
+          "codigo": ".heroe em { font-style: normal; background: linear-gradient(90deg, var(--acento), var(--acento-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }",
+          "que_hace": "La parte en <em>: sin cursiva, con degradado de fondo recortado al texto (background-clip: text) y color transparente.",
+          "para_que": "Palabra con color degradado.",
+          "resultado": "El texto se ve con degradado morado → azul."
+        },
+        {
+          "linea": 60,
+          "codigo": ".subtitulo { font-size: 1.2rem; color: var(--tenue); max-width: 680px; }",
+          "que_hace": "Clase .subtitulo: letra mayor, color tenue y ancho máximo de 680px.",
+          "para_que": "Una bajada de texto legible.",
+          "resultado": "Líneas cortas que se leen fácil."
+        },
+        {
+          "linea": 61,
+          "codigo": ".modo { position: relative; padding: 30px; } .modo h2 { margin: 10px 0 2px; } .modo p { color: var(--tenue); margin: 0; }",
+          "que_hace": "Clase .modo: posición relativa y relleno de 30px; su h2 con márgenes propios y su p en color tenue y sin margen.",
+          "para_que": "Las tarjetas de elegir modo de uso.",
+          "resultado": "Tarjetas grandes con título y descripción."
+        },
+        {
+          "linea": 62,
+          "codigo": ".icono { font-size: 2rem; } .flecha { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--acento); }",
+          "que_hace": "Clase .icono: letra grande. Clase .flecha: posición absoluta a la derecha, centrada vertical con translateY(-50%), color de acento.",
+          "para_que": "El emoji y la flecha de cada modo.",
+          "resultado": "Una flecha morada al borde derecho de la tarjeta."
+        },
+        {
+          "linea": 63,
+          "codigo": ".sesion { cursor: pointer; padding: 12px 16px; border: 1px solid var(--borde); border-radius: 12px; margin: 8px 0; background: var(--panel); }",
+          "que_hace": "Clase .sesion: manita, relleno, borde, esquinas redondas, margen y fondo --panel.",
+          "para_que": "Cada sesión guardada del historial.",
+          "resultado": "Filas con aspecto de botón."
+        },
+        {
+          "linea": 64,
+          "codigo": ".sesion:hover { border-color: var(--acento); }",
+          "que_hace": "Al pasar el mouse sobre .sesion, el borde se vuelve morado.",
+          "para_que": "Retroalimentación al apuntar.",
+          "resultado": "La fila se resalta."
+        }
+      ]
+    },
+    {
+      "titulo": "Formularios",
+      "desde": 66,
+      "hasta": 75,
+      "pasos": [
+        {
+          "linea": 66,
+          "codigo": "/* Formularios */",
+          "que_hace": "Comentario de la sección Formularios.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 67,
+          "codigo": "label { display: block; margin: 12px 0 6px; color: var(--tenue); font-size: .9rem; }",
+          "que_hace": "label (etiqueta de un campo): bloque con márgenes, color tenue y letra pequeña.",
+          "para_que": "Que cada etiqueta quede encima de su campo.",
+          "resultado": "Etiquetas discretas."
+        },
+        {
+          "linea": 68,
+          "codigo": "label.casilla { display: flex; gap: 8px; align-items: center; color: var(--texto); }",
+          "que_hace": "label.casilla (etiqueta con la clase casilla): flex alineado al centro, con separación de 8px y color normal.",
+          "para_que": "Poner la casilla junto a su texto.",
+          "resultado": "Casilla y texto en la misma línea."
+        },
+        {
+          "linea": 69,
+          "codigo": "input, select { font: inherit; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }",
+          "que_hace": "input y select (campos): heredan la letra de la página (font: inherit), con fondo, color, borde y esquinas redondas.",
+          "para_que": "Que los campos combinen con el tema oscuro.",
+          "resultado": "Campos oscuros en lugar de los blancos por defecto."
+        },
+        {
+          "linea": 70,
+          "codigo": "input:focus, select:focus { outline: none; border-color: var(--acento); box-shadow: 0 0 0 3px rgba(167, 139, 250, .25); }",
+          "que_hace": "Cuando el campo está seleccionado (:focus): sin contorno del navegador, borde morado y un halo morado (box-shadow).",
+          "para_que": "Mostrar dónde estás escribiendo.",
+          "resultado": "El campo brilla en morado."
+        },
+        {
+          "linea": 71,
+          "codigo": "#pregunta { width: 100%; font-size: 1.25rem; padding: 16px 18px; margin: 8px 0 6px; }",
+          "que_hace": "#pregunta (la caja de tu pregunta): ancho 100 %, letra de 1.25rem, más relleno y márgenes.",
+          "para_que": "Es el campo principal de la app.",
+          "resultado": "Un cuadro grande, ancho y cómodo."
+        },
+        {
+          "linea": 72,
+          "codigo": "#desde, #hasta { width: 110px; } #pais { width: 80px; }",
+          "que_hace": "#desde, #hasta y #pais: anchos fijos de 110px, 110px y 80px.",
+          "para_que": "Campos cortos para años y país.",
+          "resultado": "Cajitas pequeñas y ordenadas."
+        },
+        {
+          "linea": 73,
+          "codigo": ".rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 18px; }",
+          "que_hace": "Clase .rejilla: display: grid con columnas automáticas (repeat(auto-fit, minmax(220px, 1fr))) y huecos de 4px y 18px.",
+          "para_que": "Acomodar opciones en columnas que se adaptan.",
+          "resultado": "Más columnas en pantallas anchas, una en celular."
+        },
+        {
+          "linea": 74,
+          "codigo": "details { margin-top: 14px; border: 1px solid var(--borde); border-radius: 12px; padding: 10px 16px; background: rgba(23, 25, 32, .6); }",
+          "que_hace": "details (sección desplegable): margen, borde, esquinas redondas, relleno y fondo semitransparente.",
+          "para_que": "El panel de «Filtros».",
+          "resultado": "Un cuadro desplegable discreto."
+        },
+        {
+          "linea": 75,
+          "codigo": "summary { cursor: pointer; color: var(--tenue); }",
+          "que_hace": "summary (el título del desplegable): manita y color tenue.",
+          "para_que": "Indicar que se puede abrir.",
+          "resultado": "Título gris que invita al clic."
+        }
+      ]
+    },
+    {
+      "titulo": "Botones",
+      "desde": 77,
+      "hasta": 83,
+      "pasos": [
+        {
+          "linea": 77,
+          "codigo": "/* Botones */",
+          "que_hace": "Comentario de la sección Botones.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 78,
+          "codigo": "button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 20px; margin: 12px 8px 0 0; cursor: pointer;",
+          "que_hace": "button: heredar letra, negrita, sin borde, esquinas redondas, relleno, margen, manita.",
+          "para_que": "Quitar el botón gris del navegador y poner el nuestro.",
+          "resultado": "Botones redondeados y a tono."
+        },
+        {
+          "linea": 79,
+          "codigo": "         color: #120d22; background: linear-gradient(90deg, var(--acento), #8fb4ff); transition: transform .15s, filter .15s; }",
+          "que_hace": "Sigue en button: texto oscuro, fondo con degradado de acento a azul, y transiciones de transform y filter en .15s.",
+          "para_que": "Dar el estilo de marca y suavizar los cambios.",
+          "resultado": "Botones con degradado que reaccionan suavemente."
+        },
+        {
+          "linea": 80,
+          "codigo": "button:hover { transform: translateY(-1px); filter: brightness(1.08); }",
+          "que_hace": "Al pasar el mouse sobre button: sube 1px y brilla 8 % más (brightness(1.08)).",
+          "para_que": "Indicar que es clicable.",
+          "resultado": "El botón se levanta y se ilumina un poco."
+        },
+        {
+          "linea": 81,
+          "codigo": "button.gris { background: var(--panel-2); color: var(--texto); border: 1px solid var(--borde); }",
+          "que_hace": "button.gris: fondo --panel-2, texto normal y borde.",
+          "para_que": "Botón secundario.",
+          "resultado": "Botón discreto, menos llamativo."
+        },
+        {
+          "linea": 82,
+          "codigo": "button.si { background: var(--si); color: #062b1b; } button.no { background: var(--no); color: #2e0b0b; }",
+          "que_hace": "button.si en verde con texto verde oscuro; button.no en rojo con texto rojo oscuro.",
+          "para_que": "Botones de «me lo quedo» y «basura».",
+          "resultado": "Verde para quedarse, rojo para descartar."
+        },
+        {
+          "linea": 83,
+          "codigo": ".acciones { margin-top: 18px; } .botones { text-align: center; }",
+          "que_hace": "Clase .acciones: margen arriba de 18px. Clase .botones: texto centrado.",
+          "para_que": "Ordenar los grupos de botones.",
+          "resultado": "Botones separados y centrados."
+        }
+      ]
+    },
+    {
+      "titulo": "Espera: anillos que giran",
+      "desde": 85,
+      "hasta": 90,
+      "pasos": [
+        {
+          "linea": 85,
+          "codigo": "/* Espera */",
+          "que_hace": "Comentario de la sección Espera.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 86,
+          "codigo": ".orbita { position: relative; width: 90px; height: 90px; margin-bottom: 10px; }",
+          "que_hace": "Clase .orbita: contenedor de 90 × 90px con posición relativa y margen inferior.",
+          "para_que": "El «reloj» de espera.",
+          "resultado": "Un cuadrado donde giran los anillos."
+        },
+        {
+          "linea": 87,
+          "codigo": ".orbita span { position: absolute; inset: 0; border: 3px solid transparent; border-top-color: var(--acento); border-radius: 50%; animation: gira 1.2s linear infinite; }",
+          "que_hace": "Cada span dentro de .orbita: posición absoluta, inset: 0 (llena el contenedor), círculo con borde transparente salvo arriba (morado), border-radius: 50% y animación gira infinita de 1.2s.",
+          "para_que": "Dibujar un anillo que gira.",
+          "resultado": "Un anillo morado girando."
+        },
+        {
+          "linea": 88,
+          "codigo": ".orbita span:nth-child(2) { inset: 12px; border-top-color: var(--acento-2); animation-duration: 1.8s; }",
+          "que_hace": "El segundo anillo: más chico (inset: 12px), borde superior azul y más lento (1.8s).",
+          "para_que": "Anillo intermedio.",
+          "resultado": "Un anillo azul girando dentro del morado."
+        },
+        {
+          "linea": 89,
+          "codigo": ".orbita span:nth-child(3) { inset: 24px; border-top-color: var(--si); animation-duration: 2.4s; }",
+          "que_hace": "El tercer anillo: aún más chico (inset: 24px), verde y todavía más lento (2.4s).",
+          "para_que": "Anillo interior.",
+          "resultado": "Tres anillos a distinta velocidad."
+        },
+        {
+          "linea": 90,
+          "codigo": "@keyframes gira { to { transform: rotate(360deg); } }",
+          "que_hace": "@keyframes gira: al final (to) la figura rota 360 grados.",
+          "para_que": "Definir la vuelta completa.",
+          "resultado": "Con linear e infinite, el giro es continuo."
+        }
+      ]
+    },
+    {
+      "titulo": "Enfoque y mapa",
+      "desde": 92,
+      "hasta": 96,
+      "pasos": [
+        {
+          "linea": 92,
+          "codigo": "/* Enfoque */",
+          "que_hace": "Comentario de la sección Enfoque.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 93,
+          "codigo": "#opciones { flex: 1 1 420px; display: grid; gap: 12px; }",
+          "que_hace": "#opciones: flex 1 1 420px y display: grid con separación de 12px.",
+          "para_que": "Apilar las opciones de enfoque.",
+          "resultado": "Opciones en una columna, separadas."
+        },
+        {
+          "linea": 94,
+          "codigo": "#opciones .caja b { font-size: 1.1rem; }",
+          "que_hace": "El texto en negritas de las cajas de #opciones: tamaño 1.1rem.",
+          "para_que": "Resaltar el título de cada opción.",
+          "resultado": "Títulos un poco más grandes."
+        },
+        {
+          "linea": 95,
+          "codigo": "#mapa { width: 100%; background: #101218; border-radius: 12px; }",
+          "que_hace": "#mapa: ancho 100 %, fondo casi negro y esquinas redondas.",
+          "para_que": "El lienzo del mapa 2D.",
+          "resultado": "Un recuadro oscuro para los puntos."
+        },
+        {
+          "linea": 96,
+          "codigo": "#mapa circle { transition: r .2s; } #mapa circle:hover { r: 2.6; }",
+          "que_hace": "Los círculos del mapa tienen transition: r .2s; al apuntar (:hover) el radio r pasa a 2.6.",
+          "para_que": "Que cada punto crezca al apuntarlo.",
+          "resultado": "El punto se agranda suavemente."
+        }
+      ]
+    },
+    {
+      "titulo": "Tarjetas que se van volando",
+      "desde": 98,
+      "hasta": 105,
+      "pasos": [
+        {
+          "linea": 98,
+          "codigo": "/* Tarjetas: se van a la derecha (me lo quedo), izquierda (basura) o arriba (saltar) */",
+          "que_hace": "Comentario de la sección Tarjetas: explica las tres direcciones de salida.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 99,
+          "codigo": "#tarjeta { max-width: 760px; margin: 22px auto; cursor: grab; user-select: none; box-shadow: var(--sombra);",
+          "que_hace": "#tarjeta: ancho máximo 760px, centrada, cursor de agarrar (grab), texto no seleccionable y sombra --sombra.",
+          "para_que": "La tarjeta que arrastras.",
+          "resultado": "Una tarjeta centrada con sombra."
+        },
+        {
+          "linea": 100,
+          "codigo": "           transition: transform .35s ease, opacity .35s ease; padding: 28px 32px; }",
+          "que_hace": "Sigue en #tarjeta: transiciones de transform y opacity de .35s con ease, y relleno interior.",
+          "para_que": "Que al moverla no salte de golpe.",
+          "resultado": "Cuando cambie una clase, la tarjeta se mueve con suavidad."
+        },
+        {
+          "linea": 101,
+          "codigo": "#tarjeta h3 { color: var(--texto); font-size: 1.3rem; margin-top: 0; }",
+          "que_hace": "El h3 de la tarjeta: color normal, tamaño 1.3rem y sin margen superior.",
+          "para_que": "El título del artículo.",
+          "resultado": "Título claro y legible."
+        },
+        {
+          "linea": 102,
+          "codigo": "#tarjeta p:last-child { max-height: 40vh; overflow: auto; color: #cfd3da; }",
+          "que_hace": "El último párrafo (:last-child): alto máximo del 40 % de la pantalla, scroll si sobra texto y color gris claro.",
+          "para_que": "Resúmenes largos sin romper la tarjeta.",
+          "resultado": "El resumen tiene su propia barra de desplazamiento."
+        },
+        {
+          "linea": 103,
+          "codigo": "#tarjeta.basura { transform: translateX(-130%) rotate(-14deg); opacity: 0; }",
+          "que_hace": "Clase .basura: se desplaza 130 % a la izquierda, gira -14 grados y se vuelve transparente.",
+          "para_que": "Animar el descarte.",
+          "resultado": "La tarjeta sale volando a la izquierda."
+        },
+        {
+          "linea": 104,
+          "codigo": "#tarjeta.queda { transform: translateX(130%) rotate(14deg); opacity: 0; }",
+          "que_hace": "Clase .queda: igual pero hacia la derecha y +14 grados.",
+          "para_que": "Animar «me lo quedo».",
+          "resultado": "La tarjeta sale volando a la derecha."
+        },
+        {
+          "linea": 105,
+          "codigo": "#tarjeta.salta { transform: translateY(-80px) scale(.95); opacity: 0; }",
+          "que_hace": "Clase .salta: sube 80px, se encoge a 95 % y desaparece.",
+          "para_que": "Animar «saltar».",
+          "resultado": "La tarjeta se va hacia arriba."
+        }
+      ]
+    },
+    {
+      "titulo": "Resultado",
+      "desde": 107,
+      "hasta": 115,
+      "pasos": [
+        {
+          "linea": 107,
+          "codigo": "/* Resultado */",
+          "que_hace": "Comentario de la sección Resultado.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 108,
+          "codigo": ".barra-herramientas { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }",
+          "que_hace": "Clase .barra-herramientas: flex, separación de 24px, alineada al centro y que puede bajar de línea.",
+          "para_que": "La barra con el título y los controles.",
+          "resultado": "Una hilera ordenada."
+        },
+        {
+          "linea": 109,
+          "codigo": ".barra-herramientas h2 { margin-right: auto; }",
+          "que_hace": "El h2 de esa barra tiene margin-right: auto.",
+          "para_que": "Empujar los controles hacia la derecha.",
+          "resultado": "El título queda a la izquierda."
+        },
+        {
+          "linea": 110,
+          "codigo": ".barra-herramientas label { display: flex; gap: 8px; align-items: center; margin: 0; }",
+          "que_hace": "Las etiquetas de esa barra: flex alineado al centro, separación 8px y sin margen.",
+          "para_que": "Etiqueta junto al control.",
+          "resultado": "Controles compactos."
+        },
+        {
+          "linea": 111,
+          "codigo": "input[type=range] { accent-color: var(--acento); padding: 0; }",
+          "que_hace": "input[type=range] (las barras deslizantes): color de acento y sin relleno.",
+          "para_que": "Pintar el deslizador de morado.",
+          "resultado": "Deslizadores a tono con la app."
+        },
+        {
+          "linea": 112,
+          "codigo": "#red { flex: 3 1 560px; height: 620px; background: radial-gradient(circle at 50% 50%, #171a24, #0f1016); border: 1px solid var(--borde); border-radius: var(--radio); }",
+          "que_hace": "#red: flex 3 1 560px, alto de 620px, fondo con degradado radial, borde y esquinas redondas.",
+          "para_que": "El lienzo del grafo de conceptos.",
+          "resultado": "Un panel grande oscuro."
+        },
+        {
+          "linea": 113,
+          "codigo": "#lectura { flex: 2 1 340px; max-height: 620px; overflow: auto; padding-right: 6px; }",
+          "que_hace": "#lectura: flex 2 1 340px, alto máximo de 620px, overflow: auto (scroll) y relleno derecho.",
+          "para_que": "La lista de lectura al lado del grafo.",
+          "resultado": "La lista se desplaza sin crecer más que el grafo."
+        },
+        {
+          "linea": 114,
+          "codigo": ".doc { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; transition: background .2s; }",
+          "que_hace": "Clase .doc: fondo, borde, esquinas, relleno, margen inferior y transición de fondo de .2s.",
+          "para_que": "Cada artículo de la lista.",
+          "resultado": "Tarjetitas apiladas."
+        },
+        {
+          "linea": 115,
+          "codigo": ".doc.luz { background: #2b2246; border-color: var(--acento); }",
+          "que_hace": "Clase .doc.luz: fondo morado oscuro y borde de acento.",
+          "para_que": "Resaltar los artículos que mencionan el concepto que eliges en el grafo.",
+          "resultado": "El artículo se enciende con un fondo morado oscuro."
+        }
+      ]
+    },
+    {
+      "titulo": "Insignias y avisos",
+      "desde": 117,
+      "hasta": 123,
+      "pasos": [
+        {
+          "linea": 117,
+          "codigo": "/* Insignias y avisos */",
+          "que_hace": "Comentario de la sección Insignias y avisos.",
+          "para_que": "Orientarte.",
+          "resultado": "Sin efecto visual."
+        },
+        {
+          "linea": 118,
+          "codigo": ".insignia { font-size: .72rem; padding: 2px 9px; border-radius: 99px; color: #fff; white-space: nowrap; }",
+          "que_hace": "Clase .insignia: letra pequeña, relleno, esquinas muy redondas, texto blanco y sin saltos de línea (white-space: nowrap).",
+          "para_que": "Etiquetas pequeñas.",
+          "resultado": "Píldoras compactas."
+        },
+        {
+          "linea": 119,
+          "codigo": ".abierto { background: #1f8f5f; } .pago { background: var(--pago); }",
+          "que_hace": "Clase .abierto con fondo verde y .pago con --pago.",
+          "para_que": "Distinguir acceso abierto y de pago.",
+          "resultado": "Verde para abierto, morado para de pago."
+        },
+        {
+          "linea": 120,
+          "codigo": "#aviso { display: none; width: min(1152px, calc(100% - 48px)); margin: 10px auto; background: #3a1c1c; border: 1px solid var(--no); padding: 14px 18px; border-radius: 12px; }",
+          "que_hace": "#aviso: oculto por defecto (display: none), ancho de página, margen, fondo rojo oscuro, borde rojo, relleno y esquinas redondas.",
+          "para_que": "Mensaje de error.",
+          "resultado": "Aparece solo cuando algo falla."
+        },
+        {
+          "linea": 121,
+          "codigo": "#aviso.grande { font-size: 1.4rem; padding: 30px; text-align: center; }",
+          "que_hace": "#aviso.grande: letra de 1.4rem, más relleno y texto centrado.",
+          "para_que": "Avisos importantes.",
+          "resultado": "Un aviso grande al centro."
+        },
+        {
+          "linea": 122,
+          "codigo": "#demo { display: none; width: min(1152px, calc(100% - 48px)); margin: 6px auto; padding: 8px 14px; border: 1px dashed var(--acento); border-radius: 10px; }",
+          "que_hace": "#demo: oculto por defecto, ancho de página, borde punteado (dashed) de acento y esquinas redondas.",
+          "para_que": "La franja del modo demo.",
+          "resultado": "Solo se muestra en GitHub Pages (o con ?demo en la dirección); el código de app.js lo activa."
+        },
+        {
+          "linea": 123,
+          "codigo": "footer { text-align: center; padding: 18px; }",
+          "que_hace": "footer: texto centrado y relleno de 18px.",
+          "para_que": "El pie de página.",
+          "resultado": "Pie ordenado."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

@@ -1,0 +1,299 @@
+# Exportar a Obsidian, BibTeX y RIS {#sec-ep16}
+
+¡Hola de nuevo! En el episodio anterior vimos cómo la página conversa con el servidor (el programa que trabaja detrás de la página); uno de sus botones pide exportar.
+
+Hoy damos el último paso del flujo: sacar todo eso de la aplicación para que lo uses donde ya trabajas. Vamos a leer un archivo de unas 80 líneas. Ese archivo convierte tu sesión en una nota para Obsidian y en dos listas de referencias para Zotero o Mendeley (programas donde guardas tus artículos).
+
+No necesitas saber programación. Vamos juntos, línea por línea, y cada palabra rara la explico la primera vez que aparece.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep16 -->
+:::
+
+## ¿Qué es exportar?
+
+Exportar es guardar tu trabajo en un formato que otro programa sabe abrir. Es como escribir una receta en una hoja estándar: tu cuaderno y el de tu amiga son distintos, pero si ambos entienden la misma hoja, la receta viaja sin perderse.
+
+Aquí usamos tres «hojas estándar»:
+
+- **Markdown (.md)**: texto sencillo donde `#` hace un título y `[[concepto]]` hace un enlace. **Obsidian** es un programa de notas que lee esos enlaces y dibuja con ellos su propio mapa de ideas.
+- **BibTeX (.bib)**: una lista de referencias bibliográficas, muy usada con LaTeX (un programa para escribir documentos científicos) y con gestores de referencias.
+- **RIS (.ris)**: otra lista de referencias; **Zotero**, **Mendeley**, EndNote y Rayyan pueden importarla.
+
+Un **gestor de referencias** es un programa que guarda los artículos que lees y arma la bibliografía de tus trabajos.
+
+## Palabras que vamos a usar
+
+Antes del código, un mini diccionario. No hace falta memorizarlo: vuelve aquí cuando una palabra te suene rara.
+
+- **Sesión**: una vuelta completa de trabajo en NexuZ. Incluye tu pregunta, los documentos que se encontraron, los conceptos y tu lista de lectura. NexuZ la guarda en un archivo `.json`, que es un archivo de texto con datos bien ordenados.
+- **Variable**: una cajita con nombre donde guardamos un dato. Si escribes `edad = 20`, la cajita `edad` guarda el 20.
+- **Texto**: letras entre comillas, como `"hola"`. En programación a veces lo llaman «cadena».
+- **Lista**: varios datos en fila, entre corchetes: `["rojo", "azul"]`.
+- **Diccionario**: datos guardados con nombre, como una agenda telefónica. Buscas por el nombre («Ana») y te da el dato (su teléfono). Una agenda así sirve para guardar los datos de un artículo: título, año, autores…
+- **Función**: una receta con nombre. La escribimos una vez y la usamos cuantas veces queramos.
+- **Terminal**: una ventana donde le das órdenes a la computadora escribiéndolas, en lugar de hacer clic.
+- **Caché**: una copia guardada para no tener que volver a pedir los datos a internet.
+- **DOI**: el identificador permanente de un artículo, como su número de cédula.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Entra al final del flujo (pregunta → búsqueda → TF-IDF y K-means → tarjetas → grafo y lista de lectura → **exportar**). Cuando pulsas el botón de exportar, NexuZ guarda en la carpeta `resultados/` tres archivos con el mismo nombre: `sesion_<id>.md`, `.bib` y `.ris`. El `<id>` es el número que identifica tu sesión; en realidad es la fecha y la hora en que la creaste.
+
+Dentro de la aplicación, a este archivo le llega tu lista de lectura, no los cien documentos de la búsqueda. Esa lista la arma otro archivo, `v3/flujo.py`, justo antes de llamar a este. Así tu revisión sigue en tus herramientas, sin copiar y pegar.
+
+Recuerda: **NexuZ filtra y acerca, no juzga.** Exportar no dice que un artículo sea bueno; solo te lo entrega ordenado y en un formato cómodo. La imagen del grafo no sale de este archivo: se baja desde el navegador.
+
+## El código, línea por línea
+
+El archivo completo tiene 79 líneas. Los números `<1>`, `<2>`… del código señalan la explicación que aparece debajo. Cada explicación dice qué hace la línea, para qué sirve y qué resultado da.
+
+Una cosa para que no te confundas: las líneas en blanco no se explican, pero sí se cuentan. Por eso el «número de línea» de cada explicación a veces va más adelante que el número de la lista. No te preocupes, es normal. Ve con calma y lee de a un pedacito.
+
+```python
+"""Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.  # <1>
+La imagen del grafo NO sale de aqui: se baja desde el navegador con  # <2>
+red.canvas.frame.canvas.toDataURL("image/png") (vis-network)."""  # <3>
+import json  # <4>
+import re  # <5>
+import sys  # <6>
+from pathlib import Path  # <7>
+
+RAIZ = Path(__file__).resolve().parent.parent  # <8>
+RESULTADOS = RAIZ / "resultados"  # <9>
+
+
+def marca(r):  # <10>
+    # verde = abierto, morado = de pago; None = no se sabe (cache vieja)  # <11>
+    abierto = r.get("abierto")  # <12>
+    return "🟢 abierto" if abierto else ("🟣 de pago" if abierto is False else "⚪ sin dato")  # <13>
+
+
+def a_markdown(s):  # <14>
+    lineas = [f"# {s.get('pregunta', '')}", "",  # <15>
+              f"- Sesion: {s.get('id')} · modo: {s.get('modo')} · intencion: {s.get('intencion')}", ""]  # <16>
+    conceptos = s.get("conceptos") or []  # <17>
+    if conceptos:  # <18>
+        lineas += ["## Conceptos", ""] + [f"- [[{c}]]" for c in conceptos] + [""]  # <19>
+    lineas += ["## Documentos", ""]  # <20>
+    for r in s.get("registros", []):  # <21>
+        titulo = r.get("titulo") or "(sin titulo)"  # <22>
+        enlace = r.get("enlace") or r.get("doi")  # <23>
+        texto = f"[{titulo}]({enlace})" if enlace else titulo  # <24>
+        lineas.append(f"- {texto} ({r.get('anio')}) · {r.get('tipo') or 'tipo ?'} · {marca(r)}")  # <25>
+    return "\n".join(lineas) + "\n"  # <26>
+
+
+def clave_bib(r, i):  # <27>
+    autor = (r.get("autores") or ["anonimo"])[0] if isinstance(r.get("autores"), list) else str(r.get("autores") or "anonimo")  # <28>
+    apellido = re.sub(r"\W", "", autor.split()[-1] if autor.split() else "anonimo")  # <29>
+    return f"{apellido}{r.get('anio') or ''}_{i}"  # <30>
+
+
+def a_bibtex(registros):  # <31>
+    entradas = []  # <32>
+    for i, r in enumerate(registros, 1):  # <33>
+        tipo = "book" if r.get("tipo") in ("book", "book-chapter") else "article"  # <34>
+        autores = r.get("autores") or []  # <35>
+        autores = " and ".join(autores) if isinstance(autores, list) else str(autores)  # <36>
+        campos = {"title": r.get("titulo"), "author": autores, "year": r.get("anio"),  # <37>
+                  "journal" if tipo == "article" else "publisher": r.get("fuente"),  # <38>
+                  "doi": (r.get("doi") or "").replace("https://doi.org/", ""), "url": r.get("enlace")}  # <39>
+        cuerpo = ",\n".join(f"  {k} = {{{v}}}" for k, v in campos.items() if v)  # <40>
+        entradas.append(f"@{tipo}{{{clave_bib(r, i)},\n{cuerpo}\n}}")  # <41>
+    return "\n\n".join(entradas) + "\n"  # <42>
+
+
+def a_ris(registros):  # <43>
+    """Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea."""  # <44>
+    bloques = []  # <45>
+    for r in registros:  # <46>
+        lineas = ["TY  - " + ("BOOK" if r.get("tipo") in ("book", "book-chapter") else "JOUR")]  # <47>
+        lineas += [f"AU  - {a}" for a in r.get("autores") or [] if isinstance(r.get("autores"), list)]  # <48>
+        for etiqueta, valor in [("TI", r.get("titulo")), ("PY", r.get("anio")), ("JO", r.get("fuente")),  # <49>
+                                ("DO", r.get("doi")), ("UR", r.get("enlace")), ("AB", r.get("resumen"))]:  # <50>
+            if valor:  # <51>
+                lineas.append(f"{etiqueta}  - {valor}")  # <52>
+        bloques.append("\n".join(lineas + ["ER  - "]))  # <53>
+    return "\n\n".join(bloques) + "\n"  # <54>
+
+
+def guardar(s):  # <55>
+    RESULTADOS.mkdir(exist_ok=True)  # <56>
+    base = RESULTADOS / f"sesion_{s.get('id')}"  # <57>
+    base.with_suffix(".md").write_text(a_markdown(s), encoding="utf-8")  # <58>
+    base.with_suffix(".bib").write_text(a_bibtex(s.get("registros", [])), encoding="utf-8")  # <59>
+    base.with_suffix(".ris").write_text(a_ris(s.get("registros", [])), encoding="utf-8")  # <60>
+    return [str(base.with_suffix(e)) for e in (".md", ".bib", ".ris")]  # <61>
+
+
+if __name__ == "__main__":  # <62>
+    # uso: python v3/exportar.py datos/sesiones/<id>.json  # <63>
+    print(guardar(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))))  # <64>
+```
+1. **Línea 1.** Es el texto de presentación del archivo (un texto entre comillas triples). Python no lo ejecuta: es para las personas, como la portada de un libro. Dice que este archivo exporta una sesión a tres formatos y que los guarda en la carpeta resultados. Resultado: No muestra nada en pantalla; queda como documentación.
+2. **Línea 2.** Segunda línea de la presentación: aclara que la imagen del grafo no se genera aquí. Evita confusiones: el dibujo del grafo se baja desde el navegador, no desde Python. Resultado: No se ejecuta; es documentación.
+3. **Línea 3.** Tercera línea de la presentación: da la instrucción del navegador (red.canvas.frame.canvas.toDataURL) que descarga el grafo como imagen PNG, y cierra con las comillas triples. Deja anotado dónde sí se hace la imagen: la librería vis-network, que dibuja el grafo en la página. Resultado: No se ejecuta; es documentación.
+4. **Línea 4.** Importa json, la herramienta de Python para leer y escribir archivos .json. Las sesiones están guardadas en .json y aquí las vamos a leer. Resultado: Desde aquí podemos escribir json.loads.
+5. **Línea 5.** Importa re, la herramienta de expresiones regulares (patrones para buscar o quitar letras en un texto). La usaremos para quitar los símbolos raros de un apellido al armar la clave del BibTeX. Resultado: Desde aquí podemos escribir re.sub.
+6. **Línea 6.** Importa sys, que da acceso a lo que se escribe al correr el programa desde la terminal. Sirve para leer el nombre del archivo de sesión que tú le pasas. Resultado: Desde aquí podemos escribir sys.argv.
+7. **Línea 7.** Importa Path de la herramienta pathlib, que trabaja con rutas de archivos y carpetas. Con Path armamos rutas que funcionan igual en Windows, Mac y Linux. Resultado: Desde aquí podemos escribir Path(...).
+8. **Línea 9.** Crea la variable RAIZ: la carpeta principal del proyecto. __file__ es este archivo; resolve() da su ruta completa; parent.parent sube dos carpetas (de v3/exportar.py a NexuZ). Así el programa sabe dónde está el proyecto sin importar desde dónde lo corras. Resultado: RAIZ vale la ruta de la carpeta NexuZ.
+9. **Línea 10.** Crea la variable RESULTADOS: la carpeta resultados dentro de RAIZ (la barra / une partes de una ruta). Ahí se guardarán los tres archivos exportados. Resultado: RESULTADOS vale la ruta NexuZ/resultados.
+10. **Línea 13.** Define una función llamada marca. Recibe un documento, al que llamamos r: es un diccionario, o sea, una agenda con los datos de ese artículo (título, año, autores…). Recuerda que una función es una receta con nombre. Esta receta devuelve una etiqueta que dice si el artículo es de acceso abierto. Resultado: Todavía no corre: solo queda definida.
+11. **Línea 14.** Comentario para personas (todo lo que sigue a #): explica los tres casos. Verde es abierto, morado es de pago y None es «no se sabe». Hay tres casos y no dos porque una caché vieja (una copia guardada de hace tiempo) puede no traer el dato. Resultado: No se ejecuta.
+12. **Línea 15.** Busca en el documento la clave «abierto» y guarda lo que encuentre en la variable abierto. Si no existe, .get devuelve None («nada», «no hay dato») en lugar de fallar. Prepara la pregunta «¿es de acceso abierto?» con tres respuestas posibles: True (sí), False (no) o None (no sé). Resultado: abierto vale True, False o None.
+13. **Línea 16.** Devuelve un texto según el caso. Si abierto es verdadero, «🟢 abierto». Si es exactamente False, «🟣 de pago». En cualquier otro caso (None), «⚪ sin dato». Es la marca de color que verás junto a cada documento en la nota de Obsidian. Resultado: Devuelve uno de tres textos: «🟢 abierto», «🟣 de pago» o «⚪ sin dato».
+14. **Línea 19.** Define la función a_markdown, que recibe la sesión completa s (un diccionario). Es la receta que convierte la sesión en una nota de Markdown, el formato de texto que lee Obsidian. Resultado: Todavía no corre: solo queda definida.
+15. **Línea 20.** Empieza la lista de líneas de la nota; piensa en ella como una hoja donde iremos anotando renglón por renglón. La primera es un título: # seguido de la pregunta (s.get('pregunta', '') da la pregunta, o vacío si falta). Después una línea en blanco "". La f antes de las comillas permite meter variables entre llaves. En Markdown, un # al inicio de una línea hace un título. Así la nota se llama igual que tu pregunta. Resultado: lineas empieza con el título y una línea vacía.
+16. **Línea 21.** Agrega a la lista una línea con el id de la sesión, el modo y la intención, y otra línea vacía; el corchete ] cierra la lista. Deja constancia de qué sesión produjo la nota. Resultado: lineas tiene ya cuatro elementos.
+17. **Línea 22.** Guarda en conceptos la lista de conceptos de la sesión. El «or []» significa: si no hay, usa una lista vacía. Evita errores cuando una sesión no tiene conceptos. Resultado: conceptos es una lista (puede estar vacía).
+18. **Línea 23.** Pregunta si la lista conceptos tiene algo. Lo que sigue, con sangría (un pequeño margen a la izquierda), solo corre en ese caso. Si no hay conceptos, no tiene sentido escribir una sección vacía. Resultado: Entra al bloque solo si hay conceptos.
+19. **Línea 24.** Agrega a lineas el encabezado «## Conceptos», una línea vacía y una viñeta por concepto con la forma - [[concepto]]; al final otra línea vacía. El += significa «agrega al final». Los dobles corchetes [[ ]] son la marca de Obsidian para un enlace a otra nota. Así cada concepto se vuelve un nodo en el grafo de Obsidian. Resultado: Se añaden líneas como «- [[earth]]».
+20. **Línea 25.** Agrega el encabezado «## Documentos» y una línea vacía. Abre la sección que enlista los artículos. Resultado: lineas queda listo para recibir un renglón por documento.
+21. **Línea 26.** Empieza un ciclo for: recorre uno por uno los documentos de la sesión (s.get('registros', []), o nada si no hay). En cada vuelta, r es el documento actual. Un ciclo repite las mismas instrucciones para cada elemento; así escribimos el código una vez y sirve para los cien artículos. Resultado: Las líneas con sangría siguientes corren una vez por documento.
+22. **Línea 27.** Toma el título del documento; si no tiene, usa «(sin titulo)». El or elige la segunda opción cuando la primera está vacía. Garantiza que siempre haya algo que mostrar. Resultado: titulo vale el título o «(sin titulo)».
+23. **Línea 28.** Toma el enlace del documento; si no hay, usa el DOI. Un DOI es el identificador permanente de un artículo; sirve de enlace de respaldo. Resultado: enlace vale una dirección web, un DOI o vacío.
+24. **Línea 29.** Si hay enlace, arma el texto [título](enlace), que en Markdown es un enlace clicable. Si no hay, deja solo el título. Así en Obsidian puedes pulsar el título y abrir el artículo. Resultado: texto vale un enlace en Markdown o el título solo.
+25. **Línea 30.** Agrega una viñeta a lineas con el texto, el año entre paréntesis, el tipo de documento (o «tipo ?» si falta) y la marca de acceso que calcula la función marca. Resume cada artículo en una sola línea fácil de leer. Resultado: Se añade algo como «- [Título](enlace) (2015) · article · ⚪ sin dato».
+26. **Línea 31.** Junta todas las líneas con saltos de línea (`"\n".join`) y agrega un salto final. return devuelve ese texto. Entrega la nota completa como un solo texto, lista para guardarse. Resultado: Devuelve el texto de la nota Markdown.
+27. **Línea 34.** Define la función clave_bib, que recibe un documento r y su número i. BibTeX necesita una clave única por entrada, y esta receta la inventa a partir del autor, el año y el número. Resultado: Todavía no corre: solo queda definida.
+28. **Línea 35.** Obtiene el primer autor. Si autores es una lista, toma el primero (el [0]); si falta, usa «anonimo». Si autores no es una lista, lo convierte en texto con str. El apellido del primer autor es la parte más reconocible de una cita. Resultado: autor vale un nombre completo, como «Trilok Singh Bisoniya», o «anonimo».
+29. **Línea 36.** Quita los símbolos raros (re.sub con \W borra todo lo que no sea letra, número o guion bajo) del último nombre (el [-1] de autor.split()). Si no hay nombre, usa «anonimo». Las claves de BibTeX no deben llevar espacios ni símbolos. Resultado: apellido vale, por ejemplo, «Bisoniya».
+30. **Línea 37.** Devuelve el apellido, el año (o nada si falta), un guion bajo y el número i. El número evita que dos artículos del mismo autor y año tengan la misma clave. Resultado: Devuelve una clave como «Bisoniya2015_1».
+31. **Línea 40.** Define la función a_bibtex, que recibe la lista de documentos. BibTeX es el formato de referencias que usan LaTeX y muchos gestores bibliográficos. Resultado: Todavía no corre: solo queda definida.
+32. **Línea 41.** Crea una lista vacía llamada entradas. Aquí iremos guardando una entrada BibTeX por documento. Resultado: entradas vale [].
+33. **Línea 42.** Ciclo for sobre los documentos. enumerate(registros, 1) entrega cada documento junto con un contador que empieza en 1. Necesitamos el contador i para la clave. Resultado: En cada vuelta r es un documento e i su número (1, 2, 3…).
+34. **Línea 43.** Decide el tipo: «book» si el documento es un libro o un capítulo; en cualquier otro caso, «article». BibTeX distingue libros de artículos y usa campos distintos. Resultado: tipo vale «book» o «article».
+35. **Línea 44.** Toma la lista de autores del documento (o una lista vacía si falta). Prepara los nombres para unirlos. Resultado: autores es una lista de nombres.
+36. **Línea 45.** Si autores es una lista, une los nombres con « and » (la forma en que BibTeX separa autores); si no, lo convierte en texto. BibTeX exige que los autores vayan separados por «and». Resultado: autores vale algo como «Ana Pérez and Luis Gómez».
+37. **Línea 46.** Empieza un diccionario llamado campos (pares nombre = valor) con el título, los autores y el año. Son los datos que irán en la entrada. Resultado: campos tiene title, author y year.
+38. **Línea 47.** Agrega el campo de la fuente: se llama «journal» (revista) si es artículo o «publisher» (editorial) si es libro. Así la misma línea sirve para los dos tipos. Resultado: campos incluye journal o publisher.
+39. **Línea 48.** Agrega el DOI sin el prefijo https://doi.org/ (replace lo borra) y la dirección web (url). El corchete } cierra el diccionario. BibTeX guarda el DOI limpio, sin la dirección que lo precede. Resultado: campos queda completo.
+40. **Línea 49.** Arma el cuerpo de la entrada: una línea «  campo = {valor}» por cada pareja con valor (el if v descarta los vacíos), separadas por coma y salto de línea. Así no aparecen campos vacíos en el .bib. Resultado: cuerpo es el texto de los campos.
+41. **Línea 50.** Escribe la entrada completa: «\@tipo{clave,», el cuerpo y la llave de cierre, y la agrega a la lista entradas. Es la forma que BibTeX reconoce. Resultado: entradas crece en uno.
+42. **Línea 51.** Une todas las entradas con una línea vacía entre ellas, agrega un salto final y lo devuelve. Entrega el contenido completo del archivo .bib. Resultado: Devuelve el texto BibTeX.
+43. **Línea 54.** Define la función a_ris, que recibe la lista de documentos. RIS es otro formato de referencias; lo leen Zotero, Mendeley, EndNote y Rayyan. Resultado: Todavía no corre: solo queda definida.
+44. **Línea 55.** Texto explicativo de la función (docstring): dice qué es RIS y que cada dato va en una línea con una etiqueta de dos letras. Recuerda el formato: una etiqueta, dos espacios, un guion y el valor. Resultado: No se ejecuta; es documentación.
+45. **Línea 56.** Crea una lista vacía llamada bloques. Aquí guardaremos un bloque de texto por documento. Resultado: bloques vale [].
+46. **Línea 57.** Ciclo for: recorre los documentos uno por uno. Cada documento produce un registro RIS. Resultado: En cada vuelta r es un documento.
+47. **Línea 58.** Empieza la lista de líneas del registro con la etiqueta TY (tipo): BOOK si es libro o capítulo, JOUR (artículo de revista) si no. TY es siempre la primera etiqueta de un registro RIS. Resultado: lineas vale algo como ["TY  - JOUR"].
+48. **Línea 59.** Agrega una línea AU por cada autor, solo si autores es una lista. RIS pone un autor por línea, a diferencia de BibTeX que los une. Resultado: Se añaden líneas como «AU  - Trilok Singh Bisoniya».
+49. **Línea 60.** Empieza un ciclo for sobre parejas (etiqueta, valor): TI título, PY año, JO fuente. El corchete [ abre la lista de parejas, que sigue en la línea siguiente. Una sola tabla de parejas evita repetir el mismo código seis veces. Resultado: En cada vuelta tenemos una etiqueta y su valor.
+50. **Línea 61.** Termina la lista de parejas con DO (DOI), UR (enlace) y AB (resumen); el corchete ] y los dos puntos cierran la lista y el encabezado del for. Son el resto de los datos que RIS acepta. Resultado: La lista tiene seis parejas en total.
+51. **Línea 62.** Pregunta si el valor existe (no está vacío). Evita escribir etiquetas sin contenido. Resultado: Solo sigue si hay valor.
+52. **Línea 63.** Agrega la línea «ETIQUETA  - valor» al registro. Es el formato RIS: etiqueta, dos espacios, guion y valor. Resultado: lineas crece con líneas como «TI  - Design of earth–air heat exchanger system».
+53. **Línea 64.** Cierra el registro con la etiqueta ER (fin) y lo agrega a bloques, unidos con saltos de línea. ER marca dónde termina cada documento. Resultado: bloques crece en uno.
+54. **Línea 65.** Une los registros con una línea vacía entre ellos, agrega un salto final y lo devuelve. Entrega el contenido completo del archivo .ris. Resultado: Devuelve el texto RIS.
+55. **Línea 68.** Define la función guardar, que recibe la sesión s. Es la que junta todo: crea los tres formatos y los escribe en disco. Resultado: Todavía no corre: solo queda definida.
+56. **Línea 69.** Crea la carpeta resultados si no existe (exist_ok=True evita error si ya existe). Asegura que haya un lugar donde guardar. Resultado: La carpeta resultados existe.
+57. **Línea 70.** Arma la ruta base: la carpeta resultados con el nombre «sesion_» y el id de la sesión, sin extensión. Los tres archivos compartirán nombre y solo cambiará la extensión. Resultado: base vale algo como resultados/sesion_20261205-213411.
+58. **Línea 71.** Cambia la extensión de base a .md y escribe ahí la nota que devuelve a_markdown, con codificación UTF-8 (para que se vean acentos y emojis). Es el archivo para Obsidian. Resultado: Se crea el archivo .md.
+59. **Línea 72.** Hace lo mismo con la extensión .bib y el texto de a_bibtex. Es el archivo para BibTeX. Resultado: Se crea el archivo .bib.
+60. **Línea 73.** Hace lo mismo con la extensión .ris y el texto de a_ris. Es el archivo para Zotero y Mendeley. Resultado: Se crea el archivo .ris.
+61. **Línea 74.** Devuelve una lista con las tres rutas completas (una por cada extensión), convertidas a texto. Así quien llama sabe dónde quedaron los archivos. Resultado: Devuelve tres rutas.
+62. **Línea 77.** Pregunta si el archivo se corrió directamente desde la terminal (y no lo llamó otro archivo). Lo que sigue solo corre en ese caso. Permite que el mismo archivo sirva como módulo y como programa. Resultado: El bloque corre solo si lo ejecutas tú.
+63. **Línea 78.** Comentario con el uso: python v3/exportar.py datos/sesiones/<id>.json. Recuerda cómo se llama el programa desde la terminal. Resultado: No se ejecuta.
+64. **Línea 79.** Lee el archivo de sesión que escribiste en la terminal (sys.argv[1]), lo convierte en diccionario con json.loads, llama a guardar e imprime las rutas. Es el botón de «exportar» en versión terminal. Resultado: Imprime una lista con las tres rutas creadas.
+
+## Pruébalo tú
+
+Ahora lo vemos funcionar. Abre una terminal dentro de la carpeta `NexuZ` y escribe esta orden (le dice a Python, el lenguaje en que está escrito todo, que corra el archivo `demo.py`):
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep16\demo.py
+```
+
+El demo es un programa corto de prueba. Usa la sesión de geotermia que ya está guardada en `datos/sesiones`, así que no necesita internet. Escribe los tres archivos en una carpeta temporal (que se borra sola), para no ensuciar `resultados/`. Esta es la salida real [probado]:
+
+```
+== 1. La sesión ==
+pregunta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+documentos: 100 | conceptos: 40
+
+== 2. La marca de acceso (tres casos) ==
+🟢 abierto
+🟣 de pago
+⚪ sin dato
+
+== 3. Nota Markdown para Obsidian (primeras 12 líneas) ==
+# "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+
+- Sesion: 20261205-213411 · modo: cientifico · intencion: ya_lo_hizo
+
+## Conceptos
+
+- [[air heat]]
+- [[earth]]
+- [[earth air]]
+- [[heat]]
+- [[air]]
+- [[heat exchanger]]
+...
+## Documentos
+
+- [Design of earth–air heat exchanger system](https://doi.org/10.1186/s40517-015-0036-2) (2015) · article · ⚪ sin dato
+- [Review of passive heating/cooling systems of buildings](https://doi.org/10.1002/ese3.129) (2016) · article · ⚪ sin dato
+
+== 4. Clave y primera entrada BibTeX ==
+clave del primer documento: Bisoniya2015_1
+@article{Bisoniya2015_1,
+  title = {Design of earth–air heat exchanger system},
+  author = {Trilok Singh Bisoniya},
+  year = {2015},
+  journal = {Geothermal Energy},
+  doi = {10.1186/s40517-015-0036-2},
+  url = {https://doi.org/10.1186/s40517-015-0036-2}
+}
+
+== 5. Primer registro RIS ==
+TY  - JOUR
+AU  - Trilok Singh Bisoniya
+TI  - Design of earth–air heat exchanger system
+PY  - 2015
+JO  - Geothermal Energy
+DO  - 10.1186/s40517-015-0036-2
+UR  - https://doi.org/10.1186/s40517-015-0036-2
+AB  - The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the air in winter and vice versa in summer. In the last two decades, a lot of research has been done to develop analytical and numerical models for the analysis of EAHE systems. Many researchers have developed sophisticated equations and procedures but they cannot be easily recast into design equations and must be used by trial-and-error. In this paper, the author has developed a one-dimensional model of the EAHE systems using a set of simplified design equations. The method to calculate the earth’s undisturbed temperature (EUT) and more recently developed correlations for friction factor and Nusselt number are used to ensure higher accuracy in the calculation of heat transfer. The developed equations enable designers to calculate heat transfer, convective heat transfer coefficient, pressure drop, and length of pipe of the EAHE system. A longer pipe of smaller diameter buried at a greater depth and having lower air flow velocity results in increase in performance of the EAHE system.
+ER  - 
+
+== 6. Guardar los tres archivos (en una carpeta temporal) ==
+sesion_20261205-213411.md -> 20004 bytes
+sesion_20261205-213411.bib -> 40250 bytes
+sesion_20261205-213411.ris -> 171505 bytes
+```
+
+Fíjate en tres cosas.
+
+1. La nota tiene 40 conceptos, cada uno entre dobles corchetes.
+2. La clave BibTeX del primer artículo es `Bisoniya2015_1`: apellido, año y número.
+3. Todos los documentos salen con «⚪ sin dato».
+
+Te explico por qué sale ese «sin dato». El demo le pasa a `exportar` la sesión tal cual. En esa sesión el dato de acceso se llama `acceso_abierto`, pero la función `marca` busca uno llamado `abierto`. Como no lo encuentra, responde «no sé». Es como buscar a «Ana» en la agenda cuando la anotaron como «Anita».
+
+En la aplicación real no pasa: la función `exportar_sesion` (en `v3/flujo.py`) copia ese dato a `abierto` antes de llamar a `guardar`, y ahí sí salen las marcas verde y morada. Además, esto no afecta a las referencias.
+
+## Resumen
+
+- Exportar es entregar tu sesión en formatos que otros programas entienden.
+- `a_markdown` crea una nota con los conceptos como enlaces `[[ ]]` para Obsidian.
+- `a_bibtex` crea entradas `@article` o `@book` con una clave única como `Bisoniya2015_1`.
+- `a_ris` crea registros con etiquetas de dos letras (`TY`, `AU`, `TI`…) que Zotero y Mendeley importan.
+- `guardar` escribe los tres archivos en `resultados/` con el mismo nombre y distinta extensión.
+
+## Ejercicio
+
+Ahora te toca a ti, y es sencillo. Agrega al demo una línea que cuente cuántas entradas `@article` tiene el BibTeX de toda la sesión (los 100 documentos). Antes de correrlo, piensa: ¿esperas exactamente 100?
+
+*Pista:* un texto de Python tiene el método `.count("@article")`, que cuenta cuántas veces aparece una frase dentro del texto. Guarda el BibTeX en una variable, `bib = exportar.a_bibtex(regs)`, e imprime `bib.count("@article")`. Si no sale cien, cuenta también `bib.count("@book")`: los libros y capítulos llevan otra etiqueta (revisa la línea 43 del código).
+
+Si te equivocas, no pasa nada: así se aprende a programar.
+
+## El archivo en GitHub
+
+[`v3/exportar.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/exportar.py)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

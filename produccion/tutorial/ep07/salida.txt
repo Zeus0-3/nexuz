@@ -1,0 +1,56 @@
+== 1. Las palabras de la consulta que están en el vocabulario ==
+['earth', 'air', 'heat', 'exchanger', 'exchangers', 'earth air', 'air heat', 'heat exchanger', 'heat exchangers', 'exchanger earth']
+
+== 2. Cuántos artículos comparten alguna palabra con la consulta ==
+99 de 100
+
+== 3. Los 3 artículos más parecidos y por qué ==
+
+ Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photovoltaic Sy
+  similitud: 0.239
+   exchangers           0.068
+   heat exchangers      0.068
+   heat                 0.017
+   air                  0.016
+   air heat             0.016
+   earth                0.015
+   earth air            0.015
+   heat exchanger       0.012
+   exchanger            0.011
+  suma de aportes: 0.238
+
+ Numerical Assessment of Earth to Air Heat Exchanger with Variable Humidity Condi
+  similitud: 0.189
+   exchangers           0.045
+   heat exchangers      0.045
+   air                  0.017
+   heat                 0.015
+   air heat             0.013
+   earth                0.013
+   earth air            0.013
+   exchanger            0.013
+   heat exchanger       0.013
+  suma de aportes: 0.187
+
+ A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+  similitud: 0.189
+   exchanger earth      0.091
+   heat                 0.018
+   earth                0.016
+   exchanger            0.014
+   heat exchanger       0.014
+   air                  0.013
+   air heat             0.013
+   earth air            0.013
+  suma de aportes: 0.192
+
+== 4. Un artículo sin ninguna palabra de la consulta ==
+Binaların Isıtılması ve Soğutulması için Kullanılan Toprak Hava Isı Değiştiricil | similitud: 0.0 | por_que: {}
+
+== 5. Puesto dentro del grupo (1 = el más típico) ==
+grupo 0: 11 artículos | el más típico: Design of earth–air heat exchanger system
+grupo 1: 20 artículos | el más típico: Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+grupo 2: 13 artículos | el más típico: Solutions for Energy Conservation and Pollution Reduction: E
+grupo 3: 40 artículos | el más típico: Earth-to-air Heat Exchanger for Cooling Applications in a Ho
+grupo 4: 10 artículos | el más típico: Performance Analysis of Galvanized Structures for an Earth-A
+grupo 5: 6 artículos | el más típico: PREHEATING OF SUPPLY AIR THROUGH AN EARTH TO AIR HEAT EXCHAN

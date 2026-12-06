@@ -1,0 +1,130 @@
+{
+  "episodio": "01",
+  "titulo": "Herramientas: Python, la terminal, VS Code, venv y pip",
+  "archivo": "requirements.txt",
+  "intro_tecnologia": "Python es un lenguaje de programación: una forma de escribir instrucciones en texto para que la computadora las ejecute. Lo acompañan la terminal (donde escribes comandos), VS Code (donde escribes el código), el entorno virtual .venv (una caja con tu propia copia de Python y bibliotecas) y pip (el instalador de bibliotecas).",
+  "bloques": [
+    {
+      "titulo": "requirements.txt: la lista de compras de bibliotecas",
+      "archivo": "requirements.txt",
+      "desde": 1,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "numpy",
+          "que_hace": "Pide instalar numpy, una biblioteca para trabajar con números en bloques (arreglos).",
+          "para_que": "Las matrices de TF-IDF y los cálculos de distancia se hacen con arreglos.",
+          "resultado": "pip descarga e instala numpy en el .venv."
+        },
+        {
+          "linea": 2,
+          "codigo": "scipy",
+          "que_hace": "Pide scipy, una biblioteca de matemáticas científicas.",
+          "para_que": "scikit-learn la necesita por dentro para guardar matrices con muchos ceros de forma compacta [doc].",
+          "resultado": "pip instala scipy; tú no la llamas directamente."
+        },
+        {
+          "linea": 3,
+          "codigo": "pandas",
+          "que_hace": "Pide pandas, una biblioteca para manejar tablas (filas y columnas).",
+          "para_que": "Los pasos de NexuZ (tablas de métricas, resultados por grupo) usan tablas de pandas.",
+          "resultado": "pip instala pandas."
+        },
+        {
+          "linea": 4,
+          "codigo": "scikit-learn",
+          "que_hace": "Pide scikit-learn, la biblioteca de aprendizaje automático.",
+          "para_que": "Aquí viven el TF-IDF y el K-means de NexuZ.",
+          "resultado": "pip instala scikit-learn (se importa como sklearn)."
+        },
+        {
+          "linea": 5,
+          "codigo": "nltk",
+          "que_hace": "Pide nltk, una biblioteca para trabajar con texto.",
+          "para_que": "Da la lista de palabras vacías («de», «la», «the») que se quitan antes de TF-IDF.",
+          "resultado": "pip instala nltk."
+        },
+        {
+          "linea": 6,
+          "codigo": "httpx",
+          "que_hace": "Pide httpx, una biblioteca para hacer peticiones por internet.",
+          "para_que": "Con ella NexuZ le pregunta a OpenAlex por los artículos.",
+          "resultado": "pip instala httpx."
+        },
+        {
+          "linea": 7,
+          "codigo": "python-dotenv",
+          "que_hace": "Pide python-dotenv, una biblioteca para leer un archivo .env.",
+          "para_que": "Las claves se guardan en .env y no en el código.",
+          "resultado": "pip instala python-dotenv (se importa como dotenv)."
+        },
+        {
+          "linea": 8,
+          "codigo": "matplotlib",
+          "que_hace": "Pide matplotlib, una biblioteca para dibujar gráficas.",
+          "para_que": "En los pasos del curso dibuja el mapa 2D (una imagen PNG) donde se ven los grupos de artículos.",
+          "resultado": "pip instala matplotlib."
+        },
+        {
+          "linea": 9,
+          "codigo": "joblib",
+          "que_hace": "Pide joblib, una biblioteca para guardar objetos de Python en disco.",
+          "para_que": "En el paso del clasificador guarda el modelo ya entrenado en disco y lo carga sin repetir el entrenamiento.",
+          "resultado": "pip instala joblib."
+        },
+        {
+          "linea": 10,
+          "codigo": "ollama",
+          "que_hace": "Pide ollama, la biblioteca para hablar con Ollama, el programa que corre el LLM en tu compu.",
+          "para_que": "Permite la única llamada al LLM local que hace NexuZ.",
+          "resultado": "pip instala ollama."
+        }
+      ]
+    },
+    {
+      "titulo": "NexuZ.bat: arrancar la app con doble clic",
+      "archivo": "NexuZ.bat",
+      "desde": 1,
+      "hasta": 5,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "@echo off",
+          "que_hace": "Apaga el eco: Windows no imprime cada comando antes de ejecutarlo.",
+          "para_que": "Que la ventana se vea limpia.",
+          "resultado": "Solo se verán los mensajes del programa."
+        },
+        {
+          "linea": 2,
+          "codigo": "cd /d \"%~dp0\"",
+          "que_hace": "Entra a la carpeta donde está NexuZ.bat (%~dp0 es esa carpeta).",
+          "para_que": "Para que funcione sin importar desde dónde hagas doble clic.",
+          "resultado": "La terminal queda parada en la raíz del proyecto."
+        },
+        {
+          "linea": 3,
+          "codigo": "call .venv\\Scripts\\activate",
+          "que_hace": "Activa el entorno virtual .venv.",
+          "para_que": "Para usar el Python y las bibliotecas del proyecto, no las del sistema.",
+          "resultado": "Aparece (.venv) al inicio del renglón de la terminal."
+        },
+        {
+          "linea": 4,
+          "codigo": "python -m v3.servidor",
+          "que_hace": "Corre el módulo v3.servidor con Python.",
+          "para_que": "Arranca el servidor local de NexuZ y abre la página en tu navegador.",
+          "resultado": "La app queda disponible en http://127.0.0.1:8000."
+        },
+        {
+          "linea": 5,
+          "codigo": "pause",
+          "que_hace": "Pausa la ventana hasta que presiones una tecla.",
+          "para_que": "Para alcanzar a leer cualquier error antes de que se cierre.",
+          "resultado": "Windows muestra «Presione una tecla para continuar…»."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

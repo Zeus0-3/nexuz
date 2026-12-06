@@ -1,0 +1,37 @@
+== 1. Los tres archivos del episodio ==
+.gitignore: 24 líneas
+NOTICE.md: 20 líneas
+LICENSE: 674 líneas
+Primera línea útil de LICENSE: GNU GENERAL PUBLIC LICENSE
+
+== 2. git init en una carpeta de juguete ==
+Initialized empty Git repository in <carpeta temporal>/juguete/.git/
+
+== 3. git status: lo que git ve como nuevo (lo ignorado no aparece) ==
+?? .gitignore
+?? README.md
+?? nexuz.py
+?? resultados/evaluacion/final.csv
+
+== 4. git check-ignore -v: qué línea de .gitignore ignora cada archivo ==
+.env                                       -> .gitignore:2:.env
+__pycache__/nexuz.cpython-312.pyc          -> .gitignore:3:__pycache__/
+datos/cache/consulta.json                  -> .gitignore:5:datos/cache/
+libros/curso/_book/index.html              -> .gitignore:20:_book/
+produccion/ep01/salida/video.mp4           -> .gitignore:14:produccion/**/salida/
+resultados/borrador.txt                    -> .gitignore:10:resultados/*
+resultados/evaluacion/final.csv            -> NO se ignora (se publica)
+
+== 5. git add + git commit + git log ==
+[main (root-commit) 5ceb06a]
+5ceb06a Demo NexuZ 2026-01-01 Primer commit: README, código y .gitignore
+Archivos que quedaron guardados en el commit:
+.gitignore
+README.md
+nexuz.py
+resultados/evaluacion/final.csv
+
+== 6. Comandos de subida (solo de ejemplo, NO se ejecutan; el repo aún no se publica) ==
+$ git remote add origin https://github.com/zeus0-3/nexuz.git
+$ git branch -M main
+$ git push -u origin main

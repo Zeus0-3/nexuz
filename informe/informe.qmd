@@ -1,0 +1,35 @@
+---
+title: "NexuZ: de una pregunta vaga a un mapa de estudio"
+subtitle: "Proyecto final · Inteligencia Artificial · IER-UNAM"
+author: "Zeus Neory López Flores"
+date: "7 de diciembre de 2026"
+abstract: |
+  Cuando alguien empieza a estudiar un tema nuevo, una búsqueda académica en línea le devuelve cientos de resultados sin un orden que ayude a decidir por dónde empezar. Este informe presenta NexuZ, una aplicación local que convierte una pregunta vaga en un mapa de estudio y en una lista de lectura corta. El sistema consulta OpenAlex, limpia los textos, los representa con TF-IDF, los agrupa con K-means y usa una sola llamada a un modelo de lenguaje local para proponer una pregunta de enfoque. Después muestra tarjetas en tres rondas, aprende de las respuestas con retroalimentación de Rocchio y arma una lista de lectura diversa. La idea central es que NexuZ filtra y acerca: no juzga la calidad de los artículos. Se describen los datos, los métodos, el diseño de una evaluación a ciegas con cinco temas reales, sus limitaciones y las conclusiones del proyecto.
+---
+
+{{< include secciones/01_introduccion.qmd >}}
+
+{{< include secciones/02_objetivo.qmd >}}
+
+{{< include secciones/03_alcance.qmd >}}
+
+{{< include secciones/04a_datos_texto.qmd >}}
+
+{{< include secciones/04b_grupos_llm.qmd >}}
+
+{{< include secciones/04c_aprender.qmd >}}
+
+{{< include secciones/04d_evaluacion.qmd >}}
+
+{{< include secciones/05_resultados.qmd >}}
+
+{{< include secciones/06_limitaciones.qmd >}}
+
+{{< include secciones/07_conclusiones.qmd >}}
+
+# Referencias
+
+::: {#refs}
+:::
+
+{{< include secciones/08_anexo.qmd >}}

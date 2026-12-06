@@ -1,0 +1,227 @@
+# Conseguir las APIs: OpenAlex y Ollama {#sec-ep02}
+
+¡Qué bueno que sigues aquí! En el episodio anterior dejamos tu computadora lista: Python, la terminal, VS Code, el entorno virtual `.venv` y `pip`. Hoy vamos a conseguir las dos «puertas» que NexuZ necesita para trabajar: una para traer artículos científicos (OpenAlex) y otra para hacer una pregunta con inteligencia artificial sin salir de tu compu (Ollama). No necesitas saber programar. Te voy llevando de la mano, y cuando aparezca una palabra nueva te explico qué significa. Si algo no queda claro a la primera, es normal: léelo con calma otra vez.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep02 -->
+:::
+
+## ¿Qué es una API?
+
+Imagina un restaurante. Tú estás en la mesa, la cocina está al fondo y no puedes entrar a cocinar. Entonces hay un **mesero**: le dices qué quieres con las palabras del menú y él te trae el plato. Una **API** es ese mesero, pero entre dos programas. Un programa pide algo siguiendo reglas claras y el otro responde. Las siglas vienen del inglés y quieren decir «interfaz de programación de aplicaciones», pero por ahora quédate con la imagen del mesero.
+
+En nuestro caso:
+
+- **OpenAlex** es un catálogo gratuito y abierto de publicaciones científicas. Su API nos deja pedirle «los artículos que hablen de tal tema». Nos devuelve títulos, autores, años y resúmenes [doc: documentación de OpenAlex].
+- **Una clave de API** es como tu número de cliente en el restaurante: le dice a la cocina quién está pidiendo. Es una cadena larga de letras y números que es *tuya* y que no debes compartir con nadie. Piensa en una contraseña. OpenAlex mide cuánto lo usas con un «saldo» diario, como una tarjeta de refrescos que se recarga cada mañana. Según su documentación, con clave tienes 1 dólar de uso al día y sin clave solo 0.10 dólares [doc]. No te cobran nada: es solo un límite para que nadie abuse. Para nuestro uso es gratis y, aun así, la clave te da más margen.
+- **Un LLM** (modelo de lenguaje grande, *large language model*) es un programa que aprendió a escribir texto leyendo muchísimo texto. Piensa en un asistente que ya leyó una biblioteca entera. Por eso puede redactar una pregunta o un resumen.
+- **Un LLM local** es uno que corre dentro de tu propia computadora, no en los servidores de una empresa. Tus datos no salen de tu máquina y no pagas por cada pregunta. **Ollama** es el programa que descarga y ejecuta esos modelos por ti, como un reproductor de música que toca las canciones que tú le des. **`qwen3.5:9b`** es el modelo que usamos. El `9b` significa unos nueve mil millones de parámetros, que son los «números internos» que el modelo aprendió. Entre más parámetros, más pesa el modelo y más memoria necesita.
+
+Y una regla de oro: **la clave jamás se escribe dentro del código ni se sube a internet.** Se guarda en un archivo llamado `.env` (de *environment*, «entorno»). Ese punto al inicio del nombre es normal: así se llaman muchos archivos de configuración. Otro archivo, `.gitignore`, le dice a Git que `.env` nunca viaje a GitHub. **Git** es el programa que guarda el historial de tu proyecto, como un cuaderno donde se anota cada cambio. **GitHub** es la página de internet donde se publica ese proyecto para que otros lo vean. Si subes tu clave por error, cualquiera podría gastar tu saldo. Por eso este episodio también trata de ese candado.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Recuerda el flujo: pregunta, búsqueda, limpieza, agrupación y mapa, una pregunta de enfoque, tarjetas, lista de lectura y exportar. Este episodio prepara los dos puntos donde NexuZ sale a buscar ayuda externa:
+
+- **Búsqueda en OpenAlex** (el segundo paso del flujo): NexuZ manda tu pregunta y recibe unos cien artículos. La clave se lee de `.env` y se manda con cada búsqueda, como cuando dices tu número de cliente cada vez que pides algo.
+- **La pregunta de enfoque con Ollama**: una sola llamada al LLM local por sesión. Si Ollama no está instalado o no responde, NexuZ usa un respaldo (otra forma de hacerlo, sin LLM) y sigue funcionando. Por eso nada se rompe si algo falla.
+
+Y recuerda la idea central: **NexuZ filtra y acerca, no juzga.** Ni OpenAlex ni el LLM deciden qué artículo es «bueno»; solo nos ayudan a encontrar y acercar lo que se parece a lo que buscas.
+
+### Paso a paso: conseguir tu clave de OpenAlex
+
+1. Abre tu navegador y entra a <https://openalex.org/settings/api> [doc]. Si la página te pide crear una cuenta o iniciar sesión, hazlo: es gratis. Los detalles de la pantalla pueden cambiar con el tiempo [supuesto], así que busca la palabra «API» o «key».
+2. Copia tu clave gratuita. **No la pegues en un chat, en un correo ni en una captura de pantalla.**
+3. En la carpeta de NexuZ, copia el archivo `.env.example` y llama a la copia `.env`. Puedes hacerlo con el explorador de archivos o, en la terminal de PowerShell (la ventana de texto donde escribes órdenes), con: `Copy-Item .env.example .env`.
+4. Abre `.env` con VS Code y pega tu clave justo después de `OPENALEX_API_KEY=`, sin espacios ni comillas. Guarda el archivo con Ctrl+S.
+
+### Paso a paso: instalar Ollama y el modelo
+
+1. Entra a <https://ollama.com/download>, descarga el instalador para tu sistema y ábrelo [doc]. El instalador es el archivo que pone el programa en tu computadora; solo sigue las pantallas.
+2. Abre una terminal y escribe `ollama pull qwen3.5:9b`. «Pull» quiere decir «jalar»: Ollama jala el modelo de internet y lo guarda en tu computadora. En la mía ocupa unos 6.6 GB [probado] (un GB, o gigabyte, es una medida de espacio en disco). Ten espacio y paciencia: puede tardar un buen rato.
+3. Comprueba con `ollama list` (la lista de modelos que ya tienes) que `qwen3.5:9b` aparece.
+
+## El código, línea por línea
+
+Hoy los «programas» son dos archivos de texto muy cortos. No tienen instrucciones de Python: son *configuración*, es decir, ajustes que le dicen a la app cómo comportarse. En el libro, los números `<1>`, `<2>`… señalan la explicación de cada línea. Cuando un renglón empieza con `#`, es un **comentario**: una nota para humanos que la computadora ignora. No tienes que memorizar nada de esta parte; léela como quien lee las instrucciones de un aparato.
+
+<!-- CODIGO-INICIO -->
+El primer archivo es `.env.example`: una plantilla. Tú la copias, la renombras a `.env` y pones tu clave.
+
+**La clave de OpenAlex** (`.env.example`, líneas 1 a 3):
+
+```bash
+# Copia este archivo como .env y pon tu clave gratuita de OpenAlex (https://openalex.org/settings/api). # <1>
+# Sin clave la app funciona, pero comparte un saldo diario pequeño con toda tu red. # <2>
+OPENALEX_API_KEY= # <3>
+```
+1. **`# Copia este archivo como .env y pon tu clave gratuita de Op…`**: Es un comentario (empieza con `#`): Python y la app lo ignoran, es una nota para ti. Dice que copies este archivo como `.env` y pongas tu clave gratuita. Te indica el paso humano que el código no puede hacer por ti: sacar la clave en la página de OpenAlex. Resultado: Ninguno en pantalla; solo orienta a quien lee el archivo.
+2. **`# Sin clave la app funciona, pero comparte un saldo diario p…`**: Otro comentario: explica que sin clave la app funciona, pero comparte un saldo diario pequeño con toda tu red. Te dice que la clave es opcional, aunque conviene tenerla [doc: OpenAlex da 0.10 USD diarios sin clave y 1 USD con clave]. Resultado: Ninguno en pantalla; si no pones clave, NexuZ igual busca.
+3. **`OPENALEX_API_KEY=`**: Declara una variable de entorno: el nombre `OPENALEX_API_KEY`, el signo `=` y, a la derecha, el valor. Aquí el valor va vacío. Cuando pegues tu clave después del `=` en tu `.env`, `python-dotenv` la leerá y NexuZ se la mandará a OpenAlex con cada búsqueda. Resultado: En la plantilla queda vacía a propósito; en tu `.env` la clave quedaría pegada justo después del `=`, sin comillas ni espacios.
+
+**Fuentes de pago (apagadas)** (`.env.example`, líneas 5 a 14):
+
+```bash
+# --- Fuentes de pago (apagadas si la clave está vacía). Usa SOLO tu clave propia. Detalle: docs/FUENTES_DE_PAGO.md # <1>
+# ScienceDirect (Elsevier): requiere suscripción de tu institución. Términos: https://dev.elsevier.com/policy.html # <2>
+# ELSEVIER_API_KEY= # <3>
+# ELSEVIER_INSTTOKEN= # <4>
+# Springer Nature: uso personal y no comercial, sin multiplicar claves. Términos: https://datasolutions.springernature.com/terms-conditions/ # <5>
+# SPRINGER_API_KEY= # <6>
+# IEEE Xplore: solo clientes IEEE, sin caché ni uso en IA. Términos: https://developer.ieee.org/API_Terms_of_Use2 # <7>
+# IEEE_API_KEY= # <8>
+# Web of Science Starter: Trial 50 llamadas/día. Términos: https://clarivate.com/download/web-of-science-apis/ # <9>
+# WOS_API_KEY= # <10>
+```
+1. **`# --- Fuentes de pago (apagadas si la clave está vacía). Usa…`**: Título de sección en comentario: las fuentes de pago están apagadas mientras su clave esté vacía y debes usar solo tu clave propia. Protege de usar claves ajenas y remite al detalle en `docs/FUENTES_DE_PAGO.md`. Resultado: Ninguno en pantalla.
+2. **`# ScienceDirect (Elsevier): requiere suscripción de tu insti…`**: Comentario sobre ScienceDirect (Elsevier): exige una suscripción de tu institución y trae el enlace a sus términos. Recuerda que no basta tener la clave: hay que tener el permiso de la institución. Resultado: Ninguno en pantalla.
+3. **`# ELSEVIER_API_KEY=`**: Variable `ELSEVIER_API_KEY` con un `#` delante: está comentada, así que NexuZ no la ve. Si algún día tienes la clave de tu institución, quita el `#` y pégala; mientras tanto la fuente queda apagada. Resultado: Con el `#`, la fuente de Elsevier no se usa.
+4. **`# ELSEVIER_INSTTOKEN=`**: Igual que la anterior: `ELSEVIER_INSTTOKEN` comentada. Es un segundo dato que a veces pide Elsevier. Se usa junto con la clave anterior solo si tu institución te lo da. Resultado: Con el `#`, no se usa.
+5. **`# Springer Nature: uso personal y no comercial, sin multipli…`**: Comentario sobre Springer Nature: uso personal y no comercial, sin multiplicar claves. Te avisa la regla de uso antes de pedir la clave. Resultado: Ninguno en pantalla.
+6. **`# SPRINGER_API_KEY=`**: Variable `SPRINGER_API_KEY` comentada: lugar para tu clave de Springer. Quita el `#` solo si ya sacaste tu propia clave. Resultado: Con el `#`, la fuente de Springer queda apagada.
+7. **`# IEEE Xplore: solo clientes IEEE, sin caché ni uso en IA. T…`**: Comentario sobre IEEE Xplore: solo para clientes IEEE, sin guardar caché ni usarla en IA. Avisa una restricción de licencia importante para un proyecto con LLM. Resultado: Ninguno en pantalla.
+8. **`# IEEE_API_KEY=`**: Variable `IEEE_API_KEY` comentada. Lugar para la clave de IEEE, si eres cliente. Resultado: Con el `#`, queda apagada.
+9. **`# Web of Science Starter: Trial 50 llamadas/día. Términos: h…`**: Comentario sobre Web of Science Starter: prueba de 50 llamadas por día, con enlace a sus términos. Te dice el límite antes de que lo gastes. Resultado: Ninguno en pantalla.
+10. **`# WOS_API_KEY=`**: Variable `WOS_API_KEY` comentada. Lugar para la clave de Web of Science. Resultado: Con el `#`, queda apagada.
+
+**Fuentes gratuitas opcionales** (`.env.example`, líneas 16 a 21):
+
+```bash
+# --- Fuentes gratuitas opcionales --- # <1>
+# Semantic Scholar: funciona sin clave; con clave tiene su propio límite. Uso no comercial y atribución obligatoria. # <2>
+# Términos: https://api.semanticscholar.org/license/ # <3>
+# SEMANTIC_SCHOLAR_API_KEY= # <4>
+# Unpaywall: corrige el color verde/morado por DOI. Pide TU correo en cada consulta; solo se usa si lo pones aquí. # <5>
+# UNPAYWALL_EMAIL= # <6>
+```
+1. **`# --- Fuentes gratuitas opcionales ---`**: Título de sección en comentario: fuentes gratuitas que puedes activar si quieres. Separa lo gratuito de lo de pago. Resultado: Ninguno en pantalla.
+2. **`# Semantic Scholar: funciona sin clave; con clave tiene su p…`**: Comentario sobre Semantic Scholar: funciona sin clave; con clave tiene su propio límite; uso no comercial y atribución obligatoria. Te recuerda la condición de uso (citar la fuente). Resultado: Ninguno en pantalla.
+3. **`# Términos: https://api.semanticscholar.org/license/`**: Segunda línea del comentario anterior con el enlace a la licencia de Semantic Scholar. Para que puedas leer los términos completos. Resultado: Ninguno en pantalla.
+4. **`# SEMANTIC_SCHOLAR_API_KEY=`**: Variable `SEMANTIC_SCHOLAR_API_KEY` comentada. Opcional: con clave, esa fuente tiene su propio límite. Resultado: Semantic Scholar es una fuente extra apagada por defecto; si algún día la activas, funciona aunque esta línea siga comentada.
+5. **`# Unpaywall: corrige el color verde/morado por DOI. Pide TU …`**: Comentario sobre Unpaywall: corrige el color verde o morado de acceso abierto por DOI y pide TU correo en cada consulta. Explica por qué esta variable es tu correo y no una clave, y que solo se usa si tú lo pones. Resultado: Ninguno en pantalla.
+6. **`# UNPAYWALL_EMAIL=`**: Variable `UNPAYWALL_EMAIL` comentada: lugar para tu correo. Si lo activas, NexuZ manda tu correo a Unpaywall en cada consulta; por eso nunca se manda sin tu permiso. Resultado: Con el `#`, no se manda nada.
+
+El segundo archivo es `.gitignore`: una lista de lo que Git debe ignorar. Git es el programa que guarda el historial del proyecto y lo sube a GitHub. Lo que está aquí nunca se sube.
+
+**Lo que nunca se sube: claves y entorno** (`.gitignore`, líneas 1 a 4):
+
+```bash
+.venv/ # <1>
+.env # <2>
+__pycache__/ # <3>
+*.pyc # <4>
+```
+1. **`.venv/`**: Ignora la carpeta `.venv/` (la barra final indica carpeta): tu caja de herramientas de Python del episodio 1. Pesa mucho y cada quien puede recrearla con `pip install -r requirements.txt`. Resultado: Git no la sube a GitHub.
+2. **`.env`**: Ignora el archivo `.env`, justo donde pegaste tu clave. Es la línea más importante de este episodio. Evita que tu clave se publique por accidente: cualquiera que la vea podría gastar tu saldo. Resultado: Aunque hagas `git add .`, el `.env` no entra; `.env.example` sí, porque está vacío.
+3. **`__pycache__/`**: Ignora las carpetas `__pycache__/`, donde Python guarda copias ya traducidas de tus archivos. Son archivos automáticos, sin valor para quien descarga el proyecto. Resultado: No se suben.
+4. **`*.pyc`**: Ignora todo archivo que termine en `.pyc` (el `*` significa «cualquier nombre»). Son esas mismas copias traducidas de Python. Resultado: No se suben.
+
+**Datos locales y resultados** (`.gitignore`, líneas 5 a 12):
+
+```bash
+datos/cache/ # <1>
+datos/sesiones/ # <2>
+datos/etiquetas/ # <3>
+datos/nltk_data/ # <4>
+datos/modelo.joblib # <5>
+resultados/* # <6>
+!resultados/evaluacion/ # <7>
+respaldo_v1/ # <8>
+```
+1. **`datos/cache/`**: Ignora `datos/cache/`: las respuestas de OpenAlex guardadas en tu compu. Es la caché que evita gastar saldo dos veces; se regenera sola. Resultado: No se sube.
+2. **`datos/sesiones/`**: Ignora `datos/sesiones/`: tus sesiones de uso de la app. Son datos de tu uso personal, no del proyecto. Resultado: No se suben.
+3. **`datos/etiquetas/`**: Ignora `datos/etiquetas/`: archivos CSV con las etiquetas de tus sesiones de uso. Son datos de tu uso personal, no del proyecto. Resultado: No se suben.
+4. **`datos/nltk_data/`**: Ignora `datos/nltk_data/`: listas de palabras que descarga la biblioteca nltk. Se vuelven a descargar solas. Resultado: No se suben.
+5. **`datos/modelo.joblib`**: Ignora el archivo `datos/modelo.joblib`, el clasificador ya entrenado. Lo genera el paso del clasificador (`pasos/paso7_clasificador.py`), así que se puede volver a crear. Resultado: No se sube.
+6. **`resultados/*`**: Ignora todo lo que haya dentro de `resultados/`. Los resultados generados se ignoran por defecto. Resultado: Nada de `resultados/` se sube, salvo la excepción de la línea siguiente.
+7. **`!resultados/evaluacion/`**: Excepción: el signo `!` al inicio significa «esta sí». Se conserva `resultados/evaluacion/`. La evaluación sí debe quedar publicada para que se pueda revisar. Resultado: Esa subcarpeta sí se sube.
+8. **`respaldo_v1/`**: Ignora `respaldo_v1/`: la copia de la primera versión del proyecto. Es un respaldo histórico que no hace falta publicar. Resultado: No se sube.
+
+**Producción pesada** (`.gitignore`, líneas 13 a 18):
+
+```bash
+# producción pesada (videos y grabaciones se regeneran con los scripts) # <1>
+produccion/**/salida/ # <2>
+*.mp4 # <3>
+*.webm # <4>
+*.wav # <5>
+*.m4a # <6>
+```
+1. **`# producción pesada (videos y grabaciones se regeneran con l…`**: Comentario: explica que lo siguiente es producción pesada (videos y grabaciones) que se regenera con los scripts. Aclara por qué esos archivos no se suben. Resultado: Ninguno en pantalla.
+2. **`produccion/**/salida/`**: Ignora cualquier carpeta `salida/` dentro de `produccion/` (`**` significa «a cualquier profundidad»). Ahí caen los archivos pesados que generan los scripts de video. Resultado: No se suben.
+3. **`*.mp4`**: Ignora todos los archivos `.mp4`. Los videos pesan demasiado para Git; se regeneran. Resultado: No se suben.
+4. **`*.webm`**: Ignora todos los archivos `.webm`. Mismo motivo: grabaciones pesadas. Resultado: No se suben.
+5. **`*.wav`**: Ignora todos los archivos `.wav`. Audios sin comprimir: muy pesados. Resultado: No se suben.
+6. **`*.m4a`**: Ignora todos los archivos `.m4a`. Audios de narración que se regeneran. Resultado: No se suben.
+
+**Libros y otros** (`.gitignore`, líneas 19 a 24):
+
+```bash
+node_modules/ # <1>
+_book/ # <2>
+_site/ # <3>
+.quarto/ # <4>
+!evaluacion/pozos/ # <5>
+pruebas/salida/ # <6>
+```
+1. **`node_modules/`**: Ignora `node_modules/`, la carpeta de bibliotecas de Node.js. Se recrea al instalar; pesa mucho. Resultado: No se sube.
+2. **`_book/`**: Ignora `_book/`, donde Quarto escribe el libro ya armado. El libro se reconstruye desde los `.qmd`. Resultado: No se sube.
+3. **`_site/`**: Ignora `_site/`, la salida de sitios web de Quarto. Mismo motivo: es producto, no fuente. Resultado: No se sube.
+4. **`.quarto/`**: Ignora `.quarto/`, la carpeta de trabajo interna de Quarto. Son archivos temporales. Resultado: No se sube.
+5. **`!evaluacion/pozos/`**: Excepción con `!`: sí se conserva `evaluacion/pozos/`. Los pozos de evaluación son parte de lo que se puede revisar. Resultado: Esa carpeta sí se sube.
+6. **`pruebas/salida/`**: Ignora `pruebas/salida/`: lo que producen las pruebas en navegador. Son archivos generados al correr pruebas. Resultado: No se sube.
+
+<!-- CODIGO-FIN -->
+
+## Pruébalo tú
+
+Desde la raíz del proyecto (la carpeta principal de NexuZ), con el Python del `.venv`, corre mi demo. Un demo es un programita de muestra. Este revisa tres cosas. Primero, que tu `.env` exista y esté protegido. Segundo, lee una búsqueda de OpenAlex desde la caché, que es una copia guardada en tu compu, así que no gasta saldo. Tercero, le pregunta a Ollama qué modelos tiene instalados. **Nunca imprime tu clave**: solo dice si existe.
+
+```powershell
+.venv\Scripts\python.exe produccion\tutorial\ep02\demo.py
+```
+
+Esto fue lo que salió en mi computadora [probado]. Los artículos y los modelos de tu máquina pueden ser distintos:
+
+```text
+1) Archivos de configuración
+   .env.example, línea de la clave: OPENALEX_API_KEY=
+   ¿existe .env? True
+   ¿tiene clave puesta? (no se muestra) sí
+   ¿.env está en .gitignore? True
+
+2) Una consulta a OpenAlex, leída de la caché (0 llamadas, 0 USD)
+   consulta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+   artículos en caché: 100
+   - (2015) Design of earth–air heat exchanger system
+   - (2025) SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+   - (2019) Parametric Optimization of Earth to Air Heat Exchanger Using Response
+
+3) Ollama (LLM local) en http://localhost:11434
+   modelo instalado: qwen3.5:9b - 9.7B
+```
+
+`True` significa «verdadero», o sea «sí». Si ves `True` en «¿.env está en .gitignore?» y tu modelo aparece en la sección 3, todo va bien. Si Ollama no responde, el demo lo dice sin romperse, igual que NexuZ. ¡Felicidades, ya tienes las dos puertas abiertas!
+
+## Resumen
+
+- Una API es el «mesero» que deja que un programa le pida cosas a otro; una clave de API es tu número de cliente.
+- OpenAlex da acceso gratuito a publicaciones científicas; con clave tienes más saldo diario (1 USD contra 0.10 USD sin clave [doc]).
+- La clave vive en `.env`, nunca en el código, y `.gitignore` evita que `.env` se suba a GitHub.
+- `.env.example` es la plantilla vacía que sí se comparte: tú la copias a `.env` y pones tu clave.
+- Un LLM local corre en tu computadora; Ollama lo ejecuta y `qwen3.5:9b` es el modelo que usamos.
+- Si Ollama no está, NexuZ usa un respaldo sin LLM.
+
+## Ejercicio
+
+Abre `.gitignore` en VS Code y busca la línea que protege tu clave. Luego, en una terminal dentro de la carpeta de NexuZ, escribe `ollama list` y anota el nombre y el tamaño del modelo.
+
+*Pista:* la línea que buscas es una sola palabra con punto al inicio (la segunda del archivo). Si `ollama list` no muestra nada, falta correr `ollama pull qwen3.5:9b`.
+
+## Archivos de este episodio
+
+- [`.env.example`](https://github.com/zeus0-3/nexuz/blob/main/.env.example)
+- [`.gitignore`](https://github.com/zeus0-3/nexuz/blob/main/.gitignore)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

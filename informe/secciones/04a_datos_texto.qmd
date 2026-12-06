@@ -1,0 +1,53 @@
+# Metodología: datos y representación del texto
+
+Esta parte describe de dónde salen los datos de NexuZ y cómo se transforman en vectores numéricos. Cada parámetro se cita con el archivo del código congelado (etiqueta `v1.0-codigo`) y su valor.
+
+## Datos: OpenAlex {#sec-datos}
+
+**Fuente.** Los documentos se obtienen de OpenAlex [@priem2022], un catálogo abierto de obras académicas con interfaz de programación (API). La aplicación consulta el punto `https://api.openalex.org/works` (`URL` en `pasos/paso1_buscar.py`). La clave de la API es opcional y se lee del archivo `.env` (`OPENALEX_API_KEY`); sin clave, el propio comentario del código indica una cuota de 0.10 USD diarios por red. No medimos un costo en dinero por consulta: lo que registramos es cuántas consultas se hicieron (véase la bitácora) y cuántas se evitaron gracias a la caché.
+
+**Consulta y filtros.** La búsqueda usa el parámetro `search.title_and_abstract` y, en la versión final (`v3/fuentes/openalex.py`), pide `per_page: 100`, es decir, una sola página de 100 obras por pregunta (`n=100`). El filtro base es `has_abstract:true`, de modo que solo entran obras con resumen; si la persona elige tipo «artículo», se añade `type:article|review` (`TIPOS` en el mismo archivo). Los filtros opcionales de año, idioma, país y acceso abierto se traducen a `from_publication_date`, `to_publication_date`, `language`, `authorships.institutions.country_code` y `open_access.is_oa` (función `armar_filtro`).
+
+**Campos solicitados.** El parámetro `select` limita la respuesta a diez campos (`CAMPOS` en `v3/fuentes/openalex.py`): `id`, `doi`, `display_name`, `publication_year`, `authorships`, `primary_location`, `language`, `abstract_inverted_index`, `type` y `open_access`. La función `convertir` los reduce a un registro con las llaves `openalex_id`, `doi`, `titulo`, `autores` (hasta 10), `anio`, `fuente`, `idioma`, `enlace`, `resumen`, `tipo`, `acceso_abierto`, `posicion_openalex` y `procedencia`. NexuZ trabaja solo con metadatos y no descarga textos completos.
+
+**Reconstrucción del resumen.** OpenAlex no entrega el resumen como texto corrido, sino como un índice invertido (`abstract_inverted_index`): un diccionario `{palabra: [posiciones]}`. La función `reconstruir_resumen` (`pasos/paso1_buscar.py`) forma pares `(posición, palabra)` para cada aparición, los ordena por posición y los une con espacios. Si el índice viene vacío, el resumen es la cadena vacía. Como la reconstrucción respeta el orden de las posiciones, el texto recuperado conserva las palabras originales, aunque no la puntuación.
+
+```python
+pares = [(pos, palabra) for palabra, posiciones in indice.items() for pos in posiciones]
+return " ".join(palabra for pos, palabra in sorted(pares))
+```
+
+**Caché.** `pedir` (`v3/fuentes/__init__.py`) guarda cada respuesta en `datos/cache/` con un nombre basado en el hash (sha1) de la consulta; la clave de la API queda fuera del hash. Si el archivo existe, se lee del disco y no se hace ninguna llamada de red; si la API responde 429 (cuota agotada), se anota en la bitácora y no se reintenta. Las demás etapas trabajan sobre los documentos ya descargados, así que no consumen cuota.
+
+**Bitácora.** Cada llamada real a la red añade una fila a `datos/registro.csv` con `fecha`, `fuente`, `consulta`, `total` y `estado` (función `anotar`); la idea la tomamos de Polaris [@prado2026]. Aquí `total` es el campo `meta.count` de OpenAlex, es decir, cuántas obras coinciden en el catálogo, no cuántas se descargaron (como máximo 100 por consulta).
+
+## Limpieza del texto {#sec-limpieza}
+
+La limpieza vive en `pasos/paso2_limpiar.py` y la usa el flujo de la aplicación (`v3/flujo.py`). Tiene tres partes.
+
+**Texto de cada documento.** La función `texto` concatena el título y el resumen (`titulo + ". " + resumen`). Antes elimina la nota de derechos (todo lo que sigue a «©») y, con una expresión regular, las etiquetas HTML (`<p>`, etc.), los comandos LaTeX sueltos (como `\infty`) y las fórmulas entre signos de dinero (`$x$`).
+
+**Eliminación de repetidos.** `quitar_repetidos` conserva el primer registro de cada obra y descarta los siguientes que coincidan en identificador de OpenAlex, DOI o título normalizado (minúsculas, sin acentos, sin signos). El flujo exige al menos 12 documentos únicos; con menos, la sesión se detiene y pide probar en inglés o con menos filtros (`v3/flujo.py`).
+
+**Lista de palabras vacías (stopwords).** `lista_stopwords` une las listas de NLTK en inglés y en español con una lista propia de 37 palabras de dominio (`DOMINIO`), como *study*, *results*, *paper*, *method*, *analysis*, *elsevier* o *estudio*, que aparecen en casi cualquier artículo y no indican el tema. Todas se pasan por minúsculas, se les quitan los acentos y se cortan con el mismo patrón que se usa para el texto, para que las palabras vacías coincidan con los tokens producidos.
+
+**Patrón de palabra.** `PATRON = r"(?u)\b[^\W\d_]{3,}\b"`: una palabra es una secuencia de tres o más letras, sin dígitos ni guion bajo; por eso «2023» y «co2» no entran como términos.
+
+## Representación TF-IDF {#sec-tfidf}
+
+Para comparar documentos los convertimos en vectores con TF-IDF [@salton1988]: cada término pesa más cuanto más aparece en el documento (frecuencia de término, TF) y menos cuanto más documentos lo contienen (frecuencia inversa de documento, IDF). Usamos la implementación `TfidfVectorizer` de scikit-learn [@pedregosa2011], configurada en `crear_vectorizador` con estos valores:
+
+| Parámetro | Valor | Efecto |
+|---|---|---|
+| `strip_accents` | `"unicode"` | quita acentos antes de contar |
+| `stop_words` | `lista_stopwords()` | NLTK inglés y español + `DOMINIO` |
+| `token_pattern` | `PATRON` | palabras de 3 letras o más, sin números |
+| `ngram_range` | `(1, 2)` | palabras sueltas y pares de palabras |
+| `min_df` | `2` | el término debe aparecer en al menos 2 documentos |
+| `sublinear_tf` | `True` | usa $1 + \log(\mathrm{tf})$ en lugar de la cuenta cruda |
+
+: Parámetros de `TfidfVectorizer` en `pasos/paso2_limpiar.py`. {#tbl-tfidf}
+
+La función `vectorizar` ajusta el vectorizador sobre los textos y devuelve la matriz `X`, con una fila por documento; por omisión de scikit-learn cada fila se normaliza a longitud 1 (norma L2), lo que hace que el producto punto entre dos filas sea su similitud coseno [doc]. Esa matriz es la entrada del agrupamiento con K-means y del mapa 2D (`pasos/paso3_agrupar.py`), y el mismo vectorizador se reutiliza en el clasificador (`pasos/paso7_clasificador.py`).
+
+El umbral `min_df=2` descarta términos que aparecen en un solo documento: no sirven para agrupar, porque no relacionan a dos documentos entre sí, y reducen el tamaño del vocabulario. Los pares de palabras (`ngram_range=(1, 2)`) permiten distinguir expresiones como «heat exchanger» de «heat» o «exchanger» por separado.

@@ -1,0 +1,83 @@
+# Anexos
+
+## Anexo A. Instalación, uso y estructura del repositorio
+
+### A.1 Requisitos e instalación
+
+NexuZ es una aplicación local: el servidor y el navegador corren en el mismo equipo, y solo las consultas a las fuentes bibliográficas salen a internet. Las instrucciones completas están en `docs/INSTALAR.md`; aquí se resumen. Los pasos se escribieron para Windows.
+
+1. **Python 3.12 o más reciente.** Según `docs/INSTALAR.md`, el sistema se probó con la versión 3.14.
+2. **Obtener la carpeta** `NexuZ` (descarga o clonado) y abrir una terminal dentro de ella.
+3. **Crear el entorno virtual e instalar las bibliotecas** declaradas en `requirements.txt` (numpy, scipy, pandas, scikit-learn, nltk, httpx, python-dotenv, matplotlib, joblib y ollama):
+
+   ```
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   ```
+4. **Palabras vacías de NLTK.** `pasos/paso2_limpiar.py` las busca en `datos/nltk_data/`; si faltan, se descargan una sola vez con `nltk.download("stopwords", download_dir="datos/nltk_data")`.
+5. **Abrir la aplicación** con doble clic en `NexuZ.bat`, que activa `.venv` y ejecuta `python -m v3.servidor`. El servidor escucha en `127.0.0.1`, puerto 8000 (`iniciar(puerto=8000)` en `v3/servidor.py`), y abre `http://127.0.0.1:8000` en el navegador. `Ctrl+C` en la ventana de consola lo cierra.
+
+**Componentes opcionales.**
+
+- *Clave de OpenAlex.* Sin clave la aplicación funciona, pero comparte una cuota diaria pequeña. La clave gratuita se guarda en un archivo `.env` (copia de `.env.example`, variable `OPENALEX_API_KEY`), que no debe subirse al repositorio (está en `.gitignore`). Si la cuota se agota, OpenAlex responde 429 y la aplicación avisa; las búsquedas previas se sirven desde la caché `datos/cache/`.
+- *Modelo de lenguaje local.* Se usa Ollama; `v3/llm.py` define los modelos `gemma3:4b` («rápido») y `qwen3.5:9b` («cuidadoso»), con un tiempo máximo de espera de 180 s. Si Ollama no está activo, la aplicación usa la respuesta de respaldo sin modelo de lenguaje y no se interrumpe.
+- *Fuentes de pago.* Están apagadas por defecto y solo se activan con una clave propia en `.env`, bajo los términos del proveedor (`docs/FUENTES_DE_PAGO.md`).
+
+### A.2 Uso
+
+El recorrido en la interfaz tiene seis pasos, descritos en `README.md`:
+
+1. **Pregunta:** se escribe el tema y se eligen el modo (Estudiante o Científico), el tipo de documento (artículos, libros o tesis), los filtros y la intención.
+2. **Búsqueda:** se solicitan unos 100 registros a OpenAlex [@priem2022].
+3. **Enfoque:** limpieza de texto y TF-IDF [@salton1988], agrupamiento con K-means [@macqueen1967] con el número de grupos elegido por silhouette [@rousseeuw1987], mapa bidimensional y una sola llamada al modelo de lenguaje local para proponer la pregunta acotada; con respaldo sin modelo.
+4. **Tarjetas:** tres rondas. La primera es el «pozo ciego» usado para evaluar; las otras dos reordenan con retroalimentación de relevancia al estilo Rocchio [@rocchio1971] según lo que la persona conserva o descarta. Teclas: → conservar, ← descartar, ↑ saltar, ↓ deshacer.
+5. **Resultado:** grafo de conceptos y una lista de lectura diversificada con MMR [@carbonell1998], con una razón breve por artículo. Una insignia verde indica acceso abierto y una morada, acceso de pago.
+6. **Exportar:** archivos `.md`, `.bib` y `.png` del grafo (`README.md`); el módulo `v3/exportar.py` además escribe `.ris`. La sesión se guarda en `datos/sesiones/` y puede retomarse desde el historial.
+
+NexuZ filtra y acerca documentos; no juzga su calidad.
+
+### A.3 Estructura del repositorio
+
+| Carpeta o archivo | Contenido |
+|---|---|
+| `NexuZ.bat` | Activa `.venv` y arranca `v3.servidor`. |
+| `v3/servidor.py` | Servidor local (`http.server`) con las rutas de cada paso. |
+| `v3/sesion.py` | Creación, guardado y listado de sesiones. |
+| `v3/flujo.py` | Enfoque, tarjetas, rondas, resultado y exportación. |
+| `v3/aprender.py` | Pozo ciego, etiquetas, Rocchio y MMR. |
+| `v3/conceptos.py` | Grafo de conceptos. |
+| `v3/llm.py` | La única llamada al modelo de lenguaje y su respaldo. |
+| `v3/exportar.py` | Escritura de `.md`, `.bib` y `.ris`. |
+| `v3/fuentes/` | Acceso a OpenAlex, DOAB, DOAJ, Semantic Scholar y Unpaywall. |
+| `v3/fuentes/pago/` | ScienceDirect, Springer, IEEE y WoS (apagadas sin clave). |
+| `pasos/` | Pasos reutilizados de la versión 2: búsqueda, limpieza y TF-IDF, agrupamiento, explicación, métricas y clasificador. |
+| `web/` | Interfaz (`index.html`, `app.js`, `estilo.css`), biblioteca `lib/vis-network` y demostración en `demo/`. |
+| `evaluacion/` | Evaluación a ciegas: `temas.json`, `pozos/`, `respuestas/` y `metricas.py`. |
+| `pruebas/` | Recorrido automatizado en navegador y grabación de la demostración. |
+| `datos/` | Caché, sesiones y etiquetas (no se versionan). |
+| `resultados/` | Salidas de corridas y sesiones exportadas. |
+| `produccion/`, `libros/`, `informe/`, `presentacion/` | Material de difusión, libros, este informe y la presentación. |
+| `nexuz.py`, `evaluar.py` | Versión 2, que todavía puede ejecutarse. |
+
+El código de la aplicación (`v3/`, `pasos/`, `web/`, `evaluacion/`) corresponde a la versión congelada para esta entrega.
+
+## Anexo B. Licencias y créditos
+
+Autoría: **NexuZ** © 2026 Zeus Neory López Flores (IER-UNAM), según `NOTICE.md`.
+
+**Licencias propias.**
+
+- *Código* (`v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y los scripts): GNU GPL-3.0 (archivo `LICENSE`). Se permite usarlo, estudiarlo, modificarlo y compartirlo; una versión modificada que se distribuya debe dar crédito al autor y publicarse con la misma licencia y su código abierto.
+- *Libros, informe, guiones, videos y figuras* (`libros/`, `informe/`, `produccion/tutorial/`, `presentacion/`): CC BY-SA 4.0 (atribución y compartir igual).
+
+**Cómo citar.** López Flores, Z. N. (2026). *NexuZ: de una pregunta vaga a un mapa de estudio* [software]. IER-UNAM.
+
+**Terceros.**
+
+- *vis-network* (`web/lib/vis-network.min.js`): doble licencia Apache-2.0 / MIT.
+- *OpenAlex*: metadatos bajo CC0 [@priem2022].
+- *scikit-learn* [@pedregosa2011], numpy, pandas, httpx, nltk, matplotlib y ollama: se rigen por sus propias licencias (BSD, MIT o Apache).
+- *Fuentes de pago*: solo con la clave del usuario y bajo los términos de cada proveedor.
+- *Inspiración metodológica:* Polaris [@prado2026], publicado con licencia CC BY. No se copió su código.
+
+*Nota de coherencia.* El archivo `README.md` menciona en su sección «Datos y licencias» la licencia MIT para el código, mientras que `LICENSE` y `NOTICE.md` establecen GPL-3.0. Este anexo sigue a `NOTICE.md` y a `LICENSE`.

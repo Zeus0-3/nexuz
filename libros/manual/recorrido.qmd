@@ -1,0 +1,72 @@
+# Recorrido pantalla por pantalla {#sec-recorrido}
+
+Las capturas son reales: salen de un recorrido automático de la app con la consulta de intercambiadores de calor tierra-aire. [probado: `pruebas/salida/`] Arriba verás siempre cinco etiquetas, **Pregunta, Búsqueda, Enfoque, Tarjetas y Mapa**, y una barra de progreso.
+
+## 1. Inicio: elige tu modo
+
+Elige **Estudiante** («¿Qué estudiamos hoy?») o **Científico** («¿Qué investigamos hoy?»). Abajo aparece el **Historial** con tus sesiones anteriores, que puedes retomar. [doc: `web/index.html`, `README.md`]
+
+![Inicio](imagenes/01_inicio.png)
+
+## 2. Pregunta
+
+![Pregunta y filtros](imagenes/02_pregunta.png)
+
+- **Tu pregunta.** Escríbela libremente; en inglés salen más resultados. Enter equivale a «Siguiente».
+- **Intención.** Para qué quieres leer. Cambia según el modo; con ciertas intenciones NexuZ ordena por citas o pide artículos de revisión. [doc: `v3/sesion.py`]
+- **Nivel** (modo Estudiante): empiezo de cero, sé lo básico o quiero profundizar.
+- **Tipo de documento:** cualquiera, artículos, libros o tesis.
+- **Filtros** (desplegable): años, idioma (inglés o español), país de los autores con su código de dos letras (por ejemplo `mx`) y solo acceso abierto.
+- **Fuentes extra:** DOAB (libros), DOAJ (revistas) y Semantic Scholar. Cada una gasta su propia consulta.
+
+Pulsa **Siguiente →**.
+
+## 3. Búsqueda («Pensando…»)
+
+![Espera](imagenes/03_espera.png)
+
+NexuZ pide unos 100 registros, los limpia y los agrupa. Si hay LLM, también pide la pregunta de enfoque y puede tardar cerca de un minuto. Si no quieres esperar, pulsa **Seguir sin LLM**. [doc]
+
+## 4. Enfoque
+
+![Enfoque: temas y mapa](imagenes/04_enfoque.png)
+
+NexuZ te hace una pregunta, «¿Cuál de estos temas se acerca más a lo que buscas?», y te da tarjetas de grupos con sus palabras clave y títulos de ejemplo. A la derecha, el **mapa de los documentos**: cada punto es un artículo y el color indica su grupo; los puntos cercanos se parecen. Debajo de la pregunta se indica si fue redactada por el LLM o si es una pregunta fija con las etiquetas de K-means. [doc: `web/index.html`] Elige el grupo que más se acerque a lo que buscas.
+
+## 5. Tarjetas, ronda 1 de 3
+
+![Ronda 1](imagenes/05_ronda1.png)
+
+Verás un artículo a la vez. La ronda 1 es **a ciegas**: decide sin saber quién trajo cada documento (así se puede evaluar después). Decide con los botones o el teclado:
+
+| Tecla | Botón | Qué hace |
+|---|---|---|
+| → | Me lo quedo | Lo guardas |
+| ← | Basura | Lo tiras |
+| ↑ | Saltar | Lo dejas para después |
+| ↓ | Deshacer | Regresa a la tarjeta anterior |
+
+También puedes pulsar **Ver resultado ya** si ya te basta.
+
+## 6. Tarjetas, rondas 2 y 3
+
+![Ronda 2](imagenes/05_ronda2.png)
+
+Aquí NexuZ **reordena** los artículos según lo que dejaste y lo que tiraste (técnica de Rocchio: acerca lo parecido a lo que te gustó). [doc: `README.md`]
+
+## 7. Mapa de estudio
+
+![Mapa de estudio](imagenes/06_resultado.png)
+
+- A la izquierda, un **grafo de conceptos**: los términos clave y cómo se conectan. Con el control **Conceptos** (de 10 a 40) muestras más o menos.
+- A la derecha, tu **lista de lectura**. El selector **Artículos en la lista** permite 5, 10, 15 o 20. La lista se arma con MMR, que busca que los artículos sean relevantes pero **distintos entre sí**.
+- Cada artículo trae «por qué leerlo» con sus conceptos clave.
+- La insignia **verde** («acceso abierto») indica que puedes leerlo gratis; la **morada** indica de pago. [doc: `README.md`]
+
+![Misma pantalla con la lista más abajo](imagenes/06b_resultado.png)
+
+## 8. Exportar y nueva sesión
+
+Con **Exportar .md, .bib y .ris** se generan los archivos (siguiente capítulo). **Bajar grafo .png** guarda la imagen del grafo. **Nueva sesión** vuelve al inicio. Tu sesión queda en `datos/sesiones/` y aparece en el Historial.
+
+![Después de exportar](imagenes/07_exportado.png)

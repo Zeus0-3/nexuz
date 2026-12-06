@@ -1,0 +1,1241 @@
+{
+ "episodio": "11",
+ "titulo": "Sesiones y el flujo completo",
+ "archivo": "v3/sesion.py",
+ "archivos_adicionales": [
+  "v3/flujo.py"
+ ],
+ "intro_tecnologia": "Una sesión es la partida guardada de una búsqueda. Igual que en un videojuego puedes guardar y volver mañana justo donde te quedaste, NexuZ escribe en un archivo todo lo que va pasando: tu pregunta, los cien artículos, los grupos, las tarjetas que dejaste o tiraste. Ese archivo está en JSON, un formato de texto para guardar datos que casi cualquier programa sabe leer. El flujo es el camino completo que recorre la sesión: enfoque, elegir, rondas, resultado y exportar.",
+ "bloques": [
+  {
+   "titulo": "Importar las herramientas de sesion.py",
+   "archivo": "v3/sesion.py",
+   "desde": 1,
+   "hasta": 7,
+   "intro": "Como siempre, primero sacamos los utensilios. Este archivo guarda y abre sesiones.",
+   "pasos": [
+    {
+     "linea": 1,
+     "codigo": "\"\"\"v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión.\"\"\"",
+     "que_hace": "Es la descripción del archivo, entre comillas triples (un «docstring»).",
+     "para_que": "Para que quien lo abra sepa de inmediato qué hace.",
+     "resultado": "Python no la ejecuta; solo queda como nota pegada al archivo."
+    },
+    {
+     "linea": 2,
+     "codigo": "import json",
+     "que_hace": "Trae el módulo `json`, que convierte datos de Python en texto JSON y al revés.",
+     "para_que": "JSON es un formato de texto que casi cualquier programa sabe leer; con él guardamos la sesión.",
+     "resultado": "Podemos usar `json.dumps` (a texto) y `json.loads` (de texto a datos)."
+    },
+    {
+     "linea": 3,
+     "codigo": "from datetime import datetime",
+     "que_hace": "Del módulo `datetime` trae `datetime`, que sabe la fecha y la hora de ahora.",
+     "para_que": "Con ella ponemos nombre y fecha a cada sesión.",
+     "resultado": "Podemos escribir `datetime.now()`."
+    },
+    {
+     "linea": 5,
+     "codigo": "from pasos import RAIZ",
+     "que_hace": "Trae `RAIZ`, la ruta de la carpeta principal de NexuZ.",
+     "para_que": "Para encontrar la carpeta `datos/` sin importar desde dónde corras el programa.",
+     "resultado": "Podemos armar rutas como `RAIZ / \"datos\"`."
+    },
+    {
+     "linea": 6,
+     "codigo": "from v3 import fuentes",
+     "que_hace": "Trae el paquete `fuentes`, donde viven los buscadores (OpenAlex, DOAB, etc.).",
+     "para_que": "Aquí `buscar` le pedirá los artículos.",
+     "resultado": "Queda disponible el nombre `fuentes`."
+    },
+    {
+     "linea": 7,
+     "codigo": "from v3.fuentes import doab, doaj, openalex, pago, semanticscholar, unpaywall  # noqa: F401  (se cargan para getattr)",
+     "que_hace": "Importa todos los módulos de fuentes por su nombre. El comentario `noqa` le dice a la herramienta que revisa el estilo que no se queje de que parecen sin uso.",
+     "para_que": "Se cargan para que más abajo `getattr` pueda encontrar cualquiera por su nombre en texto.",
+     "resultado": "Todas las fuentes quedan cargadas y listas."
+    }
+   ]
+  },
+  {
+   "titulo": "Constantes: dónde se guarda y qué cambia cada intención",
+   "archivo": "v3/sesion.py",
+   "desde": 9,
+   "hasta": 11,
+   "intro": "Dos datos fijos que usa el resto del archivo: la carpeta de sesiones y un diccionario con los ajustes de cada intención.",
+   "pasos": [
+    {
+     "linea": 9,
+     "codigo": "SESIONES = RAIZ / \"datos\" / \"sesiones\"",
+     "que_hace": "Define `SESIONES`, la carpeta `datos/sesiones/` del proyecto.",
+     "para_que": "Es el cajón donde se guarda un archivo por sesión.",
+     "resultado": "Una ruta; todavía no crea nada."
+    },
+    {
+     "linea": 11,
+     "codigo": "INTENCIONES = {\"ya_lo_hizo\": {\"sort\": \"cited_by_count:desc\"}, \"como_lo_hicieron\": {\"tipo\": \"article|review\"}}",
+     "que_hace": "Crea un diccionario: a cada intención («ya lo hizo», «cómo lo hicieron») le asigna lo que cambia en la búsqueda: ordenar por citas, o traer solo artículos y revisiones.",
+     "para_que": "Las demás intenciones solo reordenan en la parte 2, así que aquí no aparecen.",
+     "resultado": "`INTENCIONES[\"ya_lo_hizo\"]` vale `{\"sort\": \"cited_by_count:desc\"}`."
+    }
+   ]
+  },
+  {
+   "titulo": "buscar: traer los artículos",
+   "archivo": "v3/sesion.py",
+   "desde": 14,
+   "hasta": 24,
+   "intro": "Esta función ya la vimos en el episodio 4. Aquí la recorremos entera, porque forma parte del archivo de sesiones.",
+   "pasos": [
+    {
+     "linea": 14,
+     "codigo": "def buscar(s, n=100):",
+     "que_hace": "Define la función `buscar`, que recibe la sesión `s` y cuántos resultados traer (`n=100` si no se dice).",
+     "para_que": "Reúne en un lugar la búsqueda en todas las fuentes.",
+     "resultado": "Todavía no corre; queda lista para llamarse."
+    },
+    {
+     "linea": 15,
+     "codigo": "    \"\"\"Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache.\"\"\"",
+     "que_hace": "Docstring: busca en OpenAlex y, si el usuario las encendió, en DOAB y DOAJ, usando la caché.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 16,
+     "codigo": "    intencion = INTENCIONES.get(s.get(\"intencion\"), {})",
+     "que_hace": "Busca la intención de la sesión en `INTENCIONES`; si no está (o no hay), usa un diccionario vacío.",
+     "para_que": "Así una intención sin ajustes simplemente no cambia la búsqueda.",
+     "resultado": "`intencion` es el ajuste de esa intención, o `{}`."
+    },
+    {
+     "linea": 17,
+     "codigo": "    f = {**s, \"tipo_intencion\": intencion.get(\"tipo\"), \"sort\": intencion.get(\"sort\")}",
+     "que_hace": "Hace una copia de la sesión (`**s`) y le agrega dos datos: el tipo y el orden de la intención.",
+     "para_que": "Los filtros que se mandan a las fuentes salen de aquí, sin modificar la sesión original.",
+     "resultado": "`f` es un diccionario con todo lo de `s` más `tipo_intencion` y `sort`."
+    },
+    {
+     "linea": 18,
+     "codigo": "    registros = fuentes.openalex.buscar(s[\"pregunta\"], f, n)",
+     "que_hace": "Le pide a OpenAlex la pregunta, con los filtros `f` y `n` resultados.",
+     "para_que": "Es la búsqueda principal; la caché del episodio 4 evita gastar saldo.",
+     "resultado": "`registros` queda como una lista de artículos (100 en la demo)."
+    },
+    {
+     "linea": 19,
+     "codigo": "    for nombre in s.get(\"fuentes_extra\", []):   # apagadas por defecto",
+     "que_hace": "Recorre los nombres de fuentes extra encendidas (por defecto no hay ninguna).",
+     "para_que": "Para buscar también en DOAB o DOAJ si el usuario lo pidió.",
+     "resultado": "Las líneas de abajo se repiten una vez por fuente extra."
+    },
+    {
+     "linea": 20,
+     "codigo": "        try:   # si una fuente falla, las demás siguen",
+     "que_hace": "Abre un `try`: «intenta esto; si falla, no te caigas».",
+     "para_que": "Una fuente puede fallar y no queremos perder todo.",
+     "resultado": "Lo que sigue se ejecuta protegido."
+    },
+    {
+     "linea": 21,
+     "codigo": "            registros += getattr(fuentes, nombre).buscar(s[\"pregunta\"], f, n)",
+     "que_hace": "Con `getattr` busca dentro de `fuentes` el módulo cuyo nombre es el texto `nombre`, llama su `buscar` y suma lo que traiga a `registros`.",
+     "para_que": "Así una sola línea sirve para cualquier fuente extra.",
+     "resultado": "`registros` crece con los artículos de esa fuente."
+    },
+    {
+     "linea": 22,
+     "codigo": "        except Exception as error:",
+     "que_hace": "Si algo falló, atrapa el error y lo llama `error`.",
+     "para_que": "Para decidir qué hacer sin que el programa se detenga.",
+     "resultado": "El error queda guardado en `error`."
+    },
+    {
+     "linea": 23,
+     "codigo": "            s.setdefault(\"avisos_fuentes\", []).append(f\"{nombre} no respondió: {type(error).__name__}\")",
+     "que_hace": "Agrega a la lista `avisos_fuentes` de la sesión un aviso con el nombre de la fuente y el tipo de error (`setdefault` crea la lista si no existe).",
+     "para_que": "Para avisar al usuario sin tumbar la búsqueda.",
+     "resultado": "Por ejemplo `doab no respondió: SinSaldo`; las demás fuentes siguen."
+    },
+    {
+     "linea": 24,
+     "codigo": "    return unpaywall.corregir_acceso(registros)   # solo actúa si hay UNPAYWALL_EMAIL en .env",
+     "que_hace": "Devuelve los registros pasados por `unpaywall.corregir_acceso`.",
+     "para_que": "Unpaywall corrige el color abierto/de pago, pero solo actúa si hay `UNPAYWALL_EMAIL` en `.env`.",
+     "resultado": "La lista final de artículos."
+    }
+   ]
+  },
+  {
+   "titulo": "nueva: crear y guardar una sesión",
+   "archivo": "v3/sesion.py",
+   "desde": 27,
+   "hasta": 35,
+   "intro": "Aquí nace una sesión: busca, le pone id y fecha y la guarda.",
+   "pasos": [
+    {
+     "linea": 27,
+     "codigo": "def nueva(s):",
+     "que_hace": "Define la función `nueva`, que recibe la sesión recién pedida.",
+     "para_que": "Es el punto de entrada: busca y guarda.",
+     "resultado": "Queda lista para llamarse."
+    },
+    {
+     "linea": 28,
+     "codigo": "    \"\"\"Busca y guarda la sesión en datos/sesiones/ para el historial.\"\"\"",
+     "que_hace": "Docstring: busca y guarda la sesión para el historial.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 29,
+     "codigo": "    s[\"registros\"] = buscar(s)",
+     "que_hace": "Llama a `buscar` y guarda los artículos en la llave `registros` de la sesión.",
+     "para_que": "La sesión carga con ella los artículos que va a necesitar después.",
+     "resultado": "`s[\"registros\"]` tiene la lista de artículos."
+    },
+    {
+     "linea": 30,
+     "codigo": "    s[\"pago\"], s[\"avisos\"] = pago.buscar(s[\"pregunta\"])   # [] si no hay claves en .env",
+     "que_hace": "Busca en las fuentes de pago; devuelve dos cosas, los resultados y los avisos, y se guardan en `pago` y `avisos`.",
+     "para_que": "Las fuentes de pago son opcionales.",
+     "resultado": "Sin claves en `.env`, `pago` es `[]` y no hay avisos."
+    },
+    {
+     "linea": 31,
+     "codigo": "    s[\"avisos\"] += s.pop(\"avisos_fuentes\", [])",
+     "que_hace": "Suma a `avisos` los avisos de fuentes que fallaron (`pop` los saca de la sesión; si no hay, pone una lista vacía).",
+     "para_que": "Un solo lugar con todos los avisos.",
+     "resultado": "`avisos` junta todo, y `avisos_fuentes` ya no existe en la sesión."
+    },
+    {
+     "linea": 32,
+     "codigo": "    s[\"paso\"] = \"buscado\"",
+     "que_hace": "Anota en la sesión `paso = \"buscado\"`.",
+     "para_que": "La sesión recuerda en qué paso va; es lo que usa `enfoque` para saber que falta calcularlo.",
+     "resultado": "`s[\"paso\"]` vale `buscado`."
+    },
+    {
+     "linea": 33,
+     "codigo": "    s[\"id\"] = datetime.now().strftime(\"%Y%m%d-%H%M%S\")",
+     "que_hace": "Pone como `id` la hora de ahora con formato año-mes-día-hora-minuto-segundo.",
+     "para_que": "Es el nombre del archivo y no se repite (salvo dos sesiones en el mismo segundo).",
+     "resultado": "Algo como `20261205-215613`."
+    },
+    {
+     "linea": 34,
+     "codigo": "    s[\"fecha\"] = datetime.now().strftime(\"%d/%m/%Y %H:%M\")",
+     "que_hace": "Guarda también la fecha en formato legible: día/mes/año hora:minuto.",
+     "para_que": "Para que el historial muestre cuándo se hizo.",
+     "resultado": "Algo como `05/12/2026 21:56`."
+    },
+    {
+     "linea": 35,
+     "codigo": "    return guardar(s)",
+     "que_hace": "Llama a `guardar` y devuelve la sesión.",
+     "para_que": "Deja la sesión en disco y se la entrega a quien llamó.",
+     "resultado": "Se crea `datos/sesiones/<id>.json`."
+    }
+   ]
+  },
+  {
+   "titulo": "guardar: la partida guardada",
+   "archivo": "v3/sesion.py",
+   "desde": 38,
+   "hasta": 42,
+   "intro": "La función más importante del archivo: la única que escribe en disco.",
+   "pasos": [
+    {
+     "linea": 38,
+     "codigo": "def guardar(s):",
+     "que_hace": "Define la función `guardar`, que recibe la sesión.",
+     "para_que": "Es la única que escribe en disco; todos los pasos la reusan.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 39,
+     "codigo": "    \"\"\"Escribe la sesión tal como va (así se puede retomar en cualquier paso).\"\"\"",
+     "que_hace": "Docstring: escribe la sesión tal como va, para poder retomarla en cualquier paso.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 40,
+     "codigo": "    SESIONES.mkdir(parents=True, exist_ok=True)",
+     "que_hace": "Crea la carpeta de sesiones; `parents=True` crea también las carpetas de arriba y `exist_ok=True` evita el error si ya existe.",
+     "para_que": "Para que la primera vez no falle por falta de carpeta.",
+     "resultado": "La carpeta existe."
+    },
+    {
+     "linea": 41,
+     "codigo": "    (SESIONES / f\"{s['id']}.json\").write_text(json.dumps(s, ensure_ascii=False), encoding=\"utf-8\")",
+     "que_hace": "Convierte la sesión a texto JSON (`ensure_ascii=False` conserva los acentos) y lo escribe en `<id>.json`, en UTF-8.",
+     "para_que": "Es el guardado: todo lo de la sesión queda en un archivo de texto.",
+     "resultado": "Un archivo `.json`; si ya existía, se reemplaza con lo nuevo."
+    },
+    {
+     "linea": 42,
+     "codigo": "    return s",
+     "que_hace": "Devuelve la sesión.",
+     "para_que": "Para poder encadenar: `return guardar(s)`.",
+     "resultado": "La misma `s` que entró."
+    }
+   ]
+  },
+  {
+   "titulo": "historial y abrir: retomar",
+   "archivo": "v3/sesion.py",
+   "desde": 45,
+   "hasta": 52,
+   "intro": "Dos funciones pequeñas para ver las sesiones anteriores y reabrir una.",
+   "pasos": [
+    {
+     "linea": 45,
+     "codigo": "def historial():",
+     "que_hace": "Define la función `historial`, sin parámetros.",
+     "para_que": "Para mostrar la lista de sesiones anteriores.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 46,
+     "codigo": "    \"\"\"Lista de sesiones guardadas, la más nueva primero (sin los registros).\"\"\"",
+     "que_hace": "Docstring: lista de sesiones guardadas, la más nueva primero, sin los registros.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 47,
+     "codigo": "    todas = [json.loads(p.read_text(encoding=\"utf-8\")) for p in sorted(SESIONES.glob(\"*.json\"), reverse=True)]",
+     "que_hace": "Busca todos los `.json` de la carpeta, los ordena por nombre al revés y lee cada uno como datos.",
+     "para_que": "Como el nombre es la hora, al revés queda la más nueva primero.",
+     "resultado": "`todas` es una lista de sesiones completas."
+    },
+    {
+     "linea": 48,
+     "codigo": "    return [{k: v for k, v in s.items() if k in (\"id\", \"fecha\", \"modo\", \"pregunta\", \"paso\")} for s in todas]",
+     "que_hace": "De cada sesión se queda solo con cinco llaves: id, fecha, modo, pregunta y paso.",
+     "para_que": "La lista del historial debe ser ligera: sin los cien artículos de cada una.",
+     "resultado": "Una lista de diccionarios pequeños (en la demo, uno)."
+    },
+    {
+     "linea": 51,
+     "codigo": "def abrir(id_sesion):",
+     "que_hace": "Define la función `abrir`, que recibe el id de la sesión.",
+     "para_que": "Es la forma de retomar una sesión.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 52,
+     "codigo": "    return json.loads((SESIONES / f\"{id_sesion}.json\").read_text(encoding=\"utf-8\"))",
+     "que_hace": "Lee el archivo `<id>.json` y lo convierte otra vez en un diccionario.",
+     "para_que": "Cada paso del flujo empieza abriendo la sesión para continuar donde se quedó.",
+     "resultado": "Devuelve la sesión tal como se guardó."
+    }
+   ]
+  },
+  {
+   "titulo": "Importar las herramientas de flujo.py",
+   "archivo": "v3/flujo.py",
+   "desde": 1,
+   "hasta": 10,
+   "intro": "Ahora el segundo archivo, el que lleva a la persona de la pregunta al resultado. Empieza con muchas herramientas porque junta todo lo que vimos en los episodios anteriores.",
+   "pasos": [
+    {
+     "linea": 1,
+     "codigo": "\"\"\"v3, partes 2 a 5: enfoque, tarjetas, rondas Rocchio y resultado.",
+     "que_hace": "Es la descripción del archivo, entre comillas triples: partes 2 a 5 del flujo.",
+     "para_que": "Documentación; explica que todo trabaja sobre los mismos ~100 documentos.",
+     "resultado": "Python no la ejecuta."
+    },
+    {
+     "linea": 2,
+     "codigo": "Todo se hace sobre los mismos ~100 documentos de la búsqueda: no gasta saldo de OpenAlex.\"\"\"",
+     "que_hace": "Es la segunda línea del mismo docstring: aclara que no se gasta saldo de OpenAlex.",
+     "para_que": "Para que se entienda por qué no hay búsquedas aquí.",
+     "resultado": "Cierra el docstring; no ejecuta nada."
+    },
+    {
+     "linea": 3,
+     "codigo": "import random",
+     "que_hace": "Trae el módulo `random`, para números al azar.",
+     "para_que": "Lo usamos para revolver las tarjetas de la ronda 1.",
+     "resultado": "Podemos usar `random.Random(42)`."
+    },
+    {
+     "linea": 4,
+     "codigo": "import re",
+     "que_hace": "Trae `re`, las expresiones regulares (patrones de texto).",
+     "para_que": "Para limpiar la sintaxis booleana que a veces escribe el LLM.",
+     "resultado": "Podemos usar `re.sub`."
+    },
+    {
+     "linea": 6,
+     "codigo": "import numpy as np",
+     "que_hace": "Trae `numpy` y lo abrevia `np`; es la biblioteca de números y tablas.",
+     "para_que": "Para ordenar y sacar los mejores puntajes.",
+     "resultado": "Podemos escribir `np.argsort`."
+    },
+    {
+     "linea": 8,
+     "codigo": "from pasos import paso2_limpiar as p2, paso3_agrupar as p3",
+     "que_hace": "Trae los pasos 2 y 3 con nombres cortos: `p2` (limpiar y TF-IDF) y `p3` (agrupar con K-means).",
+     "para_que": "Los usamos para volver a calcular la matriz y los grupos.",
+     "resultado": "Quedan `p2` y `p3`."
+    },
+    {
+     "linea": 9,
+     "codigo": "from pasos.paso6_metricas import guardar_etiqueta, ordenes",
+     "que_hace": "Trae `guardar_etiqueta` y `ordenes` del paso 6.",
+     "para_que": "`ordenes` arma los tres rankings; `guardar_etiqueta` anota si algo fue útil o no.",
+     "resultado": "Quedan los dos nombres."
+    },
+    {
+     "linea": 10,
+     "codigo": "from v3 import aprender, conceptos, exportar, llm, sesion",
+     "que_hace": "Trae cinco módulos de v3: `aprender`, `conceptos`, `exportar`, `llm` y `sesion`.",
+     "para_que": "Cada uno hace una parte: Rocchio y MMR, el grafo, los archivos, el LLM y las sesiones.",
+     "resultado": "Los cinco quedan listos."
+    }
+   ]
+  },
+  {
+   "titulo": "Constantes",
+   "archivo": "v3/flujo.py",
+   "desde": 12,
+   "hasta": 16,
+   "intro": "Las pistas de cada intención y el máximo de rondas.",
+   "pasos": [
+    {
+     "linea": 13,
+     "codigo": "PISTAS = {\"entender\": \"introduction overview tutorial review\", \"formula\": \"equation model derivation method\",",
+     "que_hace": "Define `PISTAS`: para cada intención, unas palabras en inglés que la describen («introduction overview tutorial review» para entender).",
+     "para_que": "Entran a la consulta con peso menor, como en Rocchio; así la intención empuja la búsqueda.",
+     "resultado": "Un diccionario de intención a texto (primeras dos intenciones)."
+    },
+    {
+     "linea": 14,
+     "codigo": "          \"ejemplos\": \"case study application example\", \"como_lo_hicieron\": \"experimental setup measured simulation\",",
+     "que_hace": "Continúa `PISTAS` con las intenciones «ejemplos» y «cómo lo hicieron».",
+     "para_que": "Mismo propósito: pistas de vocabulario por intención.",
+     "resultado": "Dos entradas más en el diccionario."
+    },
+    {
+     "linea": 15,
+     "codigo": "          \"validar\": \"validation comparison accuracy error\"}",
+     "que_hace": "Termina `PISTAS` con «validar» y cierra la llave.",
+     "para_que": "Mismo propósito.",
+     "resultado": "`PISTAS` queda con cinco intenciones."
+    },
+    {
+     "linea": 16,
+     "codigo": "MAX_RONDAS = 3",
+     "que_hace": "Define `MAX_RONDAS = 3`.",
+     "para_que": "Es el tope de rondas de tarjetas; en mayúsculas porque es una constante.",
+     "resultado": "Una constante que `ronda` consulta."
+    }
+   ]
+  },
+  {
+   "titulo": "matriz y tarjeta",
+   "archivo": "v3/flujo.py",
+   "desde": 19,
+   "hasta": 28,
+   "intro": "Dos ayudantes pequeños que se usan en casi todos los pasos.",
+   "pasos": [
+    {
+     "linea": 19,
+     "codigo": "def matriz(s):",
+     "que_hace": "Define `matriz`, que recibe la sesión.",
+     "para_que": "Cada paso necesita la matriz TF-IDF de los artículos; esto la recalcula.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 20,
+     "codigo": "    vec, X = p2.vectorizar([p2.texto(r) for r in s[\"registros\"]])",
+     "que_hace": "Vectoriza: por cada registro toma su texto limpio (`p2.texto`) y `p2.vectorizar` devuelve el vectorizador `vec` y la matriz `X`.",
+     "para_que": "Es el TF-IDF del episodio 5 aplicado a los artículos de la sesión.",
+     "resultado": "`vec` y `X` (un renglón por artículo)."
+    },
+    {
+     "linea": 21,
+     "codigo": "    return vec, X",
+     "que_hace": "Devuelve la pareja `vec, X`.",
+     "para_que": "Para que quien llame use las dos.",
+     "resultado": "Una tupla de dos elementos."
+    },
+    {
+     "linea": 24,
+     "codigo": "def tarjeta(r, i):",
+     "que_hace": "Define `tarjeta`, que recibe un registro `r` y su posición `i`.",
+     "para_que": "La tarjeta es lo que ve el usuario de cada artículo.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 25,
+     "codigo": "    \"\"\"Lo que ve el usuario en cada tarjeta (sin el 'por qué', la ronda 1 es a ciegas).\"\"\"",
+     "que_hace": "Docstring: lo que ve el usuario, sin el «por qué», porque la ronda 1 es a ciegas.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 26,
+     "codigo": "    return {\"i\": i, \"titulo\": r[\"titulo\"], \"resumen\": (r.get(\"resumen\") or \"\")[:700], \"anio\": r.get(\"anio\"),",
+     "que_hace": "Empieza el `return` con un diccionario: posición, título y resumen (este último recortado a 700 letras con `[:700]`; si no hay resumen usa texto vacío).",
+     "para_que": "Un resumen enorme haría pesadas las tarjetas.",
+     "resultado": "Primeras tres llaves de la tarjeta."
+    },
+    {
+     "linea": 27,
+     "codigo": "            \"tipo\": r.get(\"tipo\"), \"fuente\": r.get(\"fuente\"), \"enlace\": r.get(\"enlace\"),",
+     "que_hace": "Agrega año, tipo, fuente y enlace del artículo.",
+     "para_que": "Datos para mostrar y para abrir el artículo.",
+     "resultado": "Cuatro llaves más."
+    },
+    {
+     "linea": 28,
+     "codigo": "            \"acceso_abierto\": r.get(\"acceso_abierto\")}",
+     "que_hace": "Agrega si es de acceso abierto y cierra el diccionario.",
+     "para_que": "El color verde/morado de la tarjeta sale de aquí.",
+     "resultado": "Devuelve la tarjeta completa; en la demo tiene 8 llaves."
+    }
+   ]
+  },
+  {
+   "titulo": "vista: guardar cada pantalla",
+   "archivo": "v3/flujo.py",
+   "desde": 31,
+   "hasta": 35,
+   "intro": "Cada pantalla que ve la persona se guarda en la sesión. Esa es la clave para retomar.",
+   "pasos": [
+    {
+     "linea": 31,
+     "codigo": "def vista(s, v):",
+     "que_hace": "Define `vista`, que recibe la sesión `s` y la pantalla `v`.",
+     "para_que": "Es la ayudante que guarda y entrega cada pantalla.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 32,
+     "codigo": "    \"\"\"Guarda la última pantalla en la sesión (para retomar) y la devuelve.\"\"\"",
+     "que_hace": "Docstring: guarda la última pantalla en la sesión y la devuelve.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 33,
+     "codigo": "    s[\"paso\"], s[\"vista\"] = v[\"paso\"], v",
+     "que_hace": "En una sola línea anota en la sesión el paso y la pantalla actual.",
+     "para_que": "Así, si cierras la app, la sesión sabe en qué pantalla ibas.",
+     "resultado": "`s[\"paso\"]` y `s[\"vista\"]` se actualizan."
+    },
+    {
+     "linea": 34,
+     "codigo": "    sesion.guardar(s)",
+     "que_hace": "Llama a `sesion.guardar(s)`.",
+     "para_que": "Es donde la sesión queda en disco, un guardado por pantalla.",
+     "resultado": "El `.json` se reescribe con la nueva pantalla."
+    },
+    {
+     "linea": 35,
+     "codigo": "    return v",
+     "que_hace": "Devuelve la pantalla `v`.",
+     "para_que": "El servidor se la manda tal cual al navegador.",
+     "resultado": "La misma `v`."
+    }
+   ]
+  },
+  {
+   "titulo": "enfoque: grupos y pregunta",
+   "archivo": "v3/flujo.py",
+   "desde": 38,
+   "hasta": 60,
+   "intro": "Primer paso del flujo: agrupar los artículos y armar la pregunta de enfoque.",
+   "pasos": [
+    {
+     "linea": 38,
+     "codigo": "def enfoque(d):",
+     "que_hace": "Define `enfoque`, que recibe `d`, los datos que manda el navegador (como el id).",
+     "para_que": "Es el paso que agrupa los artículos y arma la pregunta de enfoque.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 39,
+     "codigo": "    s = sesion.abrir(d[\"id\"])",
+     "que_hace": "Abre la sesión con su id.",
+     "para_que": "Empieza retomando lo que se guardó.",
+     "resultado": "`s` es la sesión."
+    },
+    {
+     "linea": 40,
+     "codigo": "    if s.get(\"vista\") and s[\"paso\"] != \"buscado\":   # ya estaba calculado",
+     "que_hace": "Si ya hay una pantalla guardada y el paso no es «buscado», significa que esto ya se calculó, y devuelve esa pantalla.",
+     "para_que": "Evita repetir el cálculo y volver a llamar al LLM.",
+     "resultado": "Segunda llamada: regresa lo mismo al instante."
+    },
+    {
+     "linea": 41,
+     "codigo": "        return s[\"vista\"]",
+     "que_hace": "Devuelve de una vez la pantalla guardada en la sesión.",
+     "para_que": "Así retomar una sesión es instantáneo: no se vuelve a agrupar ni a llamar al LLM.",
+     "resultado": "La pantalla de enfoque que ya estaba guardada."
+    },
+    {
+     "linea": 42,
+     "codigo": "    s[\"registros\"] = p2.quitar_repetidos(s[\"registros\"])",
+     "que_hace": "Quita los artículos repetidos de la sesión.",
+     "para_que": "Para que un mismo artículo no cuente dos veces.",
+     "resultado": "`registros` queda sin repetidos."
+    },
+    {
+     "linea": 43,
+     "codigo": "    if len(s[\"registros\"]) < 12:",
+     "que_hace": "Revisa si quedaron menos de 12 documentos.",
+     "para_que": "Con tan pocos no se puede agrupar bien.",
+     "resultado": "Si son menos de 12, entra a la línea siguiente."
+    },
+    {
+     "linea": 44,
+     "codigo": "        raise ValueError(f\"Llegaron solo {len(s['registros'])} documentos. Prueba en inglés o con menos filtros.\")",
+     "que_hace": "Lanza un error con mensaje claro: cuántos llegaron y qué probar (inglés o menos filtros).",
+     "para_que": "Mejor un mensaje útil que un resultado raro.",
+     "resultado": "El servidor lo muestra al usuario."
+    },
+    {
+     "linea": 45,
+     "codigo": "    vec, X = matriz(s)",
+     "que_hace": "Calcula `vec` y `X` con `matriz`.",
+     "para_que": "Es la base de lo que sigue.",
+     "resultado": "Matriz TF-IDF."
+    },
+    {
+     "linea": 46,
+     "codigo": "    terminos = p3.terminos_consulta(vec, s[\"pregunta\"])",
+     "que_hace": "Saca los términos de la pregunta que están en el vocabulario.",
+     "para_que": "Casi todos los artículos los mencionan y no distinguen a un grupo de otro.",
+     "resultado": "`terminos` es una lista de palabras (puede estar vacía)."
+    },
+    {
+     "linea": 47,
+     "codigo": "    Xg = p3.sin_consulta(X, vec, terminos) if terminos else X",
+     "que_hace": "Si hay términos, hace una copia de `X` con esas columnas puestas en cero (y cada renglón vuelve a medir 1); si no, usa `X` tal cual.",
+     "para_que": "Así los grupos se separan por otros temas.",
+     "resultado": "`Xg` es la matriz para agrupar."
+    },
+    {
+     "linea": 48,
+     "codigo": "    km, _ = p3.elegir_k(Xg)",
+     "que_hace": "Prueba K-means con k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos; el guion bajo ignora el segundo valor que devuelve.",
+     "para_que": "Es el paso del episodio 6: el número de grupos lo decide la matemática.",
+     "resultado": "`km` es el modelo K-means ya ajustado."
+    },
+    {
+     "linea": 49,
+     "codigo": "    etiquetas = p3.nombrar_grupos(km, Xg, vec, terminos)",
+     "que_hace": "Pide el nombre de cada grupo: sus términos más característicos.",
+     "para_que": "Para que el usuario sepa de qué trata cada grupo.",
+     "resultado": "`etiquetas` es una lista de listas de palabras."
+    },
+    {
+     "linea": 50,
+     "codigo": "    grupos = [{\"etiqueta\": \", \".join(list(dict.fromkeys(\" \".join(e).split()))[:3]),   # sin palabras repetidas",
+     "que_hace": "Empieza la lista `grupos`. Para cada grupo une sus palabras, quita repetidas conservando el orden (`dict.fromkeys`), se queda con tres y las separa con comas (`etiqueta`).",
+     "para_que": "Una etiqueta corta y sin palabras repetidas.",
+     "resultado": "Por ejemplo `transfer, global, models`."
+    },
+    {
+     "linea": 51,
+     "codigo": "               \"titulos\": [r[\"titulo\"] for r, g in zip(s[\"registros\"], km.labels_) if g == k][:3]}",
+     "que_hace": "Agrega los `titulos`: de los artículos que pertenecen al grupo `k` (`km.labels_` dice el grupo de cada uno) toma los títulos y se queda con tres.",
+     "para_que": "Ejemplos que ayudan a entender (y que se le pasan al LLM).",
+     "resultado": "Hasta tres títulos por grupo."
+    },
+    {
+     "linea": 52,
+     "codigo": "              for k, e in enumerate(etiquetas)]",
+     "que_hace": "Cierra el ciclo: repite lo anterior por cada grupo `k` con sus palabras `e` (`enumerate` numera).",
+     "para_que": "Para que haya un diccionario por grupo.",
+     "resultado": "`grupos` queda con un elemento por grupo (6 en la demo)."
+    },
+    {
+     "linea": 53,
+     "codigo": "    pregunta = (llm.respaldo(grupos, s[\"pregunta\"]) if d.get(\"sin_llm\")",
+     "que_hace": "Construye la pregunta de enfoque. Si el navegador mandó `sin_llm`, usa `llm.respaldo`.",
+     "para_que": "El respaldo es la salida sin LLM.",
+     "resultado": "`pregunta` queda con texto y opciones."
+    },
+    {
+     "linea": 54,
+     "codigo": "                else llm.preguntar_enfoque(grupos, s[\"pregunta\"], s[\"modo\"]))",
+     "que_hace": "Si no, hace la única llamada al LLM local con los grupos, la pregunta y el modo.",
+     "para_que": "Es la única vez por sesión que se usa el LLM.",
+     "resultado": "`pregunta` con texto y una opción por grupo."
+    },
+    {
+     "linea": 55,
+     "codigo": "    otra = sesion.abrir(s[\"id\"])",
+     "que_hace": "Vuelve a abrir la sesión del disco como `otra`.",
+     "para_que": "Mientras el LLM pensaba, el usuario pudo pulsar «seguir sin LLM».",
+     "resultado": "`otra` es la sesión actual en disco."
+    },
+    {
+     "linea": 56,
+     "codigo": "    if otra[\"paso\"] != \"buscado\":   # \"seguir sin LLM\" ganó mientras el LLM pensaba",
+     "que_hace": "Revisa si `otra` ya no está en el paso «buscado».",
+     "para_que": "Si ya avanzó, alguien más calculó el enfoque.",
+     "resultado": "Si es así, entra a la línea siguiente."
+    },
+    {
+     "linea": 57,
+     "codigo": "        return otra[\"vista\"]",
+     "que_hace": "Devuelve la pantalla que ya existe en `otra`.",
+     "para_que": "Gana la que llegó primero; no pisamos su resultado.",
+     "resultado": "Se descarta lo calculado aquí."
+    },
+    {
+     "linea": 58,
+     "codigo": "    s[\"grupo_doc\"] = km.labels_.tolist()",
+     "que_hace": "Guarda en la sesión el grupo de cada documento como lista simple.",
+     "para_que": "Después se usa para elegir el grupo y para colorear.",
+     "resultado": "`s[\"grupo_doc\"]` tiene 100 números."
+    },
+    {
+     "linea": 59,
+     "codigo": "    puntos = [[round(x, 3), round(y, 3), g] for (x, y), g in zip(p3.mapa_2d(Xg).tolist(), s[\"grupo_doc\"])]",
+     "que_hace": "Calcula las coordenadas 2D de cada artículo y arma ternas `[x, y, grupo]` con dos decimales.",
+     "para_que": "Es el mapa que se dibuja en pantalla.",
+     "resultado": "`puntos` (100 en la demo)."
+    },
+    {
+     "linea": 60,
+     "codigo": "    return vista(s, {\"paso\": \"enfoque\", \"pregunta\": pregunta, \"grupos\": grupos, \"puntos\": puntos})",
+     "que_hace": "Devuelve la pantalla «enfoque» pasando por `vista`: así también queda guardada.",
+     "para_que": "Ya se puede retomar desde aquí.",
+     "resultado": "Un diccionario con paso, pregunta, grupos y puntos."
+    }
+   ]
+  },
+  {
+   "titulo": "consulta: lo que buscas, en números",
+   "archivo": "v3/flujo.py",
+   "desde": 63,
+   "hasta": 70,
+   "intro": "Convierte la pregunta, el grupo y tus decisiones en un vector.",
+   "pasos": [
+    {
+     "linea": 63,
+     "codigo": "def consulta(s, vec, X):",
+     "que_hace": "Define `consulta`, que recibe la sesión, el vectorizador y la matriz.",
+     "para_que": "Aquí se arma el vector que representa qué busca la persona.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 64,
+     "codigo": "    \"\"\"Vector de la consulta: texto acotado + centro del grupo elegido + pistas de la intención.\"\"\"",
+     "que_hace": "Docstring: texto acotado, centro del grupo elegido y pistas de la intención.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 65,
+     "codigo": "    q = vec.transform([s[\"acotada\"]]).toarray()[0]",
+     "que_hace": "Convierte el texto acotado de la sesión en un vector TF-IDF (una fila de números).",
+     "para_que": "Es el punto de partida de la consulta.",
+     "resultado": "`q` es un vector."
+    },
+    {
+     "linea": 66,
+     "codigo": "    miembros = [i for i, g in enumerate(s[\"grupo_doc\"]) if g == s[\"opcion\"]]",
+     "que_hace": "Lista los números de los artículos del grupo que se eligió (`opcion`).",
+     "para_que": "Para promediarlos y hallar el centro del grupo.",
+     "resultado": "`miembros` es una lista de índices; en modo general (`opcion` = -1) queda vacía."
+    },
+    {
+     "linea": 67,
+     "codigo": "    q = q + 0.5 * aprender._media(X, miembros) + 0.3 * vec.transform([PISTAS.get(s.get(\"intencion\"), \"\")]).toarray()[0]",
+     "que_hace": "Le suma el centro del grupo con peso 0.5 y las pistas de la intención con 0.3.",
+     "para_que": "Así la consulta se acerca al grupo y a la intención.",
+     "resultado": "`q` más completo."
+    },
+    {
+     "linea": 68,
+     "codigo": "    dejados = [i for r in s[\"rondas\"] for i in r[\"dejados\"]]",
+     "que_hace": "Junta los artículos dejados de todas las rondas.",
+     "para_que": "Lo que dijo «sí».",
+     "resultado": "`dejados` es una lista de índices."
+    },
+    {
+     "linea": 69,
+     "codigo": "    tirados = [i for r in s[\"rondas\"] for i in r[\"tirados\"]]",
+     "que_hace": "Junta los artículos tirados de todas las rondas.",
+     "para_que": "Lo que dijo «no».",
+     "resultado": "`tirados` es otra lista."
+    },
+    {
+     "linea": 70,
+     "codigo": "    return aprender.rocchio(q, X, dejados, tirados), dejados",
+     "que_hace": "Aplica Rocchio con lo dejado y lo tirado, y devuelve el vector final junto con `dejados`.",
+     "para_que": "Es lo que acerca la consulta a lo que te gustó y la aleja de lo demás.",
+     "resultado": "Una pareja: el vector y los dejados."
+    }
+   ]
+  },
+  {
+   "titulo": "elegir: la ronda 1 a ciegas",
+   "archivo": "v3/flujo.py",
+   "desde": 73,
+   "hasta": 93,
+   "intro": "Aquí la persona escoge una opción y aparecen las primeras tarjetas. Incluye el modo general de evaluación.",
+   "pasos": [
+    {
+     "linea": 73,
+     "codigo": "def elegir(d):",
+     "que_hace": "Define `elegir`, que recibe `d`.",
+     "para_que": "Se llama cuando el usuario escoge una opción.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 74,
+     "codigo": "    \"\"\"Ronda 1 = pozo a ciegas: top 10 de palabras clave, OpenAlex y NexuZ, revuelto.\"\"\"",
+     "que_hace": "Docstring: la ronda 1 es el pozo a ciegas.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 75,
+     "codigo": "    s = sesion.abrir(d[\"id\"])",
+     "que_hace": "Abre la sesión.",
+     "para_que": "Retoma el estado.",
+     "resultado": "`s` es la sesión."
+    },
+    {
+     "linea": 76,
+     "codigo": "    if d.get(\"general\"):   # evaluación: la pregunta tal cual, sin acotar a un grupo",
+     "que_hace": "Si `d` trae `general`, es el modo de evaluación.",
+     "para_que": "En evaluación no se acota a un grupo.",
+     "resultado": "Entra a la línea siguiente."
+    },
+    {
+     "linea": 77,
+     "codigo": "        s[\"opcion\"], texto = -1, s[\"pregunta\"]",
+     "que_hace": "Pone `opcion` en -1 y usa la pregunta tal cual como texto.",
+     "para_que": "Se mide la pregunta completa.",
+     "resultado": "`s[\"opcion\"]` vale -1."
+    },
+    {
+     "linea": 78,
+     "codigo": "    else:",
+     "que_hace": "`else`: en el modo normal.",
+     "para_que": "Camino del uso común.",
+     "resultado": "Sigue la línea de abajo."
+    },
+    {
+     "linea": 79,
+     "codigo": "        s[\"opcion\"] = int(d[\"opcion\"])",
+     "que_hace": "Convierte la opción elegida a número entero y la guarda.",
+     "para_que": "Qué grupo eligió la persona.",
+     "resultado": "`s[\"opcion\"]` es un número."
+    },
+    {
+     "linea": 80,
+     "codigo": "        texto = s[\"vista\"][\"pregunta\"][\"opciones\"][s[\"opcion\"]][\"consulta_acotada\"]",
+     "que_hace": "Busca en la pantalla guardada la `consulta_acotada` de la opción elegida.",
+     "para_que": "Es la pregunta más precisa.",
+     "resultado": "`texto` es la consulta acotada."
+    },
+    {
+     "linea": 81,
+     "codigo": "    s[\"acotada\"] = re.sub(r'\"|\\b(AND|OR|NOT)\\b', \" \", texto)   # el LLM a veces escribe sintaxis booleana",
+     "que_hace": "Limpia `texto`: cambia por espacios las comillas y los operadores AND, OR y NOT.",
+     "para_que": "El LLM a veces escribe sintaxis booleana que ensuciaría el TF-IDF.",
+     "resultado": "`s[\"acotada\"]` es texto limpio."
+    },
+    {
+     "linea": 82,
+     "codigo": "    s[\"rondas\"], vec, X = [], *matriz(s)",
+     "que_hace": "En una línea: reinicia `rondas` como lista vacía y calcula `vec` y `X` con `matriz` (el `*` desempaqueta la pareja).",
+     "para_que": "Empieza sin rondas anteriores.",
+     "resultado": "`s[\"rondas\"]` vale `[]`."
+    },
+    {
+     "linea": 83,
+     "codigo": "    q, _ = consulta(s, vec, X)",
+     "que_hace": "Arma el vector de consulta `q`; el guion bajo ignora los dejados.",
+     "para_que": "Aún no hay rondas.",
+     "resultado": "`q` es un vector."
+    },
+    {
+     "linea": 84,
+     "codigo": "    similitud = (X @ q).tolist()",
+     "que_hace": "Calcula la similitud de cada artículo con `q` (multiplicación de matrices) y la pasa a lista.",
+     "para_que": "Qué tan cerca está cada artículo.",
+     "resultado": "`similitud` con 100 números."
+    },
+    {
+     "linea": 85,
+     "codigo": "    columnas = [vec.vocabulary_[t] for t in p3.terminos_consulta(vec, s[\"pregunta\"])]",
+     "que_hace": "Busca las columnas de la matriz que corresponden a los términos de la pregunta original.",
+     "para_que": "Para saber qué artículos mencionan lo mismo que la pregunta.",
+     "resultado": "`columnas` lista de números."
+    },
+    {
+     "linea": 86,
+     "codigo": "    por_que = [[c for c in columnas if X[i, c] > 0] for i in range(X.shape[0])]",
+     "que_hace": "Para cada artículo anota cuáles de esas columnas tiene con valor mayor que cero.",
+     "para_que": "Es la lista de palabras clave que contiene.",
+     "resultado": "`por_que` una lista por artículo."
+    },
+    {
+     "linea": 87,
+     "codigo": "    s[\"pozo\"] = str(aprender.pozo_tarjetas(s[\"registros\"], similitud, por_que, [s[\"acotada\"]], s[\"pregunta\"],",
+     "que_hace": "Arma el pozo: junta el top 10 de tres rankings (palabras clave, OpenAlex y NexuZ) en un CSV para etiquetar; este es el principio de la llamada.",
+     "para_que": "Es lo que permite medir qué tan bien funciona NexuZ.",
+     "resultado": "Un archivo `sesion_<id>.csv`; su ruta queda guardada."
+    },
+    {
+     "linea": 88,
+     "codigo": "                                           f\"sesion_{s['id']}\"))",
+     "que_hace": "Termina la llamada: el último dato es el nombre del archivo, `sesion_` más el id.",
+     "para_que": "Cada sesión tiene su propio pozo.",
+     "resultado": "Cierra la llamada."
+    },
+    {
+     "linea": 89,
+     "codigo": "    s[\"ordenes\"] = ordenes(por_que, similitud)   # se guardan para medir P@10 y nDCG@10",
+     "que_hace": "Guarda los tres rankings en la sesión.",
+     "para_que": "Para medir P@10 y nDCG@10 después.",
+     "resultado": "`s[\"ordenes\"]` con tres listas."
+    },
+    {
+     "linea": 90,
+     "codigo": "    indices = sorted({i for o in s[\"ordenes\"].values() for i in o[:10]})",
+     "que_hace": "Une los diez primeros de cada ranking sin repetir y los ordena.",
+     "para_que": "Estos son los artículos de la ronda 1.",
+     "resultado": "`indices` (26 en la demo)."
+    },
+    {
+     "linea": 91,
+     "codigo": "    random.Random(42).shuffle(indices)",
+     "que_hace": "Los revuelve con una semilla fija.",
+     "para_que": "Así la persona no sabe qué sistema trajo cada uno (a ciegas) y siempre sale igual.",
+     "resultado": "`indices` en desorden."
+    },
+    {
+     "linea": 92,
+     "codigo": "    s[\"vistos\"] = indices",
+     "que_hace": "Guarda en `vistos` los que ya se mostraron.",
+     "para_que": "Para no repetirlos en rondas siguientes.",
+     "resultado": "`s[\"vistos\"]`."
+    },
+    {
+     "linea": 93,
+     "codigo": "    return vista(s, {\"paso\": \"tarjetas\", \"ronda\": 1, \"tarjetas\": [tarjeta(s[\"registros\"][i], i) for i in indices]})",
+     "que_hace": "Devuelve la pantalla de tarjetas ronda 1, vía `vista`.",
+     "para_que": "Ya se muestran al usuario y queda guardado.",
+     "resultado": "Un diccionario con paso, ronda y tarjetas."
+    }
+   ]
+  },
+  {
+   "titulo": "ronda: aprender de lo dejado y lo tirado",
+   "archivo": "v3/flujo.py",
+   "desde": 96,
+   "hasta": 111,
+   "intro": "Cada ronda guarda tus decisiones y reordena los mismos documentos.",
+   "pasos": [
+    {
+     "linea": 96,
+     "codigo": "def ronda(d):",
+     "que_hace": "Define `ronda`, que recibe `d` con los dejados y tirados.",
+     "para_que": "Se llama cuando termina una ronda.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 97,
+     "codigo": "    \"\"\"Guarda lo dejado/tirado y, con Rocchio, reordena los mismos documentos (10 nuevos).\"\"\"",
+     "que_hace": "Docstring: guarda lo dejado y tirado y reordena con Rocchio.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 98,
+     "codigo": "    s = sesion.abrir(d[\"id\"])",
+     "que_hace": "Abre la sesión.",
+     "para_que": "Retoma el estado.",
+     "resultado": "`s` es la sesión."
+    },
+    {
+     "linea": 99,
+     "codigo": "    s[\"rondas\"].append({\"dejados\": d[\"dejados\"], \"tirados\": d[\"tirados\"]})",
+     "que_hace": "Agrega a `rondas` un diccionario con lo dejado y lo tirado.",
+     "para_que": "Es el historial de decisiones.",
+     "resultado": "`rondas` crece en uno."
+    },
+    {
+     "linea": 100,
+     "codigo": "    if len(s[\"rondas\"]) == 1:   # etiquetas del pozo para P@10 y nDCG@10",
+     "que_hace": "Si es la primera ronda, entra al bloque.",
+     "para_que": "Solo la ronda 1 es el pozo.",
+     "resultado": "Corre las líneas siguientes."
+    },
+    {
+     "linea": 101,
+     "codigo": "        for i in d[\"dejados\"] + d[\"tirados\"]:",
+     "que_hace": "Recorre dejados y tirados juntos.",
+     "para_que": "Para etiquetar cada uno.",
+     "resultado": "Se repite por cada artículo."
+    },
+    {
+     "linea": 102,
+     "codigo": "            guardar_etiqueta(s[\"pozo\"], s[\"registros\"][i][\"openalex_id\"], int(i in d[\"dejados\"]))",
+     "que_hace": "Guarda 1 si está en `dejados` y 0 si no, en el CSV del pozo.",
+     "para_que": "Son las etiquetas con las que se mide.",
+     "resultado": "El CSV con la columna `relevante` llena."
+    },
+    {
+     "linea": 103,
+     "codigo": "    if len(s[\"rondas\"]) >= MAX_RONDAS or d.get(\"terminar\"):",
+     "que_hace": "Si ya se llegó al máximo o `d` trae `terminar`, entra al bloque.",
+     "para_que": "La persona puede parar antes.",
+     "resultado": "Salta al resultado."
+    },
+    {
+     "linea": 104,
+     "codigo": "        return resultado({\"id\": s[\"id\"]}, s)",
+     "que_hace": "Llama a `resultado` con el id y la sesión.",
+     "para_que": "Pasa `s` para no volver a abrir.",
+     "resultado": "Devuelve la pantalla de resultado."
+    },
+    {
+     "linea": 105,
+     "codigo": "    vec, X = matriz(s)",
+     "que_hace": "Calcula `vec` y `X`.",
+     "para_que": "Para reordenar.",
+     "resultado": "Matriz."
+    },
+    {
+     "linea": 106,
+     "codigo": "    q, _ = consulta(s, vec, X)",
+     "que_hace": "Calcula `q` ya con Rocchio.",
+     "para_que": "Ahora incluye lo dejado y tirado.",
+     "resultado": "`q`."
+    },
+    {
+     "linea": 107,
+     "codigo": "    nuevos = [i for i in np.argsort(-(X @ q)) if i not in s[\"vistos\"]][:10]",
+     "que_hace": "Ordena de mayor a menor similitud, quita los vistos y se queda con 10.",
+     "para_que": "Son las tarjetas nuevas.",
+     "resultado": "`nuevos`, 10 índices."
+    },
+    {
+     "linea": 108,
+     "codigo": "    s[\"vistos\"] += [int(i) for i in nuevos]",
+     "que_hace": "Los agrega a `vistos`.",
+     "para_que": "Para que no salgan de nuevo.",
+     "resultado": "`vistos` crece."
+    },
+    {
+     "linea": 109,
+     "codigo": "    aviso = aprender.aviso_ronda(X, vec, d[\"dejados\"], d[\"tirados\"])",
+     "que_hace": "Calcula qué términos suben y cuáles bajan.",
+     "para_que": "Para mostrar cómo aprendió.",
+     "resultado": "Un diccionario con `suben` y `bajan`."
+    },
+    {
+     "linea": 110,
+     "codigo": "    return vista(s, {\"paso\": \"tarjetas\", \"ronda\": len(s[\"rondas\"]) + 1, \"aviso\": aviso,",
+     "que_hace": "Empieza la pantalla de tarjetas de la ronda siguiente.",
+     "para_que": "Muestra número de ronda y el aviso.",
+     "resultado": "Primeras llaves."
+    },
+    {
+     "linea": 111,
+     "codigo": "                     \"tarjetas\": [tarjeta(s[\"registros\"][i], int(i)) for i in nuevos]})",
+     "que_hace": "Agrega las tarjetas nuevas y devuelve vía `vista`.",
+     "para_que": "Guarda y entrega.",
+     "resultado": "La pantalla de la nueva ronda."
+    }
+   ]
+  },
+  {
+   "titulo": "resultado: grafo y lista de lectura",
+   "archivo": "v3/flujo.py",
+   "desde": 114,
+   "hasta": 132,
+   "intro": "El final del camino: el grafo de conceptos y la lista de lectura corta.",
+   "pasos": [
+    {
+     "linea": 114,
+     "codigo": "def resultado(d, s=None):",
+     "que_hace": "Define `resultado`, con `d` y la sesión opcional.",
+     "para_que": "Se llama al terminar.",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 115,
+     "codigo": "    \"\"\"Grafo de conceptos (con lo dejado) y lista de lectura MMR de tamaño n.\"\"\"",
+     "que_hace": "Docstring: grafo y lista MMR.",
+     "para_que": "Documentación.",
+     "resultado": "No ejecuta nada."
+    },
+    {
+     "linea": 116,
+     "codigo": "    s = s or sesion.abrir(d[\"id\"])",
+     "que_hace": "Usa `s` si la recibió; si no, abre la sesión.",
+     "para_que": "Evita reabrir.",
+     "resultado": "`s` lista."
+    },
+    {
+     "linea": 117,
+     "codigo": "    vec, X = matriz(s)",
+     "que_hace": "Calcula `vec` y `X`.",
+     "para_que": "Para armar el resultado.",
+     "resultado": "Matriz."
+    },
+    {
+     "linea": 118,
+     "codigo": "    q, dejados = consulta(s, vec, X)",
+     "que_hace": "Calcula `q` y `dejados`.",
+     "para_que": "Es la consulta aprendida.",
+     "resultado": "`q`."
+    },
+    {
+     "linea": 119,
+     "codigo": "    similitud = X @ q",
+     "que_hace": "Calcula la similitud.",
+     "para_que": "Para ordenar.",
+     "resultado": "`similitud`."
+    },
+    {
+     "linea": 120,
+     "codigo": "    dejados = dejados or [int(i) for i in np.argsort(-similitud)[:10]]   # si no dejó nada",
+     "que_hace": "Si no dejó nada, toma los diez más parecidos.",
+     "para_que": "Para que haya algo.",
+     "resultado": "`dejados` con al menos algo."
+    },
+    {
+     "linea": 121,
+     "codigo": "    red = conceptos.grafo(X, vec, dejados, [s[\"grupo_doc\"][i] for i in dejados], s[\"pregunta\"],",
+     "que_hace": "Arma el grafo con los dejados.",
+     "para_que": "Es el mapa de conceptos.",
+     "resultado": "`red`."
+    },
+    {
+     "linea": 122,
+     "codigo": "                          int(d.get(\"conceptos\", 40)))",
+     "que_hace": "Continúa con el número de conceptos (40 por defecto).",
+     "para_que": "Se ajusta desde la pantalla.",
+     "resultado": "Cierra la llamada."
+    },
+    {
+     "linea": 123,
+     "codigo": "    nombres = vec.get_feature_names_out()",
+     "que_hace": "Saca los nombres de todos los términos.",
+     "para_que": "Para explicar cada documento.",
+     "resultado": "`nombres`."
+    },
+    {
+     "linea": 124,
+     "codigo": "    lista = []",
+     "que_hace": "Crea la lista `lista` vacía.",
+     "para_que": "Aquí va la lectura.",
+     "resultado": "`lista` vacía."
+    },
+    {
+     "linea": 125,
+     "codigo": "    for i in aprender.mmr(similitud.tolist(), X, int(d.get(\"n\", 10))):",
+     "que_hace": "Con MMR elige `n` documentos (10 por defecto): cercanos pero distintos entre sí.",
+     "para_que": "Para que la lista no repita lo mismo.",
+     "resultado": "Se repite por cada documento."
+    },
+    {
+     "linea": 126,
+     "codigo": "        aporte = X[i].toarray()[0] * q   # términos que acercan el documento a tu consulta",
+     "que_hace": "Multiplica el renglón del documento por la consulta.",
+     "para_que": "Mide qué términos lo acercan.",
+     "resultado": "`aporte`."
+    },
+    {
+     "linea": 127,
+     "codigo": "        lista.append({**tarjeta(s[\"registros\"][i], i),",
+     "que_hace": "Agrega a `lista` la tarjeta del documento más `por_que`.",
+     "para_que": "Cada uno trae su explicación.",
+     "resultado": "Un elemento nuevo."
+    },
+    {
+     "linea": 128,
+     "codigo": "                      \"por_que\": [str(nombres[j]) for j in np.argsort(-aporte)[:4] if aporte[j] > 0]})",
+     "que_hace": "Toma los 4 términos con más aporte (mayor que cero).",
+     "para_que": "Son las palabras que justifican.",
+     "resultado": "`por_que`, hasta 4 palabras."
+    },
+    {
+     "linea": 129,
+     "codigo": "    s[\"conceptos\"] = [n[\"label\"] for n in red[\"nodos\"][1:]]",
+     "que_hace": "Guarda los conceptos del grafo (sin el nodo 0, la consulta).",
+     "para_que": "Para exportarlos como enlaces.",
+     "resultado": "`s[\"conceptos\"]` (40 en la demo)."
+    },
+    {
+     "linea": 130,
+     "codigo": "    s[\"lectura\"] = lista",
+     "que_hace": "Guarda la lista de lectura.",
+     "para_que": "Para exportarla.",
+     "resultado": "`s[\"lectura\"]`."
+    },
+    {
+     "linea": 131,
+     "codigo": "    return vista(s, {\"paso\": \"resultado\", \"red\": red, \"lista\": lista, \"pago\": s.get(\"pago\", []),",
+     "que_hace": "Devuelve la pantalla «resultado» vía `vista`, con la red y la lista.",
+     "para_que": "Guarda y entrega.",
+     "resultado": "Un diccionario con red y lista."
+    },
+    {
+     "linea": 132,
+     "codigo": "                     \"n\": int(d.get(\"n\", 10)), \"conceptos\": int(d.get(\"conceptos\", 40))})",
+     "que_hace": "Termina con los números `n` y `conceptos`.",
+     "para_que": "La pantalla sabe qué tan larga es.",
+     "resultado": "Cierra la llamada."
+    }
+   ]
+  },
+  {
+   "titulo": "exportar_sesion: llevarte tus archivos",
+   "archivo": "v3/flujo.py",
+   "desde": 135,
+   "hasta": 138,
+   "intro": "Último paso: sacar la lista a archivos que cualquier gestor de referencias abre.",
+   "pasos": [
+    {
+     "linea": 135,
+     "codigo": "def exportar_sesion(d):",
+     "que_hace": "Define `exportar_sesion`, que recibe `d`.",
+     "para_que": "Se llama al pulsar «Exportar».",
+     "resultado": "Queda lista."
+    },
+    {
+     "linea": 136,
+     "codigo": "    s = sesion.abrir(d[\"id\"])",
+     "que_hace": "Abre la sesión.",
+     "para_que": "Retoma el estado.",
+     "resultado": "`s`."
+    },
+    {
+     "linea": 137,
+     "codigo": "    lectura = [{**s[\"registros\"][r[\"i\"]], \"abierto\": r[\"acceso_abierto\"]} for r in s.get(\"lectura\", [])]",
+     "que_hace": "Por cada tarjeta de la lista de lectura (`s.get` da lista vacía si no hay), toma el registro completo del artículo por su posición `i` y le agrega `abierto`.",
+     "para_que": "Solo se exporta la lista corta, pero con todos los datos (DOI, autores) para el .bib y el .ris.",
+     "resultado": "`lectura` es la lista de registros a exportar."
+    },
+    {
+     "linea": 138,
+     "codigo": "    return {\"archivos\": exportar.guardar({**s, \"registros\": lectura})}",
+     "que_hace": "Llama a `exportar.guardar` y devuelve las rutas de los tres archivos.",
+     "para_que": "Es lo que descarga la persona.",
+     "resultado": "Un diccionario con `archivos`."
+    }
+   ]
+  }
+ ],
+ "salida": "salida.txt"
+}

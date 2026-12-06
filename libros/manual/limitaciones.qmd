@@ -1,0 +1,15 @@
+# Limitaciones {#sec-limitaciones}
+
+Mejor saberlas desde el principio.
+
+- **No juzga calidad.** NexuZ acerca artículos parecidos a lo que eliges; no sabe si un estudio es sólido. Léelos tú.
+- **Depende de OpenAlex.** Si OpenAlex no tiene un artículo o sus datos vienen incompletos, NexuZ no lo ve. Pide unos 100 registros por búsqueda, no «toda» la literatura. [doc]
+- **El saldo diario se puede acabar.** Sin clave se comparte un saldo pequeño; al agotarse, OpenAlex responde 429 y solo funcionan las búsquedas ya guardadas en caché. [doc]
+- **Funciona mejor en inglés.** La propia pantalla lo avisa: «en inglés salen más resultados».
+- **El LLM local es opcional y lento.** Con `qwen3.5:9b` puede tardar más de 120 segundos, y se hace una sola llamada por sesión. Sin LLM hay un respaldo que usa las etiquetas de K-means. [doc: `v3/llm.py`] El README anota que el respaldo sin LLM está probado y que la ruta con LLM desde el servidor aún no. [doc: `README.md`, al momento de escribir]
+- **Los grupos son automáticos.** K-means elige k con silhouette; los nombres son palabras frecuentes del grupo y pueden no tener sentido humano claro.
+- **Los colores verde/morado son una estimación.** Algunos registros pueden salir «sin dato» (⚪) en la nota exportada.
+- **Solo Windows está documentado.** La instalación de este manual se escribió para Windows. [supuesto: en otros sistemas debería poder correr, no se probó]
+- **Es una app local.** Necesita Python en tu computadora; GitHub Pages solo sirve una demo grabada. [doc: `README.md`]
+- **Los resultados de la evaluación aún no existen.** **[RESULTADOS PENDIENTES]**
+- **Fuentes de pago:** solo con tu clave y bajo los términos de cada proveedor (`docs/FUENTES_DE_PAGO.md`).

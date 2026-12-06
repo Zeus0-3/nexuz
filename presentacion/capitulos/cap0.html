@@ -1,0 +1,35 @@
+<!-- Capítulo 0: Apertura (0:00–0:30). Cifras reales: evaluacion/pozos/geotermia.json y eolica.json, campo total_api. -->
+<section class="slide" data-comando="nexuz --pregunta" data-titulo="El punto de <em>partida</em>" data-notes="[0:00–0:05] Hola, soy Zeus. Les cuento de dónde nace NexuZ.">
+</section>
+<section class="slide" id="c0-busca" data-title="El dolor: miles de artículos" data-notes="[0:05–0:20] Buscas un tema, por ejemplo geotermia, y la base de datos te dice: 421 artículos. Cambias de tema, eólica, y son 233. Cifras reales de OpenAlex. [probado]">
+  <div class="eyebrow a">Buscas un tema</div>
+  <pre class="a" style="--d:1;font-size:56px;line-height:1.6"><span style="color:var(--ac1)">$ </span><span id="c0-q1"></span><span class="cur" style="display:inline-block;width:.6em;height:1.1em;background:var(--ac2);vertical-align:-.15em"></span>
+<span class="tenue" id="c0-l1" style="visibility:hidden">artículos encontrados: <b id="c0-n1" style="color:var(--ac2)">0</b></span>
+<span style="color:var(--ac1)">$ </span><span id="c0-q2"></span>
+<span class="tenue" id="c0-l2" style="visibility:hidden">artículos encontrados: <b id="c0-n2" style="color:var(--ac2)">0</b></span></pre>
+  <p class="tenue a" style="--d:3;margin-top:28px;font-size:32px">Fuente: OpenAlex, consultas de la evaluación de NexuZ</p>
+</section>
+<section class="slide" data-title="¿Y ahora qué leo?" data-notes="[0:20–0:30] Y entonces viene la pregunta de siempre: ¿y ahora qué leo? NexuZ nace de esa pregunta.">
+  <div class="eyebrow a">El dolor</div>
+  <h2 class="a" style="--d:1;font-size:140px;text-align:center">¿Y ahora <em>qué leo</em>?</h2>
+  <p class="a tenue" style="--d:3;text-align:center">Miles de resultados. Ni idea por dónde empezar.</p>
+</section>
+<script>
+(function(){
+  var s=document.getElementById('c0-busca'),PDFm=/[?&]pdf=1/.test(location.search);
+  function $(i){return document.getElementById(i);}
+  var T=[],iv=null;
+  function limpia(){T.forEach(clearTimeout);T=[];clearInterval(iv);}
+  function teclea(id,txt,ini,fin){var i=0;T.push(setTimeout(function(){iv=setInterval(function(){i++;$(id).textContent=txt.slice(0,i);if(i>=txt.length){clearInterval(iv);fin&&fin();}},70);},ini));}
+  function sube(id,meta,fin){var n=0,paso=Math.ceil(meta/60);iv=setInterval(function(){n=Math.min(meta,n+paso);$(id).textContent=n;if(n>=meta){clearInterval(iv);fin&&fin();}},25);}
+  function final(){$('c0-q1').textContent='geotermia';$('c0-q2').textContent='eólica';
+    $('c0-n1').textContent=421;$('c0-n2').textContent=233;$('c0-l1').style.visibility=$('c0-l2').style.visibility='visible';}
+  function corre(){limpia();$('c0-q1').textContent=$('c0-q2').textContent='';$('c0-n1').textContent=$('c0-n2').textContent=0;
+    $('c0-l1').style.visibility=$('c0-l2').style.visibility='hidden';
+    teclea('c0-q1','geotermia',900,function(){$('c0-l1').style.visibility='visible';
+      sube('c0-n1',421,function(){T.push(setTimeout(function(){
+        teclea('c0-q2','eólica',0,function(){$('c0-l2').style.visibility='visible';sube('c0-n2',233);});},1200));});});}
+  if(PDFm){final();return;}
+  new MutationObserver(function(){if(s.classList.contains('active'))corre();else limpia();}).observe(s,{attributes:true,attributeFilter:['class']});
+})();
+</script>

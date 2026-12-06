@@ -1,0 +1,28 @@
+<!-- Capítulo 4: Demostración (5:00–7:00). Capturas reales de pruebas/salida/ y del archivo evaluacion/calificar_geotermia.html. -->
+<section class="slide" data-comando="nexuz --demo" data-titulo="Capítulo 4: <em>la demostración</em>" data-notes="Cortinilla (5:00). «Ahora sí, a verla funcionar.» Si el internet falla, se usa el video de respaldo.">
+</section>
+<section class="slide" data-title="Demo en vivo" data-notes="5:05 Demo en vivo con la pregunta de geotermia (intercambiador tierra-aire). Si algo falla, presiono el video de respaldo (assets/demo.mp4), que es una grabación real de la misma app [probado]. Mientras corre: «Escribo mi pregunta vaga, NexuZ busca en OpenAlex, agrupa y me propone enfoques.»">
+  <div class="eyebrow a">Demo en vivo</div>
+  <h2 class="a" style="--d:1">De una pregunta a <em>un mapa</em></h2>
+  <video class="a" style="--d:2;display:block;margin:20px auto 0;height:620px;border-radius:20px;border:2px solid #2a2d3a" src="assets/demo.mp4" poster="assets/demo_05_ronda1.png" controls muted preload="metadata"></video>
+</section>
+<section class="slide" data-title="Enfoque" data-notes="5:40 NexuZ agrupó unos cien documentos en tres temas y me pregunta cuál se acerca más a lo que busco. Es una pregunta fija con etiquetas de K-means; la llamada al modelo local es una sola por sesión y, si no está, hay respaldo sin LLM. Yo elijo, no la máquina.">
+  <div class="eyebrow a">Paso 1</div>
+  <h2 class="a" style="--d:1">NexuZ te pregunta: <em>¿cuál tema?</em></h2>
+  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_04_enfoque.png" alt="Pantalla de enfoque con tres temas y el mapa de documentos">
+</section>
+<section class="slide" data-title="Tarjetas a ciegas" data-notes="6:00 Luego vienen las tarjetas, en tres rondas. La primera es a ciegas: decido sin saber quién trajo cada documento. «Me lo quedo» o «Basura»; con eso el sistema aprende mis gustos (Rocchio) en las rondas siguientes.">
+  <div class="eyebrow a">Paso 2</div>
+  <h2 class="a" style="--d:1">Tú decides: <em>me lo quedo</em> o basura</h2>
+  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_05_ronda1.png" alt="Tarjeta de la ronda 1 con botones Basura, Saltar, Deshacer y Me lo quedo">
+</section>
+<section class="slide" data-title="Mapa y lista" data-notes="6:20 Al final, un mapa de conceptos y una lista de lectura corta, con la razón de cada artículo. Se exporta a .md, .bib y .ris. NexuZ filtra y acerca, no juzga.">
+  <div class="eyebrow a">Paso 3</div>
+  <h2 class="a" style="--d:1">Mapa de conceptos y <em>lista corta</em></h2>
+  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_06_resultado.png" alt="Mapa de estudio con grafo de conceptos y lista de lectura">
+</section>
+<section class="slide" data-title="Calificar a ciegas" data-notes="6:40 Y para evaluar sin trampa, un experto califica a ciegas: no sabe qué sistema trajo cada artículo. Una sola pregunta: ¿te serviría para estudiar este tema? Esto prepara el siguiente capítulo, los resultados. No doy números aquí: [RESULTADOS PENDIENTES].">
+  <div class="eyebrow a">Evaluación</div>
+  <h2 class="a" style="--d:1">Un experto califica <em>a ciegas</em></h2>
+  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_calificar.png" alt="Página para calificar artículos a ciegas: Sí me sirve o No me sirve">
+</section>

@@ -1,0 +1,257 @@
+# El backend: un servidor local con la biblioteca estándar {#sec-ep12}
+
+¡Bienvenida, bienvenido! En el episodio anterior vimos cómo se encadenan los pasos del flujo de NexuZ: todo ese trabajo vive en funciones de Python. Una **función** es un pedacito de código con nombre que hace una tarea; la llamas por su nombre y te devuelve un resultado. Pero una persona no va a abrir funciones en una terminal (esa ventana negra donde se escriben comandos); quiere una página con botones. En este episodio conocemos la pieza que une las dos cosas: el servidor, el *backend* de NexuZ. Es un archivo corto, `v3/servidor.py`, y lo recorremos línea por línea, sin prisa. Si algo te suena raro, tranquilo: cada palabra nueva la explicamos aquí.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep12 -->
+:::
+
+## ¿Qué es un servidor?
+
+Un **servidor** es un programa que se queda esperando mensajes, los atiende y contesta. Piensa en una taquilla de cine: tú te acercas, pides «dos boletos» y la persona de la ventanilla te los da. La taquilla no sale a buscarte; espera a que llegues. Tú eres la **página** (el *frontend*, lo que ves) y la taquilla es el **backend** (lo que trabaja detrás).
+
+Algunas palabras que vamos a usar:
+
+- **Ruta**: la dirección que pides, como `/nueva` o `/historial`. Es el nombre de la ventanilla.
+- **Petición**: el mensaje que manda la página. Hay varios tipos; nosotros usamos **GET** («dame esta página») y **POST** («te mando datos, haz algo con ellos»).
+- **JSON**: un formato de texto para mandar datos, con llaves y comillas, como `{"pregunta": "geotermia"}`. Lo leen igual Python y el navegador.
+- **Puerto**: el número de la puerta por la que entra el mensaje. NexuZ usa la 8000.
+- **127.0.0.1**: la dirección que significa «esta misma computadora». Un servidor ahí solo atiende a tu propio equipo.
+
+Para construirlo usamos `http.server`, un **módulo** (un archivo de código ya hecho que puedes traer a tu programa) de la **biblioteca estándar** de Python [doc]. «Biblioteca estándar» quiere decir que viene incluida con Python: no instalamos nada. Es como una navaja suiza: no es la herramienta más sofisticada, pero ya la traes en el bolsillo y alcanza para este trabajo.
+
+## ¿Para qué lo usamos en NexuZ?
+
+El servidor no hace el análisis: solo recibe y reparte. Cuando escribes tu pregunta y oprimes el botón, la página manda un POST a `/nueva`. El servidor llama a la función que busca en OpenAlex (un catálogo abierto de artículos científicos) y devuelve el resultado en JSON. Lo mismo pasa en cada paso del flujo: el enfoque (`/enfoque`), la elección de grupos (`/elegir`), las rondas de tarjetas (`/ronda`), el grafo y la lista de lectura (`/resultado`) y la exportación (`/exportar`).
+
+También entrega la propia página (los archivos de la carpeta `web/`) y maneja los errores. Así, si algo falla, la página muestra un aviso en lugar de congelarse (quedarse trabada sin responder). Todo corre en tu computadora; solo las consultas a OpenAlex y al modelo salen por internet. Y recuerda: NexuZ filtra y acerca, no juzga; el servidor solo lleva y trae.
+
+## El código, línea por línea
+
+Abrimos `v3/servidor.py` y, al final, `NexuZ.bat`. Los números en círculo de cada bloque corresponden a las explicaciones que van justo debajo. En cada bloque la numeración vuelve a empezar en 1.
+
+### 1. Importar las herramientas
+
+Antes de construir el servidor sacamos las herramientas, como los utensilios antes de cocinar. Todas vienen con Python o con NexuZ.
+
+```python
+"""v3. Servidor local (biblioteca estándar): entrega web/ y responde a la página en JSON."""  # <1>
+import json  # <2>
+import os  # <3>
+import webbrowser  # <4>
+from functools import partial  # <5>
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler  # <6>
+
+from pasos import RAIZ  # <7>
+from v3 import flujo, sesion  # <8>
+from v3.fuentes import SinSaldo  # <9>
+```
+1. Es la descripción del archivo, escrita entre comillas triples (un «docstring»). *Para qué:* Para que quien lo abra sepa que aquí vive el servidor local. Es como el letrero en la puerta de un cuarto. *Resultado:* No ejecuta nada: Python solo la guarda como documentación.
+2. Trae el módulo `json`, que convierte entre texto JSON y datos de Python. *Para qué:* La página y el servidor se hablan en JSON, un formato de texto con llaves y comillas. *Resultado:* Podemos usar `json.loads` (texto a datos) y `json.dumps` (datos a texto).
+3. Trae el módulo `os`, para hablar con el sistema operativo (Windows, en tu caso). *Para qué:* Lo usamos para leer una variable de entorno, que es un ajuste que vive fuera del programa, como una notita pegada en la computadora. *Resultado:* Podemos llamar `os.getenv(...)`.
+4. Trae el módulo `webbrowser`, que abre el navegador. *Para qué:* Para que NexuZ se abra solo, sin que escribas la dirección. *Resultado:* Podemos llamar `webbrowser.open(...)`.
+5. De `functools` trae `partial`, una herramienta que «pre-llena» un dato de una función, como dejar una forma ya con tu nombre escrito. *Para qué:* El servidor crea el manejador por su cuenta y no nos deja pasarle la carpeta. Con `partial` se la dejamos puesta desde antes. *Resultado:* Queda disponible `partial`.
+6. De `http.server` trae dos piezas. `ThreadingHTTPServer` es el servidor. `SimpleHTTPRequestHandler` es quien atiende cada petición, como el empleado de la ventanilla. *Para qué:* Son la base del servidor y vienen incluidas en Python, sin instalar nada. *Resultado:* Ambos nombres quedan listos para usarse.
+7. Trae `RAIZ`, la ruta (la «dirección» en tu disco) de la carpeta principal de NexuZ. *Para qué:* Para encontrar la carpeta `web/` sin importar desde dónde corras el programa. *Resultado:* Podemos armar rutas como `RAIZ / "web"`.
+8. Trae `flujo` y `sesion`, los módulos de NexuZ que hacen el trabajo de cada paso (una *sesión* es una consulta tuya guardada). *Para qué:* El servidor no piensa: solo recibe la petición y se la pasa a la función correcta. *Resultado:* Podemos llamar `sesion.nueva`, `flujo.enfoque`, etcétera.
+9. Trae `SinSaldo`, un tipo de error propio que significa «se acabó la cuota de la fuente (error 429)»; la cuota es el número de consultas gratis que permite el servicio por día. *Para qué:* Para poder atraparlo aparte y avisar en grande en la página. *Resultado:* El nombre `SinSaldo` queda disponible en `except`.
+
+### 2. La lista de rutas
+
+Una ruta es una dirección que la página puede pedir. Este **diccionario** (una lista de pares «nombre → valor», como un directorio telefónico) dice qué función atiende cada una.
+
+```python
+# Una ruta por paso. Cada paso queda guardado en datos/sesiones/<id>.json.  # <1>
+RUTAS = {"/nueva": sesion.nueva, "/historial": lambda d: sesion.historial(),  # <2>
+         "/abrir": lambda d: sesion.abrir(d["id"]).get("vista") or {"paso": "buscado", "id": d["id"]},  # <3>
+         "/enfoque": flujo.enfoque, "/elegir": flujo.elegir, "/ronda": flujo.ronda,  # <4>
+         "/resultado": flujo.resultado, "/exportar": flujo.exportar_sesion}  # <5>
+```
+1. Es un comentario: Python lo ignora y lo leemos las personas. *Para qué:* Resume la idea: una ruta por paso, y cada paso se guarda en `datos/sesiones/<id>.json`. *Resultado:* No ejecuta nada.
+2. Empieza el diccionario `RUTAS`, que une una dirección con una función. Aquí van `/nueva`, que busca y crea la sesión, y `/historial`, que lista las sesiones. Para `/historial` se usa un `lambda d:`, que es una función de una sola línea; esta ignora lo que recibe. *Para qué:* Es la «lista de ventanillas» del servidor: cada dirección apunta a quien sabe resolverla. *Resultado:* `RUTAS["/nueva"]` es la función `sesion.nueva`.
+3. Sigue `/abrir`. Abre la sesión guardada con ese `id` (su número de identificación) y devuelve su `vista`, o sea, lo que la página necesita dibujar. Si no la tiene, devuelve un aviso mínimo con `paso` «buscado». *Para qué:* Para retomar una sesión en el paso donde se quedó. *Resultado:* Regresa un diccionario que la página sabe dibujar.
+4. Agrega tres rutas más: `/enfoque`, `/elegir` y `/ronda`, cada una ligada a su función de `flujo`. *Para qué:* Son los pasos de la pregunta de enfoque, la elección de grupos y las rondas de tarjetas. *Resultado:* Quedan registradas en `RUTAS`.
+5. Cierra el diccionario con `/resultado` y `/exportar`. *Para qué:* Son los pasos finales: el grafo con la lista de lectura y los archivos `.md`, `.bib` y `.ris`. *Resultado:* El diccionario `RUTAS` queda completo, con ocho rutas.
+
+### 3. Recibir lo que manda la página
+
+Aquí nace el manejador y se lee el mensaje que llegó.
+
+```python
+class Manejador(SimpleHTTPRequestHandler):  # <1>
+    def do_POST(self):  # <2>
+        datos = json.loads(self.rfile.read(int(self.headers["Content-Length"])) or "{}")  # <3>
+```
+1. Define la clase `Manejador`. Una **clase** es un molde para crear objetos; este hereda de `SimpleHTTPRequestHandler`. *Para qué:* Heredar es como recibir una receta ya hecha: el manejador ya sabe entregar los archivos de `web/` (la página) y nosotros solo le agregamos lo propio, que es responder a los POST. *Resultado:* Nace un manejador que sirve archivos y, con lo que sigue, también atiende POST.
+2. Define el método `do_POST` (un método es una función que vive dentro de una clase). El servidor lo llama solo cuando llega una petición POST. *Para qué:* POST es la forma de mandar datos al servidor; así habla la página cuando oprimes un botón. *Resultado:* Python ejecuta este método por cada POST.
+3. Esta línea hace tres cosas juntas. Primero lee el cuerpo de la petición, o sea, el mensaje en sí; un *byte* es la unidad más pequeña de información en la computadora, y el encabezado `Content-Length` (una etiqueta que viaja con el mensaje) dice cuántos leer. Después los convierte de JSON a un diccionario de Python. Si el cuerpo viene vacío, usa `{}`, un diccionario sin nada. *Para qué:* Para obtener los datos que mandó la página, por ejemplo la pregunta o el `id` de sesión. *Resultado:* La variable `datos` queda como diccionario.
+
+### 4. Despachar la ruta y atrapar errores
+
+El corazón del servidor: llama a la función correcta y, si algo falla, no se cae.
+
+```python
+        try:  # <1>
+            respuesta = RUTAS[self.path](datos)  # <2>
+        except SinSaldo as error:   # 429: aviso grande en la página  # <3>
+            respuesta = {"error": str(error), "sin_saldo": True}  # <4>
+        except Exception as error:   # la página muestra el aviso y no se congela  # <5>
+            respuesta = {"error": str(error)}  # <6>
+```
+1. Abre un bloque `try` (en inglés, «intentar»): «intenta esto; si algo falla, no te caigas». *Para qué:* Aquí adentro pasa el trabajo de verdad, que puede fallar: sin internet, sin saldo, un dato que falta. *Resultado:* Lo que sigue se ejecuta vigilado.
+2. Busca en `RUTAS` la dirección que pidió la página (`self.path`) y llama a esa función pasándole `datos`. *Para qué:* Es el momento en que el servidor despacha la petición a quien sabe resolverla. *Resultado:* `respuesta` guarda lo que devolvió la función, normalmente un diccionario.
+3. Si la función lanzó `SinSaldo` (error 429), entra aquí. El comentario del código lo dice: aviso grande en la página. *Para qué:* Distinguir este error permite que la página muestre un aviso claro de «se acabó la cuota» en vez de uno genérico. *Resultado:* No se cae nada: sigue la línea siguiente.
+4. Arma la respuesta de error: el texto del error y la marca `sin_saldo: True`. *Para qué:* La página lee esa marca para mostrar el aviso grande. *Resultado:* `respuesta` queda como `{"error": …, "sin_saldo": True}`.
+5. Atrapa cualquier otro error (`Exception` es el nombre general de los errores), por ejemplo una ruta que no existe o un dato que falta. *Para qué:* Es la red de seguridad: la página muestra el aviso y no se congela. *Resultado:* El programa sigue vivo.
+6. Arma la respuesta con una sola clave, `error`, con el texto de lo que falló. *Para qué:* La página sabe que si llega `error`, debe avisar en lugar de dibujar resultados. *Resultado:* `respuesta` queda como `{"error": …}`.
+
+### 5. Contestar en JSON
+
+Cuatro líneas que arman la respuesta HTTP y la mandan de vuelta.
+
+```python
+        self.send_response(200)  # <1>
+        self.send_header("Content-Type", "application/json; charset=utf-8")  # <2>
+        self.end_headers()  # <3>
+        self.wfile.write(json.dumps(respuesta, ensure_ascii=False).encode("utf-8"))  # <4>
+```
+1. Contesta con el código de estado 200, que en HTTP (el idioma con el que hablan las páginas y los servidores) significa «todo bien». Aquí se manda incluso en los errores. *Para qué:* Así la página siempre recibe un JSON que puede leer; el error va dentro, en la clave `error`. *Resultado:* Sale la primera línea de la respuesta HTTP.
+2. Pone el encabezado `Content-Type`: avisa que lo que sigue es JSON en UTF-8 (la forma de escribir letras con acentos). *Para qué:* Para que el navegador lea bien los acentos. *Resultado:* Queda escrito ese encabezado.
+3. Marca el fin de los encabezados. *Para qué:* HTTP separa encabezados y cuerpo con una línea en blanco; este método la pone. *Resultado:* Los encabezados se envían y ya puede ir el cuerpo.
+4. Convierte `respuesta` a texto JSON (`ensure_ascii=False` conserva los acentos), lo pasa a bytes y lo escribe en el canal de salida. *Para qué:* Es la contestación en sí: lo que la página recibe y dibuja. *Resultado:* La página recibe el JSON.
+
+### 6. Callar la bitácora
+
+Un detalle de comodidad.
+
+```python
+    def log_message(self, *args):  # <1>
+        pass  # <2>
+```
+1. Redefine `log_message`, el método que imprime una línea por cada petición (la «bitácora», es decir, el diario del servidor). *Para qué:* Sin esto la terminal se llenaría de renglones por cada clic. *Resultado:* Reemplaza lo que el manejador hacía por herencia.
+2. `pass` significa «no hagas nada». *Para qué:* Así el servidor trabaja en silencio. *Resultado:* La terminal queda limpia.
+
+### 7. Encender el servidor
+
+La función `iniciar` crea el servidor, avisa y abre el navegador.
+
+```python
+def iniciar(puerto=8000):  # <1>
+    servidor = ThreadingHTTPServer(("127.0.0.1", puerto), partial(Manejador, directory=str(RAIZ / "web")))  # <2>
+    print(f"NexuZ abierto en http://127.0.0.1:{puerto}  (Ctrl+C para cerrar)", flush=True)  # <3>
+    if not os.getenv("NEXUZ_SIN_NAVEGADOR"):   # las pruebas automáticas abren su propio navegador  # <4>
+        webbrowser.open(f"http://127.0.0.1:{puerto}")  # <5>
+```
+1. Define la función `iniciar`; si nadie dice otra cosa, usa el puerto 8000. *Para qué:* Recuerda que un puerto es como el número de una puerta; la nuestra es la 8000. *Resultado:* Se puede llamar `iniciar()` o `iniciar(9000)`.
+2. Crea el servidor en la dirección `127.0.0.1` (solo tu propia computadora) y el puerto. `partial` le deja puesto el manejador con la carpeta `web/`. *Para qué:* Así nadie más en tu red puede entrar, y cada petición se atiende en su propio hilo (`Threading`): un hilo es como una ventanilla extra, para que una petición no haga esperar a las demás. *Resultado:* El objeto `servidor` existe, pero todavía no escucha.
+3. Imprime en la terminal la dirección donde quedó abierto NexuZ y cómo cerrarlo; `flush=True` lo muestra de inmediato. *Para qué:* Para que sepas que todo salió bien. *Resultado:* Aparece «NexuZ abierto en http://127.0.0.1:8000  (Ctrl+C para cerrar)».
+4. Revisa si existe la variable de entorno `NEXUZ_SIN_NAVEGADOR`; si no existe, entra al bloque. *Para qué:* Las pruebas automáticas abren su propio navegador y no quieren una segunda ventana. *Resultado:* Normalmente la condición se cumple y sigue la línea siguiente.
+5. Abre el navegador predeterminado en la dirección de NexuZ. *Para qué:* Para que no tengas que copiar la dirección. *Resultado:* Se abre la pestaña con la app.
+
+### 8. Mantenerlo vivo y apagarlo bien
+
+El servidor atiende sin parar hasta que oprimes Ctrl+C.
+
+```python
+    try:  # <1>
+        servidor.serve_forever()  # <2>
+    except KeyboardInterrupt:  # <3>
+        print("NexuZ cerrado.")  # <4>
+```
+1. Abre otro `try`. *Para qué:* Para atrapar el Ctrl+C con elegancia. *Resultado:* Lo que sigue se ejecuta vigilado.
+2. Pone al servidor a atender peticiones sin parar. *Para qué:* Es lo que mantiene viva la app mientras la usas. *Resultado:* Aquí se queda el programa hasta que lo cierres.
+3. Si oprimes Ctrl+C (`KeyboardInterrupt`), entra aquí en lugar de mostrar un error feo. *Para qué:* Es la forma normal de apagar el servidor. *Resultado:* Se sale del `try`.
+4. Imprime «NexuZ cerrado.». *Para qué:* Para confirmar que se apagó a propósito. *Resultado:* El programa termina.
+
+### 9. El punto de arranque
+
+Dos líneas que lo encienden cuando corres el archivo.
+
+```python
+if __name__ == "__main__":  # <1>
+    iniciar()  # <2>
+```
+1. Pregunta si el archivo se está corriendo directamente y no importándolo desde otro archivo. *Para qué:* Así el servidor arranca solo cuando lo ejecutas tú. *Resultado:* Es verdadero cuando corres `python -m v3.servidor`.
+2. Llama a `iniciar()`. *Para qué:* Es el botón de encendido. *Resultado:* El servidor arranca.
+
+### 10. NexuZ.bat: el doble clic que lo enciende
+
+Un archivo `.bat` es una lista de comandos de Windows. Este es el que usas para abrir NexuZ. Las marcas `# <n>` son solo notas del libro (como en el episodio 0): en el archivo real no existen.
+
+```bash
+@echo off  # <1>
+cd /d "%~dp0"  # <2>
+call .venv\Scripts\activate  # <3>
+python -m v3.servidor  # <4>
+pause  # <5>
+```
+1. Apaga el eco: Windows no repite cada comando en la pantalla. *Para qué:* Para que la ventana se vea limpia. *Resultado:* Solo se verá lo que imprima el servidor.
+2. Se mueve a la carpeta donde vive el archivo `.bat` (`%~dp0`); `/d` permite cambiar de disco. *Para qué:* Para que funcione aunque lo abras con doble clic desde otro lado. *Resultado:* El directorio de trabajo es la raíz de NexuZ.
+3. Activa el entorno virtual `.venv`, la «caja» con el Python y las bibliotecas de NexuZ. *Para qué:* Para usar justo las versiones que el proyecto necesita. *Resultado:* El comando `python` ya es el del proyecto.
+4. Corre el módulo `v3.servidor` con Python (`-m` significa «corre este módulo»). *Para qué:* Es lo que enciende el servidor. *Resultado:* Aparece la dirección de NexuZ y se abre el navegador.
+5. `pause` espera a que oprimas una tecla. *Para qué:* Para que la ventana no desaparezca si algo falla y alcances a leer el mensaje. *Resultado:* La ventana se queda abierta.
+
+## Pruébalo tú
+
+Desde la carpeta principal del proyecto corre este comando en la terminal:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep12\demo.py
+```
+
+El demo enciende el servidor en el puerto 8765 (para no estorbar al de la app), le manda peticiones reales con POST, usa solo la caché de la consulta de geotermia y guarda las sesiones en una carpeta temporal. Esto fue lo que imprimió [probado]:
+
+```
+== 1. Las rutas del servidor ==
+['/abrir', '/elegir', '/enfoque', '/exportar', '/historial', '/nueva', '/resultado', '/ronda']
+
+== 2. GET: el servidor entrega la página (web/index.html) ==
+código: 200 | tipo: text/html | bytes: 6097
+empieza con: <!doctype html>
+
+== 3. POST /historial: todavía no hay sesiones (carpeta temporal) ==
+(200, [])
+
+== 4. POST /nueva: busca con la caché y guarda la sesión ==
+código HTTP: 200
+paso: buscado | registros: 100 | id con forma AAAAMMDD-HHMMSS: True
+primer título: Design of earth–air heat exchanger system
+
+== 5. POST /historial y POST /abrir: ahora sí hay una sesión ==
+sesiones: 1 | claves de cada una: ['fecha', 'id', 'paso', 'pregunta']
+al abrir, paso: buscado
+
+== 6. Errores: la página no se congela ==
+consulta sin caché -> (200, {'error': 'openalex: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.', 'sin_saldo': True})
+ruta que no existe -> (200, {'error': "'/ruta_inexistente'"})
+abrir una sesión que no existe -> ['error']
+¿el servidor sigue vivo? /historial -> 1 sesión
+
+Servidor cerrado.
+```
+
+Fíjate en el punto 6: aun con una consulta sin caché, una ruta inventada o una sesión que no existe, el servidor contesta con un JSON que trae `error` y sigue vivo. Así la página nunca se congela.
+
+## Resumen
+
+- Un **servidor** espera mensajes y contesta; el *frontend* es la página y el *backend* es el servidor.
+- `http.server` viene en la biblioteca estándar de Python: no hay que instalar nada.
+- `RUTAS` es un diccionario que une cada dirección (`/nueva`, `/ronda`…) con la función que la resuelve.
+- `do_POST` lee el JSON que manda la página, llama a la función de la ruta y responde con JSON.
+- Dentro de `try`/`except` los errores se vuelven una respuesta `{"error": …}`; el de saldo agotado lleva además `sin_saldo`.
+- `127.0.0.1` hace que solo tu computadora pueda usarlo; `NexuZ.bat` lo enciende con doble clic.
+
+## Ejercicio
+
+En una copia de `demo.py` (no en el original), manda un POST a la ruta `/ronda` sin datos y mira qué contesta el servidor.
+
+*Pista:* copia la línea `print("ruta que no existe ->", post("/ruta_inexistente", {}))` y cambia la ruta por `"/ronda"`. Piensa antes: ¿la función de esa ruta necesita algún dato que no le mandamos? ¿Debería venir la clave `error`?
+
+## El archivo en GitHub
+
+[`v3/servidor.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/servidor.py) · [`NexuZ.bat`](https://github.com/zeus0-3/nexuz/blob/main/NexuZ.bat)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

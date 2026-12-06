@@ -1,0 +1,255 @@
+# Agrupar con K-means, silhouette y mapa 2D {#sec-ep06}
+
+¡Bienvenida, bienvenido otra vez! En el episodio anterior limpiamos los textos de los artículos y los convertimos en una matriz de números con TF-IDF: cada artículo quedó como un renglón de 1945 números. (Una matriz es solo una tabla de números, como una hoja de cálculo: cada renglón es un artículo y cada columna es una palabra.) Hoy vamos a usar esa tabla para ver qué temas se esconden en los 100 artículos de la búsqueda.
+
+Haremos tres cosas. Primero, agruparemos los artículos con K-means. Después, elegiremos cuántos grupos usar con una calificación llamada silhouette. Al final, los dibujaremos en un mapa de dos dimensiones. No necesitas saber programar. Iremos despacio y te explico cada palabra nueva la primera vez que aparece.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep06 -->
+:::
+
+## ¿Qué es agrupar con K-means?
+
+**Agrupar** (en inglés, *clustering*) es juntar cosas que se parecen sin que nadie te diga de antemano cuáles son los grupos. Imagina que vacías en el suelo una caja con cien fotos de un viaje, sin etiquetas, y las separas en montoncitos: playa, comida, familia, calles. Nadie te dijo que esos eran los montoncitos; los fuiste descubriendo porque unas fotos se parecen más entre sí que con las otras.
+
+**K-means** [@macqueen1967] hace algo parecido con números:
+
+1. Tú eliges **k**, cuántos montoncitos quieres.
+2. El método coloca k **centros** iniciales. Por defecto, scikit-learn (una biblioteca de Python, o sea, una caja de herramientas ya hechas) los escoge al azar, con un truco para que queden separados [doc]. Un centro es el «artículo promedio» de un grupo: como el punto de reunión de ese montoncito.
+3. Cada artículo se va con el centro que le queda más cerca. «Cerca» quiere decir que se parecen más sus palabras.
+4. Cada centro se mueve al promedio de los artículos que juntó.
+5. Se repiten los pasos 3 y 4 hasta que ya nada cambia.
+
+Pero hay un problema: ¿cuántos montoncitos? Ahí entra la **silhouette** [@rousseeuw1987], que en español significa «silueta». Es una calificación, como la nota de un examen, que se saca así:
+
+- Para cada artículo se miden dos cosas: qué tan cerca está de su propio grupo y qué tan cerca está del grupo vecino.
+- Si está mucho más cerca del suyo, la calificación se acerca a 1. Es como alguien que se siente en su lugar en una fiesta.
+- Si da igual, se acerca a 0.
+- Si estaría mejor en el otro grupo, la calificación es negativa.
+
+El promedio de todos los artículos es la silhouette de ese k. Probamos varios k y nos quedamos con el de mayor promedio.
+
+Por último, la matriz tiene 1945 columnas y la pantalla solo tiene dos. Cada columna es una «dimensión», una forma distinta de medir a los artículos. El **mapa 2D** es una técnica de reducción de dimensiones: pasa de 1945 dimensiones a solo 2. Para eso busca las dos direcciones en las que los artículos más se diferencian y los pone ahí. Es como hacer la sombra de un objeto en la pared: se ve la forma general, pero se pierde información.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Este es el paso 3 del flujo. Ya buscamos en OpenAlex (el catálogo abierto de artículos científicos) y ya limpiamos el texto con TF-IDF. Ahora **agrupamos**. Lo que sale de aquí alimenta tres cosas de la app:
+
+- Las **etiquetas** de cada grupo (cinco palabras que lo describen).
+- La **pregunta de enfoque**: una sola llamada al LLM local (un modelo de lenguaje que corre en tu propia computadora) lee los grupos y te pregunta qué te interesa más.
+- Los **puntos del mapa 2D** que ves en pantalla, cada uno del color de su grupo.
+
+Un detalle importante: antes de agrupar **quitamos las palabras de la consulta** (la consulta es el texto que escribiste para buscar). Si buscaste «earth-air heat exchanger», casi todos los artículos dicen «earth», «air» y «heat». Esas palabras no ayudan a separar unos de otros y harían que todo se pareciera. Es como querer separar a los asistentes de una fiesta por «fue a la fiesta»: no sirve, porque todos fueron. En la geotermia, «earth» aparece en 99 de los 100 artículos [probado].
+
+Recuerda la idea central: **NexuZ filtra y acerca, no juzga.** Los grupos son una ayuda para orientarte; no dicen qué artículo es bueno o malo.
+
+## El código, línea por línea
+
+Es el archivo `pasos/paso3_agrupar.py`, versión congelada («congelada» quiere decir que ya no se modifica). Tiene seis piezas cortas: las importaciones y cinco funciones. Una **función** es una receta con nombre: la escribes una vez y luego la usas cuando la necesites, dándole ingredientes (lo que va entre paréntesis) y recibiendo un resultado. Vemos las piezas una por una. (Los números `<1>`, `<2>`… señalan la explicación de cada línea.)
+
+### Importar las herramientas (líneas 1 a 6)
+
+```python
+"""Paso 3. Agrupar con K-means, elegir k con la silhouette y nombrar cada grupo."""  # <1>
+import numpy as np  # <2>
+from sklearn.cluster import KMeans  # <3>
+from sklearn.decomposition import TruncatedSVD  # <4>
+from sklearn.metrics import silhouette_score  # <5>
+from sklearn.preprocessing import normalize  # <6>
+```
+1. **Línea 1**: Es la descripción del archivo, escrita entre tres comillas (un «docstring»: texto que Python guarda como nota de la pieza). Te dice de un vistazo que este archivo agrupa los artículos, elige cuántos grupos con la silhouette y les pone nombre. Resultado: No ejecuta nada; es solo documentación.
+2. **Línea 2**: Trae la biblioteca numpy y le pone el apodo np. numpy hace cuentas con bloques de números; la usamos para la máscara, los promedios y los conteos. Resultado: Desde aquí, escribir np.algo usa numpy.
+3. **Línea 3**: Trae `KMeans`, el algoritmo que forma los grupos, desde scikit-learn. Es el corazón del paso: reparte los artículos en k grupos parecidos entre sí. Resultado: `KMeans` queda disponible para usarse como una herramienta.
+4. **Línea 4**: Trae TruncatedSVD, una técnica que reduce muchas columnas a unas pocas. La usaremos para pasar de 1945 columnas a solo 2 y poder dibujar el mapa. Resultado: TruncatedSVD queda disponible.
+5. **Línea 5**: Trae silhouette_score, la medida que dice qué tan bien separados quedaron los grupos. Con ella decidimos cuántos grupos es mejor usar. Resultado: silhouette_score queda disponible.
+6. **Línea 6**: Trae normalize, que ajusta cada renglón de la matriz para que mida exactamente 1. Es como poner a todos los artículos en la misma báscula: así ninguno pesa más solo por ser más largo. Después de quitar columnas hay que volver a dejarlos en la misma escala. Resultado: normalize queda disponible.
+
+### Encontrar las palabras de la consulta (líneas 9 a 17)
+
+```python
+def terminos_consulta(vec, consulta):  # <1>
+    """Palabras de la consulta que están en el vocabulario, también en plural o singular  # <2>
+    (OpenAlex trae "agrivoltaics" aunque busques "agrivoltaic")."""  # <3>
+    terminos = []  # <4>
+    for p in vec.build_analyzer()(consulta):  # <5>
+        for v in [p, p + "s", p + "es", p.removesuffix("s"), p.removesuffix("es")]:  # <6>
+            if v in vec.vocabulary_ and v not in terminos:  # <7>
+                terminos.append(v)  # <8>
+    return terminos  # <9>
+```
+1. **Línea 9**: Define la función terminos_consulta; recibe vec (el vectorizador TF-IDF del episodio anterior) y consulta (el texto buscado). Encuentra qué columnas de la matriz corresponden a lo que preguntaste. Resultado: Todavía no corre; solo queda definida para cuando se llame.
+2. **Línea 10**: Primera línea de la nota de la función: dice que busca las palabras de la consulta que están en el vocabulario. Documenta la idea para quien lea el código. Resultado: No ejecuta nada.
+3. **Línea 11**: Segunda línea de la nota: explica que OpenAlex puede traer la palabra en plural aunque busques en singular. Por eso se prueban también variantes con y sin «s». Resultado: No ejecuta nada.
+4. **Línea 12**: Crea terminos como una lista vacía: una caja donde iremos guardando palabras. Aquí se acumulan las palabras de la consulta que sí existen en el vocabulario. Resultado: terminos vale [].
+5. **Línea 13**: Recorre con un for (una orden que repite algo para cada elemento de una lista) cada palabra o par de palabras (p) que el vectorizador saca de la consulta. build_analyzer es la forma de cortar texto que usa el vectorizador [doc]. Aplica la misma limpieza que recibieron los artículos. Así «to» y «OR» desaparecen y quedan earth, air, heat, exchanger y sus pares. Resultado: p toma 15 valores en la geotermia, uno por vuelta [probado].
+6. **Línea 14**: Para cada p arma una lista de variantes (tal cual, con «s», con «es», sin «s», sin «es») y las recorre con otro for. OpenAlex a veces escribe «exchangers» aunque tú escribiste «exchanger». Resultado: v toma cada variante de p.
+7. **Línea 15**: Pregunta con if si la variante existe en vec.vocabulary_ (el diccionario de términos y su número de columna) y si todavía no está guardada. Solo sirven las palabras que de verdad son columnas de la matriz, y sin repetir. Resultado: Es verdadero o falso; si es verdadero, entra a la línea siguiente.
+8. **Línea 16**: Agrega la variante a la lista con append. Va armando la lista final de columnas que pertenecen a la consulta. Resultado: terminos crece una palabra.
+9. **Línea 17**: Devuelve la lista con return. Quien llamó a la función recibe las palabras de la consulta. Resultado: En geotermia: earth, air, heat, exchanger, exchangers y cinco pares [probado].
+
+### Apagar las palabras de la consulta (líneas 20 a 25)
+
+```python
+def sin_consulta(X, vec, terminos):  # <1>
+    """Copia de X con las columnas de la consulta en cero. Casi todos los artículos las  # <2>
+    tienen, así que no ayudan a separarlos. Luego cada renglón vuelve a medir 1."""  # <3>
+    mascara = np.ones(X.shape[1])  # <4>
+    mascara[[vec.vocabulary_[t] for t in terminos]] = 0  # <5>
+    return normalize(X.multiply(mascara).tocsr())  # <6>
+```
+1. **Línea 20**: Define la función sin_consulta; recibe X (la matriz), vec y la lista terminos. Prepara una copia de la matriz donde la consulta ya no pesa. Resultado: Queda definida.
+2. **Línea 21**: Primera línea de la nota: la copia de X lleva en cero las columnas de la consulta. Explica el objetivo: apagar esas columnas. Resultado: No ejecuta nada.
+3. **Línea 22**: Segunda línea de la nota: dice por qué (casi todos los artículos tienen esas palabras) y que luego cada renglón vuelve a medir 1. Una palabra que está en todos no ayuda a separar a unos de otros. Resultado: No ejecuta nada.
+4. **Línea 23**: Crea mascara, una fila de unos con tantos elementos como columnas tiene X (X.shape[1]). Es como una plantilla: un 1 significa «déjala pasar». Resultado: Vector de 1945 unos en la geotermia [probado].
+5. **Línea 24**: Busca el número de columna de cada término de la consulta y pone un 0 en esas posiciones de la máscara. Un 0 significa «apágala». Resultado: La máscara queda con 10 ceros y el resto unos.
+6. **Línea 25**: Multiplica cada columna de X por 0 o 1 (multiply), la guarda en formato compacto (tocsr) y vuelve a normalizar cada renglón a 1 (normalize). Así los grupos se forman por lo que distingue a los artículos, no por la consulta que todos comparten. Resultado: Devuelve Xg; el peso de «earth» pasa de 0.047 a 0.000 y la norma del renglón vuelve a 1.0 [probado].
+
+### Elegir cuántos grupos con la silhouette (líneas 28 a 40)
+
+```python
+def elegir_k(Xg, k_min=3, k_max=6, tam_min=5):  # <1>
+    """Prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos."""  # <2>
+    tabla, modelos = [], {}  # <3>
+    for k in range(k_min, k_max + 1):  # <4>
+        km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(Xg)  # <5>
+        modelos[k] = km  # <6>
+        tabla.append({"k": k,  # <7>
+                      "silhouette": float(silhouette_score(Xg, km.labels_, metric="cosine")),  # <8>
+                      "inercia": float(km.inertia_),  # <9>
+                      "grupo_mas_chico": int(np.bincount(km.labels_).min())})  # <10>
+    validos = [f for f in tabla if f["grupo_mas_chico"] >= tam_min] or tabla  # <11>
+    mejor = max(validos, key=lambda f: f["silhouette"])  # <12>
+    return modelos[mejor["k"]], tabla  # <13>
+```
+1. **Línea 28**: Define elegir_k; recibe la matriz Xg y tres opciones con valor por defecto: k_min=3, k_max=6, tam_min=5. Prueba varios números de grupos y escoge el mejor. Resultado: Si no dices nada, prueba de 3 a 6 y exige grupos de al menos 5 artículos.
+2. **Línea 29**: Nota de la función: prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos. Resume la regla de decisión. Resultado: No ejecuta nada.
+3. **Línea 30**: Crea dos cajas vacías: tabla (una lista) y modelos (un diccionario, que guarda pares clave→valor). En tabla anotamos las medidas de cada k; en modelos, el K-means ya entrenado de cada k. Resultado: tabla = [] y modelos = {}.
+4. **Línea 31**: Repite con un for para k = 3, 4, 5 y 6 (range no incluye el final, por eso el +1). Cada vuelta prueba un número distinto de grupos. Resultado: Cuatro vueltas.
+5. **Línea 32**: Crea un `KMeans` con k grupos y lo entrena con fit sobre Xg. n_init=10 lo corre 10 veces con centros iniciales distintos y conserva la mejor [doc]; random_state=42 fija el azar para que siempre salga igual. Aquí es donde de verdad se forman los grupos. Resultado: km tiene los centros (cluster_centers_) y la etiqueta de cada artículo (labels_).
+6. **Línea 33**: Guarda ese modelo en el diccionario con k como clave. Más tarde devolvemos el del k ganador sin volver a calcularlo. Resultado: modelos[3], modelos[4]… van llenándose.
+7. **Línea 34**: Agrega a la tabla un diccionario con las medidas de este k; empieza con la clave «k». Guardar las medidas deja ver por qué se eligió un k. Resultado: Abre el diccionario con k: 3, por ejemplo.
+8. **Línea 35**: Calcula la silhouette: para cada artículo compara qué tan cerca está de su grupo contra qué tan cerca está del grupo vecino y promedia. metric="cosine" mide la cercanía por el ángulo entre dos artículos: si «apuntan» hacia el mismo lado, se parecen [doc]. Es la medida que decide el k: más alta, grupos mejor separados (va de -1 a 1). Resultado: En la geotermia salen valores cercanos a 0: 0.0067, 0.0079, 0.0027 y 0.0096 [probado].
+9. **Línea 36**: Guarda la inercia (km.inertia_): la suma de distancias al cuadrado de cada artículo a su centro. Es otra medida de qué tan apretados quedaron los grupos; baja casi siempre al subir k, por eso no basta para decidir. Resultado: Va de 89.65 (k=3) a 85.99 (k=6) [probado].
+10. **Línea 37**: Cuenta cuántos artículos hay en cada grupo (np.bincount) y toma el menor (min). Evita elegir un k que deje un grupo con casi nadie. Resultado: 6 artículos en el grupo más chico con k=6 [probado].
+11. **Línea 38**: Se queda solo con las filas de tabla cuyo grupo más chico tiene al menos tam_min artículos; si no queda ninguna, usa toda la tabla (or). Es el filtro de tamaño. Resultado: En la geotermia los cuatro k pasan el filtro.
+12. **Línea 39**: Escoge con max la fila con la silhouette más alta. Esa regla elige el número de grupos. Resultado: mejor es la fila de k=6 en la geotermia [probado].
+13. **Línea 40**: Devuelve el modelo del k ganador y la tabla completa, dos cosas separadas por coma. Quien llame usa el modelo y puede mostrar la tabla. Resultado: Salen el `KMeans` con 6 grupos y la tabla de 4 filas.
+
+### Ponerle nombre a cada grupo (líneas 43 a 53)
+
+```python
+def nombrar_grupos(km, Xg, vec, terminos, n=5):  # <1>
+    """Los n términos que el grupo tiene más que el promedio, sin palabras de la consulta."""  # <2>
+    nombres = vec.get_feature_names_out()  # <3>
+    media = np.asarray(Xg.mean(axis=0)).ravel()  # <4>
+    palabras_consulta = set(" ".join(terminos).split())  # <5>
+    etiquetas = []  # <6>
+    for centro in km.cluster_centers_:  # <7>
+        orden = np.argsort(media - centro)   # primero lo que más supera al promedio  # <8>
+        buenos = [str(nombres[j]) for j in orden[:50] if not set(nombres[j].split()) & palabras_consulta]  # <9>
+        etiquetas.append(buenos[:n])  # <10>
+    return etiquetas  # <11>
+```
+1. **Línea 43**: Define nombrar_grupos; recibe el modelo km, la matriz Xg, el vectorizador, los términos de la consulta y n=5 (cuántas palabras por grupo). Le pone a cada grupo una etiqueta hecha de sus palabras más características. Resultado: Queda definida.
+2. **Línea 44**: Nota de la función: los n términos que el grupo tiene más que el promedio, sin palabras de la consulta. Explica cómo se elige el nombre. Resultado: No ejecuta nada.
+3. **Línea 45**: Pide al vectorizador la lista de todos los términos en el orden de las columnas. Sirve para traducir un número de columna a su palabra. Resultado: Lista de 1945 términos.
+4. **Línea 46**: Calcula el peso promedio de cada término sobre todos los artículos (mean) y lo aplana a una lista simple (ravel). Es el punto de comparación: qué es normal en todo el conjunto. Resultado: media tiene 1945 números.
+5. **Línea 47**: Une los términos de la consulta en un texto, lo parte en palabras sueltas y las guarda en un set (conjunto sin repetidos). Ahora podemos revisar rápido si una palabra pertenece a la consulta. Resultado: En la geotermia: earth, air, heat, exchanger, exchangers [probado].
+6. **Línea 48**: Crea la lista vacía etiquetas. Aquí se guardan las palabras de cada grupo. Resultado: etiquetas = [].
+7. **Línea 49**: Recorre cada centro del modelo (km.cluster_centers_): el centro es el artículo «promedio» del grupo, con un peso por término. Hacemos una etiqueta por grupo. Resultado: Seis vueltas con k=6.
+8. **Línea 50**: Resta media - centro y ordena con argsort, que devuelve las posiciones de menor a mayor. Si una palabra pesa más en el grupo que en el promedio general, la resta da un número muy negativo. Como el orden va de menor a mayor, esas palabras quedan primero. Resultado: orden lista las columnas, de más a menos característica del grupo.
+9. **Línea 51**: Toma las 50 primeras palabras de ese orden y descarta las que compartan alguna palabra con la consulta (el & revisa si hay intersección). Así las etiquetas hablan de lo que distingue al grupo, no de «earth» o «heat». Resultado: buenos es una lista de palabras limpias.
+10. **Línea 52**: Guarda en etiquetas solo las primeras n palabras de buenos. Cinco palabras bastan para entender de qué trata el grupo. Resultado: Se agrega una lista de 5 palabras, por ejemplo: pipe, velocity, effect, inlet, outlet.
+11. **Línea 53**: Devuelve la lista de etiquetas. Quien llame las muestra al usuario y se las pasa al LLM. Resultado: Una lista de seis listas de palabras.
+
+### El mapa 2D (líneas 56 a 59)
+
+```python
+def mapa_2d(Xg):  # <1>
+    """Dos coordenadas por artículo para dibujarlo. Es como el PCA de clase, pero acepta  # <2>
+    matrices dispersas. Al pasar a 2 dimensiones se pierde información."""  # <3>
+    return TruncatedSVD(n_components=2, random_state=42).fit_transform(Xg)  # <4>
+```
+1. **Línea 56**: Define mapa_2d; recibe la matriz Xg. Calcula dónde dibujar cada artículo en una hoja plana. Resultado: Queda definida.
+2. **Línea 57**: Primera línea de la nota: da dos coordenadas por artículo para dibujarlo; es como el PCA de clase (otra técnica para reducir dimensiones) pero acepta matrices dispersas, o sea, con muchísimos ceros. Conecta con lo visto en el curso. Resultado: No ejecuta nada.
+3. **Línea 58**: Segunda línea de la nota: avisa que al pasar a 2 dimensiones se pierde información. Recuerda que el mapa es una aproximación. Resultado: No ejecuta nada.
+4. **Línea 59**: Crea TruncatedSVD con 2 componentes (random_state=42 fija el azar) y con fit_transform lo ajusta a Xg y devuelve las coordenadas. Es el mapa 2D de la app: cada punto es un artículo y su color es el grupo. Resultado: Una matriz de 100 renglones y 2 columnas, por ejemplo (0.288, -0.183) para el primer artículo [probado].
+
+## Pruébalo tú
+
+Abre la terminal en la carpeta de NexuZ y corre el demo, que usa la caché de la búsqueda de geotermia, así que no necesita internet:
+
+```powershell
+.venv\Scripts\python.exe produccion\tutorial\ep06\demo.py
+```
+
+Esto fue lo que salió en mi computadora [probado]:
+
+```text
+Matriz de TF-IDF (artículos, términos): (100, 1945)
+
+== 1. Palabras de la consulta que están en el vocabulario ==
+['earth', 'air', 'heat', 'exchanger', 'exchangers', 'earth air', 'air heat', 'heat exchanger', 'heat exchangers', 'exchanger earth']
+artículos que contienen 'earth': 99 de 100
+
+== 2. Quitar esas columnas ==
+peso de 'earth' antes: 0.047 | después: 0.000
+norma del primer renglón después: 1.0
+
+== 3. Elegir k con la silhouette ==
+k   silhouette   inercia   grupo más chico
+3   0.0067       89.65     14
+4   0.0079       88.33     7
+5   0.0027       87.30     13
+6   0.0096       85.99     6
+k elegido: 6
+
+== 4. Tamaño y nombre de cada grupo ==
+grupo 0 (11 artículos): transfer, global, models, technique, eahe systems
+   ejemplo: Design of earth–air heat exchanger system
+grupo 1 (20 artículos): improve, summer, ground, campus, green
+   ejemplo: Parametric Study of Earth-to-Air Heat Exchanger in Malaysian Climate
+grupo 2 (13 artículos): eahx, progress, ventilation, energy saving, saving
+   ejemplo: Greenhouse Earth to Air Heat Exchanger and its Research Progress
+grupo 3 (40 artículos): pipe, velocity, effect, inlet, outlet
+   ejemplo: SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+grupo 4 (10 artículos): ducts, thermal potential, galvanized, cold, potential
+   ejemplo: Analysis of the Energy Efficiency of the Earth-To-Air Heat Exchanger
+grupo 5 (6 artículos): chimney, solar chimney, heating system, solar, array
+   ejemplo: Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+
+== 5. Mapa 2D: coordenadas de los primeros 5 artículos ==
+forma: (100, 2)
+( 0.288, -0.183) grupo 0  Design of earth–air heat exchanger system
+( 0.418,  0.017) grupo 3  SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+( 0.338, -0.083) grupo 3  Parametric Optimization of Earth to Air Heat Excha
+( 0.334, -0.231) grupo 3  Modelling and performance analysis of an earth-to-
+( 0.289, -0.081) grupo 0  A Review on Earth to Air Heat Exchanger (EAHE) Sys
+```
+
+Fíjate en tres cosas:
+
+- **La consulta se apaga bien.** El peso de «earth» baja de 0.047 a 0.000 y el renglón sigue midiendo 1.0.
+- **Las silhouettes son bajas** (todas menores a 0.01). Suele indicar que los grupos se traslapan, es decir, que se encimen unos con otros. Es probable que los 100 artículos hablen del mismo tema y las fronteras sean borrosas [supuesto]. Por eso no tomamos los grupos como verdad absoluta, sino como una guía para orientarse. No te preocupes por el número: con otros temas puede salir distinto.
+- **El k lo decidió la silhouette.** Ganó k=6 con 0.0096, y el grupo más chico tiene 6 artículos, así que pasó el filtro de tamaño mínimo (5).
+
+## Resumen
+
+- Agrupar es juntar artículos parecidos sin etiquetas previas; K-means lo hace con k centros que se van acomodando.
+- La silhouette califica qué tan separados quedan los grupos y sirve para elegir k entre 3 y 6; además se exige que ningún grupo tenga menos de 5 artículos.
+- Antes de agrupar se apagan las columnas de las palabras de la consulta, porque casi todos los artículos las tienen.
+- Cada grupo se nombra con las cinco palabras en que más supera al promedio.
+- El mapa 2D (`TruncatedSVD`) da dos coordenadas por artículo; al reducir dimensiones se pierde información.
+
+## Ejercicio
+
+Abre `produccion\tutorial\ep06\demo.py` y cambia `k_min=3` y `k_max=6` por otros valores al llamar `p3.elegir_k(Xg, k_min=2, k_max=8)`. Corre el demo otra vez y anota qué k gana y cuál es su silhouette.
+
+*Pista:* `elegir_k` ya acepta esas dos opciones; solo hay que escribirlas dentro del paréntesis de la línea `km, tabla = p3.elegir_k(Xg)`. No cambies el archivo de `pasos/`: el demo es tuyo.
+
+## Archivos de este episodio
+
+- [`pasos/paso3_agrupar.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso3_agrupar.py)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

@@ -1,0 +1,63 @@
+# Metodología: aprender de las tarjetas, mapa de conceptos y lista de lectura
+
+Esta parte de la metodología (apartados 4.7 a 4.9) describe lo que ocurre después de agrupar los documentos: cómo NexuZ aprende de las decisiones de quien lee, cómo resume los temas en un grafo de conceptos y cómo arma la lista final. Todos los valores citados provienen del código de la versión congelada (etiqueta `v1.0-codigo`). Recordamos la finalidad: NexuZ filtra y acerca, no juzga la calidad ni la veracidad de ningún artículo.
+
+## Tarjetas en tres rondas y realimentación de Rocchio
+
+### Tarjetas y rondas
+
+Cada documento se muestra como una tarjeta con título, resumen (recortado a 700 caracteres), año, tipo, fuente y enlace (`tarjeta()` en `v3/flujo.py`). La persona decide para cada una si la deja o la tira. El proceso tiene como máximo tres rondas (`MAX_RONDAS = 3` en `v3/flujo.py`), y puede terminarse antes si la persona lo pide (`terminar`).
+
+- **Ronda 1, a ciegas.** Se toman los 10 primeros documentos de cada uno de tres órdenes (palabras clave, orden de OpenAlex y NexuZ), se unen sin repetir y se barajan con semilla fija (`random.Random(42)` en `elegir()`). Las tarjetas no muestran de qué sistema proviene cada documento, de modo que las decisiones sirven para evaluar sin sesgo hacia ninguno. Como los órdenes pueden coincidir, esta ronda tiene entre 10 y 30 tarjetas.
+- **Rondas 2 y 3.** Se reordenan los documentos con la consulta ya corregida por Rocchio y se muestran los 10 mejores que aún no se han visto (`nuevos = ... [:10]` en `ronda()`).
+
+### Consulta inicial y pistas de intención
+
+Antes de cualquier realimentación, la consulta es un vector TF-IDF [@salton1988] que suma tres componentes (`consulta()` en `v3/flujo.py`): el texto de la pregunta acotada (peso 1), el centro de los documentos del grupo elegido (peso 0.5) y los términos asociados a la intención declarada (peso 0.3). Las pistas de intención son cinco listas cortas de términos en inglés (`PISTAS` en `v3/flujo.py`), por ejemplo `entender`: «introduction overview tutorial review» o `validar`: «validation comparison accuracy error». Entran con peso menor que la pregunta, igual que los términos de una expansión de consulta.
+
+### Fórmula de Rocchio
+
+Para incorporar lo que la persona deja y tira usamos la realimentación de Rocchio [@rocchio1971]. Sea $q$ la consulta inicial, $D_d$ el conjunto de documentos dejados y $D_t$ el de tirados (acumulados de todas las rondas anteriores):
+
+$$
+q' = \max\!\Big(0,\ \alpha\, q + \beta\, \tfrac{1}{|D_d|}\sum_{d \in D_d} \vec d - \gamma\, \tfrac{1}{|D_t|}\sum_{t \in D_t} \vec t\Big)
+$$
+
+En `rocchio()` de `v3/aprender.py` los valores por omisión son $\alpha = 1$, $\beta = 0.75$ y $\gamma = 0.15$; `np.clip(nueva, 0, None)` elimina los pesos negativos. Si un conjunto está vacío, su media es un vector de ceros. Como $\gamma < \beta$, lo que se deja pesa más que lo que se tira. Después de cada ronda se calcula `X @ q'` y se muestran los mejores documentos no vistos.
+
+### Aviso de ronda
+
+Para que la persona entienda qué cambió, `aviso_ronda()` en `v3/aprender.py` calcula la diferencia entre la media de los dejados y la de los tirados, y muestra los 5 términos que más suben y los 5 que más bajan (`k=5`).
+
+## Grafo de conceptos
+
+El grafo resume los temas de lo que la persona dejó (`grafo()` en `v3/conceptos.py`). La construcción es la siguiente.
+
+1. **Nodos.** Cada nodo es un término TF-IDF. Se cuenta en cuántos documentos dejados aparece y se conservan los de mayor conteo, hasta `n_max = 40` (valor por omisión; la interfaz puede pedir otro mediante el parámetro `conceptos`, que `resultado()` en `v3/flujo.py` lee con 40 por omisión). El tamaño del nodo es ese conteo. El nodo 0 es la propia pregunta, con tamaño igual al número de documentos dejados.
+2. **Grupo.** Cada término toma el grupo de K-means donde más aparece, para colorearlo.
+3. **Nexos a la pregunta.** Cada concepto se une al nodo 0 con un nexo cuyo peso es su conteo.
+4. **Nexos entre conceptos.** Se calcula cuántos documentos comparten cada par de conceptos. Cada concepto se une solo con sus 3 compañeros más fuertes, y únicamente si comparten al menos 2 documentos (`[:3]` y `>= 2` en `v3/conceptos.py`). Esa restricción evita una maraña de nexos.
+
+El grafo describe coocurrencia en los documentos dejados; no afirma relaciones causales ni semánticas entre los conceptos.
+
+## Lista de lectura con MMR y exportación
+
+### Relevancia marginal máxima
+
+La lista final tiene 10 artículos por omisión (`n`, con `int(d.get("n", 10))` en `resultado()`). Para evitar que los primeros lugares sean casi el mismo texto, usamos la relevancia marginal máxima [@carbonell1998]. En cada paso se elige el documento $i$ que maximiza
+
+$$
+\lambda\, \mathrm{sim}(i, q') - (1-\lambda)\, \max_{j \in S} \cos(i, j)
+$$
+
+donde $S$ es el conjunto ya elegido, $\mathrm{sim}(i,q')$ es la similitud con la consulta final y $\cos(i,j)$ es la similitud coseno entre documentos. En `mmr()` de `v3/aprender.py`, $\lambda = 0.7$ (`lambda_=0.7`): se favorece la afinidad con la consulta, pero se penaliza la repetición. Para cada artículo se guardan además los 4 términos que más aportan a su similitud con la consulta (`por_que` en `resultado()`), que la interfaz muestra como motivo. Si la persona no dejó ninguna tarjeta, se parte de los 10 documentos más similares a la consulta.
+
+### Exportación
+
+La lista se puede exportar con `exportar_sesion()` y `guardar()` en `v3/exportar.py`, que escriben en `resultados/` tres archivos con el mismo nombre base `sesion_<id>`:
+
+- **`.md`:** nota en Markdown con la pregunta, los conceptos como enlaces `[[concepto]]` (estilo Obsidian) y los documentos con una marca de acceso (abierto, de pago o sin dato).
+- **`.bib`:** entradas BibTeX con título, autores, año, fuente, DOI y enlace.
+- **`.ris`:** formato RIS para gestores como Zotero, Mendeley o EndNote.
+
+La imagen del grafo no se genera en el servidor: se descarga desde el navegador (nota de `v3/exportar.py`).

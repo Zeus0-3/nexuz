@@ -1,0 +1,138 @@
+# Bienvenida: qué vamos a construir
+
+Hasta aquí hablamos de por qué existe NexuZ: mis revisiones bibliográficas se hacían cada vez más largas y quise una herramienta que me ayudara a ordenarlas. Ahora empieza lo práctico. En este episodio no vas a escribir nada todavía. Vamos a hacer tres cosas: ver la app ya terminada, entender qué piezas la forman y recorrer el mapa del curso. Una «app» es simplemente un programa que usas para algo, como tu calculadora o tu reproductor de música.
+
+Si nunca has programado, vas a estar bien. Iremos juntos, paso a paso, y cada palabra nueva se explica la primera vez que aparece. Nadie nace sabiendo, y yo tampoco.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+:::
+<!-- VIDEO: ep00 -->
+
+## ¿Qué es NexuZ y con qué se construye?
+
+NexuZ es una app que corre en tu computadora. Convierte una pregunta vaga en un mapa de estudio y en una lista de lectura corta. Un «artículo» aquí es un texto científico publicado, como los que se leen para una tesis.
+
+Su idea central cabe en una frase: **NexuZ filtra y acerca, no juzga.** No te dice si un artículo es bueno o malo. Te ayuda a llegar más rápido a los que se parecen a lo que buscas.
+
+Para construirla usamos dos mundos:
+
+- **Python** es un lenguaje de programación: una forma de escribirle instrucciones a la computadora con palabras casi normales. Piensa en una receta de cocina: una lista de pasos que se hacen en orden. Python trabaja «por detrás». Busca artículos, hace cuentas y guarda tu sesión (tu avance, para que no se pierda).
+- **HTML, CSS y JavaScript** son lo que ves «por delante», en el navegador (Edge, Chrome, Firefox). HTML pone el contenido, CSS lo viste (colores, letras, tamaños) y JavaScript lo hace reaccionar cuando haces clic.
+
+Una analogía: NexuZ es como un restaurante. La cocina (Python) prepara todo. El comedor (la página web) es lo que ve quien llega. Los dos se pasan los platos por una ventanilla, que es el **servidor local**: un programa pequeño que atiende los pedidos del navegador, y que vive solo en tu computadora, sin salir a internet.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Este episodio es un recorrido de la app terminada. Cada vez que uses NexuZ, esto es lo que pasa. Es el «flujo», o sea, el camino de principio a fin. No te preocupes por los nombres raros: cada uno tendrá su episodio.
+
+1. Escribes una pregunta.
+2. NexuZ busca unos 100 artículos en OpenAlex, un catálogo abierto y gratuito de publicaciones científicas.
+3. Limpia el texto y lo convierte en números, con una técnica llamada TF-IDF. La computadora no entiende palabras, pero sí números. Luego agrupa los artículos parecidos con otra técnica, K-means.
+4. Una sola vez le pregunta a un modelo de lenguaje local (Ollama). Es un programa de inteligencia artificial que corre en tu propia computadora y que escribe una pregunta de enfoque para ti. Si no lo tienes instalado, hay un respaldo que funciona sin él.
+5. Te muestra tarjetas en 3 rondas. Tú dejas las que te sirven y tiras las que no, y NexuZ aprende de eso (con una técnica llamada Rocchio).
+6. Arma un grafo de conceptos, que es un dibujo de puntos unidos por líneas que muestra cómo se relacionan las ideas. También arma una lista de lectura corta y variada (con una técnica llamada MMR).
+7. Exporta todo a archivos `.md`, `.bib` y `.ris`. Son formatos sencillos que tus programas de notas y de referencias bibliográficas saben abrir.
+
+![Pantalla de inicio de NexuZ](../../pruebas/salida/01_inicio.png)
+
+![El enfoque: grupos de artículos y una pregunta](../../pruebas/salida/04_enfoque.png)
+
+![Resultado: grafo de conceptos y lista de lectura](../../pruebas/salida/06_resultado.png)
+
+### El mapa del curso
+
+| Parte | Qué hacemos |
+|---|---|
+| I. Preparación | Herramientas y APIs (ep. 00–02). Una API es una puerta por la que un programa le pide datos a otro |
+| II. Datos | Buscar en OpenAlex y guardar una caché, o sea, una copia para no pedir lo mismo dos veces (ep. 03–04) |
+| III. La inteligencia | TF-IDF, K-means, explicaciones, el LLM, Rocchio, grafo y MMR, el flujo (ep. 05–11) |
+| IV. La interfaz | Servidor, HTML, CSS y JavaScript (ep. 12–15) |
+| V. Cierre | Exportar, evaluar y publicar (ep. 16–18) |
+
+### Cómo seguir el curso
+
+- Cada episodio tiene un capítulo (esto que lees) y un video corto.
+- Lee el capítulo, mira el video y corre el ejemplo de «Pruébalo tú».
+- No te saltes pasos: cada uno se apoya en el anterior.
+- Si algo no sale, es normal. Vuelve a leer y prueba otra vez. Así aprendí yo.
+
+## El código, línea por línea
+
+Una aclaración: en el código del proyecto, los comentarios y los textos internos están escritos sin acentos (por ejemplo «sesion» o «busqueda»). Es como está el código tal cual y no lo cambiamos; en la prosa del libro sí llevan acento [supuesto: la razón de escribirlo así es evitar problemas de codificación].
+
+Este episodio no tiene código de Python que explicar, pero sí un archivo pequeño que lo enciende todo: `NexuZ.bat`. Es un guion de Windows, o sea, una lista corta de órdenes que Windows ejecuta una tras otra. Basta hacerle doble clic.
+
+Una aclaración para que no te confundas. Aquí lo mostramos con colores de otro lenguaje, y los textos con `#` son solo notas del libro. En el archivo real no existen.
+
+```bash
+@echo off                                   # <1>
+cd /d "%~dp0"                               # <2>
+call .venv\Scripts\activate                 # <3>
+python -m v3.servidor                       # <4>
+pause                                       # <5>
+```
+1. **Qué hace:** pide a Windows que no escriba cada comando en pantalla. **Para qué sirve:** que la ventana negra quede limpia. **Resultado:** solo ves los mensajes importantes.
+2. **Qué hace:** se mueve a la carpeta donde está `NexuZ.bat` (`%~dp0` significa "esta carpeta"). **Para qué sirve:** que el programa encuentre sus archivos sin importar desde dónde lo abriste. **Resultado:** la ventana queda dentro de la carpeta NexuZ.
+3. **Qué hace:** activa el entorno virtual `.venv`, una caja con las herramientas de Python que NexuZ necesita. **Para qué sirve:** no mezclar bibliotecas con las de otros proyectos. **Resultado:** Python ya puede usar scikit-learn, httpx y las demás.
+4. **Qué hace:** pide a Python correr el módulo `v3.servidor`. **Para qué sirve:** es lo que enciende la app, un servidor que vive solo en tu computadora. **Resultado:** la app queda en `http://127.0.0.1:8000` y se abre en el navegador.
+5. **Qué hace:** deja la ventana esperando una tecla. **Para qué sirve:** que alcances a leer un mensaje de error si algo falla. **Resultado:** la ventana no desaparece de golpe.
+
+## Pruébalo tú
+
+Para ver una probadita de lo que hace NexuZ por dentro, corre este demo. Un demo es un programa corto de demostración. Se corre desde la terminal (la ventana donde se escriben órdenes), parado en la carpeta raíz del proyecto, que es la carpeta principal donde está todo NexuZ.
+
+El demo usa la copia guardada (caché) de la consulta de geotermia, así que no necesita internet. Si esa copia no está en tu carpeta `datos/cache/`, el demo sí consultará OpenAlex.
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep00\demo.py
+```
+
+Esto fue lo que salió en mi computadora:
+
+```
+NexuZ: pregunta -> búsqueda -> grupos -> enfoque
+
+1. Pregunta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+2. OpenAlex (desde la caché): 100 artículos con resumen
+   - Design of earth–air heat exchanger system (2015)
+   - SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER (2025)
+   - Parametric Optimization of Earth to Air Heat Exchanger Using Response  (2019)
+3. TF-IDF: tabla de 100 documentos x 1865 palabras
+4. K-means: 5 grupos
+   grupo 0: transfer, global, pressure
+   grupo 1: eahx, long, meteorological
+   grupo 2: greenhouse, progress, needs
+   grupo 3: heating, cooling, arid
+   grupo 4: model, eahe, system
+5. Pregunta de enfoque (respaldo sin LLM):
+   ¿Cuál de estos temas se acerca más a lo que buscas?
+   * transfer, global, pressure
+   * eahx, long, meteorological
+   * greenhouse, progress, needs
+   * heating, cooling, arid
+   * model, eahe, system
+
+Siguen: tarjetas en 3 rondas, grafo de conceptos, lista de lectura y exportar. Eso lo construimos en el curso.
+```
+
+Fíjate que los pasos 2 a 5 son los primeros del flujo. Los grupos tienen nombres raros porque cada uno se nombra con sus tres palabras más características. Están en inglés porque los artículos están en inglés. En el curso aprenderás de dónde salen.
+
+## Resumen
+
+- NexuZ convierte una pregunta vaga en un mapa de estudio y una lista de lectura corta.
+- **Filtra y acerca, no juzga**: no evalúa la calidad de los artículos.
+- Python trabaja por detrás; HTML, CSS y JavaScript, por delante.
+- El flujo: pregunta, búsqueda, TF-IDF y K-means, enfoque, tarjetas en 3 rondas, grafo y lista, exportar.
+- `NexuZ.bat` activa el entorno y enciende el servidor con doble clic.
+
+## Ejercicio
+
+Abre `NexuZ.bat` con el Bloc de notas (clic derecho, "Editar") y cuenta cuántas líneas tiene. Después busca la línea que enciende el servidor.
+
+*Pista:* son cinco líneas, y la que enciende el servidor es la que empieza con `python`. No cambies nada; solo mira.
+
+El archivo está en GitHub: <https://github.com/zeus0-3/nexuz/blob/main/NexuZ.bat>.
+
+***
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

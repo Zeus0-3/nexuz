@@ -1,0 +1,16 @@
+{
+  "id": "epNN",
+  "nota": "Plantilla: copia este archivo, cambia id y rutas. Los campos opcionales se pueden borrar.",
+  "salida": "salida/epNN.mp4",
+  "voz": "voz/epNN.m4a",
+  "subtitulos": "subtitulos/epNN.srt",
+  "guion": "produccion/tutorial/epNN/guion.md",
+  "piezas": [
+    {"tipo": "cortinilla", "id": "epNN"},
+    {"tipo": "recorrido", "ep": "NN"},
+    {"tipo": "animacion", "nombre": "tfidf"},
+    {"tipo": "app", "archivo": "../../pruebas/salida/recorrido.webm"},
+    {"tipo": "imagen", "archivo": "../../presentacion/assets/demo_06_resultado.png", "duracion": 5},
+    {"tipo": "html", "archivo": "../../presentacion/index.html"}
+  ]
+}

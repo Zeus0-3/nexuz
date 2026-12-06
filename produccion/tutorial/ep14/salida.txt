@@ -1,0 +1,39 @@
+Archivo: web\estilo.css (123 líneas)
+
+Variables en :root: 16
+  --fondo    = #0e0f13                                      usada 1 veces
+  --panel    = #171920                                      usada 4 veces
+  --panel-2  = #1f222b                                      usada 2 veces
+  --borde    = #2a2e3a                                      usada 9 veces
+  --texto    = #e7e5e0                                      usada 6 veces
+  --tenue    = #9097a6                                      usada 7 veces
+  --acento   = #a78bfa                                      usada 15 veces
+  --acento-2 = #4fc1ff                                      usada 4 veces
+  --si       = #3ddc97                                      usada 3 veces
+  --no       = #ff6b6b                                      usada 2 veces
+  --pago     = #8957e5                                      usada 1 veces
+  --radio    = 16px                                         usada 2 veces
+  --sombra   = 0 10px 40px rgba(0, 0, 0, .35)               usada 1 veces
+  --letra    = "Atkinson Hyperlegible", "Segoe UI", system- usada 1 veces
+  --mono     = "JetBrains Mono", Consolas, monospace        usada 1 veces
+  --tamano   = 17px                                         usada 1 veces
+
+Fuentes locales (@font-face):
+  fuentes/AtkinsonHyperlegible-400.woff2     16 KB
+  fuentes/AtkinsonHyperlegible-700.woff2     17 KB
+  fuentes/JetBrainsMono-400.woff2            30 KB
+
+Animaciones (@keyframes): entra, parpadea, gira
+Reglas con transition:
+  .barra div     -> width .5s
+  .clic          -> transform .2s, border-color .2s, background .2s
+  button         -> transform .15s, filter .15s
+  #mapa circle   -> r .2s
+  #tarjeta       -> transform .35s ease, opacity .35s ease
+  .doc           -> background .2s
+
+Veces que aparece «display: flex»: 8
+
+Veces que aparece «display: grid»: 2
+
+Si cambiara --acento a naranja, el color nuevo se aplicaría en 15 sitios sin tocar ninguna otra línea.

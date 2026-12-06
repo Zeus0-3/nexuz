@@ -1,0 +1,527 @@
+{
+  "episodio": "16",
+  "titulo": "Exportar a Obsidian, BibTeX y RIS",
+  "archivo": "v3/exportar.py",
+  "intro_tecnologia": "Exportar es sacar la información de NexuZ en formatos que otros programas entienden. Un archivo Markdown (.md) es texto sencillo que Obsidian convierte en notas enlazadas; BibTeX (.bib) y RIS (.ris) son listas de referencias que gestores como Zotero o Mendeley pueden importar.",
+  "bloques": [
+    {
+      "titulo": "Presentación del archivo",
+      "desde": 1,
+      "hasta": 3,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.",
+          "que_hace": "Es el texto de presentación del archivo (una cadena entre comillas triples). Python no la ejecuta: es para las personas.",
+          "para_que": "Dice que este archivo exporta una sesión a tres formatos y que los guarda en la carpeta resultados.",
+          "resultado": "No muestra nada en pantalla; queda como documentación."
+        },
+        {
+          "linea": 2,
+          "codigo": "La imagen del grafo NO sale de aqui: se baja desde el navegador con",
+          "que_hace": "Segunda línea de la presentación: aclara que la imagen del grafo no se genera aquí.",
+          "para_que": "Evita confusiones: el dibujo del grafo se baja desde el navegador, no desde Python.",
+          "resultado": "No se ejecuta; es documentación."
+        },
+        {
+          "linea": 3,
+          "codigo": "red.canvas.frame.canvas.toDataURL(\"image/png\") (vis-network).\"\"\"",
+          "que_hace": "Tercera línea de la presentación: da la instrucción del navegador (red.canvas.frame.canvas.toDataURL) que descarga el grafo como imagen PNG, y cierra con las comillas triples.",
+          "para_que": "Deja anotado dónde sí se hace la imagen: la librería vis-network, que dibuja el grafo en la página.",
+          "resultado": "No se ejecuta; es documentación."
+        }
+      ]
+    },
+    {
+      "titulo": "Importar las herramientas",
+      "desde": 4,
+      "hasta": 7,
+      "pasos": [
+        {
+          "linea": 4,
+          "codigo": "import json",
+          "que_hace": "Importa json, la herramienta de Python para leer y escribir archivos .json.",
+          "para_que": "Las sesiones están guardadas en .json y aquí las vamos a leer.",
+          "resultado": "Desde aquí podemos escribir json.loads."
+        },
+        {
+          "linea": 5,
+          "codigo": "import re",
+          "que_hace": "Importa re, la herramienta de expresiones regulares (patrones para buscar o quitar letras en un texto).",
+          "para_que": "La usaremos para quitar los símbolos raros de un apellido al armar la clave del BibTeX.",
+          "resultado": "Desde aquí podemos escribir re.sub."
+        },
+        {
+          "linea": 6,
+          "codigo": "import sys",
+          "que_hace": "Importa sys, que da acceso a lo que se escribe al correr el programa desde la terminal.",
+          "para_que": "Sirve para leer el nombre del archivo de sesión que tú le pasas.",
+          "resultado": "Desde aquí podemos escribir sys.argv."
+        },
+        {
+          "linea": 7,
+          "codigo": "from pathlib import Path",
+          "que_hace": "Importa Path de la herramienta pathlib, que trabaja con rutas de archivos y carpetas.",
+          "para_que": "Con Path armamos rutas que funcionan igual en Windows, Mac y Linux.",
+          "resultado": "Desde aquí podemos escribir Path(...)."
+        }
+      ]
+    },
+    {
+      "titulo": "Rutas de trabajo",
+      "desde": 9,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 9,
+          "codigo": "RAIZ = Path(__file__).resolve().parent.parent",
+          "que_hace": "Crea la variable RAIZ: la carpeta principal del proyecto. __file__ es este archivo; resolve() da su ruta completa; parent.parent sube dos carpetas (de v3/exportar.py a NexuZ).",
+          "para_que": "Así el programa sabe dónde está el proyecto sin importar desde dónde lo corras.",
+          "resultado": "RAIZ vale la ruta de la carpeta NexuZ."
+        },
+        {
+          "linea": 10,
+          "codigo": "RESULTADOS = RAIZ / \"resultados\"",
+          "que_hace": "Crea la variable RESULTADOS: la carpeta resultados dentro de RAIZ (la barra / une partes de una ruta).",
+          "para_que": "Ahí se guardarán los tres archivos exportados.",
+          "resultado": "RESULTADOS vale la ruta NexuZ/resultados."
+        }
+      ]
+    },
+    {
+      "titulo": "La marca de acceso",
+      "desde": 13,
+      "hasta": 16,
+      "pasos": [
+        {
+          "linea": 13,
+          "codigo": "def marca(r):",
+          "que_hace": "Define una función llamada marca que recibe un documento r (un diccionario con sus datos).",
+          "para_que": "Una función es una receta con nombre: la escribimos una vez y la usamos muchas. Esta receta devuelve una etiqueta de acceso.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 14,
+          "codigo": "    # verde = abierto, morado = de pago; None = no se sabe (cache vieja)",
+          "que_hace": "Comentario para personas (todo lo que sigue a #): explica los tres casos. Verde es abierto, morado es de pago y None es «no se sabe».",
+          "para_que": "Recuerda por qué hay tres casos y no dos: una caché vieja puede no traer el dato.",
+          "resultado": "No se ejecuta."
+        },
+        {
+          "linea": 15,
+          "codigo": "    abierto = r.get(\"abierto\")",
+          "que_hace": "Busca en el documento la clave «abierto» y guarda lo que encuentre en la variable abierto. Si no existe, .get devuelve None en lugar de fallar.",
+          "para_que": "Prepara la pregunta «¿es de acceso abierto?» con tres respuestas posibles: True, False o None.",
+          "resultado": "abierto vale True, False o None."
+        },
+        {
+          "linea": 16,
+          "codigo": "    return \"🟢 abierto\" if abierto else (\"🟣 de pago\" if abierto is False else \"⚪ sin dato\")",
+          "que_hace": "Devuelve un texto según el caso. Si abierto es verdadero, «🟢 abierto». Si es exactamente False, «🟣 de pago». En cualquier otro caso (None), «⚪ sin dato».",
+          "para_que": "Es la marca de color que verás junto a cada documento en la nota de Obsidian.",
+          "resultado": "Devuelve uno de tres textos: «🟢 abierto», «🟣 de pago» o «⚪ sin dato»."
+        }
+      ]
+    },
+    {
+      "titulo": "Nota Markdown para Obsidian",
+      "desde": 19,
+      "hasta": 31,
+      "pasos": [
+        {
+          "linea": 19,
+          "codigo": "def a_markdown(s):",
+          "que_hace": "Define la función a_markdown, que recibe la sesión completa s (un diccionario).",
+          "para_que": "Es la receta que convierte la sesión en una nota de Markdown, el formato de texto que lee Obsidian.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 20,
+          "codigo": "    lineas = [f\"# {s.get('pregunta', '')}\", \"\",",
+          "que_hace": "Empieza la lista de líneas de la nota. La primera es un título: # seguido de la pregunta (s.get('pregunta', '') da la pregunta, o vacío si falta). Después una línea en blanco \"\". La f antes de las comillas permite meter variables entre llaves.",
+          "para_que": "En Markdown, un # al inicio de una línea hace un título. Así la nota se llama igual que tu pregunta.",
+          "resultado": "lineas empieza con el título y una línea vacía."
+        },
+        {
+          "linea": 21,
+          "codigo": "              f\"- Sesion: {s.get('id')} · modo: {s.get('modo')} · intencion: {s.get('intencion')}\", \"\"]",
+          "que_hace": "Agrega a la lista una línea con el id de la sesión, el modo y la intención, y otra línea vacía; el corchete ] cierra la lista.",
+          "para_que": "Deja constancia de qué sesión produjo la nota.",
+          "resultado": "lineas tiene ya cuatro elementos."
+        },
+        {
+          "linea": 22,
+          "codigo": "    conceptos = s.get(\"conceptos\") or []",
+          "que_hace": "Guarda en conceptos la lista de conceptos de la sesión. El «or []» significa: si no hay, usa una lista vacía.",
+          "para_que": "Evita errores cuando una sesión no tiene conceptos.",
+          "resultado": "conceptos es una lista (puede estar vacía)."
+        },
+        {
+          "linea": 23,
+          "codigo": "    if conceptos:",
+          "que_hace": "Pregunta si la lista conceptos tiene algo. Lo que sigue (con sangría) solo corre en ese caso.",
+          "para_que": "Si no hay conceptos, no tiene sentido escribir una sección vacía.",
+          "resultado": "Entra al bloque solo si hay conceptos."
+        },
+        {
+          "linea": 24,
+          "codigo": "        lineas += [\"## Conceptos\", \"\"] + [f\"- [[{c}]]\" for c in conceptos] + [\"\"]",
+          "que_hace": "Agrega a lineas el encabezado «## Conceptos», una línea vacía y una viñeta por concepto con la forma - [[concepto]]; al final otra línea vacía. El += significa «agrega al final».",
+          "para_que": "Los dobles corchetes [[ ]] son la marca de Obsidian para un enlace a otra nota. Así cada concepto se vuelve un nodo en el grafo de Obsidian.",
+          "resultado": "Se añaden líneas como «- [[earth]]»."
+        },
+        {
+          "linea": 25,
+          "codigo": "    lineas += [\"## Documentos\", \"\"]",
+          "que_hace": "Agrega el encabezado «## Documentos» y una línea vacía.",
+          "para_que": "Abre la sección que enlista los artículos.",
+          "resultado": "lineas queda listo para recibir un renglón por documento."
+        },
+        {
+          "linea": 26,
+          "codigo": "    for r in s.get(\"registros\", []):",
+          "que_hace": "Empieza un ciclo for: recorre uno por uno los documentos de la sesión (s.get('registros', []), o nada si no hay). En cada vuelta, r es el documento actual.",
+          "para_que": "Un ciclo repite las mismas instrucciones para cada elemento; así escribimos el código una vez y sirve para los cien artículos.",
+          "resultado": "Las líneas con sangría siguientes corren una vez por documento."
+        },
+        {
+          "linea": 27,
+          "codigo": "        titulo = r.get(\"titulo\") or \"(sin titulo)\"",
+          "que_hace": "Toma el título del documento; si no tiene, usa «(sin titulo)». El or elige la segunda opción cuando la primera está vacía.",
+          "para_que": "Garantiza que siempre haya algo que mostrar.",
+          "resultado": "titulo vale el título o «(sin titulo)»."
+        },
+        {
+          "linea": 28,
+          "codigo": "        enlace = r.get(\"enlace\") or r.get(\"doi\")",
+          "que_hace": "Toma el enlace del documento; si no hay, usa el DOI.",
+          "para_que": "Un DOI es el identificador permanente de un artículo; sirve de enlace de respaldo.",
+          "resultado": "enlace vale una dirección web, un DOI o vacío."
+        },
+        {
+          "linea": 29,
+          "codigo": "        texto = f\"[{titulo}]({enlace})\" if enlace else titulo",
+          "que_hace": "Si hay enlace, arma el texto [título](enlace), que en Markdown es un enlace clicable. Si no hay, deja solo el título.",
+          "para_que": "Así en Obsidian puedes pulsar el título y abrir el artículo.",
+          "resultado": "texto vale un enlace en Markdown o el título solo."
+        },
+        {
+          "linea": 30,
+          "codigo": "        lineas.append(f\"- {texto} ({r.get('anio')}) · {r.get('tipo') or 'tipo ?'} · {marca(r)}\")",
+          "que_hace": "Agrega una viñeta a lineas con el texto, el año entre paréntesis, el tipo de documento (o «tipo ?» si falta) y la marca de acceso que calcula la función marca.",
+          "para_que": "Resume cada artículo en una sola línea fácil de leer.",
+          "resultado": "Se añade algo como «- [Título](enlace) (2015) · article · ⚪ sin dato»."
+        },
+        {
+          "linea": 31,
+          "codigo": "    return \"\\n\".join(lineas) + \"\\n\"",
+          "que_hace": "Junta todas las líneas con saltos de línea (\"\\n\".join) y agrega un salto final. return devuelve ese texto.",
+          "para_que": "Entrega la nota completa como un solo texto, lista para guardarse.",
+          "resultado": "Devuelve el texto de la nota Markdown."
+        }
+      ]
+    },
+    {
+      "titulo": "La clave BibTeX",
+      "desde": 34,
+      "hasta": 37,
+      "pasos": [
+        {
+          "linea": 34,
+          "codigo": "def clave_bib(r, i):",
+          "que_hace": "Define la función clave_bib, que recibe un documento r y su número i.",
+          "para_que": "BibTeX necesita una clave única por entrada, y esta receta la inventa a partir del autor, el año y el número.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 35,
+          "codigo": "    autor = (r.get(\"autores\") or [\"anonimo\"])[0] if isinstance(r.get(\"autores\"), list) else str(r.get(\"autores\") or \"anonimo\")",
+          "que_hace": "Obtiene el primer autor. Si autores es una lista, toma el primero (el [0]); si falta, usa «anonimo». Si autores no es una lista, lo convierte en texto con str.",
+          "para_que": "El apellido del primer autor es la parte más reconocible de una cita.",
+          "resultado": "autor vale un nombre completo, como «Trilok Singh Bisoniya», o «anonimo»."
+        },
+        {
+          "linea": 36,
+          "codigo": "    apellido = re.sub(r\"\\W\", \"\", autor.split()[-1] if autor.split() else \"anonimo\")",
+          "que_hace": "Quita los símbolos raros (re.sub con \\W borra todo lo que no sea letra, número o guion bajo) del último nombre (el [-1] de autor.split()). Si no hay nombre, usa «anonimo».",
+          "para_que": "Las claves de BibTeX no deben llevar espacios ni símbolos.",
+          "resultado": "apellido vale, por ejemplo, «Bisoniya»."
+        },
+        {
+          "linea": 37,
+          "codigo": "    return f\"{apellido}{r.get('anio') or ''}_{i}\"",
+          "que_hace": "Devuelve el apellido, el año (o nada si falta), un guion bajo y el número i.",
+          "para_que": "El número evita que dos artículos del mismo autor y año tengan la misma clave.",
+          "resultado": "Devuelve una clave como «Bisoniya2015_1»."
+        }
+      ]
+    },
+    {
+      "titulo": "Entradas BibTeX",
+      "desde": 40,
+      "hasta": 51,
+      "pasos": [
+        {
+          "linea": 40,
+          "codigo": "def a_bibtex(registros):",
+          "que_hace": "Define la función a_bibtex, que recibe la lista de documentos.",
+          "para_que": "BibTeX es el formato de referencias que usan LaTeX y muchos gestores bibliográficos.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 41,
+          "codigo": "    entradas = []",
+          "que_hace": "Crea una lista vacía llamada entradas.",
+          "para_que": "Aquí iremos guardando una entrada BibTeX por documento.",
+          "resultado": "entradas vale []."
+        },
+        {
+          "linea": 42,
+          "codigo": "    for i, r in enumerate(registros, 1):",
+          "que_hace": "Ciclo for sobre los documentos. enumerate(registros, 1) entrega cada documento junto con un contador que empieza en 1.",
+          "para_que": "Necesitamos el contador i para la clave.",
+          "resultado": "En cada vuelta r es un documento e i su número (1, 2, 3…)."
+        },
+        {
+          "linea": 43,
+          "codigo": "        tipo = \"book\" if r.get(\"tipo\") in (\"book\", \"book-chapter\") else \"article\"",
+          "que_hace": "Decide el tipo: «book» si el documento es un libro o un capítulo; en cualquier otro caso, «article».",
+          "para_que": "BibTeX distingue libros de artículos y usa campos distintos.",
+          "resultado": "tipo vale «book» o «article»."
+        },
+        {
+          "linea": 44,
+          "codigo": "        autores = r.get(\"autores\") or []",
+          "que_hace": "Toma la lista de autores del documento (o una lista vacía si falta).",
+          "para_que": "Prepara los nombres para unirlos.",
+          "resultado": "autores es una lista de nombres."
+        },
+        {
+          "linea": 45,
+          "codigo": "        autores = \" and \".join(autores) if isinstance(autores, list) else str(autores)",
+          "que_hace": "Si autores es una lista, une los nombres con « and » (la forma en que BibTeX separa autores); si no, lo convierte en texto.",
+          "para_que": "BibTeX exige que los autores vayan separados por «and».",
+          "resultado": "autores vale algo como «Ana Pérez and Luis Gómez»."
+        },
+        {
+          "linea": 46,
+          "codigo": "        campos = {\"title\": r.get(\"titulo\"), \"author\": autores, \"year\": r.get(\"anio\"),",
+          "que_hace": "Empieza un diccionario llamado campos (pares nombre = valor) con el título, los autores y el año.",
+          "para_que": "Son los datos que irán en la entrada.",
+          "resultado": "campos tiene title, author y year."
+        },
+        {
+          "linea": 47,
+          "codigo": "                  \"journal\" if tipo == \"article\" else \"publisher\": r.get(\"fuente\"),",
+          "que_hace": "Agrega el campo de la fuente: se llama «journal» (revista) si es artículo o «publisher» (editorial) si es libro.",
+          "para_que": "Así la misma línea sirve para los dos tipos.",
+          "resultado": "campos incluye journal o publisher."
+        },
+        {
+          "linea": 48,
+          "codigo": "                  \"doi\": (r.get(\"doi\") or \"\").replace(\"https://doi.org/\", \"\"), \"url\": r.get(\"enlace\")}",
+          "que_hace": "Agrega el DOI sin el prefijo https://doi.org/ (replace lo borra) y la dirección web (url). El corchete } cierra el diccionario.",
+          "para_que": "BibTeX guarda el DOI limpio, sin la dirección que lo precede.",
+          "resultado": "campos queda completo."
+        },
+        {
+          "linea": 49,
+          "codigo": "        cuerpo = \",\\n\".join(f\"  {k} = {{{v}}}\" for k, v in campos.items() if v)",
+          "que_hace": "Arma el cuerpo de la entrada: una línea «  campo = {valor}» por cada pareja con valor (el if v descarta los vacíos), separadas por coma y salto de línea.",
+          "para_que": "Así no aparecen campos vacíos en el .bib.",
+          "resultado": "cuerpo es el texto de los campos."
+        },
+        {
+          "linea": 50,
+          "codigo": "        entradas.append(f\"@{tipo}{{{clave_bib(r, i)},\\n{cuerpo}\\n}}\")",
+          "que_hace": "Escribe la entrada completa: «@tipo{clave,», el cuerpo y la llave de cierre, y la agrega a la lista entradas.",
+          "para_que": "Es la forma que BibTeX reconoce.",
+          "resultado": "entradas crece en uno."
+        },
+        {
+          "linea": 51,
+          "codigo": "    return \"\\n\\n\".join(entradas) + \"\\n\"",
+          "que_hace": "Une todas las entradas con una línea vacía entre ellas, agrega un salto final y lo devuelve.",
+          "para_que": "Entrega el contenido completo del archivo .bib.",
+          "resultado": "Devuelve el texto BibTeX."
+        }
+      ]
+    },
+    {
+      "titulo": "Registros RIS",
+      "desde": 54,
+      "hasta": 65,
+      "pasos": [
+        {
+          "linea": 54,
+          "codigo": "def a_ris(registros):",
+          "que_hace": "Define la función a_ris, que recibe la lista de documentos.",
+          "para_que": "RIS es otro formato de referencias; lo leen Zotero, Mendeley, EndNote y Rayyan.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 55,
+          "codigo": "    \"\"\"Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea.\"\"\"",
+          "que_hace": "Texto explicativo de la función (docstring): dice qué es RIS y que cada dato va en una línea con una etiqueta de dos letras.",
+          "para_que": "Recuerda el formato: una etiqueta, dos espacios, un guion y el valor.",
+          "resultado": "No se ejecuta; es documentación."
+        },
+        {
+          "linea": 56,
+          "codigo": "    bloques = []",
+          "que_hace": "Crea una lista vacía llamada bloques.",
+          "para_que": "Aquí guardaremos un bloque de texto por documento.",
+          "resultado": "bloques vale []."
+        },
+        {
+          "linea": 57,
+          "codigo": "    for r in registros:",
+          "que_hace": "Ciclo for: recorre los documentos uno por uno.",
+          "para_que": "Cada documento produce un registro RIS.",
+          "resultado": "En cada vuelta r es un documento."
+        },
+        {
+          "linea": 58,
+          "codigo": "        lineas = [\"TY  - \" + (\"BOOK\" if r.get(\"tipo\") in (\"book\", \"book-chapter\") else \"JOUR\")]",
+          "que_hace": "Empieza la lista de líneas del registro con la etiqueta TY (tipo): BOOK si es libro o capítulo, JOUR (artículo de revista) si no.",
+          "para_que": "TY es siempre la primera etiqueta de un registro RIS.",
+          "resultado": "lineas vale algo como [\"TY  - JOUR\"]."
+        },
+        {
+          "linea": 59,
+          "codigo": "        lineas += [f\"AU  - {a}\" for a in r.get(\"autores\") or [] if isinstance(r.get(\"autores\"), list)]",
+          "que_hace": "Agrega una línea AU por cada autor, solo si autores es una lista.",
+          "para_que": "RIS pone un autor por línea, a diferencia de BibTeX que los une.",
+          "resultado": "Se añaden líneas como «AU  - Trilok Singh Bisoniya»."
+        },
+        {
+          "linea": 60,
+          "codigo": "        for etiqueta, valor in [(\"TI\", r.get(\"titulo\")), (\"PY\", r.get(\"anio\")), (\"JO\", r.get(\"fuente\")),",
+          "que_hace": "Empieza un ciclo for sobre parejas (etiqueta, valor): TI título, PY año, JO fuente. El corchete [ abre la lista de parejas, que sigue en la línea siguiente.",
+          "para_que": "Una sola tabla de parejas evita repetir el mismo código seis veces.",
+          "resultado": "En cada vuelta tenemos una etiqueta y su valor."
+        },
+        {
+          "linea": 61,
+          "codigo": "                                (\"DO\", r.get(\"doi\")), (\"UR\", r.get(\"enlace\")), (\"AB\", r.get(\"resumen\"))]:",
+          "que_hace": "Termina la lista de parejas con DO (DOI), UR (enlace) y AB (resumen); el corchete ] y los dos puntos cierran la lista y el encabezado del for.",
+          "para_que": "Son el resto de los datos que RIS acepta.",
+          "resultado": "La lista tiene seis parejas en total."
+        },
+        {
+          "linea": 62,
+          "codigo": "            if valor:",
+          "que_hace": "Pregunta si el valor existe (no está vacío).",
+          "para_que": "Evita escribir etiquetas sin contenido.",
+          "resultado": "Solo sigue si hay valor."
+        },
+        {
+          "linea": 63,
+          "codigo": "                lineas.append(f\"{etiqueta}  - {valor}\")",
+          "que_hace": "Agrega la línea «ETIQUETA  - valor» al registro.",
+          "para_que": "Es el formato RIS: etiqueta, dos espacios, guion y valor.",
+          "resultado": "lineas crece con líneas como «TI  - Design of earth–air heat exchanger system»."
+        },
+        {
+          "linea": 64,
+          "codigo": "        bloques.append(\"\\n\".join(lineas + [\"ER  - \"]))",
+          "que_hace": "Cierra el registro con la etiqueta ER (fin) y lo agrega a bloques, unidos con saltos de línea.",
+          "para_que": "ER marca dónde termina cada documento.",
+          "resultado": "bloques crece en uno."
+        },
+        {
+          "linea": 65,
+          "codigo": "    return \"\\n\\n\".join(bloques) + \"\\n\"",
+          "que_hace": "Une los registros con una línea vacía entre ellos, agrega un salto final y lo devuelve.",
+          "para_que": "Entrega el contenido completo del archivo .ris.",
+          "resultado": "Devuelve el texto RIS."
+        }
+      ]
+    },
+    {
+      "titulo": "Guardar los tres archivos",
+      "desde": 68,
+      "hasta": 74,
+      "pasos": [
+        {
+          "linea": 68,
+          "codigo": "def guardar(s):",
+          "que_hace": "Define la función guardar, que recibe la sesión s.",
+          "para_que": "Es la que junta todo: crea los tres formatos y los escribe en disco.",
+          "resultado": "Todavía no corre: solo queda definida."
+        },
+        {
+          "linea": 69,
+          "codigo": "    RESULTADOS.mkdir(exist_ok=True)",
+          "que_hace": "Crea la carpeta resultados si no existe (exist_ok=True evita error si ya existe).",
+          "para_que": "Asegura que haya un lugar donde guardar.",
+          "resultado": "La carpeta resultados existe."
+        },
+        {
+          "linea": 70,
+          "codigo": "    base = RESULTADOS / f\"sesion_{s.get('id')}\"",
+          "que_hace": "Arma la ruta base: la carpeta resultados con el nombre «sesion_» y el id de la sesión, sin extensión.",
+          "para_que": "Los tres archivos compartirán nombre y solo cambiará la extensión.",
+          "resultado": "base vale algo como resultados/sesion_20261205-213411."
+        },
+        {
+          "linea": 71,
+          "codigo": "    base.with_suffix(\".md\").write_text(a_markdown(s), encoding=\"utf-8\")",
+          "que_hace": "Cambia la extensión de base a .md y escribe ahí la nota que devuelve a_markdown, con codificación UTF-8 (para que se vean acentos y emojis).",
+          "para_que": "Es el archivo para Obsidian.",
+          "resultado": "Se crea el archivo .md."
+        },
+        {
+          "linea": 72,
+          "codigo": "    base.with_suffix(\".bib\").write_text(a_bibtex(s.get(\"registros\", [])), encoding=\"utf-8\")",
+          "que_hace": "Hace lo mismo con la extensión .bib y el texto de a_bibtex.",
+          "para_que": "Es el archivo para BibTeX.",
+          "resultado": "Se crea el archivo .bib."
+        },
+        {
+          "linea": 73,
+          "codigo": "    base.with_suffix(\".ris\").write_text(a_ris(s.get(\"registros\", [])), encoding=\"utf-8\")",
+          "que_hace": "Hace lo mismo con la extensión .ris y el texto de a_ris.",
+          "para_que": "Es el archivo para Zotero y Mendeley.",
+          "resultado": "Se crea el archivo .ris."
+        },
+        {
+          "linea": 74,
+          "codigo": "    return [str(base.with_suffix(e)) for e in (\".md\", \".bib\", \".ris\")]",
+          "que_hace": "Devuelve una lista con las tres rutas completas (una por cada extensión), convertidas a texto.",
+          "para_que": "Así quien llama sabe dónde quedaron los archivos.",
+          "resultado": "Devuelve tres rutas."
+        }
+      ]
+    },
+    {
+      "titulo": "Correr desde la terminal",
+      "desde": 77,
+      "hasta": 79,
+      "pasos": [
+        {
+          "linea": 77,
+          "codigo": "if __name__ == \"__main__\":",
+          "que_hace": "Pregunta si el archivo se corrió directamente desde la terminal (y no importado desde otro). Lo que sigue solo corre en ese caso.",
+          "para_que": "Permite que el mismo archivo sirva como módulo y como programa.",
+          "resultado": "El bloque corre solo si lo ejecutas tú."
+        },
+        {
+          "linea": 78,
+          "codigo": "    # uso: python v3/exportar.py datos/sesiones/<id>.json",
+          "que_hace": "Comentario con el uso: python v3/exportar.py datos/sesiones/<id>.json.",
+          "para_que": "Recuerda cómo se llama el programa desde la terminal.",
+          "resultado": "No se ejecuta."
+        },
+        {
+          "linea": 79,
+          "codigo": "    print(guardar(json.loads(Path(sys.argv[1]).read_text(encoding=\"utf-8\"))))",
+          "que_hace": "Lee el archivo de sesión que escribiste en la terminal (sys.argv[1]), lo convierte en diccionario con json.loads, llama a guardar e imprime las rutas.",
+          "para_que": "Es el botón de «exportar» en versión terminal.",
+          "resultado": "Imprime una lista con las tres rutas creadas."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

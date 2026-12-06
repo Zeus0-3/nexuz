@@ -1,0 +1,21 @@
+{
+  "id": "ep10",
+  "salida": "salida/ep10.mp4",
+  "voz": "voz/ep10.m4a",
+  "subtitulos": "subtitulos/ep10.srt",
+  "guion": "produccion/tutorial/ep10/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep10"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "10"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "mmr"
+    }
+  ]
+}

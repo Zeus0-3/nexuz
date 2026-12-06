@@ -1,0 +1,416 @@
+# Primera búsqueda en OpenAlex {#sec-ep03}
+
+¡Bienvenida, bienvenido de nuevo! En el episodio anterior vimos qué es una API: una «ventanilla» por la que un programa le pide datos a otro por internet. Hoy vamos a usar una de verdad. Haremos nuestra primera búsqueda en OpenAlex, un catálogo abierto de obras académicas [@priem2022], y vamos a leer cada línea del código que la hace. No te preocupes si nunca has programado: vamos juntos, un paso a la vez.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube.
+<!-- VIDEO: ep03 -->
+:::
+
+## ¿Qué es una petición web y qué es OpenAlex?
+
+Imagina que entras a una biblioteca enorme y le dices a la persona del mostrador: «Quiero artículos sobre intercambiadores de calor tierra-aire». Ella camina por los pasillos y vuelve con una pila de fichas. Una **petición web** es lo mismo, pero el mostrador es un servidor en internet y la pila de fichas llega como texto.
+
+**OpenAlex** es ese mostrador: un catálogo abierto con millones de obras académicas. Lo que nos devuelve viene en **JSON**, un formato de texto que organiza datos como una libreta de «nombre: valor». Por ejemplo, `{"anio": 2015, "idioma": "en"}` dice que el año es 2015 y el idioma es inglés. Python lo convierte en *diccionarios* (parejas de llave y valor, como una agenda: la llave es el nombre y el valor es el teléfono) y en *listas* (cosas en orden, como una lista del súper).
+
+Para hacer la petición usamos **httpx**, una biblioteca de Python. Una *biblioteca* es un conjunto de herramientas que alguien ya hizo y que podemos traer a nuestro programa, para no empezar de cero.
+
+A la petición le añadimos **parámetros**. Son los datos de la solicitud: la consulta («qué busco»), cuántos resultados por página y qué campos queremos. Y con un **filtro** le pedimos, por ejemplo, solo obras que tengan resumen.
+
+Un detalle curioso: OpenAlex no manda el resumen como un párrafo, sino como un **índice invertido**. Es como el índice que hay al final de un libro, que dice en qué páginas aparece cada palabra. Aquí, para cada palabra, nos dice en qué lugares del texto aparece: «la palabra *tierra* está en los lugares 1 y 9». Nuestro código lo acomoda de vuelta en una frase normal.
+
+Otra idea que verás varias veces es la **caché**: una copia guardada de una respuesta. Es como anotar en tu libreta el teléfono que ya buscaste, para no volver a llamar a información cada vez. Así ahorramos tiempo y, sobre todo, saldo.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Es el **primer paso del flujo**. NexuZ recibe tu pregunta, se la hace a OpenAlex y se trae unos 100 artículos con título, autores, año, enlace y resumen. Todo lo demás (limpiar texto, agrupar, hacer el mapa) trabaja con esa lista. Por eso hoy empezamos aquí. NexuZ filtra y acerca, no juzga: aquí solo reúne la materia prima.
+
+Hay dos archivos involucrados:
+
+- `pasos/paso1_buscar.py`: la versión original, de la que vienen `CLAVE`, `URL` y `reconstruir_resumen`.
+- `v3/fuentes/openalex.py`: la versión de la app, que añade filtros (año, idioma, país, acceso abierto, tipo de obra) y reutiliza lo anterior.
+
+## El código, línea por línea
+
+Esta es la versión congelada del código, es decir, la que ya no cambia. Cada línea con contenido lleva al final una marca con número, como `# <1>`; debajo de cada bloque está la explicación de ese número. Las líneas en blanco no se explican porque solo separan.
+
+Antes de empezar, cuatro palabras que verás todo el tiempo:
+
+- **Variable**: una cajita con nombre donde guardamos un dato. `CLAVE = "abc"` significa «en la cajita CLAVE guardo abc».
+- **Función**: una receta con nombre. Le das ingredientes (los *argumentos*), hace sus pasos y te devuelve un resultado. Se escribe con `def`.
+- **Comentario**: texto que empieza con `#` y es solo una nota para las personas; Python lo ignora.
+- **Importar**: traer una herramienta que está en otro lugar. Se escribe con `import`.
+
+No tienes que memorizarlas: cada vez que aparezcan te lo recordamos.
+
+### Primero, `pasos/paso1_buscar.py`
+
+### Importar las herramientas
+
+Líneas 1 a 5 de `pasos/paso1_buscar.py`.
+
+```python
+"""Paso 1. Buscar artículos en OpenAlex y guardar una copia local (caché) para no pagar dos veces."""  # <1>
+import hashlib  # <2>
+import json  # <3>
+import os  # <4>
+from datetime import date  # <5>
+```
+1. Es un comentario largo entre comillas triples (se llama *docstring*) que cuenta qué hace el archivo, para que cualquiera lo entienda de un vistazo. Python no ejecuta nada aquí; es solo una nota. Aquí también aparece la palabra *caché*: la copia guardada de cada búsqueda.
+2. Trae la herramienta hashlib, que convierte cualquier texto en una «huella» de letras y números, como una huella digital. La usaremos para ponerle nombre a cada búsqueda guardada. Después de esta línea, ya podemos usar el nombre hashlib.
+3. Trae la herramienta json, que lee y escribe el formato JSON. OpenAlex responde en JSON y nosotros guardamos en JSON. Queda disponible el nombre json.
+4. Trae os, que le habla al sistema operativo (Windows, en tu caso). Lo usamos para leer una *variable de entorno*, que es un dato guardado fuera del programa, como nuestra clave. Ya podemos usar el nombre os.
+5. De la biblioteca datetime trae solo date (fecha). Para anotar el día en que se hizo la búsqueda. Queda disponible date.
+
+### Traer ayudantes y leer la clave
+
+Líneas 7 a 10 de `pasos/paso1_buscar.py`.
+
+```python
+import httpx  # <1>
+from dotenv import load_dotenv  # <2>
+
+from pasos import RAIZ  # <3>
+```
+1. Trae httpx, la biblioteca que hace peticiones por internet. Es la que le «toca la puerta» a OpenAlex. Queda disponible httpx.
+2. De python-dotenv trae load_dotenv, una función que lee un archivo llamado .env. Ahí guardamos la clave, fuera del código, para no mostrarla por accidente. Queda disponible load_dotenv.
+3. Trae RAIZ, la *ruta* (la dirección en tu computadora) de la carpeta principal de NexuZ, desde pasos/__init__.py. Con ella armamos otras rutas sin escribirlas a mano. Queda disponible RAIZ.
+
+### Configuración: clave, caché y dirección
+
+Líneas 12 a 16 de `pasos/paso1_buscar.py`.
+
+```python
+load_dotenv(RAIZ / ".env")  # <1>
+CLAVE = os.getenv("OPENALEX_API_KEY", "")   # opcional; sin clave hay 0.10 USD diarios por red  # <2>
+CACHE = RAIZ / "datos" / "cache"  # <3>
+URL = "https://api.openalex.org/works"  # <4>
+CAMPOS = "id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index"  # <5>
+```
+1. Le pide a load_dotenv que lea el archivo .env de la carpeta principal. Así Python conoce las claves guardadas ahí. Si el archivo no existe, no pasa nada.
+2. Lee la variable OPENALEX_API_KEY; si no existe, usa un texto vacío. Una *clave de API* es como una contraseña personal que le dice a OpenAlex quién eres. Es opcional: según el comentario del código, sin ella hay un saldo de 0.10 dólares al día por red. CLAVE vale tu clave o un texto vacío.
+3. Define la carpeta datos/cache dentro de la carpeta principal (el signo / une partes de una ruta). Ahí guardaremos cada búsqueda para no repetirla. CACHE guarda esa ruta.
+4. Guarda la dirección web de OpenAlex para obras (*works*, en inglés). Es el único lugar al que le preguntamos. URL vale https://api.openalex.org/works.
+5. Guarda en un texto los campos (los datos) que queremos recibir, separados por comas. Pedir solo lo necesario hace la respuesta más ligera. CAMPOS es un texto con ocho nombres de campo.
+
+### Reconstruir el resumen
+
+Líneas 19 a 24 de `pasos/paso1_buscar.py`.
+
+```python
+def reconstruir_resumen(indice):  # <1>
+    """OpenAlex manda el resumen como {palabra: [posiciones]}. Se ordena por posición y se une."""  # <2>
+    if not indice:  # <3>
+        return ""  # <4>
+    pares = [(pos, palabra) for palabra, posiciones in indice.items() for pos in posiciones]  # <5>
+    return " ".join(palabra for pos, palabra in sorted(pares))  # <6>
+```
+1. Con `def` definimos una función llamada reconstruir_resumen, que recibe un índice (así le llamamos al ingrediente). Agrupa los pasos para rearmar un resumen. Todavía no corre; solo queda lista, como una receta escrita que aún no cocinas.
+2. Docstring: explica que OpenAlex manda cada palabra con sus posiciones. Para entender por qué hace falta reconstruir. Es solo una nota.
+3. Un `if` es una pregunta: «si pasa tal cosa, haz lo que sigue». Aquí: si el índice está vacío o no existe (`not` significa «no»), pasamos a la línea 4. Hay obras sin resumen y así evitamos que el programa truene.
+4. `return` significa «devuelve esto y termina». Aquí devuelve una cadena vacía ("", un texto sin letras), que es la respuesta para el caso sin resumen.
+5. Esta línea es la más densa; leámosla por partes. Recorre cada palabra y, dentro de cada palabra, cada una de sus posiciones. Con cada una arma una pareja (posición, palabra). Así cada palabra queda atada a su lugar en el texto. El resultado es una lista de parejas, una por cada aparición de cada palabra. Por ejemplo, `{'La': [0], 'tierra': [1]}` produce `[(0, 'La'), (1, 'tierra')]`.
+6. Ordena las parejas de menor a mayor posición y une las palabras con espacios (`" ".join`). Con las palabras en orden, el texto vuelve a leerse normal. Devuelve el resumen completo como una sola frase.
+
+### Convertir una obra a nuestro formato
+
+Líneas 27 a 43 de `pasos/paso1_buscar.py`.
+
+```python
+def convertir(obra, posicion):  # <1>
+    """Deja solo los campos que usa NexuZ."""  # <2>
+    lugar = obra.get("primary_location") or {}  # <3>
+    revista = lugar.get("source") or {}  # <4>
+    doi = (obra.get("doi") or "").replace("https://doi.org/", "").lower()  # <5>
+    return {  # <6>
+        "openalex_id": obra["id"],  # <7>
+        "doi": doi,  # <8>
+        "titulo": obra.get("display_name") or "",  # <9>
+        "autores": [a["author"]["display_name"] for a in obra.get("authorships", [])[:10]],  # <10>
+        "anio": obra.get("publication_year"),  # <11>
+        "fuente": revista.get("display_name"),  # <12>
+        "idioma": obra.get("language"),  # <13>
+        "enlace": lugar.get("landing_page_url") or (f"https://doi.org/{doi}" if doi else obra["id"]),  # <14>
+        "resumen": reconstruir_resumen(obra.get("abstract_inverted_index")),  # <15>
+        "posicion_openalex": posicion,   # 1 = el primero que dio OpenAlex  # <16>
+    }  # <17>
+```
+1. Define la función convertir, que recibe una obra y su posición. Para quedarnos solo con lo que NexuZ usa. Queda lista para usarse.
+2. Otra docstring: dice que la función deja solo los campos que usa NexuZ. Es solo una nota.
+3. Toma primary_location de la obra (su «ubicación principal»). Con `.get("...")` pedimos un dato y, si falta, nos da `None` («nada») en vez de un error. Con `or {}` decimos «y si no hay nada, usa un diccionario vacío». Ahí viene la revista y el enlace, pero no siempre existen. lugar es un diccionario, quizá vacío.
+4. De lugar toma source (la revista); si falta, usa uno vacío. Para después pedir el nombre de la revista sin errores. revista es un diccionario (quizá vacío).
+5. El DOI es el «número de identidad» permanente de un artículo. Aquí le quitamos el prefijo https://doi.org/ y lo pasamos a minúsculas, para que un mismo DOI se vea siempre igual. doi queda como 10.xxxx/… o vacío.
+6. Empieza a construir el diccionario que devolvemos. Es el registro limpio del artículo. Se abre el diccionario.
+7. Guarda el identificador de OpenAlex. Es la identidad única del artículo. Llave openalex_id.
+8. Guarda el DOI limpio. Sirve para citar y para detectar repetidos. Llave doi.
+9. Guarda el título (o vacío si falta). Es lo que verá la persona en la tarjeta. Llave titulo.
+10. Toma el nombre de los primeros 10 autores (`[:10]` significa «de la posición 0 a la 9»). Limita la lista para no cargar de más. Llave autores: una lista de nombres.
+11. Guarda el año de publicación. Sirve para filtrar y ordenar por fecha. Llave anio.
+12. Guarda el nombre de la revista. Dice dónde se publicó. Llave fuente (puede ser None).
+13. Guarda el idioma. Para filtrar por idioma más adelante. Llave idioma, por ejemplo en.
+14. Elige la página del artículo; si no hay, usa el DOI; y si tampoco, el id de OpenAlex. Así siempre hay un enlace para abrir. Llave enlace. (La `f` antes de las comillas permite meter el valor de una variable dentro del texto, entre llaves.)
+15. Llama a reconstruir_resumen con el índice invertido. Convierte el formato raro en texto legible. Llave resumen con el texto.
+16. Guarda en qué lugar llegó el artículo. Servirá para comparar con el orden de OpenAlex. Llave posicion_openalex (1 es el primero).
+17. Cierra el diccionario. Termina el registro. La función devuelve el registro limpio.
+
+### buscar: primero la caché
+
+Líneas 46 a 51 de `pasos/paso1_buscar.py`.
+
+```python
+def buscar(consulta, n=300):  # <1>
+    """Trae hasta n artículos con resumen, en páginas de 100. Si ya se buscó, lee la caché."""  # <2>
+    nombre = hashlib.sha1(f"{consulta}|{n}".encode("utf-8")).hexdigest()  # <3>
+    ruta = CACHE / f"{nombre}.json"  # <4>
+    if ruta.exists():  # <5>
+        return json.loads(ruta.read_text(encoding="utf-8"))["registros"]  # <6>
+```
+1. Define buscar, con dos ingredientes: consulta y n, el número de artículos que queremos (si no dices nada, vale 300). Es la función principal del archivo. Queda lista para usarse.
+2. Docstring: trae hasta n artículos con resumen, de 100 en 100, o lee la caché. Documentar qué promete la función. Es solo una nota.
+3. Mezcla consulta y n en un texto y saca su huella (SHA-1 es el nombre del método). Dos búsquedas iguales dan la misma huella, y por eso el mismo nombre de archivo. nombre es un texto de 40 caracteres.
+4. Arma la ruta del archivo en la caché con ese nombre. Para saber dónde buscar y dónde guardar. ruta apunta a un archivo .json.
+5. Pregunta si ese archivo ya existe. Si existe, ya hicimos esta búsqueda antes. La respuesta es verdadero o falso.
+6. Lee el archivo, lo convierte de JSON a datos de Python y devuelve los registros. Evita volver a pagar la misma búsqueda. Regresa la lista guardada y termina la función.
+
+*Nota:* en la app (v3) se pide `n=100`; el 300 es el valor por omisión de esta pieza de la v2 [probado: `v3/sesion.py:14`].
+
+### buscar: pedir a OpenAlex página por página
+
+Líneas 53 a 67 de `pasos/paso1_buscar.py`.
+
+```python
+    registros = []  # <1>
+    for pagina in range(1, n // 100 + 1):  # <2>
+        parametros = {"search.title_and_abstract": consulta, "filter": "has_abstract:true",  # <3>
+                      "per_page": 100, "page": pagina, "select": CAMPOS}  # <4>
+        if CLAVE:  # <5>
+            parametros["api_key"] = CLAVE  # <6>
+        respuesta = httpx.get(URL, params=parametros, timeout=30)  # <7>
+        if respuesta.status_code != 200:  # <8>
+            raise SystemExit(f"OpenAlex respondió con el código {respuesta.status_code}. "  # <9>
+                             "Si es 429, se acabó el saldo del día.")  # <10>
+        obras = respuesta.json()["results"]  # <11>
+        inicio = len(registros)  # <12>
+        registros += [convertir(obra, inicio + i + 1) for i, obra in enumerate(obras)]  # <13>
+        if len(obras) < 100:   # ya no hay más páginas  # <14>
+            break  # <15>
+```
+1. Crea una lista vacía. Aquí iremos juntando artículos. registros es [].
+2. Un ciclo `for` repite unas líneas varias veces. Aquí repite una vez por página: `n // 100` es una división sin decimales (300 entre 100 da 3). `range(1, 4)` cuenta 1, 2, 3. El código pide las páginas de 100 en 100. Con n=300, pagina vale 1, luego 2 y luego 3.
+3. Empieza el diccionario de parámetros (el pedido que le entregamos al mostrador): la consulta y el filtro has_abstract:true, que significa «tiene resumen». Se abre el diccionario.
+4. Agrega artículos por página, número de página y campos a recibir. Dice qué porción queremos y qué datos. Se completa parametros.
+5. Si hay clave, entra al siguiente paso. La clave es opcional. Verdadero solo si CLAVE no está vacía.
+6. Agrega la clave a los parámetros. Para que OpenAlex nos identifique. parametros incluye api_key.
+7. Aquí sale la pregunta real a OpenAlex. GET es el tipo de petición que significa «dame datos». Va a la URL con los parámetros y espera 30 segundos como máximo. respuesta guarda lo que contestó el servidor: un código de estado (un número que dice cómo le fue) y el contenido.
+8. Revisa si el código de estado es distinto de 200 (200 significa «todo bien»). Detectar fallas a tiempo. Verdadero si algo salió mal.
+9. Detiene el programa con un mensaje que incluye el código recibido. Así no seguimos con datos incompletos. El programa termina mostrando el mensaje.
+10. Completa el mensaje: si es 429, se acabó el saldo del día. Explica la causa más probable. Parte del texto de error.
+11. Convierte la respuesta de JSON a Python y toma la lista results. Ahí vienen los artículos. obras es una lista de hasta 100.
+12. Guarda cuántos registros llevamos hasta ahora (`len` cuenta cuántos elementos tiene una lista). Sirve para numerar bien la posición en la página siguiente. inicio es un número.
+13. Convierte cada obra con convertir y las suma a registros, numerando desde inicio + 1. Así se mantiene la posición global que le dio OpenAlex. registros crece con los artículos ya limpios.
+14. Si llegaron menos de 100 obras, ya no hay más páginas. Evitar peticiones inútiles. Verdadero en la última página.
+15. `break` sale del ciclo for. Cortamos porque ya no quedan resultados. El programa pasa a guardar.
+
+### buscar: guardar y devolver
+
+Líneas 69 a 72 de `pasos/paso1_buscar.py`.
+
+```python
+    CACHE.mkdir(parents=True, exist_ok=True)  # <1>
+    guardado = {"consulta": consulta, "fecha": date.today().isoformat(), "registros": registros}  # <2>
+    ruta.write_text(json.dumps(guardado, ensure_ascii=False), encoding="utf-8")  # <3>
+    return registros  # <4>
+```
+1. Crea la carpeta de caché si no existe, para poder guardar ahí el archivo. Después de esta línea, la carpeta existe seguro.
+2. Arma un diccionario con consulta, fecha de hoy y registros. Guardar también cuándo y qué se buscó. guardado listo para escribirse.
+3. Convierte guardado a texto JSON (conservando los acentos) y lo escribe en el archivo. La próxima vez se leerá de aquí. Se crea el archivo en datos/cache.
+4. Devuelve la lista de registros. Es la respuesta de la función. Quien llamó recibe los artículos.
+
+
+### Después, `v3/fuentes/openalex.py`
+
+Este archivo es la versión que usa la app. Reutiliza `CLAVE`, `URL` y `reconstruir_resumen` del anterior. Fíjate cómo empieza importándolos en lugar de copiarlos: así, si un día cambia uno, cambia en los dos lugares.
+
+### Importar y configurar
+
+Líneas 1 a 7 de `v3/fuentes/openalex.py`.
+
+```python
+"""OpenAlex: fuente principal (abierta y de pago, la marca la da open_access.is_oa)."""  # <1>
+from pasos.paso1_buscar import CLAVE, URL, reconstruir_resumen  # <2>
+
+from . import pedir  # <3>
+
+CAMPOS = "id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index,type,open_access"  # <4>
+TIPOS = {"articulo": "article|review", "libro": "book|book-chapter", "tesis": "dissertation"}  # <5>
+```
+1. Docstring: dice que OpenAlex es la fuente principal. Documentar el archivo. Solo una nota.
+2. Importa CLAVE, URL y reconstruir_resumen del paso 1. Reusar, no copiar código. Quedan disponibles esos tres nombres.
+3. Importa pedir del módulo vecino (v3/fuentes/__init__.py). pedir hace la petición con caché y registro. Queda disponible pedir.
+4. Define los campos que pedimos, ahora con type y open_access. Saber el tipo de obra y si es de acceso abierto. CAMPOS es un texto.
+5. Un diccionario que traduce palabras de la pantalla a tipos que entiende OpenAlex. La persona elige «artículo»; OpenAlex entiende article|review (la barra | significa «o»). TIPOS['articulo'] vale article|review.
+
+### armar_filtro: los filtros
+
+Líneas 10 a 26 de `v3/fuentes/openalex.py`.
+
+```python
+def armar_filtro(f):  # <1>
+    """Filtro de OpenAlex. A los libros no se les exige resumen (muchos no lo traen)."""  # <2>
+    partes = [] if f.get("tipo") == "libro" else ["has_abstract:true"]  # <3>
+    if f.get("desde"):  # <4>
+        partes.append(f"from_publication_date:{f['desde']}-01-01")  # <5>
+    if f.get("hasta"):  # <6>
+        partes.append(f"to_publication_date:{f['hasta']}-12-31")  # <7>
+    if f.get("idioma"):  # <8>
+        partes.append(f"language:{f['idioma']}")  # <9>
+    if f.get("pais"):  # <10>
+        partes.append(f"authorships.institutions.country_code:{f['pais']}")  # <11>
+    if f.get("abierto"):  # <12>
+        partes.append("open_access.is_oa:true")  # <13>
+    tipo = TIPOS.get(f.get("tipo")) or f.get("tipo_intencion")   # manda el tipo elegido por el usuario  # <14>
+    if tipo:  # <15>
+        partes.append(f"type:{tipo}")  # <16>
+    return ",".join(partes)  # <17>
+```
+1. Define armar_filtro, que recibe un diccionario f con lo que la persona eligió en la pantalla. Lo convierte en el texto de filtro que entiende OpenAlex. Queda lista para usarse.
+2. Docstring: a los libros no se les exige resumen. Muchos libros no lo traen. Solo una nota.
+3. Empieza la lista de partes: vacía para libros, con has_abstract:true para lo demás. Pedir resumen salvo en libros. partes es una lista.
+4. Si se indicó año inicial, entra. Filtro opcional por fecha. Verdadero si existe desde.
+5. Agrega from_publication_date con el 1 de enero de ese año. Fecha de inicio. partes crece una pieza.
+6. Si se indicó año final, entra. Filtro opcional. Verdadero si existe hasta.
+7. Agrega to_publication_date con el 31 de diciembre de ese año. Fecha de fin. partes crece una pieza.
+8. Si se indicó idioma, entra. Filtro opcional. Verdadero si existe idioma.
+9. Agrega language:<idioma>. Limitar al idioma elegido. partes crece una pieza.
+10. Si se indicó país, entra. Filtro opcional. Verdadero si existe pais.
+11. Agrega el filtro por país de las instituciones de los autores. Limitar por país. partes crece una pieza.
+12. Si se pidió solo acceso abierto, entra. Filtro opcional. Verdadero si abierto está activo.
+13. Agrega open_access.is_oa:true. Solo obras de acceso abierto. partes crece una pieza.
+14. Busca el tipo en TIPOS; si no hay, usa tipo_intencion. Manda el tipo elegido por la persona. tipo es un texto o None.
+15. Si hay tipo, entra. Solo filtrar si hay algo. Verdadero con tipo.
+16. Agrega type:<tipo>. Limitar al tipo de obra. partes crece una pieza.
+17. Une todas las partes con comas, que es como las espera OpenAlex. Devuelve, por ejemplo, has_abstract:true,type:article|review.
+
+### convertir con más campos
+
+Líneas 29 a 41 de `v3/fuentes/openalex.py`.
+
+```python
+def convertir(obra, posicion):  # <1>
+    lugar = obra.get("primary_location") or {}  # <2>
+    doi = (obra.get("doi") or "").replace("https://doi.org/", "").lower()  # <3>
+    return {  # <4>
+        "openalex_id": obra["id"], "doi": doi, "titulo": obra.get("display_name") or "",  # <5>
+        "autores": [a["author"]["display_name"] for a in obra.get("authorships", [])[:10]],  # <6>
+        "anio": obra.get("publication_year"), "fuente": (lugar.get("source") or {}).get("display_name"),  # <7>
+        "idioma": obra.get("language"),  # <8>
+        "enlace": lugar.get("landing_page_url") or (f"https://doi.org/{doi}" if doi else obra["id"]),  # <9>
+        "resumen": reconstruir_resumen(obra.get("abstract_inverted_index")),  # <10>
+        "tipo": obra.get("type"), "acceso_abierto": bool((obra.get("open_access") or {}).get("is_oa")),  # <11>
+        "posicion_openalex": posicion, "procedencia": "openalex",  # <12>
+    }  # <13>
+```
+1. Define convertir, igual que en el paso 1 pero con más campos. Dejar registros con las mismas llaves. Queda lista.
+2. Toma primary_location, o un diccionario vacío. Evitar errores si falta. lugar es un diccionario.
+3. Limpia el DOI: sin prefijo y en minúsculas. DOI uniforme. doi es texto.
+4. Abre el diccionario que se devuelve. Registro limpio. Se abre.
+5. Guarda id, DOI y título en una línea. Datos básicos. Llaves openalex_id, doi y titulo.
+6. Guarda hasta 10 autores. Limitar la lista. Llave autores.
+7. Guarda el año y el nombre de la revista. Contexto de publicación. Llaves anio y fuente.
+8. Guarda el idioma. Filtrar por idioma. Llave idioma.
+9. Elige el enlace: página, DOI o id. Siempre tener enlace. Llave enlace.
+10. Reconstruye el resumen. Texto legible. Llave resumen.
+11. Guarda el tipo y si es de acceso abierto (True/False). Marcar acceso abierto. Llaves tipo y acceso_abierto.
+12. Guarda la posición en OpenAlex y la procedencia «openalex». Saber de qué fuente vino. Llaves posicion_openalex y procedencia.
+13. Cierra el diccionario. Fin del registro. Devuelve el registro.
+
+### buscar: preguntar con caché
+
+Líneas 44 a 50 de `v3/fuentes/openalex.py`.
+
+```python
+def buscar(consulta, filtros, n=100):  # <1>
+    parametros = {"search.title_and_abstract": consulta, "filter": armar_filtro(filtros),  # <2>
+                  "per_page": n, "select": CAMPOS}  # <3>
+    if filtros.get("sort"):  # <4>
+        parametros["sort"] = filtros["sort"]  # <5>
+    datos = pedir("openalex", URL, parametros, {"api_key": CLAVE} if CLAVE else None)  # <6>
+    return [convertir(o, i + 1) for i, o in enumerate(datos.get("results", []))]  # <7>
+```
+1. Define buscar con consulta, filtros y n (100 por defecto). Función que usa el resto de NexuZ. Queda lista.
+2. Empieza los parámetros: consulta y filtro armado. Lo que preguntamos. Se abre parametros.
+3. Agrega cuántos resultados por página y los campos. Pedir lo justo. parametros completo.
+4. Si hay orden pedido, entra. Orden opcional. Verdadero si filtros trae sort.
+5. Agrega sort a los parámetros. OpenAlex ordena por ese criterio. parametros incluye sort.
+6. Llama a pedir, otra función que hace la petición pero usando la caché. La clave va aparte para que no entre en la huella del archivo guardado. datos es la respuesta ya convertida a datos de Python.
+7. Convierte cada obra con convertir, numerando desde 1. Lista limpia. Devuelve la lista de registros (vacía si no hubo).
+
+
+## Pruébalo tú
+
+Desde la carpeta principal de NexuZ ejecuta:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep03\demo.py
+```
+
+Primero abre la terminal (la ventana donde se escriben comandos) en la carpeta principal de NexuZ. El demo usa solo la copia guardada (caché) de la consulta de geotermia, así que no gasta saldo de OpenAlex. Esto fue lo que salió en mi computadora:
+
+```
+1) La dirección de OpenAlex: https://api.openalex.org/works
+   Algunos campos que pedimos: ['id', 'doi', 'display_name', 'publication_year']
+
+2) Reconstruir un resumen desde el índice invertido (ejemplo pequeño)
+   índice: {'La': [0], 'tierra': [1], 'enfría': [2], 'el': [3], 'aire': [4]}
+   resumen: La tierra enfría el aire
+
+3) Cómo se arma el filtro
+   solo artículos: has_abstract:true,type:article|review
+   desde 2020, abiertos: has_abstract:true,from_publication_date:2020-01-01,open_access.is_oa:true
+
+4) Buscar la consulta de geotermia (solo con caché)
+   ¿Existe la caché? True
+   Artículos recibidos: 100
+   posicion_openalex: 1
+   titulo: Design of earth–air heat exchanger system
+   anio: 2015
+   fuente: Geothermal Energy
+   idioma: en
+   doi: 10.1186/s40517-015-0036-2
+   tipo: article
+   acceso_abierto: True
+   autores: ['Trilok Singh Bisoniya']
+   resumen (primeros 200 caracteres): The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the air in winter and vice versa in summer. In
+   Con resumen reconstruido: 100 de 100
+```
+
+Fíjate en el punto 2: las palabras estaban desordenadas en el índice y salieron en orden, ¡justo lo que queríamos! Y en el punto 4: los 100 artículos traen su resumen reconstruido. Si algo en tu pantalla se ve distinto, no te preocupes; cuéntanos y lo revisamos juntos.
+
+## Resumen
+
+- Una **petición web** es preguntarle algo a un servidor; **httpx** la hace desde Python.
+- Los **parámetros** dicen qué buscamos y los **filtros** limitan los resultados.
+- La respuesta viene en **JSON**, que Python convierte en diccionarios y listas.
+- El resumen llega como **índice invertido**; `reconstruir_resumen` ordena por posición y une las palabras.
+- `convertir` deja en cada artículo solo los campos que usa NexuZ.
+- La **caché** guarda cada búsqueda en un archivo para no pedirla dos veces.
+
+## Ejercicio
+
+Abre una terminal en la carpeta de NexuZ, escribe `.venv\Scripts\python.exe` y pulsa Enter para entrar a Python. Verás que el cursor cambia a `>>>`: es Python esperando tus órdenes. Ahí importa la función y pruébala con tu propio índice invertido, escrito con palabras desordenadas:
+
+```python
+from pasos.paso1_buscar import reconstruir_resumen
+reconstruir_resumen({"mundo": [1], "Hola": [0]})
+```
+
+Antes de pulsar Enter, piensa: ¿qué crees que regresará? Después cámbialo para armar una frase tuya con cinco palabras. Equivocarse aquí no rompe nada, así que anímate.
+
+*Pista:* cada palabra va con una lista de posiciones, y la posición 0 es la primera palabra. Si una palabra aparece dos veces, su lista tiene dos números.
+
+## Código en GitHub
+
+- [`pasos/paso1_buscar.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso1_buscar.py)
+- [`v3/fuentes/openalex.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/fuentes/openalex.py)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

@@ -1,0 +1,33 @@
+# Bienvenida {.unnumbered}
+
+Este manual te lleva de la mano para instalar y usar **NexuZ**, una aplicación que corre en tu propia computadora y convierte una pregunta vaga en un mapa de estudio y una lista de lectura corta.
+
+No necesitas saber programar. Cada término nuevo se explica la primera vez que aparece, y todos los pasos se comprobaron contra los archivos reales del proyecto (`README.md`, `docs/INSTALAR.md`, `NexuZ.bat`, `requirements.txt`, `.env.example` y `web/index.html`).
+
+::: {.callout-note}
+## La idea en una frase
+**NexuZ filtra y acerca, no juzga.** Te ayuda a llegar más rápido a lo que probablemente te sirve, pero no dice si un artículo es bueno o malo. Eso lo decides tú.
+:::
+
+## Cómo está organizado
+
+1. @sec-que-es: qué hace NexuZ y para quién es.
+2. @sec-instalar: instalación en Windows, paso a paso.
+3. @sec-arrancar: cómo abrirlo cada día.
+4. @sec-recorrido: pantalla por pantalla, con capturas reales.
+5. @sec-exportar: llevar tus resultados a Obsidian y Zotero.
+6. @sec-evaluar: cómo participar en la evaluación a ciegas.
+7. @sec-limitaciones: lo que NexuZ no hace.
+8. @sec-citar: cómo citarlo y qué licencias tiene.
+
+## Demo en línea
+
+Habrá una demostración sin instalar nada en <https://zeus0-3.github.io/nexuz/app/> **[cuando se publique]**. Esa versión repite una sesión ya grabada; para buscar con tus propias preguntas necesitas instalar NexuZ. [doc: `web/app.js` tiene un modo demo que lee `web/demo/`]
+
+## Marcas de origen
+
+Cuando afirmo un dato lo marco así: **[doc]** viene de documentación oficial o de un archivo del proyecto, **[probado]** se corrió de verdad, **[supuesto]** no se ha comprobado.
+
+---
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

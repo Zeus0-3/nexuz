@@ -1,0 +1,400 @@
+{
+  "episodio": "12",
+  "titulo": "El backend: un servidor local con la biblioteca estándar",
+  "archivo": "v3/servidor.py",
+  "intro_tecnologia": "`http.server` es un módulo de la biblioteca estándar de Python (viene incluido, no se instala) que convierte tu programa en un servidor web. Un servidor es un programa que espera mensajes, los atiende y contesta. Aquí el servidor corre en tu propia computadora (dirección 127.0.0.1) y habla con la página de NexuZ usando JSON, un formato de texto para mandar datos.",
+  "bloques": [
+    {
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"v3. Servidor local (biblioteca estándar): entrega web/ y responde a la página en JSON.\"\"\"",
+          "que_hace": "Es la descripción del archivo, escrita entre comillas triples (un «docstring»).",
+          "para_que": "Para que quien lo abra sepa que aquí vive el servidor local.",
+          "resultado": "No ejecuta nada: Python solo la guarda como documentación."
+        },
+        {
+          "linea": 2,
+          "codigo": "import json",
+          "que_hace": "Trae el módulo `json`, que convierte entre texto JSON y datos de Python.",
+          "para_que": "La página y el servidor se hablan en JSON, un formato de texto con llaves y comillas.",
+          "resultado": "Podemos usar `json.loads` (texto a datos) y `json.dumps` (datos a texto)."
+        },
+        {
+          "linea": 3,
+          "codigo": "import os",
+          "que_hace": "Trae el módulo `os`, para hablar con el sistema operativo.",
+          "para_que": "Lo usamos para leer una variable de entorno (un ajuste que vive fuera del programa).",
+          "resultado": "Podemos llamar `os.getenv(...)`."
+        },
+        {
+          "linea": 4,
+          "codigo": "import webbrowser",
+          "que_hace": "Trae el módulo `webbrowser`, que abre el navegador.",
+          "para_que": "Para que NexuZ se abra solo, sin que escribas la dirección.",
+          "resultado": "Podemos llamar `webbrowser.open(...)`."
+        },
+        {
+          "linea": 5,
+          "codigo": "from functools import partial",
+          "que_hace": "De `functools` trae `partial`, una herramienta que «pre-llena» argumentos de una función.",
+          "para_que": "El servidor crea el manejador por su cuenta y no le podemos pasar la carpeta; con `partial` ya se la dejamos puesta.",
+          "resultado": "Queda disponible `partial`."
+        },
+        {
+          "linea": 6,
+          "codigo": "from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler",
+          "que_hace": "De `http.server` trae dos piezas: `ThreadingHTTPServer` (el servidor) y `SimpleHTTPRequestHandler` (quien atiende cada petición).",
+          "para_que": "Son la base del servidor y vienen incluidas en Python, sin instalar nada.",
+          "resultado": "Ambos nombres quedan listos para usarse."
+        },
+        {
+          "linea": 8,
+          "codigo": "from pasos import RAIZ",
+          "que_hace": "Trae `RAIZ`, la ruta de la carpeta principal de NexuZ.",
+          "para_que": "Para encontrar la carpeta `web/` sin importar desde dónde corras el programa.",
+          "resultado": "Podemos armar rutas como `RAIZ / \"web\"`."
+        },
+        {
+          "linea": 9,
+          "codigo": "from v3 import flujo, sesion",
+          "que_hace": "Trae `flujo` y `sesion`, los módulos de NexuZ que hacen el trabajo de cada paso.",
+          "para_que": "El servidor no piensa: solo recibe la petición y se la pasa a la función correcta.",
+          "resultado": "Podemos llamar `sesion.nueva`, `flujo.enfoque`, etcétera."
+        },
+        {
+          "linea": 10,
+          "codigo": "from v3.fuentes import SinSaldo",
+          "que_hace": "Trae `SinSaldo`, un tipo de error propio que significa «se acabó la cuota de la fuente (error 429)».",
+          "para_que": "Para poder atraparlo aparte y avisar en grande en la página.",
+          "resultado": "El nombre `SinSaldo` queda disponible en `except`."
+        }
+      ]
+    },
+    {
+      "titulo": "La lista de rutas",
+      "desde": 12,
+      "hasta": 16,
+      "pasos": [
+        {
+          "linea": 12,
+          "codigo": "# Una ruta por paso. Cada paso queda guardado en datos/sesiones/<id>.json.",
+          "que_hace": "Es un comentario: Python lo ignora y lo leemos las personas.",
+          "para_que": "Resume la idea: una ruta por paso, y cada paso se guarda en `datos/sesiones/<id>.json`.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 13,
+          "codigo": "RUTAS = {\"/nueva\": sesion.nueva, \"/historial\": lambda d: sesion.historial(),",
+          "que_hace": "Empieza el diccionario `RUTAS`, que une una dirección con una función. Aquí van `/nueva` (busca y crea la sesión), `/historial` (lista las sesiones; el `lambda d:` es una función de una línea que ignora lo recibido) y la apertura de `/abrir`.",
+          "para_que": "Es la «lista de ventanillas» del servidor: cada dirección apunta a quien sabe resolverla.",
+          "resultado": "`RUTAS[\"/nueva\"]` es la función `sesion.nueva`."
+        },
+        {
+          "linea": 14,
+          "codigo": "         \"/abrir\": lambda d: sesion.abrir(d[\"id\"]).get(\"vista\") or {\"paso\": \"buscado\", \"id\": d[\"id\"]},",
+          "que_hace": "Sigue `/abrir`: abre la sesión guardada con ese `id` y devuelve su `vista`; si no la tiene, devuelve un aviso mínimo con `paso` «buscado».",
+          "para_que": "Para retomar una sesión en el paso donde se quedó.",
+          "resultado": "Regresa un diccionario que la página sabe dibujar."
+        },
+        {
+          "linea": 15,
+          "codigo": "         \"/enfoque\": flujo.enfoque, \"/elegir\": flujo.elegir, \"/ronda\": flujo.ronda,",
+          "que_hace": "Agrega tres rutas más: `/enfoque`, `/elegir` y `/ronda`, cada una ligada a su función de `flujo`.",
+          "para_que": "Son los pasos de la pregunta de enfoque, la elección de grupos y las rondas de tarjetas.",
+          "resultado": "Quedan registradas en `RUTAS`."
+        },
+        {
+          "linea": 16,
+          "codigo": "         \"/resultado\": flujo.resultado, \"/exportar\": flujo.exportar_sesion}",
+          "que_hace": "Cierra el diccionario con `/resultado` y `/exportar`.",
+          "para_que": "Son los pasos finales: el grafo con la lista de lectura y los archivos `.md`, `.bib` y `.ris`.",
+          "resultado": "El diccionario `RUTAS` queda completo, con ocho rutas."
+        }
+      ]
+    },
+    {
+      "titulo": "Recibir lo que manda la página",
+      "desde": 19,
+      "hasta": 21,
+      "pasos": [
+        {
+          "linea": 19,
+          "codigo": "class Manejador(SimpleHTTPRequestHandler):",
+          "que_hace": "Define la clase `Manejador`, que hereda de `SimpleHTTPRequestHandler`.",
+          "para_que": "Heredar significa que ya sabe entregar los archivos de `web/` (la página) y nosotros solo le agregamos lo propio: responder a los POST.",
+          "resultado": "Nace un manejador que sirve archivos y, con lo que sigue, también atiende POST."
+        },
+        {
+          "linea": 20,
+          "codigo": "    def do_POST(self):",
+          "que_hace": "Define el método `do_POST`: el servidor lo llama solo cuando llega una petición POST.",
+          "para_que": "POST es la forma de mandar datos al servidor; así habla la página cuando oprimes un botón.",
+          "resultado": "Python ejecuta este método por cada POST."
+        },
+        {
+          "linea": 21,
+          "codigo": "        datos = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])) or \"{}\")",
+          "que_hace": "En una sola línea: lee del cuerpo de la petición tantos bytes como diga el encabezado `Content-Length`, y los convierte de JSON a un diccionario de Python. Si el cuerpo viene vacío usa `{}`.",
+          "para_que": "Para obtener los datos que mandó la página, por ejemplo la pregunta o el `id` de sesión.",
+          "resultado": "La variable `datos` queda como diccionario."
+        }
+      ]
+    },
+    {
+      "titulo": "Despachar la ruta y atrapar errores",
+      "desde": 22,
+      "hasta": 27,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "        try:",
+          "que_hace": "Abre un bloque `try`: «intenta esto; si algo falla, no te caigas».",
+          "para_que": "Aquí adentro pasa el trabajo de verdad, que puede fallar (sin internet, sin saldo, un dato que falta).",
+          "resultado": "Lo que sigue se ejecuta vigilado."
+        },
+        {
+          "linea": 23,
+          "codigo": "            respuesta = RUTAS[self.path](datos)",
+          "que_hace": "Busca en `RUTAS` la dirección que pidió la página (`self.path`) y llama a esa función pasándole `datos`.",
+          "para_que": "Es el momento en que el servidor despacha la petición a quien sabe resolverla.",
+          "resultado": "`respuesta` guarda lo que devolvió la función, normalmente un diccionario."
+        },
+        {
+          "linea": 24,
+          "codigo": "        except SinSaldo as error:   # 429: aviso grande en la página",
+          "que_hace": "Si la función lanzó `SinSaldo` (error 429), entra aquí. El comentario del código lo dice: aviso grande en la página.",
+          "para_que": "Distinguir este error permite que la página muestre un aviso claro de «se acabó la cuota» en vez de uno genérico.",
+          "resultado": "No se cae nada: sigue la línea siguiente."
+        },
+        {
+          "linea": 25,
+          "codigo": "            respuesta = {\"error\": str(error), \"sin_saldo\": True}",
+          "que_hace": "Arma la respuesta de error: el texto del error y la marca `sin_saldo: True`.",
+          "para_que": "La página lee esa marca para mostrar el aviso grande.",
+          "resultado": "`respuesta` queda como `{\"error\": …, \"sin_saldo\": True}`."
+        },
+        {
+          "linea": 26,
+          "codigo": "        except Exception as error:   # la página muestra el aviso y no se congela",
+          "que_hace": "Atrapa cualquier otro error (`Exception`), por ejemplo una ruta que no existe o un dato que falta.",
+          "para_que": "Es la red de seguridad: la página muestra el aviso y no se congela.",
+          "resultado": "El programa sigue vivo."
+        },
+        {
+          "linea": 27,
+          "codigo": "            respuesta = {\"error\": str(error)}",
+          "que_hace": "Arma la respuesta con una sola clave, `error`, con el texto de lo que falló.",
+          "para_que": "La página sabe que si llega `error`, debe avisar en lugar de dibujar resultados.",
+          "resultado": "`respuesta` queda como `{\"error\": …}`."
+        }
+      ]
+    },
+    {
+      "titulo": "Contestar en JSON",
+      "desde": 28,
+      "hasta": 31,
+      "pasos": [
+        {
+          "linea": 28,
+          "codigo": "        self.send_response(200)",
+          "que_hace": "Contesta con el código de estado 200, que significa «todo bien» (OK); se manda incluso en los errores.",
+          "para_que": "Así la página siempre recibe un JSON que puede leer; el error va dentro, en la clave `error`.",
+          "resultado": "Sale la primera línea de la respuesta HTTP."
+        },
+        {
+          "linea": 29,
+          "codigo": "        self.send_header(\"Content-Type\", \"application/json; charset=utf-8\")",
+          "que_hace": "Pone el encabezado `Content-Type`: avisa que lo que sigue es JSON en UTF-8.",
+          "para_que": "Para que el navegador lea bien los acentos.",
+          "resultado": "Queda escrito ese encabezado."
+        },
+        {
+          "linea": 30,
+          "codigo": "        self.end_headers()",
+          "que_hace": "Marca el fin de los encabezados.",
+          "para_que": "HTTP separa encabezados y cuerpo con una línea en blanco; este método la pone.",
+          "resultado": "Los encabezados se envían y ya puede ir el cuerpo."
+        },
+        {
+          "linea": 31,
+          "codigo": "        self.wfile.write(json.dumps(respuesta, ensure_ascii=False).encode(\"utf-8\"))",
+          "que_hace": "Convierte `respuesta` a texto JSON (`ensure_ascii=False` conserva los acentos), lo pasa a bytes y lo escribe en el canal de salida.",
+          "para_que": "Es la contestación en sí: lo que la página recibe y dibuja.",
+          "resultado": "La página recibe el JSON."
+        }
+      ]
+    },
+    {
+      "titulo": "Callar la bitácora",
+      "desde": 33,
+      "hasta": 34,
+      "pasos": [
+        {
+          "linea": 33,
+          "codigo": "    def log_message(self, *args):",
+          "que_hace": "Redefine `log_message`, el método que imprime una línea por cada petición.",
+          "para_que": "Sin esto la terminal se llenaría de renglones por cada clic.",
+          "resultado": "Cambia el comportamiento heredado."
+        },
+        {
+          "linea": 34,
+          "codigo": "        pass",
+          "que_hace": "`pass` significa «no hagas nada».",
+          "para_que": "Así el servidor trabaja en silencio.",
+          "resultado": "La terminal queda limpia."
+        }
+      ]
+    },
+    {
+      "titulo": "Encender el servidor",
+      "desde": 37,
+      "hasta": 41,
+      "pasos": [
+        {
+          "linea": 37,
+          "codigo": "def iniciar(puerto=8000):",
+          "que_hace": "Define la función `iniciar` con el puerto 8000 como valor normal.",
+          "para_que": "Un puerto es como el número de una puerta; la nuestra es la 8000.",
+          "resultado": "Se puede llamar `iniciar()` o `iniciar(9000)`."
+        },
+        {
+          "linea": 38,
+          "codigo": "    servidor = ThreadingHTTPServer((\"127.0.0.1\", puerto), partial(Manejador, directory=str(RAIZ / \"web\")))",
+          "que_hace": "Crea el servidor en la dirección `127.0.0.1` (solo tu propia computadora) y el puerto. `partial` le deja puesto el manejador con la carpeta `web/`.",
+          "para_que": "Así nadie más en tu red puede entrar, y cada petición se atiende en su propio hilo (`Threading`).",
+          "resultado": "El objeto `servidor` existe, pero todavía no escucha."
+        },
+        {
+          "linea": 39,
+          "codigo": "    print(f\"NexuZ abierto en http://127.0.0.1:{puerto}  (Ctrl+C para cerrar)\", flush=True)",
+          "que_hace": "Imprime en la terminal la dirección donde quedó abierto NexuZ y cómo cerrarlo; `flush=True` lo muestra de inmediato.",
+          "para_que": "Para que sepas que todo salió bien.",
+          "resultado": "Aparece «NexuZ abierto en http://127.0.0.1:8000  (Ctrl+C para cerrar)»."
+        },
+        {
+          "linea": 40,
+          "codigo": "    if not os.getenv(\"NEXUZ_SIN_NAVEGADOR\"):   # las pruebas automáticas abren su propio navegador",
+          "que_hace": "Revisa si existe la variable de entorno `NEXUZ_SIN_NAVEGADOR`; si no existe, entra al bloque.",
+          "para_que": "Las pruebas automáticas abren su propio navegador y no quieren una segunda ventana.",
+          "resultado": "Normalmente la condición se cumple y sigue la línea 41."
+        },
+        {
+          "linea": 41,
+          "codigo": "        webbrowser.open(f\"http://127.0.0.1:{puerto}\")",
+          "que_hace": "Abre el navegador predeterminado en la dirección de NexuZ.",
+          "para_que": "Para que no tengas que copiar la dirección.",
+          "resultado": "Se abre la pestaña con la app."
+        }
+      ]
+    },
+    {
+      "titulo": "Mantenerlo vivo y apagarlo bien",
+      "desde": 42,
+      "hasta": 45,
+      "pasos": [
+        {
+          "linea": 42,
+          "codigo": "    try:",
+          "que_hace": "Abre otro `try`.",
+          "para_que": "Para atrapar el Ctrl+C con elegancia.",
+          "resultado": "Lo que sigue se ejecuta vigilado."
+        },
+        {
+          "linea": 43,
+          "codigo": "        servidor.serve_forever()",
+          "que_hace": "Pone al servidor a atender peticiones sin parar.",
+          "para_que": "Es lo que mantiene viva la app mientras la usas.",
+          "resultado": "Aquí se queda el programa hasta que lo cierres."
+        },
+        {
+          "linea": 44,
+          "codigo": "    except KeyboardInterrupt:",
+          "que_hace": "Si oprimes Ctrl+C (`KeyboardInterrupt`), entra aquí en lugar de mostrar un error feo.",
+          "para_que": "Es la forma normal de apagar el servidor.",
+          "resultado": "Se sale del `try`."
+        },
+        {
+          "linea": 45,
+          "codigo": "        print(\"NexuZ cerrado.\")",
+          "que_hace": "Imprime «NexuZ cerrado.».",
+          "para_que": "Para confirmar que se apagó a propósito.",
+          "resultado": "El programa termina."
+        }
+      ]
+    },
+    {
+      "titulo": "El punto de arranque",
+      "desde": 48,
+      "hasta": 49,
+      "pasos": [
+        {
+          "linea": 48,
+          "codigo": "if __name__ == \"__main__\":",
+          "que_hace": "Pregunta si el archivo se está corriendo directamente (y no importándolo desde otro).",
+          "para_que": "Así el servidor arranca solo cuando lo ejecutas tú.",
+          "resultado": "Es verdadero cuando corres `python -m v3.servidor`."
+        },
+        {
+          "linea": 49,
+          "codigo": "    iniciar()",
+          "que_hace": "Llama a `iniciar()`.",
+          "para_que": "Es el botón de encendido.",
+          "resultado": "El servidor arranca."
+        }
+      ]
+    },
+    {
+      "titulo": "NexuZ.bat: el doble clic que lo enciende",
+      "archivo": "NexuZ.bat",
+      "desde": 1,
+      "hasta": 5,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "@echo off",
+          "que_hace": "Apaga el eco: Windows no repite cada comando en la pantalla.",
+          "para_que": "Para que la ventana se vea limpia.",
+          "resultado": "Solo se verá lo que imprima el servidor.",
+          "archivo": "NexuZ.bat"
+        },
+        {
+          "linea": 2,
+          "codigo": "cd /d \"%~dp0\"",
+          "que_hace": "Se mueve a la carpeta donde vive el archivo `.bat` (`%~dp0`); `/d` permite cambiar de disco.",
+          "para_que": "Para que funcione aunque lo abras con doble clic desde otro lado.",
+          "resultado": "El directorio de trabajo es la raíz de NexuZ.",
+          "archivo": "NexuZ.bat"
+        },
+        {
+          "linea": 3,
+          "codigo": "call .venv\\Scripts\\activate",
+          "que_hace": "Activa el entorno virtual `.venv`, la «caja» con el Python y las bibliotecas de NexuZ.",
+          "para_que": "Para usar justo las versiones que el proyecto necesita.",
+          "resultado": "El comando `python` ya es el del proyecto.",
+          "archivo": "NexuZ.bat"
+        },
+        {
+          "linea": 4,
+          "codigo": "python -m v3.servidor",
+          "que_hace": "Corre el módulo `v3.servidor` con Python (`-m` significa «corre este módulo»).",
+          "para_que": "Es lo que enciende el servidor.",
+          "resultado": "Aparece la dirección de NexuZ y se abre el navegador.",
+          "archivo": "NexuZ.bat"
+        },
+        {
+          "linea": 5,
+          "codigo": "pause",
+          "que_hace": "`pause` espera a que oprimas una tecla.",
+          "para_que": "Para que la ventana no desaparezca si algo falla y alcances a leer el mensaje.",
+          "resultado": "La ventana se queda abierta.",
+          "archivo": "NexuZ.bat"
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

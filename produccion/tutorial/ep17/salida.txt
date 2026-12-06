@@ -1,0 +1,43 @@
+== 1. Tres formas de ordenar 12 artículos de juguete (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+palabras_clave  [4, 1, 0, 3, 6, 8, 10, 2, 5, 7, 9, 11]
+openalex        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+nexuz           [4, 8, 1, 10, 3, 6, 0, 11, 7, 2, 5, 9]
+
+== 2. P@10 y nDCG@10 a mano (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+etiquetas del juez (posición: 1 o 0): {0: 1, 1: 1, 4: 1, 8: 1, 2: 0, 3: 0}
+palabras_clave  P@10 = 0.4   nDCG@10 = 0.971
+openalex        P@10 = 0.4   nDCG@10 = 0.905
+nexuz           P@10 = 0.4   nDCG@10 = 0.962
+mismos 4 relevantes, al final (lugares 9-12): P@10 = 0.2 nDCG@10 = 0.230
+mismos 4 relevantes, al principio          : P@10 = 0.4 nDCG@10 = 1.000
+
+== 2b. Mismo P@10, distinto nDCG@10 (tres relevantes en total) ==
+A (lugares 1,2,3)  P@10 = 0.3   nDCG@10 = 1.000
+B (lugares 2,4,7)  P@10 = 0.3   nDCG@10 = 0.655
+
+== 3. Pozo ciego de juguete ==
+top 3 de cada sistema, sin repetidos y revueltos con semilla 42:
+openalex_id  W4  W1  W2  W8  W0
+relevante                      
+columna 'relevante' vacía: True
+después de calificar W4 con 1: {'W4': '1'}
+
+== 4. metricas.medir con respuestas de juguete (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+   tema        sistema  juzgados  relevantes  p10  ndcg10
+juguete palabras_clave         6           4  0.4   0.971
+juguete       openalex         6           4  0.4   0.905
+juguete          nexuz         6           4  0.4   0.962
+
+== 5. El pozo real de geotermia (solo cómo está armado, sin etiquetas) ==
+consulta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+recibidos: 100 | sistemas: ['palabras_clave', 'openalex', 'nexuz']
+artículos distintos en el pozo ciego (top 10 de los tres juntos): 23 de un máximo de 30
+
+== 6. Clasificador contra el tonto (12 textos de juguete) ==
+          regresion_logistica          tonto
+precision       1.000 ± 0.000  0.067 ± 0.133
+recall          1.000 ± 0.000  0.200 ± 0.400
+f1              1.000 ± 0.000  0.100 ± 0.200
+empujan a relevante: soil, air, heat, earth, heat exchanger, exchanger, earth air, cooling, air heat, model
+empujan a no relevante: network, model, air heat, cooling, earth air, exchanger, heat exchanger, earth, heat, air
+probabilidad de 'earth air heat soil': [0.68]

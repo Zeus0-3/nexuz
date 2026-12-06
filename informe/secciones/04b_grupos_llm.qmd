@@ -1,0 +1,34 @@
+# Metodología: agrupación, etiquetas, mapa y pregunta de enfoque
+
+Esta sección describe tres pasos de la metodología (4.4 a 4.6): cómo se agrupan los documentos recuperados, cómo se etiquetan y se dibujan, y cómo se usa una única llamada a un modelo de lenguaje local para proponer la pregunta de enfoque. **Tema:** organización automática de los resultados de una búsqueda bibliográfica. **Finalidad:** que quien investiga vea los subtemas presentes en sus resultados y elija hacia cuál acotar la búsqueda. **Alcance:** los parámetros descritos son los del código de la versión congelada (etiqueta `v1.0-codigo`); la sección no evalúa la calidad de los artículos, pues NexuZ filtra y acerca, no juzga.
+
+## Agrupación con K-means y elección de k
+
+Los documentos ya están representados con TF-IDF [@salton1988] (unigramas y bigramas, `min_df=2`, en `pasos/paso2_limpiar.py`). Antes de agrupar, la función `sin_consulta` (`pasos/paso3_agrupar.py`) pone en cero las columnas de los términos de la consulta, incluidos su plural y singular (`terminos_consulta`), y vuelve a normalizar cada renglón a longitud 1. La razón es que casi todos los documentos contienen esas palabras y no ayudan a separarlos. Si ningún término de la consulta está en el vocabulario, se usa la matriz sin modificar (`v3/flujo.py`).
+
+La agrupación usa K-means [@macqueen1967] en la implementación de scikit-learn [@pedregosa2011], con `n_init=10` reinicios y `random_state=42` para que el resultado sea reproducible (`elegir_k` en `pasos/paso3_agrupar.py`). El número de grupos k no lo fija el usuario: se prueba cada valor del rango `k_min=3` a `k_max=6` y, para cada uno, se calculan la silhouette con distancia coseno [@rousseeuw1987], la inercia y el tamaño del grupo más pequeño. El criterio de selección tiene dos partes:
+
+1. Se descartan los valores de k con algún grupo de menos de `tam_min=5` artículos.
+2. Entre los valores restantes se elige el de mayor silhouette. Si todos quedaran descartados, se consideran todos los valores del rango.
+
+La silhouette compara, para cada documento, qué tan cerca está de su propio grupo frente al grupo vecino más próximo; valores cercanos a 1 indican grupos compactos y bien separados [@rousseeuw1987]. Con la colección típica de 100 documentos (`n=100` en `v3/fuentes/openalex.py`), el tamaño mínimo evita ofrecer al usuario subtemas casi vacíos.
+
+## Etiquetas de grupo
+
+`nombrar_grupos` (`pasos/paso3_agrupar.py`) calcula, para cada grupo, los términos cuyo peso en el centro del grupo más supera el promedio de toda la colección. Revisa los primeros 50 candidatos, excluye los que contienen palabras de la consulta y conserva `n=5`. En `v3/flujo.py` la etiqueta que ve el usuario se arma con las primeras 3 palabras distintas de esa lista, separadas por comas, y se guardan los títulos de los primeros 3 artículos de cada grupo, que servirán de contexto para el modelo de lenguaje.
+
+## Mapa 2D
+
+Para dibujar los documentos se proyecta la matriz a dos coordenadas con `TruncatedSVD(n_components=2, random_state=42)` (`mapa_2d` en `pasos/paso3_agrupar.py`), que acepta matrices dispersas. Cada punto se colorea con su grupo. Al reducir a dos dimensiones se pierde información, de modo que dos puntos cercanos en el mapa no siempre lo están en el espacio original; el mapa es una ayuda visual y la asignación de grupo proviene de K-means sobre la matriz completa.
+
+## Pregunta de enfoque con un modelo de lenguaje local
+
+Con los grupos y sus etiquetas, NexuZ realiza **una sola llamada** por sesión a un modelo de lenguaje local mediante Ollama (`preguntar_enfoque` en `v3/llm.py`). Al modelo se le entregan la consulta, el modo de búsqueda, y la etiqueta y los 3 títulos de cada grupo, y se le pide en español una pregunta corta con exactamente tantas opciones como grupos, en el mismo orden, cada una con una `consulta_acotada` en inglés para OpenAlex. La instrucción incluye no juzgar la calidad de los artículos.
+
+**Esquema de la respuesta.** La llamada exige formato JSON estructurado (`ESQUEMA` en `v3/llm.py`): un objeto con los campos obligatorios `pregunta` (texto) y `opciones`, una lista de objetos con `texto` y `consulta_acotada`, ambos obligatorios.
+
+**Modelos.** Hay dos configuraciones (`MODELOS` en `v3/llm.py`): `rapido`, que usa `gemma3:4b`, y `cuidadoso`, que usa `qwen3.5:9b` y es el valor predeterminado. La llamada se hace con `think=False`.
+
+**Límite de tiempo.** La llamada corre en un hilo aparte y se espera como máximo `LIMITE = 180` segundos; el comentario del código indica que el modelo `qwen3.5:9b` con 6 grupos tarda más de 120 s.
+
+**Respaldo sin modelo.** La función `respaldo` crea una opción por grupo con su etiqueta como texto y `"{consulta} {etiqueta}"` como consulta acotada, con la pregunta fija «¿Cuál de estos temas se acerca más a lo que buscas?». Se usa en cuatro casos: el modelo no está instalado, Ollama está apagado o falla, se agota el límite de tiempo o el JSON no es válido, y cuando el usuario elige seguir sin modelo (`sin_llm` en `v3/flujo.py`). La respuesta se valida con `valido`: debe haber exactamente una opción por grupo y ninguna consulta acotada vacía. El resultado lleva la marca `generado_por_llm` (verdadero o falso), de modo que la interfaz y la evaluación siempre saben qué camino se siguió.

@@ -1,0 +1,328 @@
+# Frontend I: HTML, el esqueleto de la página {#sec-ep13}
+
+¡Bienvenida, bienvenido! En el episodio anterior armamos el backend: el servidor que recibe tu pregunta, guarda las sesiones y corre todo el flujo. Pero un servidor sin cara no sirve de mucho: alguien tiene que ver los botones y escribir la pregunta. Piensa en un restaurante: el backend es la cocina, donde se prepara todo, y el *frontend* es el comedor, lo que el cliente ve y toca. Hoy empezamos con ese comedor, y lo primero es su esqueleto: un archivo de HTML. Vamos con calma, línea por línea. No necesitas haber programado nunca, y si algo no queda claro, vuelve a leerlo sin prisa.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep13 -->
+:::
+
+## ¿Qué es HTML?
+
+**HTML** (*HyperText Markup Language*, «lenguaje de marcas de hipertexto») es el lenguaje con el que se escribe la estructura de una página web. No es un lenguaje de programación: no calcula ni decide nada. Solo **marca** qué es cada cosa: «esto es un título», «esto es un botón», «esto es una lista».
+
+Una analogía: los planos de una casa. Dicen dónde va la cocina, cuántos cuartos hay y dónde están las puertas, pero no el color de las paredes (eso lo hace el CSS, el siguiente episodio) ni la instalación eléctrica que hace que algo funcione (eso lo hace JavaScript, en el episodio 15).
+
+Antes, un par de palabras que vas a oír seguido. El **navegador** es el programa con el que abres páginas (Chrome, Edge, Firefox). Un archivo HTML es el texto que el navegador lee para saber qué dibujar en pantalla.
+
+Para leer el código necesitas cinco ideas:
+
+- **Etiqueta**: una marca entre signos de menor y mayor, como `<h1>`. Casi siempre viene en pareja: se abre con `<h1>` y se cierra con `</h1>`; lo que queda en medio es el contenido.
+- **Atributo**: un dato extra dentro de la etiqueta de apertura, con la forma `nombre="valor"`. Por ejemplo `<input id="pregunta">`.
+- **`id`**: un atributo especial, un nombre único para un elemento. Con él, otros archivos (CSS y JavaScript) pueden encontrar justo ese elemento.
+- **Anidar**: poner unas etiquetas dentro de otras, como cajas dentro de cajas. Por eso hay que cerrar en orden inverso: la última caja que abriste es la primera que cierras.
+- **Clase** (`class`): otro atributo, pero a diferencia del `id`, varios elementos pueden compartirla. Es como una etiqueta de color en una carpeta: todas las carpetas con la misma etiqueta se tratan igual. El CSS y JavaScript usan las clases para encontrar grupos de elementos.
+
+Un detalle más. Las etiquetas `<section>`, `<header>`, `<nav>`, `<main>` y `<footer>` no dibujan nada especial; solo dicen qué papel juega cada zona. Las etiquetas `<div>` y `<span>` son cajas «sin significado» que sirven para agrupar. Y cuando veas `onclick="inicio()"`, léelo así: «cuando alguien haga clic aquí, ejecuta la **función** `inicio`». Una función es una receta con nombre que vive en JavaScript; aquí solo la llamamos, y cómo está escrita lo veremos más adelante.
+
+## ¿Para qué lo usamos en NexuZ?
+
+HTML es la piel de toda la app. El archivo `web/index.html` define **las seis pantallas**: inicio, pregunta, espera, enfoque, tarjetas y resultado. Cada pantalla es una `<section>`, y el JavaScript (`app.js`, el archivo que le da vida a la página) muestra una a la vez [doc: lo dice el comentario de la línea 11 del archivo]. Así, el flujo de NexuZ (pregunta, búsqueda, enfoque, tarjetas, mapa) se vuelve algo que ves y tocas.
+
+El formulario de la pantalla 1 es donde empieza todo: ahí escribes tu pregunta y eliges nivel, tipo de documento, años, idioma, país y fuentes extra. Recuerda la frase de NexuZ: *filtra y acerca, no juzga*. Estos filtros sirven para acercar los resultados a lo que buscas, no para calificarlos.
+
+## El código, línea por línea
+
+Abre `web/index.html` (111 líneas). Lo recorremos en bloques, uno por zona de la página. Cuando una explicación dice «línea 15», se refiere al número de línea del archivo completo. Cada bloque trae números que corresponden a las explicaciones que van justo debajo. Cuando varias líneas seguidas hacen lo mismo (por ejemplo, tres casillas casi idénticas), las agrupamos en una sola explicación y el número queda en la **última** línea del grupo. Las líneas en blanco no se anotan. Cada explicación tiene tres partes: qué hace la línea, *para qué* sirve y qué *resultado* ves.
+
+
+### 1. La cabecera del documento
+
+Todo archivo HTML empieza con unas líneas de presentación. Son como la portada de un cuaderno: no se ven en la página, pero le dicen al navegador cómo leerla.
+
+```html
+<!doctype html>  <!-- <1> -->
+<html lang="es">  <!-- <2> -->
+<head>  <!-- <3> -->
+<meta charset="utf-8">  <!-- <4> -->
+<meta name="viewport" content="width=device-width, initial-scale=1">  <!-- <5> -->
+<title>NexuZ · de una pregunta vaga a un mapa de estudio</title>  <!-- <6> -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">  <!-- <7> -->
+<link rel="stylesheet" href="estilo.css">  <!-- <8> -->
+</head>  <!-- <9> -->
+```
+1. Declara que el archivo es HTML moderno (la quinta versión, HTML5). *Para qué:* El navegador necesita saber qué versión de HTML va a leer, igual que tú necesitas saber en qué idioma está un libro antes de abrirlo. *Resultado:* El navegador interpreta el archivo en modo estándar, sin rarezas antiguas.
+2. Abre la etiqueta `<html>`, que envuelve toda la página. El atributo `lang="es"` dice que el contenido está en español. *Para qué:* Para que los lectores de pantalla (programas que leen en voz alta para personas con discapacidad visual) pronuncien bien y el navegador ofrezca el corrector correcto. *Resultado:* Todo lo que sigue, hasta `</html>` (línea 111), queda dentro de esta caja.
+3. Abre `<head>` (la «cabeza»): información sobre la página que no se muestra como contenido, como la ficha técnica de un libro. *Para qué:* Aquí van el título, el icono y los estilos. *Resultado:* Se abre una zona que se cierra en la línea 9.
+4. Dice que el texto usa la codificación UTF-8 (la «tabla» que traduce los números de la computadora a letras). *Para qué:* Para que los acentos, la «ñ» y símbolos como ✦ se vean bien. *Resultado:* «Búsqueda» aparece con su tilde y no como signos raros.
+5. Una etiqueta `<meta>` llamada `viewport`: pide que el ancho de la página siga el ancho de la pantalla. *Para qué:* Para que la página se vea bien también en un celular o pantalla chica. *Resultado:* La página no se encoge como si fuera una hoja de escritorio.
+6. `<title>` es el título de la pestaña del navegador. *Para qué:* Es lo que lees en la pestaña y lo que se guarda en favoritos. *Resultado:* La pestaña dice «NexuZ · de una pregunta vaga a un mapa de estudio».
+7. Con `<link rel="icon">` define el iconito de la pestaña. En lugar de apuntar a un archivo, incrusta un dibujo corto en formato SVG (un dibujo hecho con texto) que contiene el símbolo ✦. *Para qué:* Para tener icono sin necesidad de un archivo de imagen aparte. (Esa línea larga se ve rara, pero no hace falta entenderla toda: solo es el dibujo escrito como texto). *Resultado:* La pestaña muestra un ✦.
+8. Otra `<link>`, ahora de tipo `stylesheet`: enlaza la hoja de estilos `estilo.css`. *Para qué:* HTML solo pone el contenido; los colores y las formas vienen de ese archivo, escrito en CSS (el siguiente episodio). *Resultado:* El navegador descarga `estilo.css` y lo aplica a la página.
+9. Cierra la cabeza con `</head>`. Fíjate: cerrar es repetir el nombre con una diagonal. *Para qué:* Cada etiqueta que se abre debe cerrarse. *Resultado:* Termina la información de presentación; sigue el cuerpo visible.
+
+### 2. El encabezado fijo y la barra de progreso
+
+Ahora empieza el cuerpo, `<body>`: todo lo que se ve. Primero lo que aparece en todas las pantallas: el logo, los pasos y la barra de avance.
+
+```html
+<body>  <!-- <1> -->
+<!-- Cada pantalla es una <section class="paso">. app.js muestra una a la vez. Guía: web/COMO_FUNCIONA.md -->  <!-- <2> -->
+<header>  <!-- <3> -->
+  <div class="marca" onclick="inicio()"><span class="logo">✦</span> Nexu<b>Z</b></div>  <!-- <4> -->
+  <nav id="pasos">  <!-- <5> -->
+    <span data-paso="paso1">Pregunta</span><span data-paso="espera">Búsqueda</span><span data-paso="enfoque">Enfoque</span>
+    <span data-paso="tarjetas">Tarjetas</span><span data-paso="resultado">Mapa</span>  <!-- <6> -->
+  </nav>
+</header>  <!-- <7> -->
+<div class="barra"><div id="progreso" style="width:0%"></div></div>  <!-- <8> -->
+<div id="demo" class="nota"></div>
+<div id="aviso"></div>  <!-- <9> -->
+```
+1. Abre `<body>` (el «cuerpo»). *Para qué:* Todo lo visible de la página vive aquí dentro. *Resultado:* Se abre la zona que termina en la línea 110.
+2. Un comentario HTML: texto entre `<!--` y `-->` que el navegador ignora. *Para qué:* Explica que cada pantalla es una `<section class="paso">` y que `app.js` muestra una a la vez. *Resultado:* No se ve nada; solo ayuda a quien lee el código.
+3. Abre `<header>`, el encabezado de la página. *Para qué:* Es una etiqueta «con significado»: dice qué es esta zona, no solo que es una caja. *Resultado:* Se agrupa el logo y los pasos.
+4. Un `<div>` (caja genérica) con clase `marca`. Dentro, un `<span>` con el símbolo ✦ y el nombre, con la «Z» en `<b>` (negritas). El atributo `onclick="inicio()"` significa «al hacer clic, ejecuta la función `inicio`». *Para qué:* Para que el logo funcione como botón de «volver al inicio». *Resultado:* Se ve «✦ NexuZ», y al hacerle clic se regresa a la primera pantalla.
+5. Abre `<nav>`, una zona de navegación, y le pone el identificador (`id`) `pasos`. *Para qué:* El `id` es un nombre único; así el código de JavaScript puede encontrar este elemento. *Resultado:* Queda marcado el menú de pasos como `#pasos`.
+6. Líneas 15–16. Cinco `<span>` (pequeños trozos de texto en línea): Pregunta, Búsqueda, Enfoque, Tarjetas y Mapa. Cada uno trae `data-paso`, un atributo propio que guarda el nombre de la pantalla que le toca. *Para qué:* Para mostrar en qué paso del flujo vas. Las dos líneas hacen lo mismo: solo cambian el texto y el valor de `data-paso`. *Resultado:* Arriba se lee «Pregunta, Búsqueda, Enfoque, Tarjetas, Mapa».
+7. Líneas 17–18. Cierran `</nav>` y `</header>`. *Para qué:* Cada caja abierta se cierra, en orden inverso al que se abrió. *Resultado:* Termina el encabezado.
+8. Una caja `barra` que contiene otra con `id="progreso"` y un estilo escrito en la misma línea (`style="width:0%"`, que significa «ancho: cero por ciento»). *Para qué:* Es la barra de avance, como la de una descarga; su ancho irá creciendo. *Resultado:* Empieza vacía (0 %).
+9. Líneas 20–21. Dos cajas vacías con `id`: `demo` (clase `nota`) y `aviso`. Hacen lo mismo: reservar un lugar. *Para qué:* Reservan espacio para mensajes que el código de JavaScript llenará: la nota del modo demo y los avisos. *Resultado:* De momento no muestran nada.
+
+### 3. Pantalla de inicio
+
+Aquí empieza la idea central: cada pantalla es una `<section>`. El archivo trae las seis, una detrás de otra.
+
+```html
+<main>  <!-- <1> -->
+<section class="paso activo" id="inicio">  <!-- <2> -->
+  <div class="heroe">
+    <p class="terminal">$ nexuz --pregunta "…"</p>  <!-- <3> -->
+    <h1>De una pregunta vaga<br>a un <em>mapa de estudio</em></h1>  <!-- <4> -->
+    <p class="subtitulo">NexuZ busca, agrupa y aprende de lo que eliges. <b>Filtra y acerca: no juzga.</b></p>
+  </div>  <!-- <5> -->
+  <div class="fila">  <!-- <6> -->
+    <div class="caja clic modo" onclick="elegirModo('estudiante')">
+      <span class="icono">📘</span><h2>Estudiante</h2><p>¿Qué estudiamos hoy?</p><span class="flecha">→</span></div>  <!-- <7> -->
+    <div class="caja clic modo" onclick="elegirModo('cientifico')">
+      <span class="icono">🔬</span><h2>Científico</h2><p>¿Qué investigamos hoy?</p><span class="flecha">→</span></div>  <!-- <8> -->
+  </div>  <!-- <9> -->
+  <h3>Historial</h3><div id="historial" class="nota">Sin sesiones todavía.</div>
+</section>  <!-- <10> -->
+```
+1. Abre `<main>`, el contenido principal de la página. *Para qué:* Separa lo principal del encabezado y del pie. *Resultado:* Aquí caben las seis pantallas.
+2. Abre la primera `<section>`: clases `paso activo` e `id="inicio"`. *Para qué:* La clase `activo` marca la pantalla que se ve al cargar; las demás no la tienen. *Resultado:* Al abrir la app, esta es la pantalla visible.
+3. Líneas 25–26. Abre la caja `heroe` (la parte grande de arriba) y escribe un párrafo `<p>` con clase `terminal`. *Para qué:* Da un toque de «línea de comandos»: el texto imita lo que escribirías en una terminal, esa ventana negra donde se le dan órdenes a la computadora con texto. *Resultado:* Se lee «$ nexuz --pregunta "…"».
+4. `<h1>` es el título principal. `<br>` salta de renglón y `<em>` pone énfasis (cursiva). *Para qué:* Lo recomendable es un solo `<h1>` por página, como el título de la portada de un libro: es la frase que resume todo. *Resultado:* «De una pregunta vaga / a un *mapa de estudio*».
+5. Líneas 28–29. Un párrafo `subtitulo` con una parte en negritas `<b>`, y el cierre `</div>` de la caja `heroe`. *Para qué:* Es la frase central: NexuZ filtra y acerca, no juzga. *Resultado:* Se lee «NexuZ busca, agrupa y aprende de lo que eliges. **Filtra y acerca: no juzga.**».
+6. Abre una caja `fila`. *Para qué:* Agrupa las dos tarjetas de modo una junto a la otra. *Resultado:* La clase `fila` (en el CSS) las acomoda lado a lado.
+7. Líneas 31–32. Una caja `caja clic modo` con `onclick="elegirModo('estudiante')"`. Dentro: un icono 📘, un `<h2>` «Estudiante», un párrafo y una flecha →. *Para qué:* Es la primera de dos opciones: al hacer clic se llama a `elegirModo` y se le pasa la palabra «estudiante». *Resultado:* Aparece la tarjeta «Estudiante · ¿Qué estudiamos hoy?».
+8. Líneas 33–34. Lo mismo para el modo científico: icono 🔬, título «Científico» y `elegirModo('cientifico')`. *Para qué:* Es la segunda opción. Se repite la estructura y solo cambian los textos y la palabra enviada. *Resultado:* Aparece la tarjeta «Científico · ¿Qué investigamos hoy?».
+9. Cierra la caja `fila`. *Para qué:* Termina el par de tarjetas. *Resultado:* Las dos opciones quedan juntas, en un solo grupo.
+10. Líneas 36–37. Un `<h3>` «Historial», una caja `historial` con su `id` y texto inicial «Sin sesiones todavía.», y el cierre `</section>` de la pantalla. *Para qué:* El código de JavaScript sustituirá ese texto con tus sesiones anteriores. *Resultado:* Termina la pantalla de inicio.
+
+### 4. Pantalla 1: la pregunta (el formulario)
+
+Esta es la pantalla con más piezas. Un formulario es un conjunto de campos que la persona llena: cajas de texto, listas, casillas. Aquí vas a ver casi todos.
+
+```html
+<section class="paso" id="paso1">
+  <h2 id="titulo1"></h2>  <!-- <1> -->
+  <input id="pregunta" placeholder="Escribe tu pregunta (en inglés salen más resultados)" onkeydown="if(event.key==='Enter')buscar()">  <!-- <2> -->
+  <div class="rejilla">  <!-- <3> -->
+    <div><label>Intención</label><select id="intencion"></select></div>  <!-- <4> -->
+    <div id="cajaNivel"><label>Nivel</label>
+      <select id="nivel"><option value="cero">Empiezo de cero</option><option value="basico">Sé lo básico</option><option value="profundo">Quiero profundizar</option></select></div>  <!-- <5> -->
+    <div><label>Tipo de documento</label>
+      <select id="tipo"><option value="">Cualquiera</option><option value="articulo">Artículos</option><option value="libro">Libros</option><option value="tesis">Tesis</option></select></div>  <!-- <6> -->
+  </div>  <!-- <7> -->
+  <details><summary>Filtros (años, idioma, país, acceso abierto)</summary>  <!-- <8> -->
+    <div class="rejilla">  <!-- <9> -->
+      <div><label>Años</label><input id="desde" type="number" placeholder="desde"> <input id="hasta" type="number" placeholder="hasta"></div>  <!-- <10> -->
+      <div><label>Idioma</label><select id="idioma"><option value="">Cualquiera</option><option value="en">Inglés</option><option value="es">Español</option></select></div>  <!-- <11> -->
+      <div><label>País de los autores (código, ej. mx)</label><input id="pais" maxlength="2"></div>  <!-- <12> -->
+      <div><label class="casilla"><input id="abierto" type="checkbox"> Solo acceso abierto</label></div>  <!-- <13> -->
+    </div>
+  </details>  <!-- <14> -->
+  <details><summary>Fuentes extra (abiertas, gastan su propia consulta)</summary>  <!-- <15> -->
+    <label class="casilla"><input type="checkbox" class="extra" value="doab"> DOAB (libros)</label>
+    <label class="casilla"><input type="checkbox" class="extra" value="doaj"> DOAJ (revistas)</label>
+    <label class="casilla"><input type="checkbox" class="extra" value="semanticscholar"> Semantic Scholar</label>  <!-- <16> -->
+  </details>  <!-- <17> -->
+  <div class="acciones"><button class="gris" onclick="inicio()">← Atrás</button><button onclick="buscar()">Siguiente →</button></div>
+</section>  <!-- <18> -->
+```
+1. Líneas 39–40. Abre la segunda `<section>` (`id="paso1"`, sin `activo`, así que está oculta) y un `<h2>` vacío con `id="titulo1"`. *Para qué:* El título se escribe después con JavaScript, según el modo que elegiste. *Resultado:* Aún no se muestra; falta que elijas un modo.
+2. Un `<input>` (caja de texto) con `id="pregunta"`, un `placeholder` (texto de ayuda gris) y `onkeydown`: si la tecla pulsada es Enter, llama a `buscar()`. *Para qué:* Aquí escribes tu pregunta. `Enter` funciona como botón de buscar. *Resultado:* Una caja con el texto de ayuda «Escribe tu pregunta (en inglés salen más resultados)».
+3. Abre una caja `rejilla`. *Para qué:* Acomoda en una cuadrícula las listas desplegables. *Resultado:* Las tres listas quedan alineadas.
+4. Una caja con una etiqueta `<label>` «Intención» y un `<select id="intencion">` vacío. *Para qué:* `<select>` es una lista desplegable. Las opciones las pondrá JavaScript. *Resultado:* Una lista de intención sin opciones aún.
+5. Líneas 44–45. La caja `cajaNivel` con la lista `nivel`. Aquí sí hay `<option>`: cada una tiene un `value` (lo que se manda al programa) y un texto (lo que lees). *Para qué:* Pregunta cuánto sabes del tema: «Empiezo de cero», «Sé lo básico» o «Quiero profundizar». *Resultado:* Una lista con tres opciones; los valores son `cero`, `basico` y `profundo`.
+6. Líneas 46–47. La lista `tipo` con cuatro opciones: Cualquiera (valor vacío), Artículos, Libros y Tesis. *Para qué:* Para filtrar el tipo de documento que buscas. *Resultado:* Una lista de cuatro opciones.
+7. Cierra la caja `rejilla`. *Para qué:* Termina la cuadrícula de listas. *Resultado:* Las tres listas quedan en su propio grupo.
+8. `<details>` hace un bloque que se abre y se cierra; `<summary>` es el texto en que haces clic. *Para qué:* Para esconder los filtros avanzados y que la pantalla no se vea saturada. *Resultado:* Un renglón «Filtros (años, idioma, país, acceso abierto)» que se despliega.
+9. Abre otra `rejilla` dentro de `<details>`. *Para qué:* Acomoda los filtros. *Resultado:* Los filtros quedan ordenados en cuadrícula, dentro del bloque desplegable.
+10. Dos `<input type="number">` (solo aceptan números): `desde` y `hasta`. *Para qué:* Para acotar el rango de años. *Resultado:* Dos cajas numéricas con ayuda «desde» y «hasta».
+11. Una lista `idioma` con Cualquiera, Inglés (`en`) y Español (`es`). *Para qué:* Para pedir resultados en un idioma. *Resultado:* Lista de tres opciones.
+12. Un `<input>` de texto con `maxlength="2"`: no deja escribir más de dos letras. *Para qué:* El país va con código de dos letras, por ejemplo `mx`. *Resultado:* No puedes teclear más de dos caracteres.
+13. Un `<input type="checkbox">` (casilla) dentro de un `<label>`: al hacer clic en el texto también se marca. *Para qué:* Para limitar la búsqueda a documentos de acceso abierto. *Resultado:* Una casilla «Solo acceso abierto».
+14. Líneas 55–56. Cierran la `rejilla` y el bloque `</details>`. *Para qué:* Terminan los filtros. *Resultado:* El bloque de filtros queda cerrado.
+15. Otro `<details>` con el resumen «Fuentes extra (abiertas, gastan su propia consulta)». *Para qué:* Las fuentes extra son opcionales. *Resultado:* Un segundo bloque desplegable.
+16. Líneas 58–60. Tres casillas con la clase `extra`, que solo se diferencian en su `value` y su texto: `doab`, `doaj` y `semanticscholar`. *Para qué:* La clase compartida permite a JavaScript encontrar todas juntas y ver cuáles marcaste. *Resultado:* Tres casillas: DOAB (libros), DOAJ (revistas) y Semantic Scholar.
+17. Cierra el segundo `</details>`. *Para qué:* Termina las fuentes extra. *Resultado:* El segundo bloque desplegable queda cerrado.
+18. Líneas 62–63. Una caja `acciones` con dos `<button>`: «← Atrás» (clase `gris`, llama a `inicio()`) y «Siguiente →» (llama a `buscar()`). Luego se cierra la `<section>`. *Para qué:* Son los botones para avanzar o regresar. *Resultado:* Dos botones al pie del formulario.
+
+### 5. Pantallas 2 y 3: espera y enfoque
+
+Las pantallas siguientes son más cortas, porque casi todo su contenido lo pone JavaScript. HTML solo deja los «huecos» con su `id`.
+
+```html
+<section class="paso centrado" id="espera">
+  <div class="orbita"><span></span><span></span><span></span></div>  <!-- <1> -->
+  <h2>Pensando…</h2>  <!-- <2> -->
+  <p class="terminal" id="textoEspera">Agrupando documentos y pidiendo al LLM la pregunta de enfoque (puede tardar ~1 min).</p>  <!-- <3> -->
+  <button class="gris" onclick="enfoque(true)">Seguir sin LLM</button>
+</section>  <!-- <4> -->
+
+<section class="paso" id="enfoque">
+  <h2 id="preguntaEnfoque"></h2><p class="nota" id="origenEnfoque"></p>  <!-- <5> -->
+  <div class="fila">
+    <div id="opciones"></div>  <!-- <6> -->
+    <div class="panel"><h3>Mapa de los documentos <span class="nota">(color = grupo)</span></h3><svg id="mapa" viewBox="-5 -5 110 110"></svg></div>  <!-- <7> -->
+  </div>
+</section>  <!-- <8> -->
+```
+1. Líneas 65–66. Abre la sección `espera` (clases `paso centrado`) y una caja `orbita` con tres `<span>` vacíos. *Para qué:* Esos tres `<span>` vacíos no tienen texto: el CSS los convierte en anillos que giran (la animación de órbita). *Resultado:* Una animación mientras se espera.
+2. Un título `<h2>`: «Pensando…». *Para qué:* Avisa a la persona que el programa está trabajando. *Resultado:* Se lee «Pensando…».
+3. Un párrafo `terminal` con `id="textoEspera"` que explica lo que pasa (agrupar y pedir al LLM; puede tardar cerca de un minuto). *Para qué:* Con el `id` JavaScript puede cambiar el texto. *Resultado:* Texto inicial con el aviso de la espera.
+4. Líneas 69–70. Un botón gris «Seguir sin LLM» que llama a `enfoque(true)`, y el cierre `</section>`. *Para qué:* El LLM es el modelo de lenguaje (un programa de inteligencia artificial que corre en tu computadora). Si tarda, puedes seguir con el respaldo que no lo usa. *Resultado:* Un botón de escape.
+5. Líneas 72–73. La sección `enfoque`, un `<h2>` vacío (`preguntaEnfoque`) y un párrafo vacío (`origenEnfoque`). *Para qué:* JavaScript los llena con la pregunta de enfoque y con su origen (LLM o respaldo). *Resultado:* Se llenan al llegar a esta pantalla.
+6. Líneas 74–75. Una caja `fila` y dentro un `<div id="opciones">` vacío. *Para qué:* Ahí aparecerán las opciones de enfoque. *Resultado:* Un hueco a la izquierda.
+7. Una caja `panel` con un `<h3>` y un `<svg id="mapa" viewBox="-5 -5 110 110">`. SVG es un dibujo hecho con instrucciones escritas en texto; `viewBox` define el tamaño de su «hoja cuadriculada» para ubicar cada punto. *Para qué:* Aquí se dibuja el mapa de documentos en dos dimensiones, con un color por grupo (los documentos parecidos quedan cerca). *Resultado:* Un lienzo vacío, listo para dibujar.
+8. Líneas 77–78. Cierran la `fila` y la `<section>`. *Para qué:* Termina la pantalla. *Resultado:* La pantalla de enfoque queda completa.
+
+### 6. Pantallas 4 y 5: tarjetas y resultado
+
+Las dos últimas pantallas siguen el mismo patrón: títulos y cajas con `id` que se llenan después, y botones que llaman funciones.
+
+```html
+<section class="paso" id="tarjetas">
+  <h2 id="tituloRonda"></h2><p class="nota" id="avisoRonda"></p>  <!-- <1> -->
+  <div class="caja" id="tarjeta" draggable="true"></div>
+  <div class="botones">  <!-- <2> -->
+    <button class="no" onclick="mover('tirados')">← Basura</button>
+    <button class="gris" onclick="mover('saltados')">↑ Saltar</button>
+    <button class="gris" onclick="deshacer()">↓ Deshacer</button>
+    <button class="si" onclick="mover('dejados')">Me lo quedo →</button>  <!-- <3> -->
+  </div>
+  <p class="nota centro" id="cuenta"></p>  <!-- <4> -->
+  <div class="botones"><button class="gris" onclick="terminarRonda(true)">Ver resultado ya</button></div>
+</section>  <!-- <5> -->
+
+<section class="paso" id="resultado">
+  <div class="barra-herramientas">  <!-- <6> -->
+    <h2 id="tituloResultado"></h2>  <!-- <7> -->
+    <label>Conceptos: <b id="valorConceptos"></b> <input id="conceptos" type="range" min="10" max="40" onchange="resultado()"></label>  <!-- <8> -->
+    <label>Artículos en la lista <select id="n" onchange="resultado()"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+  </div>  <!-- <9> -->
+  <div class="fila"><div id="red"></div><div id="lectura"></div></div>  <!-- <10> -->
+  <div class="acciones">
+    <button onclick="exportar()">Exportar .md, .bib y .ris</button><button onclick="bajarPng()">Bajar grafo .png</button>
+    <button class="gris" onclick="inicio()">Nueva sesión</button>  <!-- <11> -->
+  </div>
+  <p class="nota" id="archivos"></p>
+</section>  <!-- <12> -->
+```
+1. Líneas 80–81. La sección `tarjetas`, un `<h2>` (`tituloRonda`) y un párrafo (`avisoRonda`) vacíos. *Para qué:* Dicen en qué ronda de tarjetas vas. *Resultado:* Se llenan con JavaScript.
+2. Líneas 82–83. Una caja `tarjeta` con `draggable="true"` (se puede arrastrar con el ratón) y la apertura de una caja `botones`. *Para qué:* La tarjeta con el artículo se arrastra a un lado u otro. *Resultado:* Una tarjeta arrastrable (su contenido llega después).
+3. Líneas 84–87. Cuatro botones: «← Basura» (`mover('tirados')`), «↑ Saltar» (`mover('saltados')`), «↓ Deshacer» (`deshacer()`) y «Me lo quedo →» (`mover('dejados')`). Hacen lo mismo en esencia: llamar a una función; cambian el nombre de la función y el texto que se le manda. *Para qué:* Son las decisiones posibles sobre cada tarjeta, con una flecha que sugiere la dirección del gesto. *Resultado:* Cuatro botones con colores distintos según su clase (`no`, `gris`, `si`).
+4. Líneas 88–89. Cierra `botones` y abre un párrafo `centro` con `id="cuenta"`. *Para qué:* Ahí se mostrará cuántas tarjetas llevas. *Resultado:* Texto vacío por ahora.
+5. Líneas 90–91. Otro botón «Ver resultado ya» que llama a `terminarRonda(true)`, y el cierre de la sección. *Para qué:* Permite terminar la ronda sin ver todas las tarjetas. *Resultado:* Un botón de salida.
+6. Líneas 93–94. La sección `resultado` y una caja `barra-herramientas`. *Para qué:* Agrupa los controles de arriba. *Resultado:* Una franja con los controles del resultado.
+7. Un `<h2>` vacío con `id="tituloResultado"`. *Para qué:* El título del resultado se escribe con JavaScript. *Resultado:* Un título vacío por ahora.
+8. Una etiqueta con una `<b>` para mostrar un valor y un `<input type="range">` (una barra deslizable) con mínimo 10 y máximo 40. `onchange="resultado()"` vuelve a calcular al soltar. *Para qué:* Con esta barra eliges cuántos conceptos se dibujan en el grafo. *Resultado:* Un deslizador entre 10 y 40.
+9. Líneas 97–98. Una lista `n` con 5, 10 (`selected`: viene marcada), 15 y 20 artículos, y el cierre de la caja de herramientas. *Para qué:* Para elegir la longitud de la lista de lectura. El atributo `selected` pone el 10 como valor inicial. *Resultado:* Lista desplegable con 10 por defecto.
+10. Una `fila` con dos cajas vacías: `red` y `lectura`. *Para qué:* Ahí se dibujarán el grafo de conceptos (un diagrama de puntos unidos por líneas) y la lista de lectura. *Resultado:* Dos huecos lado a lado.
+11. Líneas 100–102. Una caja `acciones` con tres botones: «Exportar .md, .bib y .ris» (`exportar()`), «Bajar grafo .png» (`bajarPng()`) y «Nueva sesión» (`inicio()`, gris). *Para qué:* Son los botones para llevarte el trabajo (archivos y la imagen del grafo) o empezar de nuevo. *Resultado:* Tres botones al pie.
+12. Líneas 103–105. Cierra la caja de acciones, un párrafo `archivos` vacío (donde se avisará qué archivos se guardaron) y cierra la `<section>`. *Para qué:* Termina la última pantalla. *Resultado:* Termina la lista de pantallas.
+
+### 7. Pie de página y scripts
+
+Para cerrar: el pie con los créditos y las dos líneas que dan vida a la página.
+
+```html
+</main>  <!-- <1> -->
+<footer class="nota">NexuZ · Z. N. López Flores · IER-UNAM 2026 · código GPL-3.0 · datos de OpenAlex (CC0)</footer>  <!-- <2> -->
+<script src="lib/vis-network.min.js"></script>
+<script src="app.js"></script>  <!-- <3> -->
+</body>
+</html>  <!-- <4> -->
+```
+1. Cierra `</main>`. *Para qué:* Termina el contenido principal. *Resultado:* Ya no caben más pantallas; sigue el pie de página.
+2. Un `<footer>` (pie de página) con clase `nota`: créditos, licencia del código y origen de los datos. *Para qué:* Las licencias y la fuente de datos deben ser visibles. *Resultado:* Una línea al final de la página.
+3. Líneas 108–109. Dos etiquetas `<script src=…>`: cargan la biblioteca `vis-network.min.js` (para dibujar el grafo) y el archivo `app.js` (la lógica de la app). *Para qué:* Una *biblioteca* es código ya escrito por otras personas que reutilizamos. Los scripts se ponen al final para que el HTML ya exista cuando JavaScript lo busque por `id`. *Resultado:* El navegador ejecuta `app.js` y la página cobra vida.
+4. Líneas 110–111. Cierran `</body>` y `</html>`. *Para qué:* Cada etiqueta que se abrió al principio se cierra aquí. *Resultado:* El documento queda completo.
+
+## Pruébalo tú
+
+Para comprobar que entendimos la estructura, escribimos un *script* (un archivo corto con instrucciones en Python que la computadora ejecuta) que *lee* el HTML y cuenta sus piezas, con `html.parser`, una herramienta que viene con Python. Se corre en la terminal, estando dentro de la carpeta principal del proyecto (la «raíz»):
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep13\demo.py
+```
+
+Esto es lo que salió de verdad al correrlo [probado]:
+
+```
+Archivo: web\index.html (111 líneas)
+
+Pantallas (<section>): 6
+  id=inicio     class=paso activo
+  id=paso1      class=paso
+  id=espera     class=paso centrado
+  id=enfoque    class=paso
+  id=tarjetas   class=paso
+  id=resultado  class=paso
+
+Elementos con id: 38
+  pasos, progreso, demo, aviso, inicio, historial, paso1, titulo1, pregunta, intencion, cajaNivel, nivel, tipo, desde, hasta, idioma, pais, abierto, espera, textoEspera, enfoque, preguntaEnfoque, origenEnfoque, opciones, mapa, tarjetas, tituloRonda, avisoRonda, tarjeta, cuenta, resultado, tituloResultado, valorConceptos, conceptos, n, red, lectura, archivos
+
+Controles de formulario:
+  <button>: 11
+  <input>: 9
+  <select>: 5
+
+Las 8 etiquetas más usadas:
+  <div>: 32
+  <option>: 14
+  <span>: 14
+  <label>: 12
+  <button>: 11
+  <input>: 9
+  <p>: 9
+  <h2>: 7
+```
+
+Fíjate: las 6 secciones son las 6 pantallas, y solo la de inicio tiene la clase `activo`. Hay 38 elementos con `id`: son los «huecos» que JavaScript va a encontrar y llenar. Y los formularios usan 9 `<input>`, 5 `<select>` y 11 `<button>`.
+
+## Resumen
+
+- HTML marca la **estructura** de la página con etiquetas; no calcula ni da estilo.
+- Las etiquetas se abren y se cierran, y se anidan como cajas dentro de cajas.
+- Los atributos (`id`, `class`, `onclick`, `value`…) dan datos extra; el `id` es un nombre único para encontrar un elemento.
+- En NexuZ, cada pantalla es una `<section>`; solo la que lleva la clase `activo` se ve al inicio.
+- Un formulario combina `<input>`, `<select>`, casillas y botones.
+- Muchos elementos están vacíos a propósito (`id="mapa"`, `id="tarjeta"`…): JavaScript los llenará más adelante.
+
+## Ejercicio
+
+Cuenta con tus propios ojos cuántas etiquetas `<button>` hay en la sección `espera` y en la sección `tarjetas` de `web/index.html`, y luego comprueba tu respuesta con el demo.
+
+*Pista:* la sección `espera` está en las líneas 65–70 y `tarjetas` en las líneas 80–91. Busca la palabra `button`. Para comprobar, copia `demo.py` con otro nombre y pídele a un asistente o a tu curiosidad que imprima la cuenta de `<button>` por sección. Eso sí: no modifiques `web/index.html`, solo míralo. Si todavía no te animas a correr código, contar con los ojos ya es un gran ejercicio.
+
+## El archivo en GitHub
+
+[`web/index.html`](https://github.com/zeus0-3/nexuz/blob/main/web/index.html)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

@@ -56,13 +56,15 @@ format:
     theme:
       light: cosmo
       dark: darkly
-    css: ../estilo-libros.css
+    css: estilo-libros.css
     code-copy: true
     code-annotations: below
     code-line-numbers: true
     toc: true
     number-sections: true
   pdf:
+    from: markdown-raw_tex
+    include-in-header: pdf-cabecera.tex
     documentclass: scrreprt
     pdf-engine: xelatex
     code-annotations: below

@@ -6,14 +6,15 @@ Proyecto final del curso de Inteligencia Artificial (IER-UNAM), entrega el 7 dic
 
 ## Flujo por pasos
 1. **Pregunta**: escribes el tema y eliges el modo (Estudiante o Científico), el tipo (artículos, libros o tesis), los filtros y la intención.
-2. **Búsqueda**: se piden unos 100 registros a OpenAlex. La caché queda en `datos/cache/` para no gastar saldo dos veces.
+2. **Búsqueda** (cada búsqueda queda en `datos/registro.csv`): se piden unos 100 registros a OpenAlex. La caché queda en `datos/cache/` para no gastar saldo dos veces.
 3. **Enfoque**: limpieza y TF-IDF, luego K-means con k elegido por silhouette. Los grupos reciben nombre y se dibujan en un mapa 2D. Una sola llamada al LLM local propone la pregunta acotada. Si no hay LLM, o si pulsas "Seguir sin LLM", se usa un respaldo sin LLM.
 4. **Tarjetas**: 3 rondas. La 1 es un pozo ciego para evaluar. Las otras dos reordenan con Rocchio según lo que dejaste o tiraste. Teclas: → me lo quedo, ← basura, ↑ saltar, ↓ deshacer.
 5. **Resultado**: un grafo de conceptos y una lista diversa (MMR), cada artículo con su "por qué leerlo". Insignia **verde** = acceso abierto y **morada** = de pago/premium.
-6. **Exportar**: `.md`, `.bib` y `.png` del grafo. La sesión se guarda en `datos/sesiones/` y se puede retomar desde el historial.
+6. **Exportar**: `.md`, `.bib`, `.ris` (Zotero/Mendeley) y `.png` del grafo. La sesión se guarda en `datos/sesiones/` y se puede retomar desde el historial.
 
 ## Capturas
-*Pendientes: se agregan cuando la interfaz se pruebe en el navegador.*
+![Inicio](libros/manual/imagenes/01_inicio.png)
+![Mapa de estudio](libros/manual/imagenes/06_resultado.png)
 
 ## Instalación
 Resumen (detalle en [docs/INSTALAR.md](docs/INSTALAR.md)):
@@ -54,9 +55,18 @@ Doble clic en `NexuZ.bat`. Se abre `http://127.0.0.1:8000` en el navegador. Ctrl
 - **Métricas**: P@10 y nDCG@10 (Järvelin y Kekäläinen, 2002, ACM TOIS 20(4)) sobre el pozo ciego. [doc]
 
 ## Datos y licencias
-- Código: licencia MIT (ver `LICENSE`).
+- Código: licencia **GPL-3.0** (ver `LICENSE`): si modificas y compartes, da crédito al autor y deja tu versión abierta.
+- Libros, informe, guiones, videos y figuras: **CC BY-SA 4.0** (ver `NOTICE.md`).
 - Metadatos de OpenAlex: CC0. [doc]
 - Fuentes de pago: solo con la clave propia del usuario y bajo sus términos.
+
+## Material del proyecto
+- Curso **«NexuZ desde cero»** (libro + videos): `libros/curso/`.
+- **Manual** de uso: `libros/manual/`.
+- **Informe** para el profesor: `informe/`.
+- **Presentación** de 10 minutos: `presentacion/`.
+- **Evaluación a ciegas**: `evaluacion/` (ver `evaluacion/LEEME.md`).
+- Guía para modificar todo con Claude: `GUIA_PARA_CLAUDE.md`.
 
 ## Publicar
 Ver [docs/PUBLICAR_GITHUB.md](docs/PUBLICAR_GITHUB.md). La app necesita Python local, así que GitHub Pages solo sirve para la guía o presentación.

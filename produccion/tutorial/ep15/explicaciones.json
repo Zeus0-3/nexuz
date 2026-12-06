@@ -1,0 +1,1080 @@
+{
+  "episodio": "15",
+  "titulo": "Frontend III: JavaScript, la página que conversa",
+  "archivo": "web/app.js",
+  "intro_tecnologia": "JavaScript es el lenguaje que corre dentro del navegador y hace que una página reaccione a tus clics, teclas y respuestas del servidor. Es como el mesero de un restaurante: la cocina (Python) prepara todo y el mesero (JavaScript) recibe tu pedido, lo lleva y te trae el plato a la mesa.",
+  "bloques": [
+    {
+      "titulo": "Constantes y atajos",
+      "desde": 1,
+      "hasta": 9,
+      "pasos": [
+        {
+          "linea": 2,
+          "codigo": "const INTENCIONES = {",
+          "que_hace": "Crea una constante llamada INTENCIONES: dos listas de opciones (para estudiante y para científico), cada opción con una clave y un texto. Ocupa las líneas 2 a 5.",
+          "para_que": "Guardar en un solo lugar los textos del menú «¿Qué quieres saber?», según quién use la app.",
+          "resultado": "Más adelante, `INTENCIONES.estudiante` da las tres opciones del estudiante."
+        },
+        {
+          "linea": 6,
+          "codigo": "const COLORES = [\"#a88bfa\", \"#4fc1ff\", \"#f0b429\", \"#3fb950\", \"#f778ba\", \"#ff7b72\"];",
+          "que_hace": "Crea la constante COLORES: una lista con seis colores escritos en código hexadecimal.",
+          "para_que": "Que cada grupo de artículos tenga siempre el mismo color en el mapa, en las opciones y en el grafo.",
+          "resultado": "`COLORES[0]` vale `#a88bfa` (morado)."
+        },
+        {
+          "linea": 7,
+          "codigo": "const $ = (id) => document.getElementById(id);",
+          "que_hace": "Crea el atajo `$`: una función que recibe un id y devuelve el elemento de la página que lo tiene.",
+          "para_que": "Escribir `$(\"aviso\")` en lugar de la frase larga `document.getElementById(\"aviso\")`.",
+          "resultado": "`$(\"aviso\")` devuelve la caja de avisos de la página."
+        },
+        {
+          "linea": 8,
+          "codigo": "const esc = (t) => String(t ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);",
+          "que_hace": "Crea `esc`: convierte a texto, cambia los símbolos `& < > \"` por sus versiones seguras y, si el dato no existe, usa texto vacío.",
+          "para_que": "Que un título raro, como uno con `<`, no se interprete como código HTML dentro de la página.",
+          "resultado": "`esc(\"a<b\")` devuelve `a&lt;b`."
+        },
+        {
+          "linea": 9,
+          "codigo": "let modo = \"\", id = \"\", mazo = [], pos = 0, elegidas = [], red = null;",
+          "que_hace": "Declara las variables de memoria de la página: modo, id de sesión, mazo de tarjetas, posición en el mazo, tarjetas elegidas y la red del grafo.",
+          "para_que": "Recordar en qué punto del recorrido va la persona; `let` significa que su valor puede cambiar.",
+          "resultado": "Al empezar, `modo` y `id` son texto vacío y `mazo` es una lista vacía."
+        }
+      ]
+    },
+    {
+      "titulo": "Modo demo: leer archivos en vez de preguntar",
+      "desde": 11,
+      "hasta": 20,
+      "pasos": [
+        {
+          "linea": 12,
+          "codigo": "const DEMO = location.hostname.endsWith(\"github.io\") || location.search.includes(\"demo\");",
+          "que_hace": "Crea `DEMO`: vale verdadero si la dirección termina en `github.io` o si trae `?demo`.",
+          "para_que": "GitHub Pages solo guarda archivos y no corre Python; así la página sabe que está en la vitrina.",
+          "resultado": "En tu laptop vale `false`; publicada en GitHub Pages, `true`."
+        },
+        {
+          "linea": 13,
+          "codigo": "let rondaDemo = 0;",
+          "que_hace": "Crea el contador `rondaDemo` en 0.",
+          "para_que": "Saber qué ronda de tarjetas toca mostrar en la demo.",
+          "resultado": "Empieza en 0."
+        },
+        {
+          "linea": 14,
+          "codigo": "function archivoDemo(ruta, datos) {",
+          "que_hace": "Declara la función `archivoDemo`, que recibe la ruta que se pediría al servidor y los datos.",
+          "para_que": "Traducir «pregunta al servidor» a «abre este archivo ya calculado».",
+          "resultado": "Devuelve el nombre de un archivo `.json` de la carpeta `demo/`."
+        },
+        {
+          "linea": 15,
+          "codigo": "  if (ruta === \"/historial\") return \"demo/sesiones.json\";",
+          "que_hace": "Si la ruta es `/historial`, devuelve `demo/sesiones.json`.",
+          "para_que": "El historial de la demo es la lista de las cinco sesiones guardadas.",
+          "resultado": "Devuelve `\"demo/sesiones.json\"`."
+        },
+        {
+          "linea": 16,
+          "codigo": "  if (ruta === \"/abrir\") { rondaDemo = 0; return `demo/${id}/enfoque.json`; }",
+          "que_hace": "Si la ruta es `/abrir`, reinicia `rondaDemo` a 0 y devuelve `enfoque.json` de la sesión elegida. La plantilla con `${id}` mete el id dentro del texto.",
+          "para_que": "Al abrir una sesión se empieza por la pantalla de enfoque.",
+          "resultado": "Devuelve `demo/<id>/enfoque.json`."
+        },
+        {
+          "linea": 17,
+          "codigo": "  if (ruta === \"/elegir\") return `demo/${id}/tarjetas1.json`;",
+          "que_hace": "Si la ruta es `/elegir`, devuelve las tarjetas de la primera ronda.",
+          "para_que": "Elegir una opción de enfoque lleva a la ronda 1.",
+          "resultado": "Devuelve `demo/<id>/tarjetas1.json`."
+        },
+        {
+          "linea": 18,
+          "codigo": "  if (ruta === \"/ronda\") return `demo/${id}/${datos.terminar ? \"resultado\" : [\"tarjetas2\", \"tarjetas3\", \"resultado\"][rondaDemo++] || \"resultado\"}.json`;",
+          "que_hace": "Si la ruta es `/ronda`, elige entre `resultado` (si la persona pidió terminar) o la siguiente de `tarjetas2`, `tarjetas3`, `resultado`; el `++` avanza el contador.",
+          "para_que": "Cada vez que se termina una ronda, la demo muestra la siguiente ya guardada.",
+          "resultado": "Primera vez `tarjetas2.json`, segunda `tarjetas3.json`, tercera `resultado.json`."
+        },
+        {
+          "linea": 19,
+          "codigo": "  if (ruta === \"/resultado\") return `demo/${id}/resultado.json`;",
+          "que_hace": "Si la ruta es `/resultado`, devuelve `resultado.json` de la sesión.",
+          "para_que": "Ajustar los controles del resultado vuelve a pintar el mismo archivo.",
+          "resultado": "Devuelve `demo/<id>/resultado.json`. Para otras rutas, la función no devuelve nada."
+        }
+      ]
+    },
+    {
+      "titulo": "pedir: hablar con el servidor",
+      "desde": 22,
+      "hasta": 37,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "async function pedir(ruta, datos = {}) {",
+          "que_hace": "Declara `pedir`, una función `async` (asíncrona): puede esperar respuestas sin congelar la página. Recibe una ruta y datos (por defecto, vacíos).",
+          "para_que": "Es la única puerta de la página hacia Python: todo lo demás pide a través de ella.",
+          "resultado": "`await pedir(\"/historial\")` devuelve la lista de sesiones."
+        },
+        {
+          "linea": 23,
+          "codigo": "  if (DEMO) {",
+          "que_hace": "Pregunta si estamos en modo demo.",
+          "para_que": "Separar el camino de la demo del camino real.",
+          "resultado": "Entra al bloque solo en la demo."
+        },
+        {
+          "linea": 24,
+          "codigo": "    const archivo = archivoDemo(ruta, datos);",
+          "que_hace": "Averigua qué archivo toca usando `archivoDemo`.",
+          "para_que": "Saber qué respuesta ya calculada leer.",
+          "resultado": "`archivo` es un texto como `demo/<id>/enfoque.json`, o nada."
+        },
+        {
+          "linea": 25,
+          "codigo": "    const r = archivo ? await fetch(archivo).then((x) => x.json())",
+          "que_hace": "Si hay archivo, lo pide con `fetch` y convierte la respuesta con `.json()`; `await` espera a que llegue.",
+          "para_que": "Leer el archivo guardado como si fuera la respuesta del servidor.",
+          "resultado": "`r` queda con el contenido del archivo (un objeto)."
+        },
+        {
+          "linea": 26,
+          "codigo": "      : { error: \"En la demo solo se recorren sesiones ya calculadas. Para buscar tus propios temas instala NexuZ (ver el Manual).\" };",
+          "que_hace": "Si no hay archivo, arma una respuesta con un mensaje de error en español.",
+          "para_que": "Explicar que en la demo no se pueden buscar temas nuevos.",
+          "resultado": "`r` es `{ error: \"En la demo solo se recorren…\" }`."
+        },
+        {
+          "linea": 27,
+          "codigo": "    $(\"aviso\").style.display = r.error ? \"block\" : \"none\";",
+          "que_hace": "Muestra u oculta la caja de avisos: `block` si hubo error, `none` si no.",
+          "para_que": "Que la persona vea el problema sin que la página se rompa.",
+          "resultado": "Aparece u desaparece el aviso."
+        },
+        {
+          "linea": 28,
+          "codigo": "    $(\"aviso\").textContent = r.error || \"\";",
+          "que_hace": "Escribe en la caja de avisos el texto del error, o texto vacío.",
+          "para_que": "Decir con palabras qué pasó.",
+          "resultado": "El aviso muestra el mensaje."
+        },
+        {
+          "linea": 29,
+          "codigo": "    return r.error ? null : r;",
+          "que_hace": "Devuelve `null` si hubo error y, si no, la respuesta.",
+          "para_que": "Quien llame a `pedir` revisa si recibió `null` y no sigue.",
+          "resultado": "`null` o un objeto con datos."
+        },
+        {
+          "linea": 31,
+          "codigo": "  const r = await fetch(ruta, { method: \"POST\", body: JSON.stringify({ id, ...datos }) }).then((x) => x.json())",
+          "que_hace": "Camino real: envía con `fetch` un POST al servidor con el id y los datos convertidos a texto JSON (`JSON.stringify`), y convierte la respuesta con `.json()`. Sigue en la línea 32.",
+          "para_que": "Mandar al servidor Python lo que la persona hizo.",
+          "resultado": "`r` es la respuesta del servidor."
+        },
+        {
+          "linea": 32,
+          "codigo": "    .catch(() => ({ error: \"NexuZ no responde: abre NexuZ.bat y deja abierta su ventana negra.\" }));",
+          "que_hace": "`.catch` atrapa el fallo si el servidor no responde y crea una respuesta con un mensaje claro.",
+          "para_que": "Si olvidaste abrir NexuZ.bat, la página lo dice en vez de quedarse muda.",
+          "resultado": "`r` es `{ error: \"NexuZ no responde…\" }`."
+        },
+        {
+          "linea": 33,
+          "codigo": "  $(\"aviso\").style.display = r.error ? \"block\" : \"none\";",
+          "que_hace": "Igual que la línea 27: muestra u oculta el aviso según haya error.",
+          "para_que": "Mismo comportamiento que en la demo.",
+          "resultado": "Aviso visible o escondido."
+        },
+        {
+          "linea": 34,
+          "codigo": "  $(\"aviso\").className = r.sin_saldo ? \"grande\" : \"\";   // 429: aviso grande, la página no se congela",
+          "que_hace": "Si el servidor dijo que se acabó el saldo (`sin_saldo`), el aviso lleva la clase `grande`; si no, ninguna.",
+          "para_que": "Un aviso grande para el caso de saldo agotado.",
+          "resultado": "El aviso cambia de tamaño."
+        },
+        {
+          "linea": 35,
+          "codigo": "  $(\"aviso\").textContent = r.error || \"\";",
+          "que_hace": "Escribe el texto del error en el aviso.",
+          "para_que": "Igual que la línea 28.",
+          "resultado": "El aviso muestra el mensaje."
+        },
+        {
+          "linea": 36,
+          "codigo": "  return r.error ? null : r;",
+          "que_hace": "Devuelve `null` si hubo error y, si no, la respuesta.",
+          "para_que": "Igual que la línea 29.",
+          "resultado": "`null` o datos."
+        }
+      ]
+    },
+    {
+      "titulo": "mostrar: cambiar de pantalla",
+      "desde": 39,
+      "hasta": 48,
+      "pasos": [
+        {
+          "linea": 40,
+          "codigo": "  document.querySelectorAll(\".paso\").forEach((s) => s.classList.toggle(\"activo\", s.id === paso));",
+          "que_hace": "Recorre todas las secciones con clase `paso` y a cada una le enciende la clase `activo` solo si su id es la pantalla pedida.",
+          "para_que": "Mostrar una sola pantalla a la vez; el CSS esconde las que no son `activo`.",
+          "resultado": "Una sección activa, las demás ocultas."
+        },
+        {
+          "linea": 41,
+          "codigo": "  $(\"progreso\").style.width = avance + \"%\";",
+          "que_hace": "Pone el ancho de la barra de progreso igual al porcentaje recibido.",
+          "para_que": "Mostrar cuánto falta para terminar.",
+          "resultado": "`mostrar(\"paso1\", 10)` deja la barra al 10 %."
+        },
+        {
+          "linea": 42,
+          "codigo": "  const orden = [...document.querySelectorAll(\"#pasos span\")].map((e) => e.dataset.paso);   // chips de arriba",
+          "que_hace": "Arma la lista de los pasos de las etiquetas superiores, leyendo el atributo `data-paso` de cada una.",
+          "para_que": "Conocer el orden de los pasos.",
+          "resultado": "`orden` es una lista como `[\"inicio\", \"paso1\", …]`."
+        },
+        {
+          "linea": 43,
+          "codigo": "  document.querySelectorAll(\"#pasos span\").forEach((e, k) => {",
+          "que_hace": "Recorre cada etiqueta de la fila de arriba con su posición `k`.",
+          "para_que": "Pintar cuál es la actual y cuáles ya pasaron.",
+          "resultado": "Se ejecutan las líneas 44 y 45 una vez por etiqueta."
+        },
+        {
+          "linea": 44,
+          "codigo": "    e.classList.toggle(\"actual\", e.dataset.paso === paso);",
+          "que_hace": "Marca como `actual` la etiqueta del paso en curso.",
+          "para_que": "Resaltar dónde estás.",
+          "resultado": "Una etiqueta resaltada."
+        },
+        {
+          "linea": 45,
+          "codigo": "    e.classList.toggle(\"hecho\", k < orden.indexOf(paso));",
+          "que_hace": "Marca como `hecho` las etiquetas anteriores al paso actual.",
+          "para_que": "Mostrar el camino ya recorrido.",
+          "resultado": "Las anteriores quedan marcadas."
+        },
+        {
+          "linea": 47,
+          "codigo": "  window.scrollTo(0, 0);",
+          "que_hace": "Sube la página hasta arriba.",
+          "para_que": "Que cada pantalla nueva se vea desde el principio.",
+          "resultado": "La página queda al inicio."
+        }
+      ]
+    },
+    {
+      "titulo": "Insignia e inicio",
+      "desde": 50,
+      "hasta": 62,
+      "pasos": [
+        {
+          "linea": 51,
+          "codigo": "const insignia = (d) => d.acceso_abierto == null ? \"\"",
+          "que_hace": "Crea `insignia`: si no se sabe si el artículo es de acceso abierto, devuelve texto vacío. Sigue en la línea 52.",
+          "para_que": "No inventar un dato que la caché vieja no tiene.",
+          "resultado": "`\"\"` cuando `acceso_abierto` no existe."
+        },
+        {
+          "linea": 52,
+          "codigo": "  : d.acceso_abierto ? '<span class=\"insignia abierto\">acceso abierto</span>' : '<span class=\"insignia pago\">de pago</span>';",
+          "que_hace": "Si es abierto, devuelve la etiqueta verde «acceso abierto»; si no, la morada «de pago».",
+          "para_que": "Avisar de un vistazo si podrás leer el artículo gratis.",
+          "resultado": "Un trozo de HTML con la insignia."
+        },
+        {
+          "linea": 54,
+          "codigo": "async function inicio() {",
+          "que_hace": "Declara `inicio`, función asíncrona que prepara la pantalla de entrada.",
+          "para_que": "Es lo primero que se ve.",
+          "resultado": "Muestra el inicio con el historial."
+        },
+        {
+          "linea": 55,
+          "codigo": "  id = \"\";",
+          "que_hace": "Vacía el id de la sesión.",
+          "para_que": "Empezar sin sesión abierta.",
+          "resultado": "`id` queda en texto vacío."
+        },
+        {
+          "linea": 56,
+          "codigo": "  mostrar(\"inicio\", 0);",
+          "que_hace": "Muestra la pantalla `inicio` con la barra en 0.",
+          "para_que": "Llevar a la persona a la portada.",
+          "resultado": "Se ve la portada."
+        },
+        {
+          "linea": 57,
+          "codigo": "  if (DEMO) { $(\"demo\").style.display = \"block\"; $(\"demo\").textContent = \"Demo con sesiones ya calculadas: abre una del historial. Tus clics no cambian el resultado.\"; }",
+          "que_hace": "En modo demo, enseña la caja `demo` con un mensaje que dice que las sesiones ya están calculadas.",
+          "para_que": "No engañar: avisar que es una vitrina.",
+          "resultado": "Aparece el letrero de demo."
+        },
+        {
+          "linea": 58,
+          "codigo": "  const sesiones = await pedir(\"/historial\");",
+          "que_hace": "Pide al servidor (o al archivo demo) el historial y espera la respuesta.",
+          "para_que": "Traer las sesiones pasadas.",
+          "resultado": "`sesiones` es una lista de objetos."
+        },
+        {
+          "linea": 59,
+          "codigo": "  if (sesiones && sesiones.length)",
+          "que_hace": "Si hay sesiones y la lista no está vacía, entra al bloque.",
+          "para_que": "No pintar nada si no hay historial.",
+          "resultado": "Condición verdadera o falsa."
+        },
+        {
+          "linea": 60,
+          "codigo": "    $(\"historial\").innerHTML = sesiones.map((s) =>",
+          "que_hace": "Con `.map` convierte cada sesión en un trozo de HTML y con `.join(\"\")` los une; el resultado va dentro de la caja `historial`. Sigue en la línea 61.",
+          "para_que": "Pintar el historial como una lista de recuadros.",
+          "resultado": "Aparece un recuadro por sesión."
+        },
+        {
+          "linea": 61,
+          "codigo": "      `<div class=\"sesion\" onclick=\"abrir('${s.id}')\"><b>${esc(s.pregunta)}</b> <span class=\"nota\">· ${s.fecha} · ${s.modo} · ${s.paso || \"\"}</span></div>`).join(\"\");",
+          "que_hace": "Cada recuadro muestra la pregunta (con `esc`), la fecha, el modo y el paso, y al hacer clic llama a `abrir` con el id.",
+          "para_que": "Que se pueda retomar una sesión con un clic.",
+          "resultado": "Clic → `abrir('<id>')`."
+        }
+      ]
+    },
+    {
+      "titulo": "elegirModo y buscar (paso 1)",
+      "desde": 64,
+      "hasta": 85,
+      "pasos": [
+        {
+          "linea": 65,
+          "codigo": "  modo = m;",
+          "que_hace": "Guarda el modo elegido en la variable `modo`.",
+          "para_que": "Recordar si eres estudiante o científico.",
+          "resultado": "`modo` vale `\"estudiante\"` o `\"cientifico\"`."
+        },
+        {
+          "linea": 66,
+          "codigo": "  $(\"titulo1\").textContent = m === \"estudiante\" ? \"¿Qué estudiamos hoy?\" : \"¿Qué investigamos hoy?\";",
+          "que_hace": "Cambia el título según el modo, con un `?` que elige entre dos textos.",
+          "para_que": "Hablarle a cada persona a su manera.",
+          "resultado": "«¿Qué estudiamos hoy?» o «¿Qué investigamos hoy?»."
+        },
+        {
+          "linea": 67,
+          "codigo": "  $(\"intencion\").innerHTML = Object.entries(INTENCIONES[m]).map(([k, v]) => `<option value=\"${k}\">${v}</option>`).join(\"\");",
+          "que_hace": "Convierte las opciones del modo en etiquetas `<option>` del menú.",
+          "para_que": "Que el menú de intención cambie con el modo.",
+          "resultado": "El menú muestra tres opciones."
+        },
+        {
+          "linea": 68,
+          "codigo": "  $(\"cajaNivel\").style.display = m === \"estudiante\" ? \"block\" : \"none\";",
+          "que_hace": "Muestra la caja del nivel solo para estudiantes.",
+          "para_que": "El nivel solo aplica a quien estudia.",
+          "resultado": "Caja visible u oculta."
+        },
+        {
+          "linea": 69,
+          "codigo": "  mostrar(\"paso1\", 10);",
+          "que_hace": "Lleva a la pantalla `paso1` con la barra en 10.",
+          "para_que": "Pasar al formulario de búsqueda.",
+          "resultado": "Se ve el formulario."
+        },
+        {
+          "linea": 73,
+          "codigo": "async function buscar() {",
+          "que_hace": "Declara `buscar` (asíncrona), la acción del paso 1.",
+          "para_que": "Empieza la búsqueda amplia (~100 documentos).",
+          "resultado": "Termina con `enfoque(false)`."
+        },
+        {
+          "linea": 74,
+          "codigo": "  if (!$(\"pregunta\").value.trim()) return;",
+          "que_hace": "Si la pregunta escrita está vacía, termina sin hacer nada (`trim` quita espacios).",
+          "para_que": "No buscar sin pregunta.",
+          "resultado": "Nada pasa."
+        },
+        {
+          "linea": 75,
+          "codigo": "  $(\"textoEspera\").textContent = \"Buscando documentos…\";",
+          "que_hace": "Escribe en la pantalla de espera «Buscando documentos…».",
+          "para_que": "Decirle a la persona qué está pasando.",
+          "resultado": "Texto de espera."
+        },
+        {
+          "linea": 76,
+          "codigo": "  mostrar(\"espera\", 15);",
+          "que_hace": "Muestra la pantalla `espera` con la barra en 15.",
+          "para_que": "Que se vea que algo trabaja.",
+          "resultado": "Pantalla de espera."
+        },
+        {
+          "linea": 77,
+          "codigo": "  const datos = { modo, nivel: modo === \"estudiante\" ? $(\"nivel\").value : \"\", abierto: $(\"abierto\").checked,",
+          "que_hace": "Crea el objeto `datos` con el modo, el nivel, si quiere solo acceso abierto y las fuentes extra marcadas (las casillas `.extra:checked`). Sigue en la línea 78.",
+          "para_que": "Reunir lo que la persona llenó.",
+          "resultado": "`datos` con cuatro campos."
+        },
+        {
+          "linea": 79,
+          "codigo": "  [\"pregunta\", \"intencion\", \"tipo\", \"desde\", \"hasta\", \"idioma\", \"pais\"].forEach((k) => (datos[k] = $(k).value.trim()));",
+          "que_hace": "Para cada nombre de la lista (pregunta, intención, tipo, desde, hasta, idioma, país) copia el valor del campo, sin espacios, a `datos`.",
+          "para_que": "Siete campos en una sola línea, en vez de siete líneas casi iguales.",
+          "resultado": "`datos.pregunta`, `datos.idioma`, etc."
+        },
+        {
+          "linea": 80,
+          "codigo": "  datos.pais = datos.pais.toLowerCase();",
+          "que_hace": "Pasa el país a minúsculas.",
+          "para_que": "Normalizar lo que escribió la persona para que «MX» y «mx» se envíen igual.",
+          "resultado": "`\"MX\"` queda `\"mx\"`."
+        },
+        {
+          "linea": 81,
+          "codigo": "  const s = await pedir(\"/nueva\", datos);",
+          "que_hace": "Pide al servidor `/nueva` con los datos y espera.",
+          "para_que": "Crear la sesión y buscar.",
+          "resultado": "`s` es la sesión creada."
+        },
+        {
+          "linea": 82,
+          "codigo": "  if (!s) return mostrar(\"paso1\", 10);",
+          "que_hace": "Si no hubo respuesta, regresa al formulario.",
+          "para_que": "Dejar que la persona corrija.",
+          "resultado": "Vuelve a `paso1`."
+        },
+        {
+          "linea": 83,
+          "codigo": "  id = s.id;",
+          "que_hace": "Guarda el id de la sesión nueva.",
+          "para_que": "Las siguientes peticiones llevan ese id.",
+          "resultado": "`id` con la hora de la sesión."
+        },
+        {
+          "linea": 84,
+          "codigo": "  enfoque(false);",
+          "que_hace": "Llama a `enfoque(false)`, el paso 2.",
+          "para_que": "Seguir al agrupamiento.",
+          "resultado": "Empieza el paso 2."
+        }
+      ]
+    },
+    {
+      "titulo": "enfoque y pintarEnfoque (paso 2)",
+      "desde": 87,
+      "hasta": 108,
+      "pasos": [
+        {
+          "linea": 88,
+          "codigo": "async function enfoque(sinLlm) {",
+          "que_hace": "Declara `enfoque`; recibe `sinLlm`, verdadero si se pide seguir sin el modelo de lenguaje.",
+          "para_que": "Paso 2: K-means y una llamada al LLM.",
+          "resultado": "Pide `/enfoque`."
+        },
+        {
+          "linea": 89,
+          "codigo": "  $(\"textoEspera\").textContent = \"Agrupando documentos y pidiendo al LLM la pregunta de enfoque (puede tardar ~1 min).\";",
+          "que_hace": "Escribe el aviso de espera, que puede tardar cerca de un minuto.",
+          "para_que": "Ser honestos con el tiempo.",
+          "resultado": "Texto de espera."
+        },
+        {
+          "linea": 90,
+          "codigo": "  mostrar(\"espera\", 25);",
+          "que_hace": "Muestra la pantalla de espera con la barra en 25.",
+          "para_que": "Avance visible.",
+          "resultado": "Barra al 25 %."
+        },
+        {
+          "linea": 91,
+          "codigo": "  const v = await pedir(\"/enfoque\", { sin_llm: sinLlm });",
+          "que_hace": "Pide `/enfoque` con `sin_llm` y espera.",
+          "para_que": "Obtener la pregunta de enfoque, los grupos y los puntos.",
+          "resultado": "`v` es un objeto con `pregunta`, `grupos` y `puntos`."
+        },
+        {
+          "linea": 92,
+          "codigo": "  if (v && $(\"espera\").classList.contains(\"activo\")) pintarEnfoque(v);   // la que llegue primero",
+          "que_hace": "Si hubo respuesta y la pantalla de espera sigue activa, pinta el enfoque.",
+          "para_que": "Si llegan dos respuestas, solo se usa la primera.",
+          "resultado": "Se llama a `pintarEnfoque(v)`."
+        },
+        {
+          "linea": 95,
+          "codigo": "function pintarEnfoque(v) {",
+          "que_hace": "Declara `pintarEnfoque`, que dibuja el paso 2 con la respuesta `v`.",
+          "para_que": "Separar «pedir» de «pintar».",
+          "resultado": "Dibuja opciones y mapa."
+        },
+        {
+          "linea": 96,
+          "codigo": "  $(\"preguntaEnfoque\").textContent = v.pregunta.pregunta;",
+          "que_hace": "Escribe la pregunta de enfoque.",
+          "para_que": "Es la pregunta que guía la elección.",
+          "resultado": "El título de la pantalla."
+        },
+        {
+          "linea": 97,
+          "codigo": "  $(\"origenEnfoque\").textContent = v.pregunta.generado_por_llm ? \"Pregunta redactada por el LLM [generado].\" : \"Pregunta fija (sin LLM), con las etiquetas de K-means.\";",
+          "que_hace": "Escribe de dónde salió la pregunta: del LLM o fija con etiquetas de K-means.",
+          "para_que": "Transparencia sobre qué es generado.",
+          "resultado": "«… [generado]» o «Pregunta fija…»."
+        },
+        {
+          "linea": 98,
+          "codigo": "  $(\"opciones\").innerHTML = v.pregunta.opciones.map((o, k) =>",
+          "que_hace": "Convierte cada opción en una caja con borde del color de su grupo y clic que llama a `elegir(k)`. Ocupa las líneas 98 a 100.",
+          "para_que": "Un recuadro por tema posible.",
+          "resultado": "Una caja de color por opción (en la demo, seis)."
+        },
+        {
+          "linea": 101,
+          "codigo": "  const xs = v.puntos.map((p) => p[0]), ys = v.puntos.map((p) => p[1]);",
+          "que_hace": "Saca de los puntos dos listas: las x y las y.",
+          "para_que": "Para escalar el mapa.",
+          "resultado": "`xs` y `ys`."
+        },
+        {
+          "linea": 102,
+          "codigo": "  const a100 = (a, m, M) => (100 * (a - m)) / (M - m || 1);   // escala a 0-100",
+          "que_hace": "Crea `a100`, que convierte un valor a escala de 0 a 100 (el `|| 1` evita dividir entre cero).",
+          "para_que": "Que el mapa quepa en el dibujo.",
+          "resultado": "Un número entre 0 y 100."
+        },
+        {
+          "linea": 103,
+          "codigo": "  $(\"mapa\").innerHTML = v.puntos.map((p) =>",
+          "que_hace": "Para cada punto crea un círculo de SVG con su posición escalada y el color de su grupo, y los pone en `mapa`. Ocupa las líneas 103 y 104.",
+          "para_que": "Dibujar el mapa 2D de documentos.",
+          "resultado": "Un punto de color por documento (en la demo, 100)."
+        },
+        {
+          "linea": 105,
+          "codigo": "  mostrar(\"enfoque\", 35);",
+          "que_hace": "Muestra la pantalla `enfoque` con la barra en 35.",
+          "para_que": "Cambiar de pantalla al final.",
+          "resultado": "Se ve el paso 2."
+        },
+        {
+          "linea": 108,
+          "codigo": "async function elegir(k) { pintar(await pedir(\"/elegir\", { opcion: k })); }",
+          "que_hace": "`elegir(k)` pide `/elegir` con la opción k y entrega la respuesta a `pintar`.",
+          "para_que": "Una línea para el clic de una opción.",
+          "resultado": "Aparecen las tarjetas de la ronda 1."
+        }
+      ]
+    },
+    {
+      "titulo": "Tarjetas (pasos 3 y 4)",
+      "desde": 110,
+      "hasta": 147,
+      "pasos": [
+        {
+          "linea": 111,
+          "codigo": "function pintarTarjetas(v) {",
+          "que_hace": "Declara `pintarTarjetas` que recibe la ronda `v`.",
+          "para_que": "Dibujar el mazo de la ronda.",
+          "resultado": "Prepara el mazo."
+        },
+        {
+          "linea": 112,
+          "codigo": "  mazo = v.tarjetas; pos = 0; elegidas = [];",
+          "que_hace": "Guarda las tarjetas, pone la posición en 0 y vacía las elegidas.",
+          "para_que": "Empezar la ronda desde cero.",
+          "resultado": "`mazo` con tarjetas, `pos` en 0."
+        },
+        {
+          "linea": 113,
+          "codigo": "  $(\"tituloRonda\").textContent = `Ronda ${v.ronda} de 3`;",
+          "que_hace": "Escribe «Ronda N de 3» con una plantilla.",
+          "para_que": "Saber en qué ronda vas.",
+          "resultado": "«Ronda 1 de 3»."
+        },
+        {
+          "linea": 114,
+          "codigo": "  $(\"avisoRonda\").textContent = v.aviso",
+          "que_hace": "Si hay `aviso`, escribe qué temas subiste y bajaste (`join` une la lista); si no, el texto de ronda a ciegas. Ocupa las líneas 114 a 116.",
+          "para_que": "Mostrar el efecto de Rocchio, o recordar que la ronda 1 es a ciegas.",
+          "resultado": "Texto del aviso."
+        },
+        {
+          "linea": 117,
+          "codigo": "  mostrar(\"tarjetas\", 45 + 15 * (v.ronda - 1));",
+          "que_hace": "Muestra la pantalla `tarjetas`; la barra sube con la ronda (45, 60 o 75).",
+          "para_que": "Avance visible.",
+          "resultado": "Barra al 45, 60 o 75 %."
+        },
+        {
+          "linea": 118,
+          "codigo": "  pintarTarjeta();",
+          "que_hace": "Llama a `pintarTarjeta` para mostrar la primera.",
+          "para_que": "Arrancar la ronda.",
+          "resultado": "Primera tarjeta."
+        },
+        {
+          "linea": 121,
+          "codigo": "function pintarTarjeta() {",
+          "que_hace": "Declara `pintarTarjeta`, que dibuja la tarjeta actual.",
+          "para_que": "Una tarjeta a la vez.",
+          "resultado": "Tarjeta en pantalla."
+        },
+        {
+          "linea": 122,
+          "codigo": "  const d = mazo[pos];",
+          "que_hace": "Toma del mazo la tarjeta en la posición actual.",
+          "para_que": "Saber cuál toca.",
+          "resultado": "`d` es la tarjeta o nada."
+        },
+        {
+          "linea": 123,
+          "codigo": "  if (!d) return terminarRonda(false);",
+          "que_hace": "Si ya no hay tarjeta, termina la ronda (`terminarRonda(false)`).",
+          "para_que": "Fin natural del mazo.",
+          "resultado": "Se pide la siguiente ronda."
+        },
+        {
+          "linea": 124,
+          "codigo": "  $(\"cuenta\").textContent = `${pos + 1} de ${mazo.length}`;",
+          "que_hace": "Escribe «3 de 20»: posición más uno y total.",
+          "para_que": "Contador.",
+          "resultado": "Texto de cuenta."
+        },
+        {
+          "linea": 125,
+          "codigo": "  $(\"tarjeta\").className = \"caja\";",
+          "que_hace": "Quita de la tarjeta la clase de la animación anterior y deja solo `caja`.",
+          "para_que": "Limpiar la animación anterior.",
+          "resultado": "Tarjeta neutra."
+        },
+        {
+          "linea": 126,
+          "codigo": "  $(\"tarjeta\").innerHTML = `<h3><a href=\"${esc(d.enlace)}\" target=\"_blank\">${esc(d.titulo)}</a></h3>",
+          "que_hace": "Pone en la tarjeta el título como enlace (abre en otra pestaña). Sigue en las líneas 127 y 128.",
+          "para_que": "Que puedas abrir el artículo.",
+          "resultado": "Título con enlace."
+        },
+        {
+          "linea": 130,
+          "codigo": "function mover(destino) {",
+          "que_hace": "Declara `mover`, que recibe el destino de la tarjeta.",
+          "para_que": "Una función para las tres decisiones.",
+          "resultado": "Registra y avanza."
+        },
+        {
+          "linea": 131,
+          "codigo": "  if (!mazo[pos]) return;",
+          "que_hace": "Si ya no hay tarjeta en esta posición, sale sin hacer nada.",
+          "para_que": "Evitar errores por pulsar de más.",
+          "resultado": "Nada pasa."
+        },
+        {
+          "linea": 132,
+          "codigo": "  elegidas.push({ i: mazo[pos].i, destino });",
+          "que_hace": "Agrega a `elegidas` el índice de la tarjeta y su destino.",
+          "para_que": "Guardar la decisión.",
+          "resultado": "`elegidas` crece en uno."
+        },
+        {
+          "linea": 133,
+          "codigo": "  $(\"tarjeta\").className = \"caja \" + { tirados: \"basura\", dejados: \"queda\", saltados: \"salta\" }[destino];",
+          "que_hace": "Pone en la tarjeta la clase de su destino (`basura`, `queda` o `salta`).",
+          "para_que": "Que la tarjeta se anime al decidir.",
+          "resultado": "Según el CSS, la tarjeta sale a la izquierda, a la derecha o hacia arriba y se desvanece."
+        },
+        {
+          "linea": 134,
+          "codigo": "  pos++;",
+          "que_hace": "Avanza la posición en uno (`++`).",
+          "para_que": "Pasar a la siguiente.",
+          "resultado": "`pos` sube."
+        },
+        {
+          "linea": 135,
+          "codigo": "  setTimeout(pintarTarjeta, 350);   // espera la animación",
+          "que_hace": "Dentro de 350 milisegundos pinta la siguiente tarjeta (`setTimeout`).",
+          "para_que": "Esperar a que termine la animación.",
+          "resultado": "Aparece la tarjeta nueva."
+        },
+        {
+          "linea": 138,
+          "codigo": "function deshacer() {",
+          "que_hace": "Declara `deshacer`.",
+          "para_que": "Corregir un error.",
+          "resultado": "Retrocede una tarjeta."
+        },
+        {
+          "linea": 139,
+          "codigo": "  if (!elegidas.length) return;",
+          "que_hace": "Si no hay decisiones, sale.",
+          "para_que": "Nada que deshacer.",
+          "resultado": "Nada pasa."
+        },
+        {
+          "linea": 140,
+          "codigo": "  elegidas.pop(); pos--;",
+          "que_hace": "Quita la última decisión (`pop`) y retrocede la posición. Ambas acciones en una línea.",
+          "para_que": "Volver a la tarjeta anterior.",
+          "resultado": "`pos` baja en uno."
+        },
+        {
+          "linea": 141,
+          "codigo": "  pintarTarjeta();",
+          "que_hace": "Vuelve a pintar la tarjeta.",
+          "para_que": "Mostrar la anterior.",
+          "resultado": "Tarjeta anterior."
+        },
+        {
+          "linea": 144,
+          "codigo": "async function terminarRonda(terminar) {",
+          "que_hace": "Declara `terminarRonda`, que recibe `terminar`.",
+          "para_que": "Cerrar la ronda y pedir la siguiente.",
+          "resultado": "Pide `/ronda`."
+        },
+        {
+          "linea": 145,
+          "codigo": "  const de = (x) => elegidas.filter((e) => e.destino === x).map((e) => e.i);",
+          "que_hace": "Crea `de`: dada una decisión, filtra `elegidas` y devuelve los índices de esas tarjetas.",
+          "para_que": "Evitar escribir el filtro dos veces.",
+          "resultado": "`de(\"dejados\")` es una lista de números."
+        },
+        {
+          "linea": 146,
+          "codigo": "  pintar(await pedir(\"/ronda\", { dejados: de(\"dejados\"), tirados: de(\"tirados\"), terminar }));",
+          "que_hace": "Pide `/ronda` con los dejados, los tirados y `terminar`, y pasa la respuesta a `pintar`.",
+          "para_que": "Enviar tus decisiones al servidor.",
+          "resultado": "Nueva ronda o resultado."
+        }
+      ]
+    },
+    {
+      "titulo": "Teclas y arrastre",
+      "desde": 149,
+      "hasta": 161,
+      "pasos": [
+        {
+          "linea": 150,
+          "codigo": "document.addEventListener(\"keydown\", (e) => {",
+          "que_hace": "Registra un oyente: cada vez que se pulsa una tecla (`keydown`) se ejecuta la función. Ocupa de la 150 a la 155.",
+          "para_que": "Que puedas jugar con el teclado.",
+          "resultado": "La página escucha el teclado."
+        },
+        {
+          "linea": 151,
+          "codigo": "  if (!$(\"tarjetas\").classList.contains(\"activo\")) return;",
+          "que_hace": "Si la pantalla de tarjetas no está activa, sale.",
+          "para_que": "No usar las flechas en otras pantallas.",
+          "resultado": "Nada pasa."
+        },
+        {
+          "linea": 152,
+          "codigo": "  const destino = { ArrowLeft: \"tirados\", ArrowRight: \"dejados\", ArrowUp: \"saltados\" }[e.key];",
+          "que_hace": "Traduce la tecla a un destino: izquierda tira, derecha deja, arriba salta.",
+          "para_que": "Un diccionario en lugar de tres `if`.",
+          "resultado": "`destino` o nada."
+        },
+        {
+          "linea": 153,
+          "codigo": "  if (destino) mover(destino);",
+          "que_hace": "Si hay destino, llama a `mover`.",
+          "para_que": "Aplicar la decisión.",
+          "resultado": "La tarjeta se mueve."
+        },
+        {
+          "linea": 154,
+          "codigo": "  if (e.key === \"ArrowDown\") deshacer();",
+          "que_hace": "Si la tecla es abajo, llama a `deshacer`.",
+          "para_que": "Corregir.",
+          "resultado": "Una tarjeta atrás."
+        },
+        {
+          "linea": 156,
+          "codigo": "let inicioX = 0;",
+          "que_hace": "Crea `inicioX`, donde se guarda dónde empezó el arrastre.",
+          "para_que": "Medir cuánto se arrastró.",
+          "resultado": "Empieza en 0."
+        },
+        {
+          "linea": 157,
+          "codigo": "$(\"tarjeta\").addEventListener(\"dragstart\", (e) => (inicioX = e.clientX));",
+          "que_hace": "Al empezar a arrastrar la tarjeta, guarda la posición horizontal del ratón.",
+          "para_que": "Punto de partida.",
+          "resultado": "`inicioX` con un número."
+        },
+        {
+          "linea": 158,
+          "codigo": "$(\"tarjeta\").addEventListener(\"dragend\", (e) => {",
+          "que_hace": "Al soltar la tarjeta, ejecuta una función. Ocupa las líneas 158 a 161.",
+          "para_que": "Terminar el gesto.",
+          "resultado": "Evalúa el arrastre."
+        },
+        {
+          "linea": 159,
+          "codigo": "  const dx = e.clientX - inicioX;",
+          "que_hace": "Calcula la distancia horizontal recorrida.",
+          "para_que": "Saber hacia dónde y cuánto.",
+          "resultado": "`dx` positivo si fue a la derecha."
+        },
+        {
+          "linea": 160,
+          "codigo": "  if (Math.abs(dx) > 80) mover(dx > 0 ? \"dejados\" : \"tirados\");",
+          "que_hace": "Si la distancia absoluta pasa de 80 píxeles, mueve a «dejados» si fue a la derecha o a «tirados» si fue a la izquierda.",
+          "para_que": "Ignorar arrastres accidentales.",
+          "resultado": "Tarjeta decidida o nada."
+        }
+      ]
+    },
+    {
+      "titulo": "Resultado: lista de lectura y grafo (paso 5)",
+      "desde": 163,
+      "hasta": 208,
+      "pasos": [
+        {
+          "linea": 164,
+          "codigo": "async function resultado() {",
+          "que_hace": "Declara `resultado` (asíncrona), que se llama al mover los controles.",
+          "para_que": "Volver a pedir el resultado con otros valores.",
+          "resultado": "Repinta el resultado."
+        },
+        {
+          "linea": 165,
+          "codigo": "  $(\"valorConceptos\").textContent = $(\"conceptos\").value;",
+          "que_hace": "Copia el valor del deslizador de conceptos al número visible.",
+          "para_que": "Que se vea el número elegido.",
+          "resultado": "El texto cambia."
+        },
+        {
+          "linea": 166,
+          "codigo": "  pintar(await pedir(\"/resultado\", { n: $(\"n\").value, conceptos: $(\"conceptos\").value }));",
+          "que_hace": "Pide `/resultado` con `n` y `conceptos` y pinta la respuesta.",
+          "para_que": "Recalcular lista y grafo.",
+          "resultado": "Resultado actualizado."
+        },
+        {
+          "linea": 169,
+          "codigo": "function pintarResultado(v) {",
+          "que_hace": "Declara `pintarResultado`, que dibuja el paso 5.",
+          "para_que": "La pantalla final.",
+          "resultado": "Lista y grafo."
+        },
+        {
+          "linea": 170,
+          "codigo": "  mostrar(\"resultado\", 90);   // antes del grafo: vis no dibuja en un contenedor oculto",
+          "que_hace": "Muestra la pantalla `resultado` con la barra en 90, antes de dibujar el grafo.",
+          "para_que": "vis-network no dibuja en un contenedor oculto.",
+          "resultado": "Pantalla visible."
+        },
+        {
+          "linea": 171,
+          "codigo": "  $(\"tituloResultado\").textContent = \"Tu mapa de estudio\";",
+          "que_hace": "Pone el título «Tu mapa de estudio».",
+          "para_que": "Título.",
+          "resultado": "Título en pantalla."
+        },
+        {
+          "linea": 172,
+          "codigo": "  $(\"n\").value = v.n; $(\"conceptos\").value = v.conceptos; $(\"valorConceptos\").textContent = v.conceptos;",
+          "que_hace": "Ajusta los controles `n` y `conceptos` a los valores de la respuesta. Hay tres acciones en la misma línea.",
+          "para_que": "Sincronizar los controles.",
+          "resultado": "Controles con los valores."
+        },
+        {
+          "linea": 173,
+          "codigo": "  const doc = (d) => `<div class=\"doc\"><a href=\"${esc(d.enlace)}\" target=\"_blank\">${esc(d.titulo)}</a> ${insignia(d)}",
+          "que_hace": "Crea `doc`, que convierte un artículo en un recuadro con título enlazado, insignia, año, tipo y «por qué leerlo». Ocupa las líneas 173 y 174.",
+          "para_que": "Mismo recuadro para la lista y para las de pago.",
+          "resultado": "Un trozo de HTML."
+        },
+        {
+          "linea": 175,
+          "codigo": "  $(\"lectura\").innerHTML = v.lista.map(doc).join(\"\") +",
+          "que_hace": "Pinta la lista de lectura; si hay fuentes de pago, agrega su encabezado y su lista. Ocupa las líneas 175 y 176.",
+          "para_que": "Separar lo que puedes leer de lo de pago.",
+          "resultado": "Lista en pantalla."
+        },
+        {
+          "linea": 177,
+          "codigo": "  const corto = (t) => (t.length > 34 ? t.slice(0, 32) + \"…\" : t);   // la pregunta central puede ser larga",
+          "que_hace": "Crea `corto`: recorta etiquetas de más de 34 caracteres y añade «…».",
+          "para_que": "Etiquetas largas estorban en el grafo.",
+          "resultado": "Texto de máximo 34 caracteres."
+        },
+        {
+          "linea": 178,
+          "codigo": "  const nodos = v.red.nodos.map((n) => ({ id: n.id, label: corto(n.label), value: n.tamano,",
+          "que_hace": "Convierte los nodos de la respuesta en nodos de vis-network con etiqueta, tamaño, color y letra. Ocupa las líneas 178 y 179.",
+          "para_que": "Preparar los círculos del grafo; la pregunta central en blanco.",
+          "resultado": "Lista `nodos`."
+        },
+        {
+          "linea": 181,
+          "codigo": "  const nexos = v.red.nexos.map((e) => ({ from: e.desde, to: e.hasta, value: e.desde ? e.juntos : 1,",
+          "que_hace": "Convierte los nexos en aristas con grosor, largo, texto y colores; el nexo a la pregunta es más corto cuanto más se repite. Ocupa las líneas 181 y 182.",
+          "para_que": "Que los conceptos relacionados queden cerca.",
+          "resultado": "Lista `nexos`."
+        },
+        {
+          "linea": 183,
+          "codigo": "  red = new vis.Network($(\"red\"), { nodes: nodos, edges: nexos },",
+          "que_hace": "Crea la red con `new vis.Network`, pasa el contenedor `red`, los datos y las opciones de dibujo y física. Ocupa de la 183 a la 186.",
+          "para_que": "Dibujar el grafo que se mueve y se acomoda.",
+          "resultado": "Un grafo interactivo."
+        },
+        {
+          "linea": 187,
+          "codigo": "  red.once(\"stabilizationIterationsDone\", () => red.fit({ animation: true }));",
+          "que_hace": "Cuando la red termine de acomodarse, ajusta la vista para que quepa (`fit`). `once` lo hace una sola vez.",
+          "para_que": "Que se vea completo.",
+          "resultado": "El grafo se centra."
+        },
+        {
+          "linea": 188,
+          "codigo": "  red.on(\"click\", (p) => resaltar(p.nodes.length ? v.red.nodos[p.nodes[0]].label : \"\"));",
+          "que_hace": "Al hacer clic en un nodo, resalta los artículos que lo mencionan; si no hay nodo, quita el resalte.",
+          "para_que": "Navegar la lista desde el grafo.",
+          "resultado": "Artículos iluminados."
+        },
+        {
+          "linea": 192,
+          "codigo": "function resaltar(concepto) {",
+          "que_hace": "Declara `resaltar`, que recibe el concepto.",
+          "para_que": "Conectar el grafo con la lista.",
+          "resultado": "Marca artículos."
+        },
+        {
+          "linea": 193,
+          "codigo": "  document.querySelectorAll(\"#lectura .doc\").forEach((d) =>",
+          "que_hace": "Recorre cada recuadro de la lista de lectura. Sigue en la línea 194.",
+          "para_que": "Revisar uno por uno.",
+          "resultado": "Se ejecuta por recuadro."
+        },
+        {
+          "linea": 194,
+          "codigo": "    d.classList.toggle(\"luz\", !!concepto && d.textContent.toLowerCase().includes(concepto.toLowerCase())));",
+          "que_hace": "Enciende la clase `luz` si hay concepto y el texto del recuadro lo contiene (todo en minúsculas).",
+          "para_que": "Iluminar los artículos con ese concepto.",
+          "resultado": "Recuadros iluminados."
+        },
+        {
+          "linea": 197,
+          "codigo": "async function exportar() {",
+          "que_hace": "Declara `exportar` (asíncrona).",
+          "para_que": "Guardar los resultados.",
+          "resultado": "Escribe archivos."
+        },
+        {
+          "linea": 198,
+          "codigo": "  if (DEMO) return ($(\"archivos\").textContent = \"En la demo no se exporta: instala NexuZ para guardar .md, .bib y .ris.\");",
+          "que_hace": "En la demo, avisa que no se exporta y sale.",
+          "para_que": "La demo no corre Python.",
+          "resultado": "Mensaje de aviso."
+        },
+        {
+          "linea": 199,
+          "codigo": "  const r = await pedir(\"/exportar\");",
+          "que_hace": "Pide `/exportar`.",
+          "para_que": "Que Python escriba .md, .bib y .ris.",
+          "resultado": "`r` con la lista de archivos."
+        },
+        {
+          "linea": 200,
+          "codigo": "  if (r) { $(\"archivos\").textContent = \"Guardado en: \" + r.archivos.join(\" · \"); $(\"progreso\").style.width = \"100%\"; }",
+          "que_hace": "Si hubo respuesta, muestra dónde se guardaron y llena la barra al 100 %.",
+          "para_que": "Confirmar el guardado.",
+          "resultado": "«Guardado en: …»."
+        },
+        {
+          "linea": 203,
+          "codigo": "function bajarPng() {",
+          "que_hace": "Declara `bajarPng`.",
+          "para_que": "Descargar el grafo como imagen.",
+          "resultado": "Descarga un PNG."
+        },
+        {
+          "linea": 204,
+          "codigo": "  const a = document.createElement(\"a\");",
+          "que_hace": "Crea un enlace invisible con `createElement`.",
+          "para_que": "Truco para descargar.",
+          "resultado": "`a` es un enlace vacío."
+        },
+        {
+          "linea": 205,
+          "codigo": "  a.href = red.canvas.frame.canvas.toDataURL(\"image/png\");",
+          "que_hace": "Pone como destino el dibujo del grafo convertido a PNG con `toDataURL`.",
+          "para_que": "Convertir el lienzo en archivo.",
+          "resultado": "El enlace contiene la imagen."
+        },
+        {
+          "linea": 206,
+          "codigo": "  a.download = `nexuz_${id}.png`;",
+          "que_hace": "Pone el nombre del archivo `nexuz_<id>.png`.",
+          "para_que": "Nombre ordenado.",
+          "resultado": "Nombre de descarga."
+        },
+        {
+          "linea": 207,
+          "codigo": "  a.click();",
+          "que_hace": "Simula un clic en el enlace.",
+          "para_que": "Se inicia la descarga.",
+          "resultado": "El navegador descarga el PNG."
+        }
+      ]
+    },
+    {
+      "titulo": "pintar, abrir y arranque",
+      "desde": 210,
+      "hasta": 219,
+      "pasos": [
+        {
+          "linea": 211,
+          "codigo": "function pintar(v) {",
+          "que_hace": "Declara `pintar`, que recibe cualquier respuesta con su `paso`.",
+          "para_que": "Retomar una sesión donde iba.",
+          "resultado": "Redirige al dibujo correcto."
+        },
+        {
+          "linea": 212,
+          "codigo": "  if (!v) return;",
+          "que_hace": "Si no hay respuesta, sale.",
+          "para_que": "Evitar errores tras un aviso.",
+          "resultado": "Nada pasa."
+        },
+        {
+          "linea": 213,
+          "codigo": "  if (v.paso === \"buscado\") return enfoque(false);",
+          "que_hace": "Si el paso es `buscado`, llama a `enfoque(false)`.",
+          "para_que": "La sesión terminó la búsqueda pero no el agrupamiento.",
+          "resultado": "Se calcula el enfoque."
+        },
+        {
+          "linea": 214,
+          "codigo": "  ({ enfoque: pintarEnfoque, tarjetas: pintarTarjetas, resultado: pintarResultado })[v.paso](v);",
+          "que_hace": "Usa el paso como llave para elegir `pintarEnfoque`, `pintarTarjetas` o `pintarResultado` y la llama con `v`.",
+          "para_que": "Evitar un `if` por cada paso.",
+          "resultado": "La pantalla que corresponde."
+        },
+        {
+          "linea": 217,
+          "codigo": "async function abrir(sesion) { id = sesion; pintar(await pedir(\"/abrir\")); }",
+          "que_hace": "Declara `abrir`: guarda el id, pide `/abrir` y pinta.",
+          "para_que": "Un clic en el historial reabre la sesión.",
+          "resultado": "La sesión abierta."
+        },
+        {
+          "linea": 219,
+          "codigo": "inicio();",
+          "que_hace": "Llama a `inicio()`.",
+          "para_que": "Arranque: todo lo anterior solo declara funciones y esto las pone a andar.",
+          "resultado": "Aparece la portada."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

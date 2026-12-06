@@ -1,0 +1,29 @@
+# Participar en la evaluación {#sec-evaluar}
+
+NexuZ se evalúa con **cinco temas reales**, cada uno calificado **a ciegas** por una persona experta en ese tema. [doc: `evaluacion/LEEME.md`] Los temas son geotermia con intercambiadores tierra-aire (EAHE), energía eólica en México, disconfort térmico en oficinas, LLM para revisiones sistemáticas y secado solar de pigmentos.
+
+## Qué verás
+
+Recibirás **un solo archivo**, `calificar_<tema>.html` (por ejemplo `calificar_geotermia.html`). Los archivos están en `evaluacion/`.
+
+- Se abre con **doble clic** en el navegador.
+- **No necesita internet** ni instalar nada.
+- **Guarda tu avance** aunque lo cierres.
+- Muestra artículos revueltos: **no dice qué sistema trajo cada uno**. Compararon tres sistemas: palabras clave, orden de OpenAlex y NexuZ.
+
+## Qué hacer
+
+1. Abre tu archivo `calificar_<tema>.html`.
+2. Califica cada artículo según qué tan relevante es para el tema (la propia página indica la escala).
+3. Al terminar, descarga el archivo `respuestas_<tema>.csv`.
+4. Envíaselo a Zeus (WhatsApp o correo).
+
+Tú no sabes qué sistema trajo cada artículo, y por eso tu calificación no se inclina a favor de ninguno.
+
+## Qué se calcula después
+
+Con los CSV, `python -m evaluacion.metricas` calcula **P@10** (de los 10 primeros, qué proporción te sirvió) y **nDCG@10** (qué tan arriba quedaron los mejores) [@jarvelin2002].
+
+::: {.callout-important}
+Los resultados todavía no existen. **[RESULTADOS PENDIENTES]**
+:::

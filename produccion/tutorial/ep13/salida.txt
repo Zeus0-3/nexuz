@@ -1,0 +1,27 @@
+Archivo: web\index.html (111 líneas)
+
+Pantallas (<section>): 6
+  id=inicio     class=paso activo
+  id=paso1      class=paso
+  id=espera     class=paso centrado
+  id=enfoque    class=paso
+  id=tarjetas   class=paso
+  id=resultado  class=paso
+
+Elementos con id: 38
+  pasos, progreso, demo, aviso, inicio, historial, paso1, titulo1, pregunta, intencion, cajaNivel, nivel, tipo, desde, hasta, idioma, pais, abierto, espera, textoEspera, enfoque, preguntaEnfoque, origenEnfoque, opciones, mapa, tarjetas, tituloRonda, avisoRonda, tarjeta, cuenta, resultado, tituloResultado, valorConceptos, conceptos, n, red, lectura, archivos
+
+Controles de formulario:
+  <button>: 11
+  <input>: 9
+  <select>: 5
+
+Las 8 etiquetas más usadas:
+  <div>: 32
+  <option>: 14
+  <span>: 14
+  <label>: 12
+  <button>: 11
+  <input>: 9
+  <p>: 9
+  <h2>: 7

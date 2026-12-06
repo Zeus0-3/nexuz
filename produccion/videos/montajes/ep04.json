@@ -1,0 +1,17 @@
+{
+  "id": "ep04",
+  "salida": "salida/ep04.mp4",
+  "voz": "voz/ep04.m4a",
+  "subtitulos": "subtitulos/ep04.srt",
+  "guion": "produccion/tutorial/ep04/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep04"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "04"
+    }
+  ]
+}

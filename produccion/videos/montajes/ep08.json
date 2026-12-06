@@ -1,0 +1,17 @@
+{
+  "id": "ep08",
+  "salida": "salida/ep08.mp4",
+  "voz": "voz/ep08.m4a",
+  "subtitulos": "subtitulos/ep08.srt",
+  "guion": "produccion/tutorial/ep08/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep08"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "08"
+    }
+  ]
+}

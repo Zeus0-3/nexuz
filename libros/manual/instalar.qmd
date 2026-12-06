@@ -1,0 +1,91 @@
+# Instalar en Windows {#sec-instalar}
+
+Vas a hacer esto una sola vez. Tarda unos 15 minutos sin contar descargas. [doc: `docs/INSTALAR.md`]
+
+## Qué necesitas
+
+- Windows con conexión a internet.
+- **Python 3.12 o más nuevo.** NexuZ se probó con 3.14. [probado]
+- Unos cientos de MB para las bibliotecas. Si usas Ollama (opcional), varios GB más para el modelo.
+
+## Paso 1: instalar Python
+
+1. Entra a <https://www.python.org> y descarga Python para Windows.
+2. Al abrir el instalador marca **«Add python.exe to PATH»**. Sin esto, la terminal no encuentra Python.
+3. Comprueba la instalación: abre la terminal (tecla Windows, escribe `cmd`) y escribe:
+
+```
+python --version
+```
+
+Debe responder un número de versión, por ejemplo `Python 3.14.x`.
+
+## Paso 2: tener la carpeta de NexuZ
+
+Descarga o clona la carpeta `NexuZ` (el repositorio está en <https://github.com/zeus0-3/nexuz>) y abre una terminal **dentro** de ella. [doc: `_quarto.yml` de este libro y `docs/INSTALAR.md`]
+
+## Paso 3: crear el entorno e instalar las bibliotecas
+
+Un **entorno virtual** (`.venv`) es una carpeta aparte donde Python guarda las bibliotecas de este proyecto sin mezclarlas con las de otros.
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+La segunda línea instala lo que lista `requirements.txt`: numpy, scipy, pandas, scikit-learn, nltk, httpx, python-dotenv, matplotlib, joblib y ollama. [doc]
+
+## Paso 4: las palabras vacías de NLTK
+
+Al limpiar texto, NexuZ quita palabras como «el», «de» o «the». Esa lista se llama *stopwords* y `pasos/paso2_limpiar.py` la busca en `datos/nltk_data/`. Esa carpeta no viaja con el repositorio (está en `.gitignore`), así que si descargaste el proyecto desde GitHub probablemente no existe. En ese caso descárgala una vez; si ya existe `datos/nltk_data`, sáltate este paso [doc: `.gitignore`; supuesto: revisa la ruta en `pasos/paso2_limpiar.py` si falla]:
+
+```python
+import nltk
+nltk.download("stopwords", download_dir="datos/nltk_data")
+```
+
+## Opcional A: clave gratuita de OpenAlex
+
+Sin clave NexuZ funciona igual, pero comparte un saldo diario pequeño con toda tu red. Con tu propia clave tienes el tuyo.
+
+1. Saca una clave gratuita en <https://openalex.org/settings/api>.
+2. Copia el archivo `.env.example` y llámalo `.env`.
+3. Abre `.env` y escribe tu clave después del signo igual:
+
+```
+OPENALEX_API_KEY=tu_clave
+```
+
+::: {.callout-warning}
+**Nunca subas ni compartas `.env`.** Ya está en `.gitignore`.
+:::
+
+Si el saldo se acaba, OpenAlex responde error 429 y NexuZ muestra un aviso grande; las búsquedas que ya hiciste salen de la caché (`datos/cache/`). [doc]
+
+## Opcional B: LLM local con Ollama
+
+Un **LLM** es un modelo de lenguaje, como el de los chats. Ollama permite correr uno en tu propia máquina. NexuZ lo usa **una sola vez por sesión**, para redactar la pregunta de enfoque.
+
+1. Instala Ollama desde <https://ollama.com>.
+2. En la terminal descarga el modelo (son varios GB):
+
+```
+ollama pull qwen3.5:9b
+```
+
+3. Deja Ollama prendido cuando uses NexuZ.
+
+Si Ollama no está prendido, NexuZ usa un **respaldo sin LLM** y no se rompe. [doc] Con el modelo `qwen3.5:9b` y varios grupos la respuesta puede tardar más de un minuto; el límite de espera en el código es de 180 segundos. [doc: `v3/llm.py`]
+
+## Opcional C: fuentes de pago
+
+Están apagadas por defecto y solo se activan con tu clave propia en `.env`. Lee `docs/FUENTES_DE_PAGO.md` antes de activarlas.
+
+## ¿Algo falló?
+
+| Síntoma | Qué revisar |
+|---|---|
+| `python` no se reconoce | Reinstala Python marcando «Add python.exe to PATH» |
+| Error al importar una biblioteca | Repite el Paso 3 en la carpeta correcta |
+| Error con stopwords | Paso 4 |
+| Aviso grande de OpenAlex | Se acabó el saldo (429): pon tu clave o espera a mañana |

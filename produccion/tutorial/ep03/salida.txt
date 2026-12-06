@@ -1,0 +1,25 @@
+1) La dirección de OpenAlex: https://api.openalex.org/works
+   Algunos campos que pedimos: ['id', 'doi', 'display_name', 'publication_year']
+
+2) Reconstruir un resumen desde el índice invertido (ejemplo pequeño)
+   índice: {'La': [0], 'tierra': [1], 'enfría': [2], 'el': [3], 'aire': [4]}
+   resumen: La tierra enfría el aire
+
+3) Cómo se arma el filtro
+   solo artículos: has_abstract:true,type:article|review
+   desde 2020, abiertos: has_abstract:true,from_publication_date:2020-01-01,open_access.is_oa:true
+
+4) Buscar la consulta de geotermia (solo con caché)
+   ¿Existe la caché? True
+   Artículos recibidos: 100
+   posicion_openalex: 1
+   titulo: Design of earth–air heat exchanger system
+   anio: 2015
+   fuente: Geothermal Energy
+   idioma: en
+   doi: 10.1186/s40517-015-0036-2
+   tipo: article
+   acceso_abierto: True
+   autores: ['Trilok Singh Bisoniya']
+   resumen (primeros 200 caracteres): The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the air in winter and vice versa in summer. In
+   Con resumen reconstruido: 100 de 100

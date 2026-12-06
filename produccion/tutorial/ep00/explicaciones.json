@@ -1,0 +1,51 @@
+{
+  "episodio": "00",
+  "titulo": "Bienvenida: qué vamos a construir",
+  "archivo": "NexuZ.bat",
+  "intro_tecnologia": "Python es un lenguaje de programación: una forma de escribirle instrucciones a la computadora con palabras casi normales. Es como una receta de cocina: una lista de pasos que se ejecutan en orden. NexuZ está escrito en Python por detrás y en HTML, CSS y JavaScript por delante (lo que ves en el navegador). El archivo NexuZ.bat es un guion de Windows que enciende todo con doble clic.",
+  "bloques": [
+    {
+      "titulo": "Arrancar NexuZ con doble clic",
+      "desde": 1,
+      "hasta": 5,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "@echo off",
+          "que_hace": "Le dice a Windows que no escriba en pantalla cada comando que va a ejecutar.",
+          "para_que": "Que la ventana negra quede limpia y solo muestre lo importante.",
+          "resultado": "Ya no se ven los comandos repetidos, solo sus mensajes."
+        },
+        {
+          "linea": 2,
+          "codigo": "cd /d \"%~dp0\"",
+          "que_hace": "Se mueve a la carpeta donde vive NexuZ.bat (%~dp0 significa esa carpeta).",
+          "para_que": "Para que el programa encuentre sus archivos sin importar desde dónde lo abriste.",
+          "resultado": "La ventana queda ubicada dentro de la carpeta NexuZ."
+        },
+        {
+          "linea": 3,
+          "codigo": "call .venv\\Scripts\\activate",
+          "que_hace": "Activa el entorno virtual .venv, una caja con las herramientas de Python que NexuZ necesita.",
+          "para_que": "Para que NexuZ use las bibliotecas correctas y no mezcle las de otros proyectos.",
+          "resultado": "Python ya puede usar scikit-learn, httpx y las demás herramientas."
+        },
+        {
+          "linea": 4,
+          "codigo": "python -m v3.servidor",
+          "que_hace": "Le pide a Python que corra el módulo v3.servidor, el servidor local de NexuZ.",
+          "para_que": "Es lo que de verdad enciende la app: un servidor que vive solo en tu computadora.",
+          "resultado": "La app queda disponible en http://127.0.0.1:8000 y se abre en el navegador."
+        },
+        {
+          "linea": 5,
+          "codigo": "pause",
+          "que_hace": "Detiene la ventana hasta que presiones una tecla.",
+          "para_que": "Para que, si algo falla, alcances a leer el mensaje de error antes de que se cierre.",
+          "resultado": "La ventana espera en lugar de desaparecer."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

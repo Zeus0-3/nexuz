@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Rocchio (animación)</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee}
+canvas{position:absolute;left:0;top:0}
+#tit{position:absolute;left:1060px;top:60px;width:800px;font-size:56px;font-weight:700;color:#a78bfa}
+#paso{position:absolute;left:1060px;top:160px;width:800px;height:250px;font-size:40px;line-height:1.3}
+#paso b.v{color:#3ddc97}#paso b.r{color:#ff6b6b}#paso b.a{color:#4fc1ff}
+#form{position:absolute;left:1060px;top:450px;width:800px;font-family:JBMono,monospace;font-size:36px;line-height:1.55}
+#form div{opacity:0;white-space:pre}
+#f1{color:#4fc1ff}#f2{color:#3ddc97}#f3{color:#ff6b6b}#f4{color:#a78bfa;margin-top:14px}
+#fin{position:absolute;left:1060px;top:880px;width:760px;padding:22px 30px;border:3px solid #a78bfa;border-radius:18px;font-size:36px;line-height:1.3;background:#15171d;opacity:0}
+</style></head><body>
+<div id="esc"><canvas id="c" width="1920" height="1080"></canvas>
+<div id="tit">Rocchio</div><div id="paso"></div>
+<div id="form"><div id="f1">q' = α·q</div><div id="f2">   + β·media(dejados)</div><div id="f3">   − γ·media(tirados)</div><div id="f4">α = 1   β = 0.75   γ = 0.15</div></div>
+<div id="fin">La flecha se acerca a lo que dejaste y se aleja de lo que tiraste.</div></div>
+<script>
+const DUR=32000; window.ANIM_DURACION_MS=DUR;
+const ALFA=1, BETA=0.75, GAMMA=0.15;           // valores reales de v3/aprender.py
+// Plano de juguete: 10x10 unidades, origen abajo a la izquierda
+const X0=90, Y0=990, U=88;
+const px=p=>[X0+p[0]*U, Y0-p[1]*U];
+const Q=[4,2];
+const VERDES=[[2.2,7.4],[4.6,8.3],[3.1,5.7]];
+const ROJAS=[[8.3,1.3],[8.4,4.6],[6.5,3.2]];
+const media=a=>[a.reduce((s,p)=>s+p[0],0)/a.length, a.reduce((s,p)=>s+p[1],0)/a.length];
+const G=media(VERDES), R=media(ROJAS);
+const bG=[BETA*G[0],BETA*G[1]], gR=[GAMMA*R[0],GAMMA*R[1]];
+const T1=[ALFA*Q[0]+bG[0], ALFA*Q[1]+bG[1]];      // q + β·media(dejados)
+const QN=[T1[0]-gR[0], T1[1]-gR[1]];               // q'
+const AZUL="#4fc1ff", VERDE="#3ddc97", ROJO="#ff6b6b", MORADO="#a78bfa";
+const cv=document.getElementById('c'), cx=cv.getContext('2d');
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const prog=(t,a,b)=>ease((t-a)/(b-a));
+
+// Textos de la derecha: [desde ms, html]
+const PASOS=[
+ [0,'Tu consulta <b class="a">q</b> es una flecha en el mapa.'],
+ [3500,'Ves tarjetas. Las que te sirven las dejas: <b class="v">me lo quedo</b>.'],
+ [6500,'Las que no, las tiras: <b class="r">basura</b>.'],
+ [9500,'Sacamos el <b>promedio</b> de cada grupo.'],
+ [12000,'Nueva flecha = tu flecha + un empujón hacia lo <b class="v">dejado</b> − un empujón lejos de lo <b class="r">tirado</b>.'],
+ [24000,'Así sale <b style="color:#a78bfa">q\'</b>: ya apunta mejor.']
+];
+const FORM=[[12500,'f1'],[14500,'f2'],[16500,'f3'],[19000,'f4']];
+
+function flecha(a,b,col,w,disc){
+  const [x1,y1]=a,[x2,y2]=b, ang=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1);
+  if(L<2)return;
+  cx.strokeStyle=col;cx.fillStyle=col;cx.lineWidth=w;cx.lineCap="round";
+  cx.setLineDash(disc?[16,12]:[]);
+  const h=Math.min(34,L*0.5);
+  cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2-Math.cos(ang)*h*0.6,y2-Math.sin(ang)*h*0.6);cx.stroke();
+  cx.setLineDash([]);
+  cx.beginPath();cx.moveTo(x2,y2);
+  cx.lineTo(x2-Math.cos(ang-0.4)*h,y2-Math.sin(ang-0.4)*h);
+  cx.lineTo(x2-Math.cos(ang+0.4)*h,y2-Math.sin(ang+0.4)*h);cx.closePath();cx.fill();
+}
+const lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+function texto(s,x,y,col,tam,fam,al){cx.fillStyle=col;cx.font=(fam==='m'?'600 ':'700 ')+tam+'px '+(fam==='m'?'JBMono,monospace':'Atkinson,sans-serif');cx.textAlign=al||'left';cx.fillText(s,x,y);}
+function tarjeta(p,col,t,t0,marca){
+  const k=prog(t,t0,t0+700); if(k<=0)return;
+  const [x,y]=px(p), w=150, h=88, s=0.6+0.4*k;
+  cx.save();cx.globalAlpha=k;cx.translate(x,y);cx.scale(s,s);
+  cx.fillStyle="#15171d";cx.strokeStyle=col;cx.lineWidth=5;
+  cx.beginPath();cx.roundRect(-w/2,-h/2,w,h,14);cx.fill();cx.stroke();
+  cx.strokeStyle="#3a3c48";cx.lineWidth=6;cx.lineCap="round";
+  for(const [dy,l] of [[-16,100],[0,100],[16,64]]){cx.beginPath();cx.moveTo(-w/2+20,dy);cx.lineTo(-w/2+20+l,dy);cx.stroke();}
+  // sello: palomita o tache dibujados con líneas
+  cx.strokeStyle=col;cx.lineWidth=7;cx.beginPath();
+  if(marca){cx.moveTo(w/2-34,-h/2-6);cx.lineTo(w/2-24,-h/2+6);cx.lineTo(w/2-4,-h/2-20);}
+  else{cx.moveTo(w/2-30,-h/2-18);cx.lineTo(w/2-8,-h/2+4);cx.moveTo(w/2-8,-h/2-18);cx.lineTo(w/2-30,-h/2+4);}
+  cx.stroke();cx.restore();
+}
+function dibuja(t){
+  cx.clearRect(0,0,1920,1080);
+  // plano
+  cx.fillStyle="#12141a";cx.fillRect(X0,Y0-10*U,10*U,10*U);
+  cx.strokeStyle="#262833";cx.lineWidth=2;
+  for(let i=1;i<10;i++){const [a,b]=px([i,0]),[c,d]=px([0,i]);cx.beginPath();cx.moveTo(a,b);cx.lineTo(a,Y0-10*U);cx.moveTo(c,d);cx.lineTo(X0+10*U,d);cx.stroke();}
+  cx.strokeStyle="#6b6d7a";cx.lineWidth=3;cx.strokeRect(X0,Y0-10*U,10*U,10*U);
+  cx.fillStyle="#6b6d7a";cx.beginPath();cx.arc(X0,Y0,8,0,7);cx.fill();
+  // tarjetas
+  VERDES.forEach((p,i)=>tarjeta(p,VERDE,t,3800+i*800,true));
+  ROJAS.forEach((p,i)=>tarjeta(p,ROJO,t,6800+i*800,false));
+  // etiquetas de grupo
+  const lv=prog(t,3800,4500), lr=prog(t,6800,7500);
+  cx.globalAlpha=lv;texto("me lo quedo",px([0.3,9.6])[0],px([0,9.6])[1],VERDE,36);
+  cx.globalAlpha=lr;texto("basura",px([9.7,0.35])[0],px([0,0.35])[1],ROJO,36,'a','right');cx.globalAlpha=1;
+  // medias
+  const km=prog(t,9800,10800);
+  if(km>0){
+    for(const [p,col,n] of [[G,VERDE,'media'],[R,ROJO,'media']]){
+      const [x,y]=px(p);cx.save();cx.globalAlpha=km;cx.translate(x,y);cx.rotate(Math.PI/4);
+      cx.fillStyle=col;cx.fillRect(-14,-14,28,28);cx.restore();
+      cx.globalAlpha=km;cx.fillStyle='#0e0f13';cx.fillRect(x+22,y-52,104,40);texto(n,x+28,y-20,col,34);cx.globalAlpha=1;
+    }
+  }
+  // q (azul): crece al inicio; luego se atenúa cuando aparece q'
+  const kq=prog(t,800,2800), kn=prog(t,20500,24000);
+  cx.globalAlpha=1-0.55*kn;
+  flecha(px([0,0]),px(lerp([0,0],Q,kq)),AZUL,9);
+  cx.globalAlpha=1;
+  if(kq>0.9){cx.globalAlpha=prog(t,2200,3000)*(1-0.55*kn);texto("q",px(Q)[0]+22,px(Q)[1]+10,AZUL,48);cx.globalAlpha=1;}
+  // empujón hacia lo dejado y lejos de lo tirado (de punta a cola)
+  const kb=prog(t,13000,16000), kg=prog(t,16500,19000), fade=1-kn;
+  cx.globalAlpha=fade;
+  if(kb>0)flecha(px(Q),px(lerp(Q,T1,kb)),VERDE,6,true);
+  if(kg>0)flecha(px(T1),px(lerp(T1,QN,kg)),ROJO,6,true);
+  cx.globalAlpha=1;
+  // q' (morado)
+  if(kn>0){flecha(px([0,0]),px(lerp([0,0],QN,kn)),MORADO,11);
+    if(kn>0.9){texto("q'",px(QN)[0]+24,px(QN)[1]-10,MORADO,52);}}
+  // textos
+  let paso=PASOS[0][1];for(const [a,h] of PASOS)if(t>=a)paso=h;
+  const el=document.getElementById('paso');if(el.dataset.h!==paso){el.innerHTML=paso;el.dataset.h=paso;}
+  for(const [a,id] of FORM)document.getElementById(id).style.opacity=prog(t,a,a+600);
+  document.getElementById('fin').style.opacity=prog(t,26500,27500);
+}
+function escala(){const s=Math.min(innerWidth/1920,innerHeight/1080);const e=document.getElementById('esc');
+  e.style.transform='scale('+s+')';e.style.left=(innerWidth-1920*s)/2+'px';e.style.top=(innerHeight-1080*s)/2+'px';}
+addEventListener('resize',escala);escala();
+const pausa=new URLSearchParams(location.search).get('pausa')==='1';
+function inicia(){
+  if(pausa){dibuja(DUR);window.ANIM_LISTA=true;return;}
+  const t0=performance.now();
+  (function f(){const t=Math.min(performance.now()-t0,DUR);dibuja(t);if(t<DUR)requestAnimationFrame(f);else window.ANIM_LISTA=true;})();
+}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(inicia);
+// Para capturas: window.dibujaEn(ms) dibuja un instante
+window.dibujaEn=dibuja;
+</script></body></html>

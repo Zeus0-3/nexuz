@@ -1,0 +1,559 @@
+# Sesiones y el flujo completo {#sec-ep11}
+
+¡Bienvenida, bienvenido! En el episodio anterior vimos cómo NexuZ dibuja el grafo de conceptos y arma la lista de lectura con MMR. Esas piezas ya existen, pero todavía están sueltas, como los ingredientes sobre la mesa. En este episodio las juntamos. Vamos a ver dos cosas. La primera: cómo una sesión guarda todo lo que haces para que puedas retomarla otro día. La segunda: cómo el flujo completo lleva tu pregunta hasta los archivos que te llevas. No te preocupes si nunca has programado: vamos con calma, una línea a la vez, y cada palabra nueva se explica antes de usarla.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep11 -->
+:::
+
+## ¿Qué es una sesión (y qué es JSON)?
+
+Una **sesión** es la partida guardada de una búsqueda. Piensa en un videojuego: cuando lo apagas, el juego guarda en qué nivel ibas, qué objetos tenías y cuánta vida te quedaba, y mañana lo abres y sigues justo ahí. Una sesión de NexuZ hace lo mismo con tu búsqueda: guarda tu pregunta, los cien artículos, los grupos que encontró, las tarjetas que dejaste o tiraste y la última pantalla que viste.
+
+¿Dónde se guarda? En un archivo **JSON**. JSON es una forma de escribir datos como texto: pares de «nombre: valor» entre llaves. Casi cualquier programa sabe leerlo, y tú también puedes abrirlo con el Bloc de notas. Por ejemplo, un pedacito sería `"paso": "buscado"`: la etiqueta «paso» y su valor «buscado». En Python, esos pares son un **diccionario**: una caja con etiquetas, donde pides el valor por su nombre (`s["pregunta"]` significa «de la sesión `s`, dame lo que está en la etiqueta pregunta»). En el código la sesión se llama `s`, una sola letra para escribir menos.
+
+Otras dos ideas que verás en el código:
+
+- **Función**: un paso con nombre. Se define con `def`, recibe datos y devuelve algo con `return`. Piensa en una receta con título: le das los ingredientes, ella hace su trabajo y te entrega el platillo.
+- **Flujo**: el camino que recorre la sesión de principio a fin. Cada paso es una función de `flujo.py`. Esa función abre la sesión, hace su parte y la vuelve a guardar. Así, aunque cierres la app, el siguiente paso sabe dónde te quedaste.
+- **Archivo `.py` y módulo**: un archivo `.py` es un texto con instrucciones en Python. Cuando otro archivo lo trae para usarlo, a ese archivo se le llama **módulo**. Un módulo es como un cajón de herramientas que puedes abrir desde otro lugar.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Aquí entra casi todo el flujo: pregunta, búsqueda en OpenAlex, limpieza y TF-IDF, K-means, **pregunta de enfoque**, **tarjetas en tres rondas**, **grafo y lista de lectura** y **exportar**. Los pasos de limpieza, K-means, grafo y MMR ya los conocemos de episodios anteriores. Lo nuevo es quién los coordina. `flujo.py` es el director de orquesta: llama a cada pieza en orden. `sesion.py` es la libreta donde se anota todo lo que va pasando.
+
+Un recordatorio rápido de tres nombres que aparecerán mucho. **TF-IDF** convierte cada texto en números según sus palabras. **Rocchio** es la forma de acercar tu búsqueda a lo que dejaste y alejarla de lo que tiraste. **LLM** es el modelo de lenguaje (como un chat de inteligencia artificial) que corre en tu propia computadora y escribe la pregunta de enfoque.
+
+Estas son las funciones que recorreremos, en el orden en que las usa la persona:
+
+- `sesion.nueva`: busca y crea la sesión.
+- `flujo.enfoque`: agrupa los artículos y arma la pregunta de enfoque (una sola llamada al LLM, con respaldo sin LLM).
+- `flujo.elegir`: la persona escoge una opción y aparece la ronda 1, a ciegas. Aquí vive también el modo general, que usamos en la evaluación: toma la pregunta tal cual, sin acotarla a un grupo.
+- `flujo.ronda`: guarda lo que dejaste y lo que tiraste y, con Rocchio, trae diez tarjetas nuevas. Máximo tres rondas.
+- `flujo.resultado`: el grafo de conceptos y la lista de lectura.
+- `flujo.exportar_sesion`: los archivos .md, .bib y .ris.
+
+Y recuerda la frase de NexuZ: filtra y acerca, no juzga. Nada de este flujo decide si un artículo es bueno; solo te acerca a lo que te interesa y tú decides.
+
+## El código, línea por línea
+
+Abre los archivos `v3/sesion.py` y `v3/flujo.py`. Empezamos por el primero (6 bloques) y seguimos con el segundo (10 bloques).
+
+Así se lee cada bloque. Primero ves el código. Cada línea termina con un número entre símbolos, como `# <1>`. Ese número te dice qué explicación, en la lista que viene justo debajo, corresponde a esa línea. Cada explicación tiene tres partes: qué hace la línea, *para qué* sirve y cuál es su *resultado*. No tienes que memorizar nada; es solo leer despacio.
+
+Las líneas que son solo un comentario (empiezan con `#`) no llevan número, porque Python las ignora: son notas para las personas. Un **docstring** es una nota especial entre comillas triples al inicio de un archivo o de una función; también Python la ignora. En `flujo.py`, el docstring de las dos primeras líneas lleva una sola marca, en la segunda.
+
+### Importar las herramientas de sesion.py
+
+*Archivo `v3/sesion.py`, líneas 1 a 7.* Como siempre, primero sacamos los utensilios. Con `import` le decimos a Python: «tráeme esta herramienta, que la voy a usar». Este archivo guarda y abre sesiones.
+
+```python
+"""v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión."""  # <1>
+import json  # <2>
+from datetime import datetime  # <3>
+
+from pasos import RAIZ  # <4>
+from v3 import fuentes  # <5>
+from v3.fuentes import doab, doaj, openalex, pago, semanticscholar, unpaywall  # noqa: F401  (se cargan para getattr)  # <6>
+```
+1. Es la descripción del archivo, entre comillas triples (un «docstring»). *Para qué:* Para que quien lo abra sepa de inmediato qué hace. *Resultado:* Python no la ejecuta; solo queda como nota pegada al archivo.
+2. Trae el módulo `json`, que convierte datos de Python en texto JSON y al revés. *Para qué:* JSON es un formato de texto que casi cualquier programa sabe leer; con él guardamos la sesión. *Resultado:* Podemos usar `json.dumps` (a texto) y `json.loads` (de texto a datos).
+3. Del módulo `datetime` trae `datetime`, que sabe la fecha y la hora de ahora. *Para qué:* Con ella ponemos nombre y fecha a cada sesión. *Resultado:* Podemos escribir `datetime.now()`.
+4. Trae `RAIZ`, la ruta de la carpeta principal de NexuZ. *Para qué:* Para encontrar la carpeta `datos/` sin importar desde dónde corras el programa. *Resultado:* Podemos armar rutas como `RAIZ / "datos"`.
+5. Trae el paquete `fuentes`, donde viven los buscadores (OpenAlex, DOAB, etc.). *Para qué:* Aquí `buscar` le pedirá los artículos. *Resultado:* Queda disponible el nombre `fuentes`.
+6. Importa todos los módulos de fuentes por su nombre. El comentario `noqa` le dice a la herramienta que revisa el estilo del código (un corrector, como el de ortografía) que no se queje de que parecen sin uso. *Para qué:* Se cargan para que más abajo `getattr` pueda encontrar cualquiera por su nombre en texto. *Resultado:* Todas las fuentes quedan cargadas y listas.
+
+### Constantes: dónde se guarda y qué cambia cada intención
+
+*Archivo `v3/sesion.py`, líneas 9 a 11.* Dos datos fijos que usa el resto del archivo: la carpeta de sesiones y un diccionario con los ajustes de cada intención.
+
+```python
+SESIONES = RAIZ / "datos" / "sesiones"  # <1>
+# Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.
+INTENCIONES = {"ya_lo_hizo": {"sort": "cited_by_count:desc"}, "como_lo_hicieron": {"tipo": "article|review"}}  # <2>
+```
+1. Define `SESIONES`, la carpeta `datos/sesiones/` del proyecto. *Para qué:* Es el cajón donde se guarda un archivo por sesión. Una **ruta** es la dirección de una carpeta en tu computadora. *Resultado:* Una ruta; todavía no crea nada. Se escribe en mayúsculas porque es una **constante**: un dato fijo que no cambia mientras corre el programa.
+2. Crea un diccionario: a cada intención («ya lo hizo», «cómo lo hicieron») le asigna lo que cambia en la búsqueda: ordenar por citas, o traer solo artículos y revisiones. *Para qué:* Las demás intenciones solo reordenan en la parte 2, así que aquí no aparecen. *Resultado:* `INTENCIONES["ya_lo_hizo"]` vale `{"sort": "cited_by_count:desc"}`.
+
+### buscar: traer los artículos
+
+*Archivo `v3/sesion.py`, líneas 14 a 24.* Esta función ya la vimos en el episodio 4. Aquí la recorremos entera, porque forma parte del archivo de sesiones. Si algo te suena nuevo, no pasa nada: cada línea trae su explicación.
+
+```python
+def buscar(s, n=100):  # <1>
+    """Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache."""  # <2>
+    intencion = INTENCIONES.get(s.get("intencion"), {})  # <3>
+    f = {**s, "tipo_intencion": intencion.get("tipo"), "sort": intencion.get("sort")}  # <4>
+    registros = fuentes.openalex.buscar(s["pregunta"], f, n)  # <5>
+    for nombre in s.get("fuentes_extra", []):   # apagadas por defecto  # <6>
+        try:   # si una fuente falla, las demás siguen  # <7>
+            registros += getattr(fuentes, nombre).buscar(s["pregunta"], f, n)  # <8>
+        except Exception as error:  # <9>
+            s.setdefault("avisos_fuentes", []).append(f"{nombre} no respondió: {type(error).__name__}")  # <10>
+    return unpaywall.corregir_acceso(registros)   # solo actúa si hay UNPAYWALL_EMAIL en .env  # <11>
+```
+1. Define la función `buscar`, que recibe la sesión `s` y cuántos resultados traer (`n=100` si no se dice). *Para qué:* Reúne en un lugar la búsqueda en todas las fuentes. *Resultado:* Todavía no corre; queda lista para llamarse.
+2. Docstring: busca en OpenAlex y, si el usuario las encendió, en DOAB y DOAJ, usando la caché. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Busca la intención de la sesión en `INTENCIONES`; si no está (o no hay), usa un diccionario vacío. *Para qué:* Así una intención sin ajustes simplemente no cambia la búsqueda. *Resultado:* `intencion` es el ajuste de esa intención, o `{}`.
+4. Hace una copia de la sesión (`**s`) y le agrega dos datos: el tipo y el orden de la intención. *Para qué:* Los filtros que se mandan a las fuentes salen de aquí, sin modificar la sesión original. *Resultado:* `f` es un diccionario con todo lo de `s` más `tipo_intencion` y `sort`.
+5. Le pide a OpenAlex la pregunta, con los filtros `f` y `n` resultados. *Para qué:* Es la búsqueda principal; la caché del episodio 4 evita gastar saldo. *Resultado:* `registros` queda como una lista de artículos (100 en la demo).
+6. Recorre los nombres de fuentes extra encendidas (por defecto no hay ninguna). *Para qué:* Para buscar también en DOAB o DOAJ si el usuario lo pidió. *Resultado:* Las líneas de abajo se repiten una vez por fuente extra.
+7. Abre un `try`: «intenta esto; si falla, no te caigas». Es como probar una puerta: si está cerrada, no te rindes, sigues con la siguiente. *Para qué:* Una fuente puede fallar y no queremos perder todo. *Resultado:* Lo que sigue se ejecuta protegido.
+8. Con `getattr` busca dentro de `fuentes` el módulo cuyo nombre es el texto `nombre`, llama su `buscar` y suma lo que traiga a `registros`. *Para qué:* Así una sola línea sirve para cualquier fuente extra. *Resultado:* `registros` crece con los artículos de esa fuente.
+9. Si algo falló, atrapa el error y lo llama `error`. *Para qué:* Para decidir qué hacer sin que el programa se detenga. *Resultado:* El error queda guardado en `error`.
+10. Agrega a la lista `avisos_fuentes` de la sesión un aviso con el nombre de la fuente y el tipo de error (`setdefault` crea la lista si no existe). *Para qué:* Para avisar al usuario sin tumbar la búsqueda. *Resultado:* Por ejemplo `doab no respondió: SinSaldo`; las demás fuentes siguen.
+11. Devuelve los registros pasados por `unpaywall.corregir_acceso`. *Para qué:* Unpaywall corrige el color abierto/de pago, pero solo actúa si hay `UNPAYWALL_EMAIL` en `.env`. *Resultado:* La lista final de artículos.
+
+### nueva: crear y guardar una sesión
+
+*Archivo `v3/sesion.py`, líneas 27 a 35.* Aquí nace una sesión: busca, le pone id y fecha y la guarda.
+
+```python
+def nueva(s):  # <1>
+    """Busca y guarda la sesión en datos/sesiones/ para el historial."""  # <2>
+    s["registros"] = buscar(s)  # <3>
+    s["pago"], s["avisos"] = pago.buscar(s["pregunta"])   # [] si no hay claves en .env  # <4>
+    s["avisos"] += s.pop("avisos_fuentes", [])  # <5>
+    s["paso"] = "buscado"  # <6>
+    s["id"] = datetime.now().strftime("%Y%m%d-%H%M%S")  # <7>
+    s["fecha"] = datetime.now().strftime("%d/%m/%Y %H:%M")  # <8>
+    return guardar(s)  # <9>
+```
+1. Define la función `nueva`, que recibe la sesión recién pedida. *Para qué:* Es el punto de entrada: busca y guarda. *Resultado:* Queda lista para llamarse.
+2. Docstring: busca y guarda la sesión para el historial. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Llama a `buscar` y guarda los artículos en la llave `registros` de la sesión. *Para qué:* La sesión carga con ella los artículos que va a necesitar después. *Resultado:* `s["registros"]` tiene la lista de artículos.
+4. Busca en las fuentes de pago; devuelve dos cosas, los resultados y los avisos, y se guardan en `pago` y `avisos`. *Para qué:* Las fuentes de pago son opcionales. *Resultado:* Sin claves en `.env`, `pago` es `[]` y no hay avisos.
+5. Suma a `avisos` los avisos de fuentes que fallaron (`pop` los saca de la sesión; si no hay, pone una lista vacía). *Para qué:* Un solo lugar con todos los avisos. *Resultado:* `avisos` junta todo, y `avisos_fuentes` ya no existe en la sesión.
+6. Anota en la sesión `paso = "buscado"`. *Para qué:* La sesión recuerda en qué paso va; es lo que usa `enfoque` para saber que falta calcularlo. *Resultado:* `s["paso"]` vale `buscado`.
+7. Pone como `id` la hora de ahora con formato año-mes-día-hora-minuto-segundo. *Para qué:* Es el nombre del archivo y no se repite (salvo dos sesiones en el mismo segundo). *Resultado:* Algo como `20261205-215613`.
+8. Guarda también la fecha en formato legible: día/mes/año hora:minuto. *Para qué:* Para que el historial muestre cuándo se hizo. *Resultado:* Algo como `05/12/2026 21:56`.
+9. Llama a `guardar` y devuelve la sesión. *Para qué:* Deja la sesión en disco y se la entrega a quien llamó. *Resultado:* Se crea `datos/sesiones/<id>.json`.
+
+### guardar: la partida guardada
+
+*Archivo `v3/sesion.py`, líneas 38 a 42.* La función más importante del archivo: la única que escribe en disco.
+
+```python
+def guardar(s):  # <1>
+    """Escribe la sesión tal como va (así se puede retomar en cualquier paso)."""  # <2>
+    SESIONES.mkdir(parents=True, exist_ok=True)  # <3>
+    (SESIONES / f"{s['id']}.json").write_text(json.dumps(s, ensure_ascii=False), encoding="utf-8")  # <4>
+    return s  # <5>
+```
+1. Define la función `guardar`, que recibe la sesión. *Para qué:* Es la única que escribe en disco; todos los pasos la reusan. *Resultado:* Queda lista.
+2. Docstring: escribe la sesión tal como va, para poder retomarla en cualquier paso. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Crea la carpeta de sesiones; `parents=True` crea también las carpetas de arriba y `exist_ok=True` evita el error si ya existe. *Para qué:* Para que la primera vez no falle por falta de carpeta. *Resultado:* La carpeta existe.
+4. Convierte la sesión a texto JSON (`ensure_ascii=False` conserva los acentos) y lo escribe en `<id>.json`, en UTF-8. *Para qué:* Es el guardado: todo lo de la sesión queda en un archivo de texto. *Resultado:* Un archivo `.json`; si ya existía, se reemplaza con lo nuevo.
+5. Devuelve la sesión. *Para qué:* Para poder encadenar: `return guardar(s)`. *Resultado:* La misma `s` que entró.
+
+### historial y abrir: retomar
+
+*Archivo `v3/sesion.py`, líneas 45 a 52.* Dos funciones pequeñas para ver las sesiones anteriores y reabrir una.
+
+```python
+def historial():  # <1>
+    """Lista de sesiones guardadas, la más nueva primero (sin los registros)."""  # <2>
+    todas = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(SESIONES.glob("*.json"), reverse=True)]  # <3>
+    return [{k: v for k, v in s.items() if k in ("id", "fecha", "modo", "pregunta", "paso")} for s in todas]  # <4>
+
+
+def abrir(id_sesion):  # <5>
+    return json.loads((SESIONES / f"{id_sesion}.json").read_text(encoding="utf-8"))  # <6>
+```
+1. Define la función `historial`, sin parámetros. *Para qué:* Para mostrar la lista de sesiones anteriores. *Resultado:* Queda lista.
+2. Docstring: lista de sesiones guardadas, la más nueva primero, sin los registros. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Busca todos los `.json` de la carpeta, los ordena por nombre al revés y lee cada uno como datos. *Para qué:* Como el nombre es la hora, al revés queda la más nueva primero. *Resultado:* `todas` es una lista de sesiones completas.
+4. De cada sesión se queda solo con cinco llaves: id, fecha, modo, pregunta y paso. *Para qué:* La lista del historial debe ser ligera: sin los cien artículos de cada una. *Resultado:* Una lista de diccionarios pequeños (en la demo, uno).
+5. Define la función `abrir`, que recibe el id de la sesión. *Para qué:* Es la forma de retomar una sesión. *Resultado:* Queda lista.
+6. Lee el archivo `<id>.json` y lo convierte otra vez en un diccionario. *Para qué:* Cada paso del flujo empieza abriendo la sesión para continuar donde se quedó. *Resultado:* Devuelve la sesión tal como se guardó.
+
+### Importar las herramientas de flujo.py
+
+*Archivo `v3/flujo.py`, líneas 1 a 10.* Ahora el segundo archivo, el que lleva a la persona de la pregunta al resultado. Empieza con muchas herramientas porque junta todo lo que vimos en los episodios anteriores.
+
+```python
+"""v3, partes 2 a 5: enfoque, tarjetas, rondas Rocchio y resultado.
+Todo se hace sobre los mismos ~100 documentos de la búsqueda: no gasta saldo de OpenAlex."""  # <1>
+import random  # <2>
+import re  # <3>
+
+import numpy as np  # <4>
+
+from pasos import paso2_limpiar as p2, paso3_agrupar as p3  # <5>
+from pasos.paso6_metricas import guardar_etiqueta, ordenes  # <6>
+from v3 import aprender, conceptos, exportar, llm, sesion  # <7>
+```
+1. Las dos primeras líneas son un solo docstring (la nota entre comillas triples). Esta marca va en la segunda línea de ese mismo docstring, que aclara que no se gasta saldo de OpenAlex. *Para qué:* Para que se entienda por qué no hay búsquedas aquí. *Resultado:* Cierra el docstring; no ejecuta nada.
+2. Trae el módulo `random`, para números al azar. *Para qué:* Lo usamos para revolver las tarjetas de la ronda 1. *Resultado:* Podemos usar `random.Random(42)`.
+3. Trae `re`, las expresiones regulares (patrones para buscar y cambiar pedazos de texto, como un «buscar y reemplazar» muy potente). *Para qué:* Para limpiar la sintaxis booleana que a veces escribe el LLM. *Resultado:* Podemos usar `re.sub`.
+4. Trae `numpy` y lo abrevia `np`; es una biblioteca (un paquete de herramientas ya hechas) para trabajar con números y tablas. *Para qué:* Para ordenar y sacar los mejores puntajes. *Resultado:* Podemos escribir `np.argsort`.
+5. Trae los pasos 2 y 3 con nombres cortos: `p2` (limpiar y TF-IDF) y `p3` (agrupar con K-means). *Para qué:* Los usamos para volver a calcular la matriz y los grupos. *Resultado:* Quedan `p2` y `p3`.
+6. Trae `guardar_etiqueta` y `ordenes` del paso 6. *Para qué:* `ordenes` arma los tres rankings; `guardar_etiqueta` anota si algo fue útil o no. *Resultado:* Quedan los dos nombres.
+7. Trae cinco módulos de v3: `aprender`, `conceptos`, `exportar`, `llm` y `sesion`. *Para qué:* Cada uno hace una parte: Rocchio y MMR, el grafo, los archivos, el LLM y las sesiones. *Resultado:* Los cinco quedan listos.
+
+### Constantes
+
+*Archivo `v3/flujo.py`, líneas 12 a 16.* Las pistas de cada intención y el máximo de rondas.
+
+```python
+# Términos de cada intención: entran a la consulta con peso menor (como Rocchio).
+PISTAS = {"entender": "introduction overview tutorial review", "formula": "equation model derivation method",  # <1>
+          "ejemplos": "case study application example", "como_lo_hicieron": "experimental setup measured simulation",  # <2>
+          "validar": "validation comparison accuracy error"}  # <3>
+MAX_RONDAS = 3  # <4>
+```
+1. Define `PISTAS`: para cada intención, unas palabras en inglés que la describen («introduction overview tutorial review» para entender). *Para qué:* Entran a la consulta con peso menor, como en Rocchio; así la intención empuja la búsqueda. *Resultado:* Un diccionario de intención a texto (primeras dos intenciones).
+2. Continúa `PISTAS` con las intenciones «ejemplos» y «cómo lo hicieron». *Para qué:* Mismo propósito: pistas de vocabulario por intención. *Resultado:* Dos entradas más en el diccionario.
+3. Termina `PISTAS` con «validar» y cierra la llave. *Para qué:* Mismo propósito. *Resultado:* `PISTAS` queda con cinco intenciones.
+4. Define `MAX_RONDAS = 3`. *Para qué:* Es el tope de rondas de tarjetas; en mayúsculas porque es una constante. *Resultado:* Una constante que `ronda` consulta.
+
+### matriz y tarjeta
+
+*Archivo `v3/flujo.py`, líneas 19 a 28.* Dos ayudantes pequeños que se usan en casi todos los pasos.
+
+```python
+def matriz(s):  # <1>
+    vec, X = p2.vectorizar([p2.texto(r) for r in s["registros"]])  # <2>
+    return vec, X  # <3>
+
+
+def tarjeta(r, i):  # <4>
+    """Lo que ve el usuario en cada tarjeta (sin el 'por qué', la ronda 1 es a ciegas)."""  # <5>
+    return {"i": i, "titulo": r["titulo"], "resumen": (r.get("resumen") or "")[:700], "anio": r.get("anio"),  # <6>
+            "tipo": r.get("tipo"), "fuente": r.get("fuente"), "enlace": r.get("enlace"),  # <7>
+            "acceso_abierto": r.get("acceso_abierto")}  # <8>
+```
+1. Define `matriz`, que recibe la sesión. *Para qué:* Cada paso necesita la matriz TF-IDF de los artículos; esto la recalcula. *Resultado:* Queda lista.
+2. Vectoriza: por cada registro toma su texto limpio (`p2.texto`) y `p2.vectorizar` devuelve el vectorizador `vec` y la matriz `X`. *Para qué:* Es el TF-IDF del episodio 5 aplicado a los artículos de la sesión. *Resultado:* `vec` y `X` (un renglón por artículo).
+3. Devuelve la pareja `vec, X`. *Para qué:* Para que quien llame use las dos. *Resultado:* Una tupla de dos elementos.
+4. Define `tarjeta`, que recibe un registro `r` y su posición `i`. *Para qué:* La tarjeta es lo que ve el usuario de cada artículo. *Resultado:* Queda lista.
+5. Docstring: lo que ve el usuario, sin el «por qué», porque la ronda 1 es a ciegas. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+6. Empieza el `return` con un diccionario: posición, título y resumen (este último recortado a 700 letras con `[:700]`; si no hay resumen usa texto vacío). *Para qué:* Un resumen enorme haría pesadas las tarjetas. *Resultado:* Primeras tres llaves de la tarjeta.
+7. Agrega año, tipo, fuente y enlace del artículo. *Para qué:* Datos para mostrar y para abrir el artículo. *Resultado:* Cuatro llaves más.
+8. Agrega si es de acceso abierto y cierra el diccionario. *Para qué:* El color verde/morado de la tarjeta sale de aquí. *Resultado:* Devuelve la tarjeta completa; en la demo tiene 8 llaves.
+
+### vista: guardar cada pantalla
+
+*Archivo `v3/flujo.py`, líneas 31 a 35.* Cada pantalla que ve la persona se guarda en la sesión. Esa es la clave para retomar.
+
+```python
+def vista(s, v):  # <1>
+    """Guarda la última pantalla en la sesión (para retomar) y la devuelve."""  # <2>
+    s["paso"], s["vista"] = v["paso"], v  # <3>
+    sesion.guardar(s)  # <4>
+    return v  # <5>
+```
+1. Define `vista`, que recibe la sesión `s` y la pantalla `v`. *Para qué:* Es la ayudante que guarda y entrega cada pantalla. *Resultado:* Queda lista.
+2. Docstring: guarda la última pantalla en la sesión y la devuelve. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. En una sola línea anota en la sesión el paso y la pantalla actual. *Para qué:* Así, si cierras la app, la sesión sabe en qué pantalla ibas. *Resultado:* `s["paso"]` y `s["vista"]` se actualizan.
+4. Llama a `sesion.guardar(s)`. *Para qué:* Es donde la sesión queda en disco, un guardado por pantalla. *Resultado:* El `.json` se reescribe con la nueva pantalla.
+5. Devuelve la pantalla `v`. *Para qué:* El servidor se la manda tal cual al navegador. *Resultado:* La misma `v`.
+
+### enfoque: grupos y pregunta
+
+*Archivo `v3/flujo.py`, líneas 38 a 60.* Primer paso del flujo: agrupar los artículos y armar la pregunta de enfoque.
+
+```python
+def enfoque(d):  # <1>
+    s = sesion.abrir(d["id"])  # <2>
+    if s.get("vista") and s["paso"] != "buscado":   # ya estaba calculado  # <3>
+        return s["vista"]  # <4>
+    s["registros"] = p2.quitar_repetidos(s["registros"])  # <5>
+    if len(s["registros"]) < 12:  # <6>
+        raise ValueError(f"Llegaron solo {len(s['registros'])} documentos. Prueba en inglés o con menos filtros.")  # <7>
+    vec, X = matriz(s)  # <8>
+    terminos = p3.terminos_consulta(vec, s["pregunta"])  # <9>
+    Xg = p3.sin_consulta(X, vec, terminos) if terminos else X  # <10>
+    km, _ = p3.elegir_k(Xg)  # <11>
+    etiquetas = p3.nombrar_grupos(km, Xg, vec, terminos)  # <12>
+    grupos = [{"etiqueta": ", ".join(list(dict.fromkeys(" ".join(e).split()))[:3]),   # sin palabras repetidas  # <13>
+               "titulos": [r["titulo"] for r, g in zip(s["registros"], km.labels_) if g == k][:3]}  # <14>
+              for k, e in enumerate(etiquetas)]  # <15>
+    pregunta = (llm.respaldo(grupos, s["pregunta"]) if d.get("sin_llm")  # <16>
+                else llm.preguntar_enfoque(grupos, s["pregunta"], s["modo"]))  # <17>
+    otra = sesion.abrir(s["id"])  # <18>
+    if otra["paso"] != "buscado":   # "seguir sin LLM" ganó mientras el LLM pensaba  # <19>
+        return otra["vista"]  # <20>
+    s["grupo_doc"] = km.labels_.tolist()  # <21>
+    puntos = [[round(x, 3), round(y, 3), g] for (x, y), g in zip(p3.mapa_2d(Xg).tolist(), s["grupo_doc"])]  # <22>
+    return vista(s, {"paso": "enfoque", "pregunta": pregunta, "grupos": grupos, "puntos": puntos})  # <23>
+```
+1. Define `enfoque`, que recibe `d`, los datos que manda el navegador (como el id). *Para qué:* Es el paso que agrupa los artículos y arma la pregunta de enfoque. *Resultado:* Queda lista. (Un **grupo** es un montoncito de artículos que hablan de cosas parecidas.)
+2. Abre la sesión con su id. *Para qué:* Empieza retomando lo que se guardó. *Resultado:* `s` es la sesión.
+3. Si ya hay una pantalla guardada y el paso no es «buscado», significa que esto ya se calculó, y devuelve esa pantalla. *Para qué:* Evita repetir el cálculo y volver a llamar al LLM. *Resultado:* Segunda llamada: regresa lo mismo al instante.
+4. Devuelve de una vez la pantalla guardada en la sesión. *Para qué:* Así retomar una sesión es instantáneo: no se vuelve a agrupar ni a llamar al LLM. *Resultado:* La pantalla de enfoque que ya estaba guardada.
+5. Quita los artículos repetidos de la sesión. *Para qué:* Para que un mismo artículo no cuente dos veces. *Resultado:* `registros` queda sin repetidos.
+6. Revisa si quedaron menos de 12 documentos. *Para qué:* Con tan pocos no se puede agrupar bien. *Resultado:* Si son menos de 12, entra a la línea siguiente.
+7. Lanza un error con mensaje claro: cuántos llegaron y qué probar (inglés o menos filtros). *Para qué:* Mejor un mensaje útil que un resultado raro. *Resultado:* El servidor lo muestra al usuario.
+8. Calcula `vec` y `X` con `matriz`. *Para qué:* Es la base de lo que sigue. *Resultado:* Matriz TF-IDF.
+9. Saca los términos de la pregunta que están en el vocabulario. *Para qué:* Casi todos los artículos los mencionan y no distinguen a un grupo de otro. *Resultado:* `terminos` es una lista de palabras (puede estar vacía).
+10. Si hay términos, hace una copia de `X` con esas columnas puestas en cero (y cada renglón vuelve a medir 1); si no, usa `X` tal cual. *Para qué:* Así los grupos se separan por otros temas. *Resultado:* `Xg` es la matriz para agrupar.
+11. Prueba K-means con 3, 4, 5 y 6 grupos (ese número es `k`). Se queda con el que tenga la mayor *silhouette*, que es una nota de qué tan bien separados quedaron los grupos, y descarta los que dejan grupos de menos de 5 artículos. El guion bajo `_` significa «este segundo valor que devuelve no me interesa». *Para qué:* Es el paso del episodio 6: el número de grupos lo decide la matemática. *Resultado:* `km` es el modelo K-means ya ajustado.
+12. Pide el nombre de cada grupo: sus términos más característicos. *Para qué:* Para que el usuario sepa de qué trata cada grupo. *Resultado:* `etiquetas` es una lista de listas de palabras.
+13. Empieza la lista `grupos`. Para cada grupo une sus palabras, quita repetidas conservando el orden (`dict.fromkeys`), se queda con tres y las separa con comas (`etiqueta`). *Para qué:* Una etiqueta corta y sin palabras repetidas. *Resultado:* Por ejemplo `transfer, global, models`.
+14. Agrega los `titulos`: de los artículos que pertenecen al grupo `k` (`km.labels_` dice el grupo de cada uno) toma los títulos y se queda con tres. *Para qué:* Ejemplos que ayudan a entender (y que se le pasan al LLM). *Resultado:* Hasta tres títulos por grupo.
+15. Cierra el ciclo: repite lo anterior por cada grupo `k` con sus palabras `e` (`enumerate` numera). *Para qué:* Para que haya un diccionario por grupo. *Resultado:* `grupos` queda con un elemento por grupo (6 en la demo).
+16. Construye la pregunta de enfoque. Si el navegador mandó `sin_llm`, usa `llm.respaldo`. *Para qué:* El respaldo es la salida sin LLM. *Resultado:* `pregunta` queda con texto y opciones.
+17. Si no, hace la única llamada al LLM local con los grupos, la pregunta y el modo. *Para qué:* Es la única vez por sesión que se usa el LLM, el modelo de lenguaje local. *Resultado:* `pregunta` con texto y una opción por grupo.
+18. Vuelve a abrir la sesión del disco como `otra`. *Para qué:* Mientras el LLM pensaba, el usuario pudo pulsar «seguir sin LLM». *Resultado:* `otra` es la sesión actual en disco.
+19. Revisa si `otra` ya no está en el paso «buscado». *Para qué:* Si ya avanzó, alguien más calculó el enfoque. *Resultado:* Si es así, entra a la línea siguiente.
+20. Devuelve la pantalla que ya existe en `otra`. *Para qué:* Gana la que llegó primero; no pisamos su resultado. *Resultado:* Se descarta lo calculado aquí.
+21. Guarda en la sesión el grupo de cada documento como lista simple. *Para qué:* Después se usa para elegir el grupo y para colorear. *Resultado:* `s["grupo_doc"]` tiene 100 números.
+22. Calcula las coordenadas 2D de cada artículo y arma ternas `[x, y, grupo]` con dos decimales. *Para qué:* Es el mapa que se dibuja en pantalla. *Resultado:* `puntos` (100 en la demo).
+23. Devuelve la pantalla «enfoque» pasando por `vista`: así también queda guardada. *Para qué:* Ya se puede retomar desde aquí. *Resultado:* Un diccionario con paso, pregunta, grupos y puntos.
+
+### consulta: lo que buscas, en números
+
+*Archivo `v3/flujo.py`, líneas 63 a 70.* Convierte la pregunta, el grupo y tus decisiones en un vector.
+
+```python
+def consulta(s, vec, X):  # <1>
+    """Vector de la consulta: texto acotado + centro del grupo elegido + pistas de la intención."""  # <2>
+    q = vec.transform([s["acotada"]]).toarray()[0]  # <3>
+    miembros = [i for i, g in enumerate(s["grupo_doc"]) if g == s["opcion"]]  # <4>
+    q = q + 0.5 * aprender._media(X, miembros) + 0.3 * vec.transform([PISTAS.get(s.get("intencion"), "")]).toarray()[0]  # <5>
+    dejados = [i for r in s["rondas"] for i in r["dejados"]]  # <6>
+    tirados = [i for r in s["rondas"] for i in r["tirados"]]  # <7>
+    return aprender.rocchio(q, X, dejados, tirados), dejados  # <8>
+```
+1. Define `consulta`, que recibe la sesión, el vectorizador y la matriz. *Para qué:* Aquí se arma el vector que representa qué busca la persona. *Resultado:* Queda lista.
+2. Docstring: texto acotado, centro del grupo elegido y pistas de la intención. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Convierte el texto acotado de la sesión en un vector TF-IDF (una fila de números). *Para qué:* Es el punto de partida de la consulta. *Resultado:* `q` es un vector.
+4. Lista los números de los artículos del grupo que se eligió (`opcion`). *Para qué:* Para promediarlos y hallar el centro del grupo. *Resultado:* `miembros` es una lista de índices; en modo general (`opcion` = -1) queda vacía.
+5. Le suma el centro del grupo con peso 0.5 y las pistas de la intención con 0.3. *Para qué:* Así la consulta se acerca al grupo y a la intención. *Resultado:* `q` más completo.
+6. Junta los artículos dejados de todas las rondas. *Para qué:* Lo que dijo «sí». *Resultado:* `dejados` es una lista de índices.
+7. Junta los artículos tirados de todas las rondas. *Para qué:* Lo que dijo «no». *Resultado:* `tirados` es otra lista.
+8. Aplica Rocchio con lo dejado y lo tirado, y devuelve el vector final junto con `dejados`. (Un **vector** es una fila de números que representa un texto; así la computadora puede medir qué tan parecidos son dos textos.) *Para qué:* Es lo que acerca la consulta a lo que te gustó y la aleja de lo demás. *Resultado:* Una pareja: el vector y los dejados.
+
+### elegir: la ronda 1 a ciegas
+
+*Archivo `v3/flujo.py`, líneas 73 a 93.* Aquí la persona escoge una opción y aparecen las primeras tarjetas. Incluye el modo general de evaluación.
+
+```python
+def elegir(d):  # <1>
+    """Ronda 1 = pozo a ciegas: top 10 de palabras clave, OpenAlex y NexuZ, revuelto."""  # <2>
+    s = sesion.abrir(d["id"])  # <3>
+    if d.get("general"):   # evaluación: la pregunta tal cual, sin acotar a un grupo  # <4>
+        s["opcion"], texto = -1, s["pregunta"]  # <5>
+    else:  # <6>
+        s["opcion"] = int(d["opcion"])  # <7>
+        texto = s["vista"]["pregunta"]["opciones"][s["opcion"]]["consulta_acotada"]  # <8>
+    s["acotada"] = re.sub(r'"|\b(AND|OR|NOT)\b', " ", texto)   # el LLM a veces escribe sintaxis booleana  # <9>
+    s["rondas"], vec, X = [], *matriz(s)  # <10>
+    q, _ = consulta(s, vec, X)  # <11>
+    similitud = (X @ q).tolist()  # <12>
+    columnas = [vec.vocabulary_[t] for t in p3.terminos_consulta(vec, s["pregunta"])]  # <13>
+    por_que = [[c for c in columnas if X[i, c] > 0] for i in range(X.shape[0])]  # <14>
+    s["pozo"] = str(aprender.pozo_tarjetas(s["registros"], similitud, por_que, [s["acotada"]], s["pregunta"],  # <15>
+                                           f"sesion_{s['id']}"))  # <16>
+    s["ordenes"] = ordenes(por_que, similitud)   # se guardan para medir P@10 y nDCG@10  # <17>
+    indices = sorted({i for o in s["ordenes"].values() for i in o[:10]})  # <18>
+    random.Random(42).shuffle(indices)  # <19>
+    s["vistos"] = indices  # <20>
+    return vista(s, {"paso": "tarjetas", "ronda": 1, "tarjetas": [tarjeta(s["registros"][i], i) for i in indices]})  # <21>
+```
+1. Define `elegir`, que recibe `d`. *Para qué:* Se llama cuando el usuario escoge una opción. *Resultado:* Queda lista.
+2. Docstring: la ronda 1 es el pozo a ciegas. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Abre la sesión. *Para qué:* Retoma el estado. *Resultado:* `s` es la sesión.
+4. Si `d` trae `general`, es el modo de evaluación. *Para qué:* En evaluación no se acota a un grupo. *Resultado:* Entra a la línea siguiente.
+5. Pone `opcion` en -1 y usa la pregunta tal cual como texto. *Para qué:* Se mide la pregunta completa. *Resultado:* `s["opcion"]` vale -1.
+6. `else`: en el modo normal. *Para qué:* Camino del uso común. *Resultado:* Sigue la línea de abajo.
+7. Convierte la opción elegida a número entero y la guarda. *Para qué:* Qué grupo eligió la persona. *Resultado:* `s["opcion"]` es un número.
+8. Busca en la pantalla guardada la `consulta_acotada` de la opción elegida. *Para qué:* Es la pregunta más precisa. *Resultado:* `texto` es la consulta acotada.
+9. Limpia `texto`: cambia por espacios las comillas y los operadores AND, OR y NOT. *Para qué:* El LLM a veces escribe sintaxis booleana que ensuciaría el TF-IDF. *Resultado:* `s["acotada"]` es texto limpio.
+10. En una línea: reinicia `rondas` como lista vacía y calcula `vec` y `X` con `matriz` (el `*` desempaqueta la pareja). *Para qué:* Empieza sin rondas anteriores. *Resultado:* `s["rondas"]` vale `[]`.
+11. Arma el vector de consulta `q`; el guion bajo ignora los dejados. *Para qué:* Aún no hay rondas. *Resultado:* `q` es un vector.
+12. Calcula la similitud de cada artículo con `q` (una multiplicación de matrices: una **matriz** es una tabla de números) y la pasa a lista. *Para qué:* Qué tan cerca está cada artículo. *Resultado:* `similitud` con 100 números.
+13. Busca las columnas de la matriz que corresponden a los términos de la pregunta original. *Para qué:* Para saber qué artículos mencionan lo mismo que la pregunta. *Resultado:* `columnas` lista de números.
+14. Para cada artículo anota cuáles de esas columnas tiene con valor mayor que cero. *Para qué:* Es la lista de palabras clave que contiene. *Resultado:* `por_que` una lista por artículo.
+15. Arma el pozo: junta el top 10 de tres rankings (palabras clave, OpenAlex y NexuZ) en un CSV para etiquetar; este es el principio de la llamada. *Para qué:* Es lo que permite medir qué tan bien funciona NexuZ. *Resultado:* Un archivo `sesion_<id>.csv`; su ruta queda guardada.
+16. Termina la llamada: el último dato es el nombre del archivo, `sesion_` más el id. *Para qué:* Cada sesión tiene su propio pozo. *Resultado:* Cierra la llamada.
+17. Guarda los tres rankings en la sesión. *Para qué:* Para medir P@10 y nDCG@10 después. *Resultado:* `s["ordenes"]` con tres listas.
+18. Une los diez primeros de cada ranking sin repetir y los ordena. *Para qué:* Estos son los artículos de la ronda 1. *Resultado:* `indices` (26 en la demo).
+19. Los revuelve con una semilla fija (el número 42 hace que el «azar» sea siempre el mismo revoltijo). *Para qué:* Así la persona no sabe qué sistema trajo cada uno (a ciegas) y siempre sale igual. *Resultado:* `indices` en desorden.
+20. Guarda en `vistos` los que ya se mostraron. *Para qué:* Para no repetirlos en rondas siguientes. *Resultado:* `s["vistos"]`.
+21. Devuelve la pantalla de tarjetas ronda 1, vía `vista`. *Para qué:* Ya se muestran al usuario y queda guardado. *Resultado:* Un diccionario con paso, ronda y tarjetas.
+
+### ronda: aprender de lo dejado y lo tirado
+
+*Archivo `v3/flujo.py`, líneas 96 a 111.* Cada ronda guarda tus decisiones y reordena los mismos documentos.
+
+```python
+def ronda(d):  # <1>
+    """Guarda lo dejado/tirado y, con Rocchio, reordena los mismos documentos (10 nuevos)."""  # <2>
+    s = sesion.abrir(d["id"])  # <3>
+    s["rondas"].append({"dejados": d["dejados"], "tirados": d["tirados"]})  # <4>
+    if len(s["rondas"]) == 1:   # etiquetas del pozo para P@10 y nDCG@10  # <5>
+        for i in d["dejados"] + d["tirados"]:  # <6>
+            guardar_etiqueta(s["pozo"], s["registros"][i]["openalex_id"], int(i in d["dejados"]))  # <7>
+    if len(s["rondas"]) >= MAX_RONDAS or d.get("terminar"):  # <8>
+        return resultado({"id": s["id"]}, s)  # <9>
+    vec, X = matriz(s)  # <10>
+    q, _ = consulta(s, vec, X)  # <11>
+    nuevos = [i for i in np.argsort(-(X @ q)) if i not in s["vistos"]][:10]  # <12>
+    s["vistos"] += [int(i) for i in nuevos]  # <13>
+    aviso = aprender.aviso_ronda(X, vec, d["dejados"], d["tirados"])  # <14>
+    return vista(s, {"paso": "tarjetas", "ronda": len(s["rondas"]) + 1, "aviso": aviso,  # <15>
+                     "tarjetas": [tarjeta(s["registros"][i], int(i)) for i in nuevos]})  # <16>
+```
+1. Define `ronda`, que recibe `d` con los dejados y tirados. *Para qué:* Se llama cuando termina una ronda. *Resultado:* Queda lista.
+2. Docstring: guarda lo dejado y tirado y reordena con Rocchio. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Abre la sesión. *Para qué:* Retoma el estado. *Resultado:* `s` es la sesión.
+4. Agrega a `rondas` un diccionario con lo dejado y lo tirado. *Para qué:* Es el historial de decisiones. *Resultado:* `rondas` crece en uno.
+5. Si es la primera ronda, entra al bloque. *Para qué:* Solo la ronda 1 es el pozo. *Resultado:* Corre las líneas siguientes.
+6. Recorre dejados y tirados juntos. *Para qué:* Para etiquetar cada uno. *Resultado:* Se repite por cada artículo.
+7. Guarda 1 si está en `dejados` y 0 si no, en el CSV del pozo. *Para qué:* Son las etiquetas con las que se mide. *Resultado:* El CSV con la columna `relevante` llena.
+8. Si ya se llegó al máximo o `d` trae `terminar`, entra al bloque. *Para qué:* La persona puede parar antes. *Resultado:* Salta al resultado.
+9. Llama a `resultado` con el id y la sesión. *Para qué:* Pasa `s` para no volver a abrir. *Resultado:* Devuelve la pantalla de resultado.
+10. Calcula `vec` y `X`. *Para qué:* Para reordenar. *Resultado:* Matriz.
+11. Calcula `q` ya con Rocchio. *Para qué:* Ahora incluye lo dejado y tirado. *Resultado:* `q`.
+12. Ordena de mayor a menor similitud, quita los vistos y se queda con 10. *Para qué:* Son las tarjetas nuevas. *Resultado:* `nuevos`, 10 índices.
+13. Los agrega a `vistos`. *Para qué:* Para que no salgan de nuevo. *Resultado:* `vistos` crece.
+14. Calcula qué términos suben y cuáles bajan. *Para qué:* Para mostrar cómo aprendió. *Resultado:* Un diccionario con `suben` y `bajan`.
+15. Empieza la pantalla de tarjetas de la ronda siguiente. *Para qué:* Muestra número de ronda y el aviso. *Resultado:* Primeras llaves.
+16. Agrega las tarjetas nuevas y devuelve vía `vista`. *Para qué:* Guarda y entrega. *Resultado:* La pantalla de la nueva ronda.
+
+### resultado: grafo y lista de lectura
+
+*Archivo `v3/flujo.py`, líneas 114 a 132.* El final del camino: el grafo de conceptos y la lista de lectura corta.
+
+```python
+def resultado(d, s=None):  # <1>
+    """Grafo de conceptos (con lo dejado) y lista de lectura MMR de tamaño n."""  # <2>
+    s = s or sesion.abrir(d["id"])  # <3>
+    vec, X = matriz(s)  # <4>
+    q, dejados = consulta(s, vec, X)  # <5>
+    similitud = X @ q  # <6>
+    dejados = dejados or [int(i) for i in np.argsort(-similitud)[:10]]   # si no dejó nada  # <7>
+    red = conceptos.grafo(X, vec, dejados, [s["grupo_doc"][i] for i in dejados], s["pregunta"],  # <8>
+                          int(d.get("conceptos", 40)))  # <9>
+    nombres = vec.get_feature_names_out()  # <10>
+    lista = []  # <11>
+    for i in aprender.mmr(similitud.tolist(), X, int(d.get("n", 10))):  # <12>
+        aporte = X[i].toarray()[0] * q   # términos que acercan el documento a tu consulta  # <13>
+        lista.append({**tarjeta(s["registros"][i], i),  # <14>
+                      "por_que": [str(nombres[j]) for j in np.argsort(-aporte)[:4] if aporte[j] > 0]})  # <15>
+    s["conceptos"] = [n["label"] for n in red["nodos"][1:]]  # <16>
+    s["lectura"] = lista  # <17>
+    return vista(s, {"paso": "resultado", "red": red, "lista": lista, "pago": s.get("pago", []),  # <18>
+                     "n": int(d.get("n", 10)), "conceptos": int(d.get("conceptos", 40))})  # <19>
+```
+1. Define `resultado`, con `d` y la sesión opcional. *Para qué:* Se llama al terminar. *Resultado:* Queda lista.
+2. Docstring: grafo y lista MMR. *Para qué:* Documentación. *Resultado:* No ejecuta nada.
+3. Usa `s` si la recibió; si no, abre la sesión. *Para qué:* Evita reabrir. *Resultado:* `s` lista.
+4. Calcula `vec` y `X`. *Para qué:* Para armar el resultado. *Resultado:* Matriz.
+5. Calcula `q` y `dejados`. *Para qué:* Es la consulta aprendida. *Resultado:* `q`.
+6. Calcula la similitud. *Para qué:* Para ordenar. *Resultado:* `similitud`.
+7. Si no dejó nada, toma los diez más parecidos. *Para qué:* Para que haya algo. *Resultado:* `dejados` con al menos algo.
+8. Arma el grafo con los dejados. *Para qué:* Es el mapa de conceptos. *Resultado:* `red`.
+9. Continúa con el número de conceptos (40 por defecto). *Para qué:* Se ajusta desde la pantalla. *Resultado:* Cierra la llamada.
+10. Saca los nombres de todos los términos. *Para qué:* Para explicar cada documento. *Resultado:* `nombres`.
+11. Crea la lista `lista` vacía. *Para qué:* Aquí va la lectura. *Resultado:* `lista` vacía.
+12. Con MMR elige `n` documentos (10 por defecto): cercanos a lo que buscas pero distintos entre sí, como escoger libros de una misma materia sin repetir el mismo enfoque. *Para qué:* Para que la lista no repita lo mismo. *Resultado:* Se repite por cada documento.
+13. Multiplica el renglón del documento por la consulta. *Para qué:* Mide qué términos lo acercan. *Resultado:* `aporte`.
+14. Agrega a `lista` la tarjeta del documento más `por_que`. *Para qué:* Cada uno trae su explicación. *Resultado:* Un elemento nuevo.
+15. Toma los 4 términos con más aporte (mayor que cero). *Para qué:* Son las palabras que justifican. *Resultado:* `por_que`, hasta 4 palabras.
+16. Guarda los conceptos del grafo (sin el nodo 0, la consulta). *Para qué:* Para exportarlos como enlaces. *Resultado:* `s["conceptos"]` (40 en la demo).
+17. Guarda la lista de lectura. *Para qué:* Para exportarla. *Resultado:* `s["lectura"]`.
+18. Devuelve la pantalla «resultado» vía `vista`, con la red y la lista. *Para qué:* Guarda y entrega. *Resultado:* Un diccionario con red y lista.
+19. Termina con los números `n` y `conceptos`. *Para qué:* La pantalla sabe qué tan larga es. *Resultado:* Cierra la llamada.
+
+### exportar_sesion: llevarte tus archivos
+
+*Archivo `v3/flujo.py`, líneas 135 a 138.* Último paso: sacar la lista a archivos que cualquier gestor de referencias abre.
+
+```python
+def exportar_sesion(d):  # <1>
+    s = sesion.abrir(d["id"])  # <2>
+    lectura = [{**s["registros"][r["i"]], "abierto": r["acceso_abierto"]} for r in s.get("lectura", [])]  # <3>
+    return {"archivos": exportar.guardar({**s, "registros": lectura})}  # <4>
+```
+1. Define `exportar_sesion`, que recibe `d`. *Para qué:* Se llama al pulsar «Exportar». *Resultado:* Queda lista.
+2. Abre la sesión. *Para qué:* Retoma el estado. *Resultado:* `s`.
+3. Por cada tarjeta de la lista de lectura (`s.get` da lista vacía si no hay), toma el registro completo del artículo por su posición `i` y le agrega `abierto`. *Para qué:* Solo se exporta la lista corta, pero con todos los datos (DOI, autores) para el .bib y el .ris. *Resultado:* `lectura` es la lista de registros a exportar.
+4. Llama a `exportar.guardar` y devuelve las rutas de los tres archivos. *Para qué:* Es lo que descarga la persona. *Resultado:* Un diccionario con `archivos`.
+
+## Pruébalo tú
+
+Desde la carpeta principal del proyecto corre el demo del episodio (una demostración corta que ejecuta todo el flujo). Usa solo la **caché**, es decir, respuestas de OpenAlex que ya guardamos, y guarda todo en una carpeta temporal. Así no toca tus sesiones reales ni gasta saldo:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep11\demo.py
+```
+
+No tienes que entender cada línea de la salida. Esto es lo que imprime (copiado de `produccion/tutorial/ep11/salida.txt`; el id de la sesión cambia cada vez porque es la hora de ese momento):
+
+```
+== 1. Nueva sesión: busca (caché) y guarda el JSON ==
+id: 20261205-215613 | paso: buscado | registros: 100
+archivo guardado: 20261205-215613.json | existe: True
+historial: [{'pregunta': '"earth-to-air heat exchanger" OR "earth-air heat exchanger"', 'modo': 'estudiante', 'paso': 'buscado', 'id': '20261205-215613', 'fecha': '05/12/2026 21:56'}]
+abrir() devuelve la misma sesión: True
+
+== 2. enfoque: grupos y pregunta (sin LLM, con el respaldo) ==
+paso: enfoque | grupos: 6 | puntos del mapa: 100
+  grupo 0: transfer, global, models
+  grupo 1: improve, summer, ground
+  grupo 2: eahx, progress, ventilation
+  grupo 3: pipe, velocity, effect
+  grupo 4: ducts, thermal, potential
+  grupo 5: chimney, solar, heating
+pregunta: ¿Cuál de estos temas se acerca más a lo que buscas?
+segunda llamada devuelve lo ya calculado: True
+
+== 3. elegir: ronda 1 a ciegas ==
+paso: tarjetas | ronda: 1 | tarjetas: 26
+llaves de una tarjeta: ['i', 'titulo', 'resumen', 'anio', 'tipo', 'fuente', 'enlace', 'acceso_abierto']
+¿trae el 'por qué'? False
+
+== 4. ronda: dejo 3, tiro el resto ==
+ronda: 2 | tarjetas nuevas: 10 | repetidas: 0
+suben: ['transfer', 'global', 'progress', 'aims', 'traditional']
+bajan: ['pipe', 'system', 'parameters', 'eahe system', 'efficiency']
+con terminar=True salta a: resultado
+
+== 5. resultado: lista de lectura ==
+lista: 10 documentos | nodos del grafo: 41
+  Binaların Isıtılması ve Soğutulması için Kullanılan Toprak H (2023) por qué: transfer, global
+  The Research Progress of Earth to Air Heat Exchanger: A Revi (2015) por qué: models, heat exchanger, exchanger, heat
+  Influence of different types of pipes on the heat exchange p (2024) por qué: global, exchanger earth, transfer, heat
+
+== 6. Retomar: la sesión guardada recuerda dónde iba ==
+paso guardado: resultado | rondas: 2 | conceptos: 40
+
+== 7. exportar_sesion ==
+sesion_20261205-215613.md - True
+sesion_20261205-215613.bib - True
+sesion_20261205-215613.ris - True
+
+== 8. Modo general (evaluación): la pregunta tal cual ==
+opcion: -1
+llamadas a internet: 0
+```
+
+Fíjate en cinco cosas. Primero, la sesión nace en el paso `buscado` y su archivo `.json` existe. Segundo, `enfoque` encuentra 6 grupos de 100 artículos y, si lo llamas otra vez, devuelve lo ya calculado. Tercero, la ronda 1 muestra 26 tarjetas y ninguna trae el «por qué»: es a ciegas. Cuarto, la ronda 2 trae 10 tarjetas nuevas, ninguna repetida, y `terminar=True` salta al resultado. Quinto, en modo general la opción vale -1.
+
+## Resumen
+
+- Una **sesión** es un diccionario que se guarda como archivo JSON en `datos/sesiones/`; cada paso la abre, la cambia y la guarda.
+- `guardar` es la única función que escribe la sesión, y `abrir` la lee: por eso se puede retomar en cualquier paso.
+- `flujo.py` sigue el camino enfoque, elegir, ronda (hasta 3), resultado y exportar.
+- `vista` guarda la última pantalla dentro de la sesión; así, al reabrir, ves lo mismo que dejaste.
+- La ronda 1 es a ciegas: las tarjetas no traen el «por qué». El modo general usa la pregunta tal cual.
+- Una sola llamada al LLM por sesión, y el respaldo sin LLM siempre está disponible.
+- `exportar_sesion` entrega tres archivos: `.md`, `.bib` y `.ris`.
+
+## Ejercicio
+
+Corre el demo y luego abre, con el Bloc de notas, el archivo `.json` de una sesión. Como el demo guarda en una carpeta temporal, antes cambia en tu copia de `demo.py` la línea `sesion.SESIONES = tmp / "sesiones"` por `sesion.SESIONES = Path("mis_sesiones")` y corre otra vez. ¿Cuántas llaves tiene la sesión al terminar?
+
+*Pista:* después de `flujo.resultado`, agrega al final del demo `print(list(sesion.abrir(sid)))`. Compara con lo que había justo después de `nueva`. Piensa antes: ¿deberían ser más llaves o menos?
+
+## El archivo en GitHub
+
+[`v3/sesion.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/sesion.py) · [`v3/flujo.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/flujo.py)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

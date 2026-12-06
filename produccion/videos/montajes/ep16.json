@@ -1,0 +1,17 @@
+{
+  "id": "ep16",
+  "salida": "salida/ep16.mp4",
+  "voz": "voz/ep16.m4a",
+  "subtitulos": "subtitulos/ep16.srt",
+  "guion": "produccion/tutorial/ep16/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep16"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "16"
+    }
+  ]
+}

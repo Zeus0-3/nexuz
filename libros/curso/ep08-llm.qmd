@@ -1,0 +1,253 @@
+# El LLM local: una sola llamada con respaldo {#sec-ep08}
+
+¡Bienvenida, bienvenido! En el episodio anterior vimos por qué agrupamos los artículos como lo hacemos y qué nos dicen esos grupos. Hoy damos el siguiente paso: usar un LLM (en un momento te cuento qué es), pero con mucho cuidado. Vamos a ver un archivo corto, `v3/llm.py`. Ese archivo le hace una sola pregunta al modelo. Y pase lo que pase, siempre devuelve una respuesta útil. No necesitas saber programar: iré explicando cada palabra la primera vez que aparezca. Si algo te suena raro, sigue leyendo; casi siempre la explicación viene en la siguiente línea.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep08 -->
+:::
+
+## ¿Qué es un LLM y qué es Ollama?
+
+Un **LLM** (del inglés *large language model*, «modelo grande de lenguaje») es un programa que leyó muchísimo texto y aprendió a predecir qué palabra sigue después de las anteriores. Gracias a eso puede redactar respuestas, resumir o proponer ideas. Piénsalo como un colega muy leído y muy rápido, pero que a veces se equivoca con total seguridad: sirve para sugerir, no para dar sentencias.
+
+**Ollama** es una aplicación que descarga y corre esos modelos en tu propia computadora [doc]. Es como tener al colega sentado en tu escritorio en lugar de llamarlo por teléfono a otra ciudad: tus textos no salen de tu máquina. Eso sí, tu computadora no es un centro de datos, así que a veces tarda.
+
+Hay tres ideas más que aparecen en el código. No te asustes con los nombres: todas tienen una analogía de la vida diaria.
+
+
+- **JSON** es una forma de escribir datos con nombres y valores, por ejemplo `{"pregunta": "..."}`. Es como un formulario con campos. Un **esquema JSON** describe qué campos debe tener ese formulario.
+- Un **hilo** es un «ayudante» que trabaja aparte mientras el programa principal sigue. Lo usamos para poder dejar de esperar al modelo si tarda demasiado.
+- Un **respaldo** es un plan B: una respuesta que se arma sin el modelo, con reglas fijas. Es como tener una linterna en el cajón por si se va la luz.
+
+Y algunas palabras de Python que verás una y otra vez. Python es el lenguaje en el que está escrito el código:
+
+- Una **variable** es una cajita con nombre donde guardamos un dato, por ejemplo `LIMITE = 180`.
+- Una **lista** es una fila de cosas en orden. Un **diccionario** es una libreta de pares «nombre y valor», como una agenda: buscas el nombre y encuentras el dato.
+- Una **función** es una receta con nombre. Le das ingredientes (los datos de entrada) y te devuelve un platillo (el resultado).
+- **Importar** es traer una herramienta que alguien más ya construyó, en vez de hacerla desde cero.
+## ¿Para qué lo usamos en NexuZ?
+
+Entra justo después de agrupar. NexuZ ya tiene los grupos de artículos, cada uno con su etiqueta de tres palabras y tres títulos de ejemplo. Le pasa eso al LLM y le pide dos cosas. La primera, una pregunta corta para que la persona elija enfoque. La segunda, una opción por grupo, cada una con una consulta en inglés para buscar en OpenAlex.
+
+**OpenAlex** es un catálogo gratuito en internet con millones de artículos científicos; de ahí saca NexuZ los artículos. Una **consulta** son las palabras que escribirías en un buscador. Y una **sesión** es una visita completa a la app, desde que escribes tu pregunta hasta que terminas.
+
+Hay dos decisiones de diseño importantes:
+
+1. **Una sola llamada por sesión.** Las esperas se sienten feas. Si el modelo se llamara en cada paso, la app parecería trabada. Por eso hacemos una llamada, en un solo momento, y con límite de tiempo.
+2. **El LLM no juzga.** Solo ayuda a redactar la pregunta y las consultas. No decide qué artículo es bueno ni cuál leer. Recuerda: **NexuZ filtra y acerca, no juzga.** Incluso se lo pedimos en el texto que le mandamos.
+
+El modelo puede estar apagado, tardar o contestar mal. Por eso todo el archivo está construido alrededor del respaldo. Si algo falla, NexuZ sigue sin LLM y la persona ni se entera de un error.
+
+## El código, línea por línea
+
+El archivo se llama `v3/llm.py` y tiene 62 líneas. Lo recorremos en cinco bloques. Cada bloque trae su código y, debajo, una lista numerada. Los números `<1>`, `<2>`… del código te dicen qué explicación le toca a cada línea. En cada bloque la numeración empieza de nuevo. Ve con calma: no hay prisa y no tienes que memorizar nada.
+
+**Bloque: Importar herramientas y fijar modelos y límite** (líneas 1 a 7 de `v3/llm.py`)
+
+```python
+"""Una sola llamada al LLM por sesion: propone como acotar la busqueda.""" # <1>
+import concurrent.futures as cf # <2>
+import json # <3>
+import ollama # <4>
+
+MODELOS = {"rapido": "gemma3:4b", "cuidadoso": "qwen3.5:9b"} # <5>
+LIMITE = 180  # segundos maximos de espera (qwen con 6 grupos tarda >120 s) # <6>
+```
+1. Es una descripción (docstring) entre comillas triples: dice en una frase qué hace el archivo. Las comillas triples le avisan a Python que ese texto es una nota, no una orden. *Para qué:* Que quien abra el archivo entienda de inmediato su objetivo: una sola llamada al LLM por sesión. *Resultado:* No ejecuta nada; Python la guarda como documentación del módulo.
+2. Trae la herramienta `concurrent.futures` (una caja de herramientas que ya viene con Python) y le pone el apodo `cf`. *Para qué:* Nos da la forma de mandar un trabajo a un hilo aparte y esperarlo con límite de tiempo [doc]. *Resultado:* Desde aquí podemos escribir `cf.ThreadPoolExecutor` en vez del nombre largo.
+3. Trae la biblioteca `json`, que convierte texto en datos de Python. *Para qué:* El LLM contesta con texto; con `json` lo volvemos listas y diccionarios. *Resultado:* Queda disponible `json.loads(...)`.
+4. Trae la biblioteca `ollama`, el cliente de Python para hablar con Ollama. *Para qué:* Es el puente entre nuestro programa y el LLM que corre en tu computadora. *Resultado:* Queda disponible `ollama.list()` y `ollama.chat(...)`.
+5. Crea el diccionario `MODELOS` con dos apodos: `rapido` y `cuidadoso`, cada uno con el nombre real de un modelo. *Para qué:* Así el resto del código habla de «cuidadoso» y solo aquí se decide qué modelo es. *Resultado:* `MODELOS['cuidadoso']` vale `'qwen3.5:9b'`.
+6. Define `LIMITE = 180`, los segundos máximos que esperaremos al LLM (3 minutos). El comentario explica por qué tanto. Se escribe en mayúsculas porque es un valor fijo que no cambiará mientras corre el programa. *Para qué:* Un LLM local puede tardar minutos. Sin tope, la persona se quedaría esperando para siempre. *Resultado:* Una constante de 180 que se usa más abajo en `tarea.result(timeout=LIMITE)`.
+
+**Bloque: El esquema JSON: la forma de la respuesta** (líneas 9 a 21 de `v3/llm.py`)
+
+```python
+# Forma que debe tener la respuesta del LLM # <1>
+ESQUEMA = { # <2>
+    "type": "object", # <3>
+    "properties": { # <4>
+        "pregunta": {"type": "string"}, # <5>
+        "opciones": {"type": "array", "items": { # <6>
+            "type": "object", # <7>
+            "properties": {"texto": {"type": "string"}, # <8>
+                           "consulta_acotada": {"type": "string"}}, # <9>
+            "required": ["texto", "consulta_acotada"]}}, # <10>
+    }, # <11>
+    "required": ["pregunta", "opciones"], # <12>
+} # <13>
+```
+1. Es un comentario (empieza con `#`): Python lo ignora y nosotros lo leemos. *Para qué:* Avisa que lo que sigue es la forma exacta que exigimos a la respuesta del LLM. *Resultado:* No ejecuta nada.
+2. Abre el diccionario `ESQUEMA`: la descripción, en formato JSON Schema, de la respuesta que queremos. *Para qué:* Ollama puede obligar al modelo a responder con esta forma [doc: parámetro `format`]. *Resultado:* Una variable `ESQUEMA` lista para pasarla a `ollama.chat`.
+3. Dice que la respuesta completa es un objeto (`object`): algo con nombres y valores. *Para qué:* Pedimos un «formulario» con campos, no un párrafo libre. *Resultado:* El LLM no podrá contestar solo con texto suelto.
+4. Abre `properties`: la lista de campos que tendrá ese objeto. *Para qué:* Aquí enumeramos cada campo y de qué tipo es. *Resultado:* Se declaran los campos `pregunta` y `opciones`.
+5. Declara el campo `pregunta` como texto (`string`). *Para qué:* Es la pregunta corta que verá la persona para elegir enfoque. *Resultado:* Un campo de texto obligatorio (se exige en la línea 20).
+6. Declara el campo `opciones` como lista (`array`) y empieza a describir qué tiene cada elemento. *Para qué:* Queremos varias opciones, una por grupo de artículos. *Resultado:* Una lista cuyos elementos se describen en las líneas siguientes.
+7. Dice que cada elemento de la lista es a su vez un objeto con campos. *Para qué:* Cada opción lleva más de un dato. *Resultado:* Cada opción será un pequeño «formulario».
+8. Declara el campo `texto` (lo que se lee en el botón) como texto. *Para qué:* Es la frase que verá la persona en cada opción. *Resultado:* Cada opción tendrá un `texto`.
+9. Declara el campo `consulta_acotada` como texto; es la segunda línea de la misma propiedad. *Para qué:* Es la consulta en inglés que NexuZ mandará a OpenAlex si la persona elige esa opción. *Resultado:* Cada opción tendrá también una `consulta_acotada`.
+10. Exige (`required`) que cada opción traiga `texto` y `consulta_acotada`, y cierra con las llaves que acaban esta parte. *Para qué:* Evita opciones a medias. *Resultado:* Si falta alguno de los dos campos, la respuesta no cumple el esquema.
+11. Cierra con `}` el bloque de `properties` del objeto principal. *Para qué:* Termina la lista de campos. *Resultado:* Solo cierra la estructura.
+12. Exige que la respuesta traiga `pregunta` y `opciones`. *Para qué:* Sin esos dos campos no hay nada que mostrar. *Resultado:* Una respuesta sin alguno de ellos no cumple el esquema.
+13. Cierra con `}` el diccionario `ESQUEMA`. *Para qué:* Termina la definición. *Resultado:* `ESQUEMA` queda completo.
+
+**Bloque: El respaldo y la validación** (líneas 24 a 35 de `v3/llm.py`)
+
+```python
+def respaldo(grupos, consulta): # <1>
+    """Respuesta fija sin LLM: una opcion por grupo con su etiqueta.""" # <2>
+    opciones = [{"texto": g["etiqueta"], "consulta_acotada": f"{consulta} {g['etiqueta']}"} # <3>
+                for g in grupos] # <4>
+    return {"pregunta": "¿Cuál de estos temas se acerca más a lo que buscas?", # <5>
+            "opciones": opciones, "generado_por_llm": False} # <6>
+
+
+def valido(r, grupos): # <7>
+    """Revisa que haya una opcion por grupo y ninguna consulta vacia.""" # <8>
+    ops = r.get("opciones", []) # <9>
+    return len(ops) == len(grupos) and all(o.get("consulta_acotada", "").strip() for o in ops) # <10>
+```
+1. Define la función `respaldo`, que recibe los `grupos` de artículos y la `consulta`. *Para qué:* Es el plan B: una respuesta que se arma sin LLM. *Resultado:* Cuando la llamas, devuelve una pregunta con opciones.
+2. Docstring: explica que da una respuesta fija, una opción por grupo. *Para qué:* Documentar qué hace la función. *Resultado:* No ejecuta nada.
+3. Arma la lista `opciones` con una compresión de lista (una forma corta de decir «haz esto por cada elemento»): por cada grupo `g` crea un diccionario con `texto` (su etiqueta) y `consulta_acotada` (tu consulta más la etiqueta). *Para qué:* Cada grupo se vuelve una opción clicable sin que ningún modelo intervenga. *Resultado:* Una lista de diccionarios; con 6 grupos, 6 opciones.
+4. Segunda mitad de la compresión: dice sobre qué grupos se repite (`for g in grupos`). *Para qué:* Cierra la lista: una opción por cada grupo, en el mismo orden. *Resultado:* La lista `opciones` queda terminada.
+5. Empieza a devolver (`return`) un diccionario con la pregunta fija «¿Cuál de estos temas se acerca más a lo que buscas?». *Para qué:* Una pregunta neutral que sirve para cualquier tema. *Resultado:* Esa frase aparecerá en pantalla cuando no hay LLM.
+6. Agrega `opciones` y la marca `generado_por_llm: False`, y cierra el diccionario. *Para qué:* Esa marca le dice a la app (y a quien lea) que esto vino del respaldo, no del modelo. Nada se hace pasar por LLM. *Resultado:* El diccionario completo sale de la función.
+7. Define `valido`, que recibe la respuesta `r` y los `grupos`. *Para qué:* El LLM puede equivocarse; antes de creerle, lo revisamos. *Resultado:* Devuelve `True` si la respuesta sirve, `False` si no.
+8. Docstring: dice qué revisa (una opción por grupo, ninguna consulta vacía). *Para qué:* Dejar claras las dos reglas. *Resultado:* No ejecuta nada.
+9. Saca la lista `opciones` de la respuesta; si no existe, usa una lista vacía (`[]`). *Para qué:* Con `get` no se rompe aunque falte el campo. *Resultado:* `ops` es una lista, quizá vacía.
+10. Revisa dos cosas con `and`: que haya tantas opciones como grupos y que todas tengan `consulta_acotada` con algo más que espacios (`strip()`). *Para qué:* Si el modelo inventa 4 opciones para 6 grupos o deja una consulta vacía, habría opciones sin consulta que buscar. *Resultado:* `True` o `False`. [probado] En el demo, quitar una opción o dejar una consulta con espacios da `False`.
+
+**Bloque: Armar la pregunta para el LLM** (líneas 38 a 46 de `v3/llm.py`)
+
+```python
+def preguntar_enfoque(grupos, consulta, modo, modelo="cuidadoso"): # <1>
+    """grupos: [{'etiqueta': str, 'titulos': [str]}]. Devuelve {pregunta, opciones, generado_por_llm}.""" # <2>
+    nombre = MODELOS.get(modelo, modelo) # <3>
+    lista = "\n".join(f"{i+1}. {g['etiqueta']}: " + "; ".join(g.get("titulos", [])[:3]) # <4>
+                      for i, g in enumerate(grupos)) # <5>
+    texto = (f"Un {modo} busco: '{consulta}'. Los articulos se agruparon asi:\n{lista}\n" # <6>
+             f"Escribe en espanol una pregunta corta para que elija enfoque y exactamente " # <7>
+             f"{len(grupos)} opciones, una por grupo y en el mismo orden, cada una con una " # <8>
+             "consulta_acotada en ingles para OpenAlex. No juzgues la calidad de los articulos.") # <9>
+```
+1. Define `preguntar_enfoque`, la función principal; `modelo="cuidadoso"` es el valor por defecto. *Para qué:* Es el único punto donde NexuZ le habla al LLM. *Resultado:* Cuando la llamas, devuelve un diccionario con pregunta, opciones y la marca `generado_por_llm`.
+2. Docstring: describe qué entra y qué sale. *Para qué:* Que se sepa la forma de `grupos`. *Resultado:* No ejecuta nada.
+3. Busca el apodo en `MODELOS`; si no es un apodo, usa el texto tal cual como nombre de modelo. *Para qué:* Podemos pasar `"cuidadoso"` o directamente `"gemma3:4b"`. *Resultado:* `nombre` vale `'qwen3.5:9b'` con el valor por defecto.
+4. Empieza a armar `lista`: un renglón por grupo con número, etiqueta y los primeros 3 títulos (`[:3]`); `enumerate` da el número. *Para qué:* El LLM necesita ver de qué trata cada grupo para redactar opciones. *Resultado:* Un texto de varias líneas, p. ej. «1. etiqueta: título; título; título».
+5. Termina la compresión (`for i, g in enumerate(grupos)`) y cierra el `join` que une los renglones con saltos de línea. *Para qué:* Une todo en un solo bloque de texto. *Resultado:* `lista` queda como texto multilínea.
+6. Empieza `texto`, la instrucción al LLM (el *prompt*, o sea, el mensaje que le escribimos); dice el modo, la consulta y cómo se agruparon los artículos. *Para qué:* Le da contexto: qué buscas y qué grupos salieron. *Resultado:* Primera parte del mensaje.
+7. Pide una pregunta corta en español y exactamente tantas opciones como grupos, una por grupo y en el mismo orden. *Para qué:* Si el número de opciones no coincide con el de grupos, `valido` lo detectará y usaremos el respaldo (el orden no se revisa: solo se le pide al modelo). *Resultado:* Segunda parte del mensaje.
+8. Sigue la instrucción: cada opción con una `consulta_acotada` en inglés para OpenAlex. *Para qué:* Las consultas a OpenAlex van en inglés; esa consulta es la que NexuZ usaría después. *Resultado:* Tercera parte del mensaje.
+9. Cierra con la regla clave: «No juzgues la calidad de los articulos». *Para qué:* Es nuestra frase central: NexuZ filtra y acerca, no juzga. Se lo pedimos al modelo explícitamente. *Resultado:* `texto` queda completo.
+
+**Bloque: La llamada con límite de tiempo** (líneas 47 a 62 de `v3/llm.py`)
+
+```python
+    try: # <1>
+        nombres = [m.model for m in ollama.list().models] # <2>
+        if not any(n.startswith(nombre) for n in nombres): # <3>
+            return respaldo(grupos, consulta)  # modelo no instalado # <4>
+        ex = cf.ThreadPoolExecutor(1)  # hilo aparte para poder cortar por tiempo # <5>
+        tarea = ex.submit(ollama.chat, model=nombre, format=ESQUEMA, think=False, # <6>
+                          messages=[{"role": "user", "content": texto}]) # <7>
+        ex.shutdown(wait=False) # <8>
+        r = tarea.result(timeout=LIMITE) # <9>
+        datos = json.loads(r.message.content) # <10>
+    except Exception: # <11>
+        return respaldo(grupos, consulta)  # Ollama apagado, lento o JSON roto # <12>
+    if not valido(datos, grupos): # <13>
+        return respaldo(grupos, consulta) # <14>
+    datos["generado_por_llm"] = True # <15>
+    return datos # <16>
+```
+1. Abre un `try` (en inglés, «intenta»): «intenta esto; si algo falla, salta al `except`». *Para qué:* Hablar con Ollama puede fallar de muchas formas. *Resultado:* Todo lo que sigue hasta la línea 56 queda protegido.
+2. Le pide a Ollama la lista de modelos instalados y se queda con el nombre de cada uno. *Para qué:* Antes de gastar tiempo, comprobamos que el modelo exista. *Resultado:* `nombres` es una lista; si Ollama está apagado, aquí salta el error. [probado] En esta máquina: `['qwen3.5:9b']`.
+3. Si ningún modelo instalado empieza con `nombre`, entra al `if`. *Para qué:* Evita esperar a un modelo que no está. *Resultado:* Condición verdadera solo cuando falta el modelo.
+4. Devuelve el respaldo y termina la función. *Para qué:* Sin modelo no hay LLM: seguimos sin él. *Resultado:* [probado] El demo con un modelo inexistente tarda menos de 0.1 s y marca `generado_por_llm: False`.
+5. Crea un ejecutor con 1 hilo (`ThreadPoolExecutor(1)`): es quien reparte el trabajo, y aquí tiene un solo «ayudante» que trabaja aparte. *Para qué:* Si llamáramos a Ollama directo, el programa quedaría congelado esperando. Con un hilo aparte podemos cortar la espera. *Resultado:* `ex` es el ayudante.
+6. Le encarga al ayudante `ollama.chat` con el modelo, el esquema (`format=ESQUEMA`) y `think=False` (sin razonamiento largo) [doc]. *Para qué:* Aquí ocurre la llamada al LLM, obligando la forma de la respuesta. *Resultado:* `tarea` es como el comprobante de un pedido: todavía no tienes el resultado, pero ya puedes ir por él después. El programa sigue sin esperar.
+7. Segunda línea del encargo: el mensaje de la persona (`role: user`) con el contenido `texto`. *Para qué:* Es el prompt armado arriba. *Resultado:* Completa la llamada.
+8. `ex.shutdown(wait=False)`: avisa que no habrá más trabajos y que no espere a terminar. *Para qué:* Para que el programa no se quede bloqueado aquí [doc]. *Resultado:* Sigue de inmediato. El hilo no se mata; si se pasa el tiempo, seguirá pensando solo.
+9. Espera el resultado de `tarea`, pero como máximo `LIMITE` segundos. *Para qué:* Esta es la espera con tope: pasado el límite, Python levanta un error (es decir, avisa que algo salió mal). *Resultado:* Si llega a tiempo, `r` es la respuesta; si no, salta al `except`. [probado] Con LIMITE=3 saltó a los 3.0 s.
+10. Convierte el texto de la respuesta (`r.message.content`) de JSON a datos de Python. *Para qué:* Pasamos de texto a diccionarios y listas que el código puede revisar. *Resultado:* `datos` es un diccionario; si el JSON está roto, salta el error.
+11. `except Exception`: atrapa cualquier error ocurrido dentro del `try`. *Para qué:* Así nada del LLM puede tumbar la app. *Resultado:* Entra aquí si Ollama está apagado, se pasó el tiempo o el JSON está roto.
+12. Devuelve el respaldo; el comentario enumera los tres casos de falla. *Para qué:* El usuario siempre recibe una pregunta con opciones. *Resultado:* Un diccionario con `generado_por_llm: False`.
+13. Si la respuesta llegó pero `valido` dice que no sirve (opciones de menos o consulta vacía), entra al `if`. *Para qué:* JSON bien formado no significa respuesta útil. *Resultado:* Condición verdadera solo con respuestas inservibles.
+14. Devuelve el respaldo. *Para qué:* Cae al plan B también por contenido malo. *Resultado:* El respaldo sale de la función.
+15. Agrega la marca `generado_por_llm = True` a la respuesta buena. *Para qué:* Etiqueta honesta: esta sí la escribió el LLM. *Resultado:* `datos` queda con los tres campos.
+16. Devuelve `datos`. *Para qué:* Es la salida de la función cuando todo salió bien. *Resultado:* Un diccionario con `pregunta`, `opciones` y `generado_por_llm: True`.
+
+En resumen, el camino de `preguntar_enfoque` es: ¿está el modelo? Si no, respaldo. ¿Respondió a tiempo y con JSON legible? Si no, respaldo. ¿La respuesta es válida? Si no, respaldo. Solo si todo sale bien, la respuesta es del LLM y lo decimos con `generado_por_llm: True`.
+
+## Pruébalo tú
+
+Desde la raíz del proyecto, con el entorno virtual (usa solo la caché de las consultas permitidas; no gasta saldo de OpenAlex):
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+.venv\Scripts\python.exe produccion\tutorial\ep08\demo.py
+```
+
+Esto es lo que salió cuando lo corrí [probado]. Los grupos pueden variar si cambias de consulta, pero la forma de la salida será la misma:
+
+```text
+== 1. Los grupos que le damos al LLM ==
+1. transfer, global, models (3 títulos de ejemplo)
+2. improve, summer, ground (3 títulos de ejemplo)
+3. eahx, progress, ventilation (3 títulos de ejemplo)
+4. pipe, velocity, effect (3 títulos de ejemplo)
+5. ducts, thermal, potential (3 títulos de ejemplo)
+6. chimney, solar, heating (3 títulos de ejemplo)
+
+== 2. El esquema JSON: la forma que debe tener la respuesta ==
+["pregunta", "opciones"] -> en cada opción: ["texto", "consulta_acotada"]
+
+== 3. El respaldo sin LLM ==
+¿Cuál de estos temas se acerca más a lo que buscas?
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" transfer, global, models
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" improve, summer, ground
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" eahx, progress, ventilation
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" pipe, velocity, effect
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" ducts, thermal, potential
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" chimney, solar, heating
+generado_por_llm: False
+
+== 4. La validación ==
+respuesta completa : True
+falta una opción   : False
+consulta vacía     : False
+sin opciones       : False
+
+== 5. Modelo que no está instalado -> respaldo ==
+generado_por_llm: False | tardó 0.0 s
+
+== 6. Límite de tiempo: Ollama real con solo 3 segundos ==
+generado_por_llm: False | tardó 3.0 s
+opciones: 6 | grupos: 6
+```
+
+Fíjate en el último bloque: puse el límite en 3 segundos y Ollama (real, con `qwen3.5:9b`) no alcanzó a contestar, así que NexuZ usó el respaldo y marcó `generado_por_llm: False`. Con el límite normal de 180 segundos el modelo tiene más margen, pero ya ves que la app no depende de que responda.
+
+## Resumen
+
+- Un **LLM** predice texto y puede sugerir; **Ollama** lo corre en tu computadora.
+- NexuZ le hace **una sola llamada por sesión**, para que las esperas no arruinen la experiencia.
+- El LLM **no juzga** artículos: solo redacta una pregunta de enfoque y consultas acotadas.
+- Pedimos la respuesta en **JSON con un esquema**, así el código puede revisarla.
+- La llamada corre en un **hilo aparte con límite de 180 segundos**.
+- Si el modelo no está, tarda, se rompe o responde mal, entra el **respaldo sin LLM**, marcado con `generado_por_llm: False`.
+
+## Ejercicio
+
+Abre `v3/llm.py` y localiza la función `valido`. Imagina que el LLM devuelve 5 opciones pero tú tienes 6 grupos. Sin correr nada, escribe en una hoja qué devolvería `valido` y qué haría después `preguntar_enfoque`. Luego compruébalo con el demo: la sección 4 muestra el caso «falta una opción».
+
+*Pista:* mira la línea 35. Son dos condiciones unidas por `and`; la primera compara cuántas opciones hay con cuántos grupos. Si da `False`, la función principal cae en el respaldo.
+
+## Archivos de este episodio
+
+- [`v3/llm.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/llm.py)
+- [`produccion/tutorial/ep08/demo.py`](https://github.com/zeus0-3/nexuz/blob/main/produccion/tutorial/ep08/demo.py)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

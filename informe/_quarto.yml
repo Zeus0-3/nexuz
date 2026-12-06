@@ -1,15 +1,18 @@
 project:
   type: default
   output-dir: _salida
+  render:
+    - informe.qmd
 format:
   pdf:
     documentclass: article
     papersize: letter
-    geometry: [margin=2.5cm]
+    geometry: [margin=2.3cm]
     pdf-engine: xelatex
     toc: true
+    toc-depth: 2
     number-sections: true
     colorlinks: true
-    fontsize: 11pt
+    fontsize: 10pt
 lang: es
 bibliography: ../_compartido/referencias.bib

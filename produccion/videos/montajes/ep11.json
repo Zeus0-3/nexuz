@@ -1,0 +1,21 @@
+{
+  "id": "ep11",
+  "salida": "salida/ep11.mp4",
+  "voz": "voz/ep11.m4a",
+  "subtitulos": "subtitulos/ep11.srt",
+  "guion": "produccion/tutorial/ep11/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep11"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "11"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "flujo"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+== 1. Los grupos que le damos al LLM ==
+1. transfer, global, models (3 títulos de ejemplo)
+2. improve, summer, ground (3 títulos de ejemplo)
+3. eahx, progress, ventilation (3 títulos de ejemplo)
+4. pipe, velocity, effect (3 títulos de ejemplo)
+5. ducts, thermal, potential (3 títulos de ejemplo)
+6. chimney, solar, heating (3 títulos de ejemplo)
+
+== 2. El esquema JSON: la forma que debe tener la respuesta ==
+["pregunta", "opciones"] -> en cada opción: ["texto", "consulta_acotada"]
+
+== 3. El respaldo sin LLM ==
+¿Cuál de estos temas se acerca más a lo que buscas?
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" transfer, global, models
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" improve, summer, ground
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" eahx, progress, ventilation
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" pipe, velocity, effect
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" ducts, thermal, potential
+ - "earth-to-air heat exchanger" OR "earth-air heat exchanger" chimney, solar, heating
+generado_por_llm: False
+
+== 4. La validación ==
+respuesta completa : True
+falta una opción   : False
+consulta vacía     : False
+sin opciones       : False
+
+== 5. Modelo que no está instalado -> respaldo ==
+generado_por_llm: False | tardó 0.0 s
+
+== 6. Límite de tiempo: Ollama real con solo 3 segundos ==
+generado_por_llm: False | tardó 3.0 s
+opciones: 6 | grupos: 6

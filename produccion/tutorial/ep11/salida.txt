@@ -1,0 +1,45 @@
+== 1. Nueva sesión: busca (caché) y guarda el JSON ==
+id: 20261205-215613 | paso: buscado | registros: 100
+archivo guardado: 20261205-215613.json | existe: True
+historial: [{'pregunta': '"earth-to-air heat exchanger" OR "earth-air heat exchanger"', 'modo': 'estudiante', 'paso': 'buscado', 'id': '20261205-215613', 'fecha': '05/12/2026 21:56'}]
+abrir() devuelve la misma sesión: True
+
+== 2. enfoque: grupos y pregunta (sin LLM, con el respaldo) ==
+paso: enfoque | grupos: 6 | puntos del mapa: 100
+  grupo 0: transfer, global, models
+  grupo 1: improve, summer, ground
+  grupo 2: eahx, progress, ventilation
+  grupo 3: pipe, velocity, effect
+  grupo 4: ducts, thermal, potential
+  grupo 5: chimney, solar, heating
+pregunta: ¿Cuál de estos temas se acerca más a lo que buscas?
+segunda llamada devuelve lo ya calculado: True
+
+== 3. elegir: ronda 1 a ciegas ==
+paso: tarjetas | ronda: 1 | tarjetas: 26
+llaves de una tarjeta: ['i', 'titulo', 'resumen', 'anio', 'tipo', 'fuente', 'enlace', 'acceso_abierto']
+¿trae el 'por qué'? False
+
+== 4. ronda: dejo 3, tiro el resto ==
+ronda: 2 | tarjetas nuevas: 10 | repetidas: 0
+suben: ['transfer', 'global', 'progress', 'aims', 'traditional']
+bajan: ['pipe', 'system', 'parameters', 'eahe system', 'efficiency']
+con terminar=True salta a: resultado
+
+== 5. resultado: lista de lectura ==
+lista: 10 documentos | nodos del grafo: 41
+  Binaların Isıtılması ve Soğutulması için Kullanılan Toprak H (2023) por qué: transfer, global
+  The Research Progress of Earth to Air Heat Exchanger: A Revi (2015) por qué: models, heat exchanger, exchanger, heat
+  Influence of different types of pipes on the heat exchange p (2024) por qué: global, exchanger earth, transfer, heat
+
+== 6. Retomar: la sesión guardada recuerda dónde iba ==
+paso guardado: resultado | rondas: 2 | conceptos: 40
+
+== 7. exportar_sesion ==
+sesion_20261205-215613.md - True
+sesion_20261205-215613.bib - True
+sesion_20261205-215613.ris - True
+
+== 8. Modo general (evaluación): la pregunta tal cual ==
+opcion: -1
+llamadas a internet: 0

@@ -1,0 +1,54 @@
+== 1. La sesión ==
+pregunta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+documentos: 100 | conceptos: 40
+
+== 2. La marca de acceso (tres casos) ==
+🟢 abierto
+🟣 de pago
+⚪ sin dato
+
+== 3. Nota Markdown para Obsidian (primeras 12 líneas) ==
+# "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+
+- Sesion: 20261205-213411 · modo: cientifico · intencion: ya_lo_hizo
+
+## Conceptos
+
+- [[air heat]]
+- [[earth]]
+- [[earth air]]
+- [[heat]]
+- [[air]]
+- [[heat exchanger]]
+...
+## Documentos
+
+- [Design of earth–air heat exchanger system](https://doi.org/10.1186/s40517-015-0036-2) (2015) · article · ⚪ sin dato
+- [Review of passive heating/cooling systems of buildings](https://doi.org/10.1002/ese3.129) (2016) · article · ⚪ sin dato
+
+== 4. Clave y primera entrada BibTeX ==
+clave del primer documento: Bisoniya2015_1
+@article{Bisoniya2015_1,
+  title = {Design of earth–air heat exchanger system},
+  author = {Trilok Singh Bisoniya},
+  year = {2015},
+  journal = {Geothermal Energy},
+  doi = {10.1186/s40517-015-0036-2},
+  url = {https://doi.org/10.1186/s40517-015-0036-2}
+}
+
+== 5. Primer registro RIS ==
+TY  - JOUR
+AU  - Trilok Singh Bisoniya
+TI  - Design of earth–air heat exchanger system
+PY  - 2015
+JO  - Geothermal Energy
+DO  - 10.1186/s40517-015-0036-2
+UR  - https://doi.org/10.1186/s40517-015-0036-2
+AB  - The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the air in winter and vice versa in summer. In the last two decades, a lot of research has been done to develop analytical and numerical models for the analysis of EAHE systems. Many researchers have developed sophisticated equations and procedures but they cannot be easily recast into design equations and must be used by trial-and-error. In this paper, the author has developed a one-dimensional model of the EAHE systems using a set of simplified design equations. The method to calculate the earth’s undisturbed temperature (EUT) and more recently developed correlations for friction factor and Nusselt number are used to ensure higher accuracy in the calculation of heat transfer. The developed equations enable designers to calculate heat transfer, convective heat transfer coefficient, pressure drop, and length of pipe of the EAHE system. A longer pipe of smaller diameter buried at a greater depth and having lower air flow velocity results in increase in performance of the EAHE system.
+ER  - 
+
+== 6. Guardar los tres archivos (en una carpeta temporal) ==
+sesion_20261205-213411.md -> 20004 bytes
+sesion_20261205-213411.bib -> 40250 bytes
+sesion_20261205-213411.ris -> 171505 bytes

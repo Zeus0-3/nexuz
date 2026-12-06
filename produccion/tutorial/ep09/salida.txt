@@ -1,0 +1,21 @@
+== 1. Vectores de 3 números, a mano ==
+media de las filas 0 y 2: [0.95 0.05 0.  ]
+media de ninguna fila:    [0. 0. 0.]
+rocchio, deja la fila 1 y tira la 3: [1.   0.75 0.  ]
+(sin clip habría salido [1, 0.75, -0.15]; el -0.15 se convierte en 0)
+
+== 2. Con los artículos reales de geotermia (caché) ==
+artículos: 100 | términos: 1945
+dejados (simulados): [53, 63, 8]
+   - Experimental and Co-Simulation Performance Evaluation of an Earth-to-Air Heat Ex
+   - ANNUAL PREDICTION METHOD FOR THE THERMAL PERFORMANCE OF EARTH-TO-AIR HEAT EXCHAN
+   - Parametric Study of Earth-to-Air Heat Exchanger in Malaysian Climate
+tirados (simulados): [0, 7, 6]
+
+consulta original, mejores términos: [('heat exchanger', 0.392), ('exchanger', 0.388), ('heat', 0.373), ('earth', 0.373), ('earth air', 0.373), ('air heat', 0.373)]
+consulta nueva,    mejores términos: [('heat exchanger', 0.423), ('exchanger', 0.419), ('air', 0.412), ('heat', 0.409), ('air heat', 0.403), ('earth air', 0.403)]
+¿algún negativo en la consulta nueva? False
+
+== 3. El aviso de ronda ==
+suben: ['simulation', 'campus', 'technology', 'parameters', 'parametric earth']
+bajan: ['humidity', 'many', 'arid', 'ensure', 'arid regions']

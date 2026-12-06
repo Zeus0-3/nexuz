@@ -1,0 +1,636 @@
+# Evaluar con honestidad: P@10, nDCG@10 y el clasificador {#sec-ep17}
+
+¡Bienvenida, bienvenido otra vez! En el episodio anterior aprendimos a exportar la lista de lectura en tres formatos (.md, .bib y .ris) para llevarte tu trabajo a otra herramienta. Hoy toca una pregunta incómoda: ¿cómo sabemos que NexuZ de verdad ayuda? No basta con que «se vea bien». Vamos a verlo en tres partes:
+
+- Dos números con nombre raro, **P@10** y **nDCG@10**, que sirven para medir qué tan bien ordena un buscador.
+- Una idea llamada **pozo ciego**, que evita que quien califica se deje llevar por quién trajo cada artículo.
+- Un **clasificador** (un programa que aprende a separar lo que sirve de lo que no) y otro «tonto» contra el que lo comparamos.
+
+Iremos despacio. Todos los ejemplos de hoy son pequeños y hechos a mano, para que los puedas seguir con lápiz y papel. Si algo suena difícil, no te preocupes: cada término se explica la primera vez que aparece.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep17 -->
+:::
+
+::: {.callout-important title="Aviso importante"}
+Los resultados reales de la evaluación de NexuZ **todavía no existen**: las cinco personas aún no terminan de calificar. Por eso, en este episodio los números son de **ejemplos de juguete inventados a propósito** para aprender cómo funciona la medición. Cuando haya resultados verdaderos aparecerán en el informe, no aquí: [RESULTADOS PENDIENTES].
+:::
+
+## ¿Qué es evaluar con P@10, nDCG@10 y un pozo ciego?
+
+**Evaluar** un buscador es compararlo contra la opinión de una persona. Imagina que le pides a tres amigos que te recomienden películas y cada uno te da una lista de diez. Para saber quién recomienda mejor, no te fías de lo que ellos digan: ves cuántas de esas películas te gustaron. Eso es evaluar. En NexuZ, los «amigos» son tres formas de ordenar artículos científicos (palabras clave, el orden de OpenAlex y NexuZ), y la persona que opina es quien califica; en el código le decimos a veces el «juez». (OpenAlex es el catálogo gratuito de artículos científicos donde NexuZ busca.)
+
+Tres ideas se vuelven números:
+
+- **Relevante** quiere decir «me sirve para mi pregunta». La persona que califica lo marca con **1** (sí) o **0** (no).
+- **P@10** (se lee «precisión en diez») es la fracción de los **primeros diez** resultados que son relevantes. El «\@10» solo significa «mirando únicamente los primeros diez». Si 4 de 10 sirven, P@10 = 4/10 = 0.4. Es fácil de entender, pero tiene un defecto: da igual si los buenos están en el lugar 1 o en el 10.
+- **nDCG@10** [@jarvelin2002] corrige ese defecto. Piensa en una propina que se encoge mientras más abajo aparece el resultado: eso es el «descuento».
+  - Un acierto en el lugar 1 vale 1 punto.
+  - En el lugar 2 vale 0.631.
+  - En el lugar 3 vale 0.5, y así va bajando.
+  - ¿De dónde salen esos números? Del valor `1/log2(i+1)` para el lugar *i* [doc]. Por ejemplo, en el lugar 2 es `1/log2(3)`. No necesitas calcular el logaritmo a mano: la computadora lo hace, y tú solo tienes que fijarte en que los números bajan.
+  - Se suman los puntos de los relevantes y se dividen entre los que sumaría el **mejor orden posible**. Por eso el resultado va de 0 a 1: 1.0 es el orden perfecto y 0 es que ningún relevante apareció en los primeros diez.
+
+Vamos con un ejemplo hecho a mano. Hay tres artículos relevantes en total. El sistema A los pone en los lugares 1, 2 y 3. El sistema B los pone en los lugares 2, 4 y 7. Los dos tienen P@10 = 0.3, porque en sus primeros diez hay tres relevantes. Pero:
+
+| Sistema | Lugares de los relevantes | Cálculo | nDCG@10 |
+|---|---|---|---|
+| A | 1, 2, 3 | (1 + 0.631 + 0.5) / (1 + 0.631 + 0.5) = 2.131 / 2.131 | 1.000 |
+| B | 2, 4, 7 | (0.631 + 0.431 + 0.333) / 2.131 = 1.395 / 2.131 | 0.655 |
+
+Los números de la tabla los comprobamos en el demo [probado]. P@10 no vio la diferencia; nDCG@10 sí.
+
+Ahora el **pozo ciego**. En una cata de café a ciegas no te dicen la marca, para que no te influya. Aquí hacemos lo mismo. Primero juntamos los diez primeros de los **tres sistemas** (palabras clave, orden de OpenAlex y NexuZ). Luego quitamos los repetidos y los **revolvemos**. Por último se los damos a la persona sin decirle cuál sistema trajo cuál. Se llama «pozo» porque es un montón común donde cae todo. Así nadie favorece a NexuZ sin darse cuenta, ni siquiera quien lo hizo [supuesto: es el diseño del proyecto].
+
+Por último, el **clasificador**. Un clasificador es un programa que reparte cosas en grupos; aquí, en dos: «relevante» y «no relevante». Esos grupos se llaman **clases**. Con los 1 y 0 que puso la persona, el modelo puede aprender qué palabras suelen ir con lo relevante. A eso se le llama **aprendizaje supervisado**: aprender de ejemplos que ya traen su respuesta, como estudiar con un libro que tiene las soluciones al final.
+
+Pero ¿cómo sabemos que de verdad aprendió? Lo comparamos con un clasificador **tonto** que siempre contesta la clase más común. Es como un alumno que, en un examen de falso o verdadero, contesta siempre lo mismo. Si tu modelo no le gana, no aprendió nada.
+
+Y para no hacernos trampa usamos la **validación cruzada**. Partimos los ejemplos en cortes, entrenamos con unos y examinamos con el corte que quedó fuera. Es como un examen sorpresa con preguntas que el modelo no estudió [@pedregosa2011].
+
+## ¿Para qué lo usamos en NexuZ?
+
+Esta pieza no está en el flujo diario de la app: es el paso con el que **demostramos** que el flujo sirve. Entra después de las tarjetas en 3 rondas, y solo usa la **ronda 1 a ciegas** (sin Rocchio) para que la evaluación sea justa.
+
+- `evaluacion/pozos.py` arma, para cada uno de los cinco temas de la evaluación, el pozo ciego y la página `calificar_<clave>.html`: una página sencilla con título, resumen y enlace, y dos botones, **Sí me sirve** y **No**. Se abre con doble clic, sin internet.
+- `pasos/paso6_metricas.py` ordena los artículos de tres formas, guarda las etiquetas y calcula P@10 y nDCG@10.
+- `evaluacion/metricas.py` junta las respuestas y arma las tablas y la figura para el informe.
+- `pasos/paso7_clasificador.py` es la técnica extra: entrena el clasificador con las etiquetas y lo compara contra el tonto.
+
+Recuerda la idea central: **NexuZ filtra y acerca, no juzga.** Evaluamos si el orden pone arriba lo que **la persona** considera útil para **su** pregunta; no evaluamos si un artículo es bueno o malo.
+
+## El código, línea por línea
+
+Son cuatro archivos, en su versión congelada (ya no cambian). No te asustes por la longitud: casi todo son piezas de dos o tres líneas, y cada línea tiene su explicación numerada. Verás que a la derecha de cada línea de código aparece un número; ese número te lleva a la explicación de esa línea. Un consejo: no tienes que memorizar nada, solo mira qué hace cada pieza y para qué sirve.
+
+### El archivo `pasos/paso6_metricas.py` (paso 6)
+
+Es la pieza que ordena los artículos de tres formas, arma el pozo ciego, guarda las etiquetas y calcula P@10 y nDCG@10.
+
+#### Importar las herramientas (líneas 1 a 11)
+
+```python
+"""Paso 6. Comparar tres formas de ordenar los mismos artículos y medir cuál pone arriba los relevantes."""  # <1>
+import random  # <2>
+from pathlib import Path  # <3>
+
+import numpy as np  # <4>
+import pandas as pd  # <5>
+from sklearn.metrics import ndcg_score  # <6>
+
+from pasos import RAIZ  # <7>
+
+ETIQUETAS = RAIZ / "datos" / "etiquetas"  # <8>
+```
+1. **Línea 1**: Es la descripción del archivo, escrita entre tres comillas (un «docstring»: texto que Python guarda como nota de la pieza). Dice que aquí se comparan tres formas de ordenar los mismos artículos y se mide cuál pone arriba los relevantes. Resultado: No ejecuta nada; es solo documentación.
+2. **Línea 2**: Trae el módulo random, que sirve para revolver cosas. Lo usamos para revolver el pozo, de modo que quien califica no sepa qué sistema trajo cada artículo. Resultado: random queda disponible.
+3. **Línea 3**: Trae Path, una herramienta para escribir rutas de archivos sin pelearte con las diagonales de Windows. Con ella armamos la ruta de la carpeta de etiquetas. Resultado: Path queda disponible.
+4. **Línea 5**: Trae la biblioteca numpy con el apodo np, hecha para cuentas con listas de números. Ahí vivirán las listas de ceros y puntajes de nDCG. Resultado: Desde aquí, np.algo usa numpy.
+5. **Línea 6**: Trae pandas con el apodo pd, la biblioteca de las tablas. El pozo se guarda como una tabla CSV, que se abre también en Excel. Resultado: Desde aquí, pd.algo usa pandas.
+6. **Línea 7**: Trae ndcg_score de scikit-learn, la función que calcula el nDCG [doc]. No reinventamos la fórmula: usamos la que ya está probada por mucha gente. Resultado: ndcg_score queda disponible.
+7. **Línea 9**: Trae RAIZ, la ruta de la carpeta principal del proyecto, del paquete pasos. Así el código encuentra datos/etiquetas sin importar desde dónde lo corras. Resultado: RAIZ queda disponible.
+8. **Línea 11**: Crea ETIQUETAS: la carpeta datos/etiquetas, donde viven los CSV con los 1 y 0. Ahí se guardan los pozos y las etiquetas de quien califica. Resultado: ETIQUETAS apunta a datos/etiquetas.
+
+#### Tres formas de ordenar (líneas 14 a 21)
+
+```python
+def ordenes(por_que, similitud):  # <1>
+    """Índices del mejor al peor. Los registros vienen en el orden de OpenAlex y sorted()  # <2>
+    respeta ese orden en los empates.  # <3>
+    palabras_clave: cuántas palabras de la consulta tiene (como buscar con Ctrl+F)."""  # <4>
+    n = len(similitud)  # <5>
+    return {"palabras_clave": sorted(range(n), key=lambda i: -len(por_que[i])),  # <6>
+            "openalex": list(range(n)),  # <7>
+            "nexuz": sorted(range(n), key=lambda i: -similitud[i])}  # <8>
+```
+1. **Línea 14**: Define la función ordenes; recibe por_que (qué palabras de la consulta tiene cada artículo) y similitud (qué tan parecido es cada artículo a la consulta, con TF-IDF). Aquí nacen los tres «sistemas» que vamos a comparar. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 15**: Primera línea de la nota de la función: devuelve los índices (posiciones) del mejor al peor. Documenta que se devuelven posiciones, no títulos. Resultado: No ejecuta nada.
+3. **Línea 16**: Segunda línea de la nota: aclara que los registros llegan en el orden de OpenAlex y que sorted() respeta ese orden cuando hay empates. Si dos artículos empatan, gana el que OpenAlex puso antes; así el resultado siempre sale igual. Resultado: No ejecuta nada.
+4. **Línea 17**: Tercera línea de la nota: explica palabras_clave como contar cuántas palabras de la consulta tiene cada artículo, como buscar con Ctrl+F. Es el sistema más simple, y por eso es una buena vara de comparación. Resultado: No ejecuta nada.
+5. **Línea 18**: Guarda en n cuántos artículos hay, con len. Se usa abajo para recorrer posiciones de 0 a n-1. Resultado: n vale 100 en una búsqueda típica [supuesto: OpenAlex trae ~100].
+6. **Línea 19**: Empieza a devolver un diccionario (pares nombre: valor). La primera pareja, palabras_clave, ordena las posiciones con sorted y como llave usa menos el largo de por_que[i]. El signo menos hace que el que tiene más palabras de la consulta quede primero. Resultado: La lista va del artículo con más palabras de la consulta al que menos.
+7. **Línea 20**: Segunda pareja, openalex: simplemente la lista 0, 1, 2… en el orden en que llegó. Es el orden original de OpenAlex, sin tocarlo: la segunda vara de comparación. Resultado: [0, 1, 2, … n-1].
+8. **Línea 21**: Tercera pareja, nexuz: ordena de mayor a menor similitud TF-IDF y cierra el diccionario y la función con return. Es el orden que propone NexuZ: lo más cercano a la consulta, primero. Resultado: Devuelve las tres listas juntas, con los nombres palabras_clave, openalex y nexuz.
+
+#### Armar el pozo ciego (líneas 24 a 37)
+
+```python
+def guardar_pozo(r, nombre, k=10):  # <1>
+    """Junta el top 10 de los tres órdenes y lo revuelve (semilla 42) en un CSV, para poner  # <2>
+    1 o 0 en la columna relevante sin saber qué sistema trajo cada artículo."""  # <3>
+    ruta = ETIQUETAS / f"{nombre}.csv"  # <4>
+    if ruta.exists():   # ya puede tener etiquetas: no se toca  # <5>
+        return ruta  # <6>
+    indices = sorted({i for orden in r["orden"].values() for i in orden[:k]})  # <7>
+    random.Random(42).shuffle(indices)  # <8>
+    filas = [{"base": r["base"], "terminos": ";".join(r["terminos"]),  # <9>
+              "openalex_id": r["registros"][i]["openalex_id"], "titulo": r["registros"][i]["titulo"],  # <10>
+              "enlace": r["registros"][i]["enlace"], "relevante": ""} for i in indices]  # <11>
+    ETIQUETAS.mkdir(parents=True, exist_ok=True)  # <12>
+    pd.DataFrame(filas).to_csv(ruta, index=False, encoding="utf-8-sig")   # utf-8-sig: Excel ve los acentos  # <13>
+    return ruta  # <14>
+```
+1. **Línea 24**: Define guardar_pozo; recibe r (los tres órdenes y los registros), un nombre y k=10, cuántos del principio de cada orden entran. Arma el «pozo ciego»: la lista que va a calificar una persona. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 25**: Primera línea de la nota: junta el top 10 de los tres órdenes y los revuelve con semilla 42. La semilla fija hace que el revuelto sea siempre el mismo. Resultado: No ejecuta nada.
+3. **Línea 26**: Segunda línea de la nota: el objetivo es poner 1 o 0 en la columna relevante sin saber qué sistema trajo cada artículo. Esto es la «ciega»: evita que quien califica favorezca a un sistema sin darse cuenta. Resultado: No ejecuta nada.
+4. **Línea 27**: Arma la ruta del archivo: la carpeta de etiquetas más el nombre y la terminación .csv. Es el archivo donde quedará el pozo. Resultado: ruta vale `datos/etiquetas/<nombre>.csv`.
+5. **Línea 28**: Con if pregunta si el archivo ya existe y, si sí, lo devuelve sin cambiarlo. Protege el trabajo ya hecho: si alguien ya calificó, no se borra nada. Resultado: Si existe, la función termina aquí con la misma ruta.
+6. **Línea 29**: Devuelve la ruta del archivo que ya existía (es lo que hace la condición de arriba). Así quien llamó recibe la ruta sin que se pise nada. Resultado: Devuelve la ruta existente y la función termina.
+7. **Línea 30**: Arma un conjunto de índices: recorre los tres órdenes, toma los primeros k de cada uno y los junta sin repetir (las llaves {} hacen un conjunto); sorted los pone en fila. Si dos sistemas traen el mismo artículo, se califica una sola vez. Resultado: Entre 10 y 30 índices, según cuántos se repitan.
+8. **Línea 31**: Revuelve la lista en su lugar con un generador de números al azar de semilla 42. Así el primer artículo de la lista no delata a qué sistema pertenece. Resultado: indices queda en un orden mezclado, igual cada vez.
+9. **Línea 32**: Empieza a armar las filas (una por artículo) con una lista por comprensión: base, términos de la consulta unidos con punto y coma. Cada fila es un renglón de la tabla. Resultado: Primera parte de cada fila.
+10. **Línea 33**: Sigue la fila con el identificador de OpenAlex y el título del artículo. Quien califica necesita leer el título. Resultado: Segunda parte de cada fila.
+11. **Línea 34**: Termina la fila con el enlace y la columna relevante vacía, y cierra el for: una fila por índice. La columna vacía es la que se llenará con 1 o 0; el enlace deja abrir el artículo. Resultado: filas es una lista de diccionarios, uno por artículo.
+12. **Línea 35**: Crea la carpeta de etiquetas si no existe (parents=True crea las de arriba; exist_ok evita el error si ya está). Así no falla en una computadora recién descargada. Resultado: La carpeta existe.
+13. **Línea 36**: Convierte las filas en una tabla pandas y la guarda como CSV. El comentario dice por qué utf-8-sig: para que Excel vea bien los acentos. Es el archivo que se abre para calificar. Resultado: Aparece el archivo CSV en datos/etiquetas.
+14. **Línea 37**: Devuelve la ruta del CSV con return. Quien llamó sabe dónde quedó el pozo. Resultado: Devuelve la ruta.
+
+#### Guardar y leer las etiquetas (líneas 40 a 48)
+
+```python
+def guardar_etiqueta(pozo, openalex_id=None, relevante=None):  # <1>
+    """Escribe 1 o 0 en el CSV del pozo (lo llama el botón Sí/No) y devuelve todas las  # <2>
+    etiquetas en el orden del CSV. Sin openalex_id solo las lee."""  # <3>
+    ruta = ETIQUETAS / Path(pozo).name  # <4>
+    tabla = pd.read_csv(ruta, dtype=str, keep_default_na=False, encoding="utf-8-sig")  # <5>
+    if openalex_id:  # <6>
+        tabla.loc[tabla["openalex_id"] == openalex_id, "relevante"] = str(relevante)  # <7>
+        tabla.to_csv(ruta, index=False, encoding="utf-8-sig")  # <8>
+    return dict(zip(tabla["openalex_id"], tabla["relevante"]))  # <9>
+```
+1. **Línea 40**: Define guardar_etiqueta; recibe el nombre del pozo, y opcionalmente un openalex_id y un valor relevante (por defecto None, es decir, nada). Es la función que llama el botón «Sí me sirve» o «No» de la página. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 41**: Primera línea de la nota: escribe 1 o 0 en el CSV y devuelve todas las etiquetas en el orden del CSV. Documenta las dos tareas de la función: guardar y leer. Resultado: No ejecuta nada.
+3. **Línea 42**: Segunda línea de la nota: si no le das openalex_id, solo lee. Así sirve también para recuperar el avance al reabrir. Resultado: No ejecuta nada.
+4. **Línea 43**: Arma la ruta usando solo el nombre final del archivo (Path(pozo).name). Evita que alguien escriba una ruta con ../ y salga de la carpeta. Resultado: ruta apunta a un archivo dentro de datos/etiquetas.
+5. **Línea 44**: Lee el CSV con pandas como texto (dtype=str) y sin convertir vacíos en NaN (keep_default_na=False). Así «1», «0» y vacío se quedan tal cual, sin sorpresas. Resultado: tabla es la tabla del pozo.
+6. **Línea 45**: Con if revisa si llegó un openalex_id; si no, se salta el bloque de escritura. Es lo que separa «solo leer» de «guardar». Resultado: Verdadero solo si se mandó un id.
+7. **Línea 46**: Busca en la tabla la fila de ese artículo y escribe str(relevante) en la columna relevante. Aquí se guarda el 1 o el 0 que puso la persona. Resultado: Una celda de la tabla cambia.
+8. **Línea 47**: Vuelve a guardar el CSV completo ya con el cambio. Así el avance no se pierde si se cierra la página. Resultado: El archivo en disco queda actualizado.
+9. **Línea 48**: Devuelve un diccionario que une cada openalex_id con su etiqueta (zip junta dos columnas). La página lo usa para pintar qué ya se calificó. Resultado: Ejemplo: {"W1": "1", "W2": ""}.
+
+#### P@10: cuántos de los primeros 10 sirven (líneas 51 a 53)
+
+```python
+def p_en_10(orden, relevantes):  # <1>
+    """Fracción de los primeros 10 que son relevantes. Lo no etiquetado cuenta como 0."""  # <2>
+    return sum(relevantes.get(i, 0) for i in orden[:10]) / 10  # <3>
+```
+1. **Línea 51**: Define p_en_10; recibe orden (la lista ordenada) y relevantes (diccionario posición: 1 o 0). Es la métrica más fácil de entender: cuántos de los primeros 10 sirven. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 52**: Nota de la función: fracción de los primeros 10 que son relevantes; lo que nadie etiquetó cuenta como 0. Aclara una decisión: sin etiqueta no se premia. Resultado: No ejecuta nada.
+3. **Línea 53**: Toma los primeros 10 de orden (orden[:10]), busca la etiqueta de cada uno con relevantes.get(i, 0) (0 si no hay), las suma y divide entre 10. Es la fórmula de P@10: relevantes encontrados entre 10. Resultado: Un número de 0 a 1; si 4 de 10 sirven, vale 0.4.
+
+#### nDCG@10: importa el lugar (líneas 56 a 63)
+
+```python
+def ndcg_en_10(orden, relevantes):  # <1>
+    """nDCG@10: premia más un relevante en el lugar 1 que en el 10, y lo compara con el orden ideal."""  # <2>
+    n = len(orden)  # <3>
+    verdad = np.zeros(n)  # <4>
+    verdad[list(relevantes)] = list(relevantes.values())  # <5>
+    puntaje = np.zeros(n)  # <6>
+    puntaje[orden] = np.arange(n, 0, -1)   # el primero del orden recibe el puntaje más alto  # <7>
+    return float(ndcg_score([verdad], [puntaje], k=10))  # <8>
+```
+1. **Línea 56**: Define ndcg_en_10; mismos datos de entrada que p_en_10. Aquí sí importa el lugar: un relevante en el lugar 1 vale más que en el 10 [@jarvelin2002]. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 57**: Nota de la función: premia más un relevante en el lugar 1 que en el 10 y lo compara con el orden ideal. Resume la idea de nDCG: qué tan cerca estás de lo mejor posible. Resultado: No ejecuta nada.
+3. **Línea 58**: Guarda en n el largo de la lista. Se usa para crear listas del mismo tamaño. Resultado: n vale 100 en una búsqueda típica.
+4. **Línea 59**: Crea verdad: una lista de n ceros con np.zeros. Es la «respuesta correcta» que se irá llenando con los 1 y 0 del juez. Resultado: Una lista de ceros.
+5. **Línea 60**: Pone en verdad los valores de relevantes en sus posiciones. Deja las etiquetas del juez alineadas con las posiciones de la lista. Resultado: En las posiciones juzgadas hay 1 o 0; el resto sigue en 0.
+6. **Línea 61**: Crea puntaje: otra lista de n ceros. Representa «qué tan arriba puso el sistema cada artículo». Resultado: Una lista de ceros.
+7. **Línea 62**: Al primero del orden le da n, al segundo n-1, y así hasta 1 (np.arange(n, 0, -1)). El comentario lo dice: el primero recibe el puntaje más alto. ndcg_score espera puntajes, no posiciones; así convertimos un orden en puntajes. Resultado: puntaje[orden[0]] vale n.
+8. **Línea 63**: Llama a ndcg_score con la verdad, los puntajes y k=10, y lo convierte a número normal con float. Esa función calcula el descuento por lugar y lo divide entre el mejor orden posible [doc]. Resultado: Un número de 0 a 1; 1 es el orden perfecto.
+
+### El archivo `pasos/paso7_clasificador.py` (paso 7)
+
+Aquí vive el clasificador y su comparación contra el «tonto». Recuerda: el clasificador aprende de los 1 y 0 que puso la persona.
+
+#### Importar las herramientas (líneas 1 a 14)
+
+```python
+"""Paso 7 (técnica extra). Clasificación supervisada: aprender de las etiquetas 1 y 0 qué es relevante."""  # <1>
+import warnings  # <2>
+
+import joblib  # <3>
+import numpy as np  # <4>
+import pandas as pd  # <5>
+from sklearn.dummy import DummyClassifier  # <6>
+from sklearn.exceptions import UndefinedMetricWarning  # <7>
+from sklearn.linear_model import LogisticRegression  # <8>
+from sklearn.model_selection import StratifiedKFold, cross_validate  # <9>
+from sklearn.pipeline import make_pipeline  # <10>
+
+from pasos import RAIZ  # <11>
+from pasos.paso2_limpiar import crear_vectorizador  # <12>
+```
+1. **Línea 1**: Es el docstring del archivo: clasificación supervisada, aprender de las etiquetas 1 y 0 qué es relevante. Dice que este paso es una técnica extra: el programa aprende de ejemplos que alguien calificó. Resultado: No ejecuta nada.
+2. **Línea 2**: Trae el módulo warnings, que maneja los avisos amarillos de Python. Lo usamos para callar un aviso que ya entendemos (línea 17). Resultado: warnings queda disponible.
+3. **Línea 4**: Trae joblib, que guarda objetos de Python en un archivo y los vuelve a leer. Con él guardamos el modelo entrenado para usarlo después. Resultado: joblib queda disponible.
+4. **Línea 5**: Trae numpy con el apodo np. Para contar clases y ordenar pesos. Resultado: Desde aquí, np.algo usa numpy.
+5. **Línea 6**: Trae pandas con el apodo pd. Para devolver el resumen como tabla. Resultado: Desde aquí, pd.algo usa pandas.
+6. **Línea 7**: Trae DummyClassifier, el clasificador «tonto» de scikit-learn [doc]. Es la vara mínima: si tu modelo no le gana al tonto, no aprendió nada. Resultado: DummyClassifier queda disponible.
+7. **Línea 8**: Trae UndefinedMetricWarning, el tipo de aviso cuando una métrica sería 0 entre 0. Lo necesitamos para decirle a Python cuál aviso callar. Resultado: El nombre queda disponible.
+8. **Línea 9**: Trae LogisticRegression, el modelo que aprende a separar relevantes de no relevantes. A pesar del nombre, aquí sirve para clasificar en dos clases. Resultado: LogisticRegression queda disponible.
+9. **Línea 10**: Trae StratifiedKFold y cross_validate, para la validación cruzada. Validación cruzada es probar el modelo con datos que no vio al entrenar, varias veces. Resultado: Los dos nombres quedan disponibles.
+10. **Línea 11**: Trae make_pipeline, que encadena pasos en una sola pieza. Encadena TF-IDF y regresión logística: texto entra, decisión sale. Resultado: make_pipeline queda disponible.
+11. **Línea 13**: Trae RAIZ, la carpeta principal del proyecto. Para ubicar datos/modelo.joblib. Resultado: RAIZ queda disponible.
+12. **Línea 14**: Trae crear_vectorizador, el TF-IDF que armamos en el episodio 5. Reutilizamos la misma limpieza del texto. Resultado: crear_vectorizador queda disponible.
+
+#### Avisos y constantes (líneas 16 a 19)
+
+```python
+# El clasificador tonto nunca dice "relevante", así que su precisión es 0/0; sklearn avisa y la cuenta como 0.  # <1>
+warnings.filterwarnings("ignore", category=UndefinedMetricWarning)  # <2>
+MODELO = RAIZ / "datos" / "modelo.joblib"  # <3>
+METRICAS = ["precision", "recall", "f1"]  # <4>
+```
+1. **Línea 16**: Comentario: el tonto nunca dice «relevante», así que su precisión es 0 entre 0 y sklearn avisa y la cuenta como 0. Explica por qué apagamos el aviso en la línea siguiente. Resultado: No ejecuta nada.
+2. **Línea 17**: Le dice a Python que ignore los avisos de tipo UndefinedMetricWarning. Sin esto, la pantalla se llenaría de avisos esperados. Resultado: Ya no salen esos avisos.
+3. **Línea 18**: Crea MODELO: la ruta datos/modelo.joblib. Ahí se guarda y de ahí se lee el modelo entrenado. Resultado: MODELO apunta a ese archivo.
+4. **Línea 19**: Lista con las tres medidas: precision, recall y f1. Precisión: de lo que dijo «relevante», cuánto lo era. Recall: de lo relevante, cuánto encontró. F1 combina ambas. Resultado: METRICAS es una lista de tres nombres.
+
+#### Entrenar y comparar contra el tonto (líneas 22 a 38)
+
+```python
+def entrenar(textos, y):  # <1>
+    """Validación cruzada de TF-IDF + regresión logística contra un clasificador "tonto" que  # <2>
+    siempre dice la clase más común. Después entrena con todo y guarda el modelo."""  # <3>
+    y = np.array(y)  # <4>
+    pliegues = StratifiedKFold(n_splits=min(5, np.bincount(y).min()), shuffle=True, random_state=42)  # <5>
+    modelo = make_pipeline(crear_vectorizador(), LogisticRegression(class_weight="balanced", max_iter=1000))  # <6>
+    tabla = {}  # <7>
+    for nombre, m in [("regresion_logistica", modelo), ("tonto", DummyClassifier(strategy="most_frequent"))]:  # <8>
+        cv = cross_validate(m, textos, y, cv=pliegues, scoring=METRICAS)  # <9>
+        tabla[nombre] = {s: f"{cv['test_' + s].mean():.3f} ± {cv['test_' + s].std():.3f}" for s in METRICAS}  # <10>
+
+    modelo.fit(textos, y)  # <11>
+    joblib.dump(modelo, MODELO)  # <12>
+    pesos = modelo[-1].coef_[0]                     # peso de cada término en la decisión  # <13>
+    nombres = modelo[0].get_feature_names_out()  # <14>
+    orden = np.argsort(pesos)  # <15>
+    return pd.DataFrame(tabla), list(nombres[orden[::-1][:10]]), list(nombres[orden[:10]])  # <16>
+```
+1. **Línea 22**: Define entrenar; recibe textos (título y resumen de cada artículo) y y (la lista de 1 y 0 que puso el juez). Es todo el paso 7: comparar, entrenar y guardar. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 23**: Primera línea de la nota: validación cruzada contra un clasificador «tonto» que siempre dice la clase más común. Aclara contra qué se compara el modelo. Resultado: No ejecuta nada.
+3. **Línea 24**: Segunda línea de la nota: después entrena con todo y guarda el modelo. Documenta el segundo trabajo de la función. Resultado: No ejecuta nada.
+4. **Línea 25**: Convierte y en un arreglo de numpy. np.bincount necesita ese formato. Resultado: y es un arreglo de 1 y 0.
+5. **Línea 26**: Crea los pliegues: cuántos cortes usar es 5 o el número de ejemplos de la clase más rara, lo que sea menor; shuffle los mezcla y random_state=42 fija el azar. Cada pliegue conserva la proporción de relevantes y no relevantes; si hay pocos ejemplos, usa menos cortes. Resultado: pliegues listo para repartir los datos.
+6. **Línea 27**: Arma el modelo con make_pipeline: primero el TF-IDF y luego la regresión logística con class_weight="balanced" y máximo 1000 intentos. «balanced» da más peso a la clase con menos ejemplos; así no la ignora. Resultado: modelo es una pieza que aprende de texto.
+7. **Línea 28**: Crea tabla como diccionario vacío. Aquí guardaremos los resultados de cada clasificador. Resultado: tabla vale {}.
+8. **Línea 29**: Recorre una lista de dos parejas (nombre, modelo): la regresión logística y el tonto (DummyClassifier con strategy="most_frequent"). Los dos pasan exactamente por la misma prueba, para comparar justo. Resultado: Dos vueltas del for.
+9. **Línea 30**: Corre cross_validate: entrena y prueba el modelo en cada pliegue y mide las tres métricas. Es la prueba honesta: se evalúa con datos que no se usaron para entrenar. Resultado: cv trae las calificaciones de cada pliegue.
+10. **Línea 31**: Por cada métrica guarda el promedio de los pliegues y su desviación estándar, con tres decimales, en texto «media ± desviación». La desviación dice qué tanto cambia el resultado de un pliegue a otro. Resultado: Ejemplo de forma: «0.800 ± 0.100».
+11. **Línea 33**: Ya fuera del for, entrena el modelo con todos los datos (fit). Para el modelo guardado sí usamos todo lo calificado. Resultado: modelo queda entrenado.
+12. **Línea 34**: Guarda el modelo en el archivo MODELO con joblib.dump. Para poder usarlo después sin volver a entrenar. Resultado: Aparece datos/modelo.joblib.
+13. **Línea 35**: Saca los pesos de la regresión logística (coef_[0]). El comentario dice: peso de cada término en la decisión. Un peso positivo empuja hacia «relevante»; uno negativo, hacia «no relevante». Resultado: pesos tiene un número por término.
+14. **Línea 36**: Pide al TF-IDF los nombres de las columnas (los términos). Para saber a qué palabra corresponde cada peso. Resultado: nombres es la lista de términos.
+15. **Línea 37**: Ordena las posiciones de menor a mayor peso con np.argsort. Para tomar los extremos de la lista. Resultado: orden guarda las posiciones ordenadas.
+16. **Línea 38**: Devuelve tres cosas: la tabla de resultados, los 10 términos con más peso y los 10 con menos peso (orden[::-1] da la lista al revés). Así puedes ver qué palabras empujan a relevante y cuáles a no relevante. Resultado: Una tabla y dos listas de 10 términos.
+
+#### Probabilidad de ser relevante (líneas 41 a 45)
+
+```python
+def probabilidades(textos):  # <1>
+    """Probabilidad de ser relevante según el modelo guardado; None si aún no se entrena."""  # <2>
+    if not MODELO.exists():  # <3>
+        return None  # <4>
+    return joblib.load(MODELO).predict_proba(textos)[:, 1]  # <5>
+```
+1. **Línea 41**: Define probabilidades; recibe textos nuevos. Convierte un texto en la probabilidad de que sea relevante. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 42**: Nota de la función: probabilidad de ser relevante según el modelo guardado; None si aún no se entrena. Documenta el caso sin modelo. Resultado: No ejecuta nada.
+3. **Línea 43**: Con if pregunta si el archivo del modelo no existe. Sin modelo no hay nada que predecir. Resultado: Verdadero si nunca se entrenó.
+4. **Línea 44**: Si no hay modelo, devuelve None, que en Python significa «nada». Quien llama sabe que debe seguir sin esta ayuda. Resultado: Devuelve None.
+5. **Línea 45**: Carga el modelo y llama predict_proba; [:, 1] se queda con la columna de la clase 1 (relevante). Da una probabilidad por texto, de 0 a 1. Resultado: Una lista de números entre 0 y 1.
+
+### El archivo `evaluacion/pozos.py`
+
+Arma el pozo ciego de cada uno de los cinco temas y la página `calificar.html` para que alguien lo califique.
+
+#### Importar las herramientas (líneas 1 a 13)
+
+```python
+"""Arma el pozo ciego de cada tema de evaluacion/temas.json y una página para calificarlo.  # <1>
+Uso: python -m evaluacion.pozos   ->  evaluacion/pozos/<clave>.json  y  evaluacion/calificar_<clave>.html"""  # <2>
+import json  # <3>
+from pathlib import Path  # <4>
+
+import httpx  # <5>
+
+from pasos.paso1_buscar import CLAVE, URL  # <6>
+from v3 import flujo, sesion  # <7>
+from v3.fuentes.openalex import armar_filtro  # <8>
+
+AQUI = Path(__file__).parent  # <9>
+FILTROS = {"modo": "cientifico", "tipo": "articulo"}  # <10>
+```
+1. **Línea 1**: Primera línea del docstring: arma el pozo ciego de cada tema de temas.json y una página para calificarlo. Dice qué produce este archivo. Resultado: No ejecuta nada.
+2. **Línea 2**: Segunda línea del docstring: cómo se corre y qué archivos salen: un JSON por tema y una página `calificar_<clave>.html`. Es el instructivo corto. Resultado: No ejecuta nada; cierra el docstring.
+3. **Línea 3**: Trae el módulo json, para leer y escribir archivos JSON. El pozo y los temas están en JSON. Resultado: json queda disponible.
+4. **Línea 4**: Trae Path para manejar rutas. Para ubicar las carpetas junto a este archivo. Resultado: Path queda disponible.
+5. **Línea 6**: Trae httpx, la biblioteca para pedir cosas a internet. Se usa para preguntar a OpenAlex el total de resultados. Resultado: httpx queda disponible.
+6. **Línea 8**: Trae CLAVE y URL del paso 1: la llave de acceso y la dirección de OpenAlex. Reutilizamos lo del episodio 3. Resultado: CLAVE y URL quedan disponibles.
+7. **Línea 9**: Trae flujo y sesion de la carpeta v3, el backend de la app. El pozo se arma con el mismo flujo que usa la app, para evaluar lo que de verdad hace NexuZ. Resultado: flujo y sesion quedan disponibles.
+8. **Línea 10**: Trae armar_filtro, que convierte los filtros en el texto que entiende OpenAlex. Para que el conteo use los mismos filtros que la búsqueda. Resultado: armar_filtro queda disponible.
+9. **Línea 12**: Crea AQUI: la carpeta donde vive este archivo. Sirve para encontrar temas.json, pozos/ y calificar.html. Resultado: AQUI apunta a la carpeta evaluacion.
+10. **Línea 13**: Define FILTROS: modo científico y tipo artículo. Todos los temas se buscan con los mismos filtros. Resultado: Un diccionario con dos pares.
+
+#### Preguntarle a OpenAlex cuántos hay (líneas 16 a 19)
+
+```python
+def total_api(consulta):  # <1>
+    """Cuántos resultados dice OpenAlex para la misma búsqueda (para validar conteos, como Polaris)."""  # <2>
+    p = {"search.title_and_abstract": consulta, "filter": armar_filtro(FILTROS), "per_page": 1, "select": "id"}  # <3>
+    return httpx.get(URL, params={**p, "api_key": CLAVE} if CLAVE else p, timeout=30).json()["meta"]["count"]  # <4>
+```
+1. **Línea 16**: Define total_api; recibe la consulta. Para validar conteos: una práctica que Polaris describe en su validación [@prado2026]; aquí la adaptamos a OpenAlex. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 17**: Nota de la función: cuántos resultados dice OpenAlex para la misma búsqueda. Documenta el propósito. Resultado: No ejecuta nada.
+3. **Línea 18**: Arma los parámetros de la petición: texto buscado en título y resumen, el filtro, una sola por página y solo el id. Pedimos lo mínimo, porque solo queremos el conteo, no los artículos. Resultado: p es un diccionario de parámetros.
+4. **Línea 19**: Hace la petición con httpx.get (agrega la llave si existe, espera máximo 30 segundos) y devuelve ["meta"]["count"]. Ese número es el total de resultados que reporta OpenAlex. Resultado: Un entero; para geotermia, 421 en el pozo ya guardado, evaluacion/pozos/geotermia.json [probado: leído de ese archivo; puede cambiar si se vuelve a armar].
+
+#### Armar el pozo y la página para calificar (líneas 22 a 35)
+
+```python
+def armar(t):  # <1>
+    s = sesion.nueva({**FILTROS, "pregunta": t["consulta"]})  # <2>
+    flujo.enfoque({"id": s["id"], "sin_llm": True})   # el pozo no depende del LLM  # <3>
+    v = flujo.elegir({"id": s["id"], "general": True})  # <4>
+    s = sesion.abrir(s["id"])  # <5>
+    ids = [r["openalex_id"] for r in s["registros"]]  # <6>
+    tarjetas = [{**c, "openalex_id": ids[c["i"]], "resumen": s["registros"][c["i"]]["resumen"]} for c in v["tarjetas"]]  # <7>
+    pozo = {**t, "sesion": s["id"], "total_api": total_api(t["consulta"]), "recibidos": len(ids),  # <8>
+            "ordenes": {k: [ids[i] for i in orden] for k, orden in s["ordenes"].items()}, "tarjetas": tarjetas}  # <9>
+    (AQUI / "pozos" / f"{t['clave']}.json").write_text(json.dumps(pozo, ensure_ascii=False, indent=1), encoding="utf-8")  # <10>
+    plantilla = (AQUI / "calificar.html").read_text(encoding="utf-8")  # <11>
+    pagina = plantilla.replace("/*POZO*/null", json.dumps(pozo | {"ordenes": None}, ensure_ascii=False))  # <12>
+    (AQUI / f"calificar_{t['clave']}.html").write_text(pagina, encoding="utf-8")  # <13>
+    return t["clave"], len(tarjetas), pozo["total_api"]  # <14>
+```
+1. **Línea 22**: Define armar; recibe t, un tema de temas.json. Es la función principal: arma todo el pozo de un tema. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 23**: Crea una sesión nueva con los filtros y la consulta del tema. Una sesión es el expediente de una búsqueda. Resultado: s es la sesión.
+3. **Línea 24**: Corre el paso del enfoque con sin_llm=True. El comentario dice: el pozo no depende del LLM. Así el pozo sale igual aunque Ollama esté apagado. Resultado: La sesión queda con los grupos de K-means calculados (los órdenes de los tres sistemas se arman en el paso siguiente, elegir).
+4. **Línea 25**: Corre elegir con general=True para obtener las tarjetas de la ronda 1 (a ciegas). Las tarjetas de la ronda 1 no usan Rocchio; son lo que ve el usuario al empezar. Resultado: v trae las tarjetas.
+5. **Línea 26**: Vuelve a abrir la sesión desde el disco. Para leer los registros y órdenes ya guardados. Resultado: s queda actualizada.
+6. **Línea 27**: Saca la lista de los identificadores de OpenAlex en el orden de la sesión. Con ella traducimos posiciones a ids. Resultado: ids es una lista de ~100 ids.
+7. **Línea 28**: Arma las tarjetas con el id y el resumen de cada artículo. La página para calificar muestra título, resumen y enlace. Resultado: tarjetas es una lista de diccionarios.
+8. **Línea 29**: Empieza a armar el diccionario del pozo: copia el tema, agrega la sesión, el total de OpenAlex y cuántos se recibieron. Deja constancia de qué se buscó y cuánto había. Resultado: Primera parte del pozo.
+9. **Línea 30**: Sigue con los órdenes de los tres sistemas convertidos de posiciones a ids, y las tarjetas. Guardamos ids, no posiciones, para que el pozo no dependa del orden interno. Resultado: pozo queda completo.
+10. **Línea 31**: Escribe el pozo como JSON en `evaluacion/pozos/<clave>.json` (ensure_ascii=False conserva acentos; indent=1 lo hace legible). Es el archivo que luego lee metricas.py para medir. Resultado: Aparece un JSON por tema.
+11. **Línea 32**: Lee la plantilla calificar.html. Es la página en blanco que se llenará con el pozo. Resultado: plantilla es un texto largo.
+12. **Línea 33**: Reemplaza la marca `/*POZO*/null` por el pozo, pero con ordenes en None. Así la página no lleva los órdenes y quien califica no puede saber qué sistema trajo qué: eso es el pozo ciego. Resultado: pagina es la plantilla con datos.
+13. **Línea 34**: Escribe la página como `evaluacion/calificar_<clave>.html`. Es el archivo que se manda a cada evaluador: un doble clic y listo. Resultado: Aparece una página por tema.
+14. **Línea 35**: Devuelve la clave, cuántas tarjetas hay y el total de OpenAlex. Para que el for de abajo imprima un resumen por tema. Resultado: Una tupla de tres valores.
+
+#### Correr los cinco temas (líneas 38 a 40)
+
+```python
+if __name__ == "__main__":  # <1>
+    for t in json.loads((AQUI / "temas.json").read_text(encoding="utf-8")):  # <2>
+        print(*armar(t))  # <3>
+```
+1. **Línea 38**: Condición «si corriste este archivo directamente». Evita que se ejecute al importarlo desde otro lado. Resultado: Verdadera solo con python -m evaluacion.pozos.
+2. **Línea 39**: Lee temas.json y recorre cada tema con for. Son los cinco temas de la evaluación. Resultado: Cinco vueltas.
+3. **Línea 40**: Llama armar con cada tema e imprime el resultado con `print(*...)`. Muestra clave, tarjetas y total por tema. Resultado: Una línea de resumen por tema.
+
+### El archivo `evaluacion/metricas.py`
+
+Junta las respuestas de quienes calificaron, mide a los tres sistemas y entrena el clasificador.
+
+#### Importar las herramientas (líneas 1 a 19)
+
+```python
+"""Calcula P@10 y nDCG@10 de los tres sistemas con las respuestas de los evaluadores.  # <1>
+Uso: python -m evaluacion.metricas [carpeta_de_respuestas]  # <2>
+Lee evaluacion/respuestas/respuestas_<clave>.csv y escribe tablas y figuras en resultados/evaluacion/."""  # <3>
+import json  # <4>
+import sys  # <5>
+from pathlib import Path  # <6>
+
+import matplotlib  # <7>
+import pandas as pd  # <8>
+
+matplotlib.use("Agg")   # sin ventana: solo guarda la imagen  # <9>
+import matplotlib.pyplot as plt   # noqa: E402  # <10>
+
+from pasos import RAIZ   # noqa: E402  # <11>
+from pasos.paso6_metricas import ndcg_en_10, p_en_10   # noqa: E402  # <12>
+from pasos.paso7_clasificador import entrenar   # noqa: E402  # <13>
+
+AQUI = Path(__file__).parent  # <14>
+SALIDA = RAIZ / "resultados" / "evaluacion"  # <15>
+```
+1. **Línea 1**: Primera línea del docstring: calcula P@10 y nDCG@10 de los tres sistemas con las respuestas de los evaluadores. Dice el propósito del archivo. Resultado: No ejecuta nada.
+2. **Línea 2**: Segunda línea: uso y carpeta opcional de respuestas. Muestra cómo se corre. Resultado: No ejecuta nada.
+3. **Línea 3**: Tercera línea: de dónde lee y dónde escribe tablas y figuras. Dice qué sale. Resultado: No ejecuta nada; cierra el docstring.
+4. **Línea 4**: Trae json para leer los pozos. Los pozos están en JSON. Resultado: json queda disponible.
+5. **Línea 5**: Trae sys para leer lo que escribes al correr el programa. Permite pasar otra carpeta de respuestas. Resultado: sys queda disponible.
+6. **Línea 6**: Trae Path para manejar rutas. Ubica carpetas junto al archivo. Resultado: Path queda disponible.
+7. **Línea 8**: Trae matplotlib, la biblioteca para dibujar gráficas. Para la figura de barras. Resultado: matplotlib queda disponible.
+8. **Línea 9**: Trae pandas con el apodo pd. Para las tablas de resultados. Resultado: Desde aquí, pd.algo usa pandas.
+9. **Línea 11**: Le dice a matplotlib que no abra ventana, solo guarde la imagen. Funciona aunque no haya pantalla. Resultado: El modo queda en «Agg».
+10. **Línea 12**: Trae pyplot con el apodo plt. El comentario noqa: E402 calla un aviso de estilo porque este import va después de use(). Pyplot es la parte que dibuja. Resultado: plt queda disponible.
+11. **Línea 14**: Trae RAIZ, la carpeta principal del proyecto. Para ubicar resultados/evaluacion. Resultado: RAIZ queda disponible.
+12. **Línea 15**: Trae ndcg_en_10 y p_en_10 del paso 6. Son las dos fórmulas que ya vimos; aquí solo se usan. Resultado: Quedan disponibles.
+13. **Línea 16**: Trae entrenar del paso 7. Para entrenar el clasificador con lo calificado. Resultado: entrenar queda disponible.
+14. **Línea 18**: Crea AQUI: la carpeta de este archivo. Para encontrar la carpeta pozos/ y respuestas/. Resultado: AQUI apunta a evaluacion.
+15. **Línea 19**: Crea SALIDA: resultados/evaluacion. Es donde se escriben tablas y figuras. Resultado: SALIDA apunta a esa carpeta.
+
+#### Medir un tema (líneas 22 a 32)
+
+```python
+def medir(pozo, respuestas):  # <1>
+    """Una fila por sistema. Los artículos se vuelven posiciones de la lista de 100 de ese tema."""  # <2>
+    lugar = {a: i for i, a in enumerate(pozo["ordenes"]["openalex"])}  # <3>
+    relevantes = {lugar[a]: int(v) for a, v in zip(respuestas["openalex_id"], respuestas["relevante"]) if a in lugar}  # <4>
+    filas = []  # <5>
+    for sistema, ids in pozo["ordenes"].items():  # <6>
+        orden = [lugar[a] for a in ids]  # <7>
+        filas.append({"tema": pozo["clave"], "sistema": sistema, "juzgados": len(relevantes),  # <8>
+                      "relevantes": sum(relevantes.values()), "p10": p_en_10(orden, relevantes),  # <9>
+                      "ndcg10": round(ndcg_en_10(orden, relevantes), 3)})  # <10>
+    return filas  # <11>
+```
+1. **Línea 22**: Define medir; recibe el pozo de un tema y las respuestas de su evaluador. Calcula una fila por sistema. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 23**: Nota de la función: los artículos se vuelven posiciones de la lista de 100 de ese tema. Documenta la traducción de ids a posiciones. Resultado: No ejecuta nada.
+3. **Línea 24**: Arma lugar: un diccionario id → posición, usando el orden de OpenAlex como referencia. Las métricas del paso 6 trabajan con posiciones, no con ids. Resultado: lugar traduce cada id a un número.
+4. **Línea 25**: Arma relevantes: para cada respuesta, posición → 1 o 0, solo con los ids que están en la lista de 100 de ese tema. Es el diccionario que reciben p_en_10 y ndcg_en_10. Resultado: relevantes tiene un par por artículo calificado.
+5. **Línea 26**: Crea filas como lista vacía. Ahí caerá una fila por sistema. Resultado: filas vale [].
+6. **Línea 27**: Recorre los tres sistemas del pozo con for, con su nombre y su lista de ids. Para medir cada uno con las mismas etiquetas. Resultado: Tres vueltas.
+7. **Línea 28**: Convierte los ids del sistema en posiciones. Para darle a las funciones lo que esperan. Resultado: orden es una lista de posiciones.
+8. **Línea 29**: Empieza la fila: tema, sistema, cuántos artículos se juzgaron. Para saber con cuántas etiquetas se midió. Resultado: Primera parte de la fila.
+9. **Línea 30**: Sigue con cuántos fueron relevantes y el P@10 del sistema. Cuántos sirvieron y qué fracción quedó arriba. Resultado: Segunda parte de la fila.
+10. **Línea 31**: Termina la fila con el nDCG@10 redondeado a tres decimales, y cierra el append. Así la tabla no trae decimales de más. Resultado: La fila se agrega a filas.
+11. **Línea 32**: Devuelve las filas. Quien llame arma la tabla. Resultado: Tres filas, una por sistema.
+
+#### Dibujar las barras (líneas 35 a 43)
+
+```python
+def figura(tabla):  # <1>
+    """Barras de P@10 y nDCG@10 promedio por sistema."""  # <2>
+    promedio = tabla.groupby("sistema")[["p10", "ndcg10"]].mean().reindex(["palabras_clave", "openalex", "nexuz"])  # <3>
+    eje = promedio.plot.bar(rot=0, figsize=(7, 4), color=["#7c8aa5", "#a78bfa"])  # <4>
+    eje.set_ylim(0, 1)  # <5>
+    eje.set_ylabel("promedio en los temas")  # <6>
+    eje.set_title("P@10 y nDCG@10 por sistema")  # <7>
+    plt.tight_layout()  # <8>
+    plt.savefig(SALIDA / "metricas.png", dpi=200)  # <9>
+```
+1. **Línea 35**: Define figura; recibe la tabla de todos los temas. Dibuja las barras de comparación. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 36**: Nota de la función: barras de P@10 y nDCG@10 promedio por sistema. Documenta qué dibuja. Resultado: No ejecuta nada.
+3. **Línea 37**: Agrupa por sistema, saca el promedio de p10 y ndcg10, y fija el orden palabras_clave, openalex, nexuz. El promedio resume los cinco temas; el orden fijo mantiene la figura igual. Resultado: promedio es una tabla de 3 filas.
+4. **Línea 38**: Dibuja barras (plot.bar) con tamaño 7×4 y dos colores. Un color por métrica. Resultado: eje es el dibujo.
+5. **Línea 39**: Fija el eje vertical de 0 a 1. Ambas métricas van de 0 a 1. Resultado: Eje de 0 a 1.
+6. **Línea 40**: Pone la etiqueta del eje vertical. Para que se entienda qué se promedia. Resultado: Texto del eje.
+7. **Línea 41**: Pone el título de la figura. Dice qué métricas se ven. Resultado: Título puesto.
+8. **Línea 42**: Ajusta márgenes con tight_layout. Para que no se corten los textos. Resultado: Márgenes acomodados.
+9. **Línea 43**: Guarda la figura como metricas.png con resolución 200. Es la imagen para el informe. Resultado: Aparece resultados/evaluacion/metricas.png.
+
+#### Juntar todos los temas (líneas 46 a 70)
+
+```python
+def main(carpeta):  # <1>
+    filas, textos, y, conteos = [], [], [], []  # <2>
+    for archivo in sorted(Path(carpeta).glob("respuestas_*.csv")):  # <3>
+        respuestas = pd.read_csv(archivo, dtype=str, encoding="utf-8-sig")  # <4>
+        respuestas = respuestas[respuestas["relevante"].isin(["0", "1"])]  # <5>
+        pozo = json.loads((AQUI / "pozos" / f"{respuestas['tema'].iloc[0]}.json").read_text(encoding="utf-8"))  # <6>
+        filas += medir(pozo, respuestas)  # <7>
+        texto = {t["openalex_id"]: f"{t['titulo']} {t['resumen']}" for t in pozo["tarjetas"]}  # <8>
+        textos += [texto[a] for a in respuestas["openalex_id"]]  # <9>
+        y += respuestas["relevante"].astype(int).tolist()  # <10>
+        conteos.append({"tema": pozo["clave"], "consulta": pozo["consulta"], "total_api": pozo["total_api"],  # <11>
+                        "total_web": "", "evaluador": respuestas["evaluador"].iloc[0]})  # <12>
+    if not filas:  # <13>
+        raise SystemExit(f"No hay respuestas en {carpeta}.")  # <14>
+    SALIDA.mkdir(parents=True, exist_ok=True)  # <15>
+    tabla = pd.DataFrame(filas)  # <16>
+    tabla.to_csv(SALIDA / "metricas_por_tema.csv", index=False)  # <17>
+    tabla.groupby("sistema")[["p10", "ndcg10"]].agg(["mean", "std"]).round(3).to_csv(SALIDA / "metricas_promedio.csv")  # <18>
+    pd.DataFrame(conteos).to_csv(SALIDA / "conteos.csv", index=False)   # total_web se llena a mano en openalex.org  # <19>
+    figura(tabla)  # <20>
+    print(tabla.to_string(index=False))  # <21>
+    if len(y) >= 10 and min(y.count(0), y.count(1)) >= 3:  # <22>
+        resumen, si, no = entrenar(textos, y)  # <23>
+        resumen.to_csv(SALIDA / "clasificador.csv")  # <24>
+        print(resumen, "\nempujan a relevante:", ", ".join(si), "\nempujan a no relevante:", ", ".join(no))  # <25>
+```
+1. **Línea 46**: Define main; recibe la carpeta con los CSV de respuestas. Es el director de orquesta de este archivo. Resultado: Todavía no corre; solo queda definida.
+2. **Línea 47**: Crea cuatro listas vacías en una línea: filas, textos, y y conteos. Acumularán mediciones, textos, etiquetas y conteos de todos los temas. Resultado: Cuatro listas vacías.
+3. **Línea 48**: Recorre en orden los archivos `respuestas_*.csv` de la carpeta. Hay uno por tema. Resultado: Una vuelta por archivo.
+4. **Línea 49**: Lee el CSV de respuestas como texto. Con él sabemos qué calificó cada evaluador. Resultado: respuestas es una tabla.
+5. **Línea 50**: Se queda solo con las filas cuyo relevante es 0 o 1. Lo que no se calificó no cuenta. Resultado: La tabla queda sin vacíos.
+6. **Línea 51**: Abre el pozo JSON que corresponde al tema de ese CSV. Trae los tres órdenes. Resultado: pozo es un diccionario.
+7. **Línea 52**: Agrega a filas las mediciones de este tema (medir) con +=. Va juntando los temas. Resultado: filas crece tres filas.
+8. **Línea 53**: Arma un diccionario id → «título resumen» con las tarjetas del pozo. Es el texto que verá el clasificador. Resultado: texto tiene un par por tarjeta.
+9. **Línea 54**: Agrega a textos el texto de cada artículo calificado. Los ejemplos para entrenar. Resultado: textos crece.
+10. **Línea 55**: Agrega a y las etiquetas como enteros. Las respuestas correctas para entrenar. Resultado: y crece.
+11. **Línea 56**: Empieza el conteo del tema: clave, consulta y total de OpenAlex. Para validar conteos. Resultado: Primera parte.
+12. **Línea 57**: Sigue con total_web vacío (se llena a mano) y el nombre del evaluador. Deja constancia de quién calificó. Resultado: Se agrega a conteos.
+13. **Línea 58**: Si filas quedó vacía (no hubo respuestas), la línea siguiente termina el programa. Evita crear tablas vacías. Resultado: Verdadero solo si no hay respuestas.
+14. **Línea 59**: Termina el programa con SystemExit y un mensaje que dice en qué carpeta no hubo respuestas. Un error claro es mejor que una tabla vacía. Resultado: Se imprime «No hay respuestas en…» y el programa se detiene.
+15. **Línea 60**: Crea la carpeta de salida si no existe. Para guardar ahí tablas y figuras. Resultado: Carpeta lista.
+16. **Línea 61**: Convierte las filas en una tabla pandas. Una fila por tema y sistema. Resultado: tabla lista.
+17. **Línea 62**: Guarda la tabla como metricas_por_tema.csv. Es el detalle por tema. Resultado: Aparece el archivo.
+18. **Línea 63**: Calcula promedio y desviación por sistema, los redondea a tres decimales y los guarda en metricas_promedio.csv. Es el resumen que va al informe. Resultado: Aparece el archivo.
+19. **Línea 64**: Guarda los conteos en conteos.csv; el comentario dice que total_web se llena a mano en openalex.org. Para comparar conteos: práctica que Polaris describe en su validación [@prado2026], adaptada aquí a OpenAlex. Resultado: Aparece el archivo.
+20. **Línea 65**: Llama a figura para dibujar las barras. Genera la imagen. Resultado: Aparece metricas.png.
+21. **Línea 66**: Imprime la tabla completa sin el número de fila. Verla en pantalla. Resultado: La tabla en la terminal.
+22. **Línea 67**: Pregunta si hay al menos 10 etiquetas y al menos 3 de cada clase (min entre los ceros y los unos). El clasificador no sirve con tan pocos ejemplos. Resultado: Verdadero solo con suficientes datos.
+23. **Línea 68**: Llama a entrenar con textos y y. Valida y entrena el clasificador del paso 7. Resultado: resumen, si y no.
+24. **Línea 69**: Guarda el resumen en clasificador.csv. Para el informe. Resultado: Aparece el archivo.
+25. **Línea 70**: Imprime el resumen y las palabras que empujan a relevante y a no relevante. Ver qué aprendió el modelo. Resultado: Texto en pantalla.
+
+#### Correr el archivo (líneas 73 a 74)
+
+```python
+if __name__ == "__main__":  # <1>
+    main(sys.argv[1] if len(sys.argv) > 1 else AQUI / "respuestas")  # <2>
+```
+1. **Línea 73**: Condición «si corriste este archivo directamente». Evita correr al importarlo. Resultado: Verdadera con python -m evaluacion.metricas.
+2. **Línea 74**: Llama a main con la carpeta que pasaste, o respuestas/ si no pasaste ninguna. Punto de entrada. Resultado: Corre todo el análisis.
+
+## Pruébalo tú
+
+El demo no usa internet ni gasta saldo de OpenAlex, y no toca tus etiquetas ni tu modelo real: lo que escribe va a una carpeta temporal. Está en `produccion\tutorial\ep17\demo.py`. Desde la raíz del repositorio, escribe:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep17\demo.py
+```
+
+Y esto fue lo que salió de verdad al correrlo (copiado de `salida.txt`) [probado]. Recuerda que los datos de las secciones 1 a 4 y 6 son **de juguete inventados a propósito**; la sección 5 solo cuenta cómo está armado el pozo real de geotermia, sin ninguna etiqueta:
+
+```
+== 1. Tres formas de ordenar 12 artículos de juguete (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+palabras_clave  [4, 1, 0, 3, 6, 8, 10, 2, 5, 7, 9, 11]
+openalex        [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+nexuz           [4, 8, 1, 10, 3, 6, 0, 11, 7, 2, 5, 9]
+
+== 2. P@10 y nDCG@10 a mano (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+etiquetas del juez (posición: 1 o 0): {0: 1, 1: 1, 4: 1, 8: 1, 2: 0, 3: 0}
+palabras_clave  P@10 = 0.4   nDCG@10 = 0.971
+openalex        P@10 = 0.4   nDCG@10 = 0.905
+nexuz           P@10 = 0.4   nDCG@10 = 0.962
+mismos 4 relevantes, al final (lugares 9-12): P@10 = 0.2 nDCG@10 = 0.230
+mismos 4 relevantes, al principio          : P@10 = 0.4 nDCG@10 = 1.000
+
+== 2b. Mismo P@10, distinto nDCG@10 (tres relevantes en total) ==
+A (lugares 1,2,3)  P@10 = 0.3   nDCG@10 = 1.000
+B (lugares 2,4,7)  P@10 = 0.3   nDCG@10 = 0.655
+
+== 3. Pozo ciego de juguete ==
+top 3 de cada sistema, sin repetidos y revueltos con semilla 42:
+openalex_id  W4  W1  W2  W8  W0
+relevante                      
+columna 'relevante' vacía: True
+después de calificar W4 con 1: {'W4': '1'}
+
+== 4. metricas.medir con respuestas de juguete (JUGUETE INVENTADO, no son resultados de NexuZ) ==
+   tema        sistema  juzgados  relevantes  p10  ndcg10
+juguete palabras_clave         6           4  0.4   0.971
+juguete       openalex         6           4  0.4   0.905
+juguete          nexuz         6           4  0.4   0.962
+
+== 5. El pozo real de geotermia (solo cómo está armado, sin etiquetas) ==
+consulta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+recibidos: 100 | sistemas: ['palabras_clave', 'openalex', 'nexuz']
+artículos distintos en el pozo ciego (top 10 de los tres juntos): 23 de un máximo de 30
+
+== 6. Clasificador contra el tonto (12 textos de juguete) ==
+          regresion_logistica          tonto
+precision       1.000 ± 0.000  0.067 ± 0.133
+recall          1.000 ± 0.000  0.200 ± 0.400
+f1              1.000 ± 0.000  0.100 ± 0.200
+empujan a relevante: soil, air, heat, earth, heat exchanger, exchanger, earth air, cooling, air heat, model
+empujan a no relevante: network, model, air heat, cooling, earth air, exchanger, heat exchanger, earth, heat, air
+probabilidad de 'earth air heat soil': [0.68]
+```
+
+Fíjate en tres cosas:
+
+- En la sección 2, los tres sistemas empatan con P@10 = 0.4, pero el nDCG@10 los distingue. Y en la 2b pasa lo mismo con la tabla que hicimos a mano.
+- En la sección 3, la columna `relevante` empieza vacía: nadie sabe todavía qué es relevante.
+- En la sección 6, el clasificador tonto saca promedios bajos y con mucha variación entre cortes (± grande). Eso es normal con solo 12 ejemplos: con clases empatadas, en algunos cortes acierta a «relevante» y en otros no. El clasificador de juguete saca 1.000 porque los textos de juguete están muy separados; con artículos reales no esperes eso.
+
+## Resumen
+
+- **P@10** es la fracción de los primeros diez resultados que son relevantes; no distingue el lugar.
+- **nDCG@10** premia los aciertos en los primeros lugares y se compara con el mejor orden posible: 1.0 es perfecto.
+- El **pozo ciego** junta el top 10 de los tres sistemas, sin repetidos y revuelto con semilla 42, para calificar sin saber quién trajo qué.
+- `guardar_pozo` no sobrescribe un CSV que ya existe, para no perder etiquetas.
+- Lo no etiquetado cuenta como 0 en P@10.
+- El **clasificador** (TF-IDF + regresión logística) se prueba con validación cruzada contra uno **tonto**; sirve de vara mínima.
+- Todavía no hay resultados reales: [RESULTADOS PENDIENTES].
+
+## Ejercicio
+
+Abre `produccion\tutorial\ep17\demo.py` y, en la sección 2b, cambia la lista `B` para que los tres relevantes (los números 0, 1 y 2) queden en los lugares 1, 2 y 10. Corre el demo otra vez y anota el nDCG@10 que sale.
+
+*Pista:* un número en la lista `B` es una posición, y la lista se lee de izquierda a derecha, de mejor a peor. Los relevantes son los números 0, 1 y 2 y deben ocupar el primer lugar, el segundo y el décimo. Antes de correrlo, piensa: ¿el P@10 cambiará? ¿El nDCG@10 será mayor o menor que 1.000? No cambies archivos de `pasos/`: el demo es tuyo.
+
+## Archivos de este episodio
+
+- [`pasos/paso6_metricas.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso6_metricas.py)
+- [`pasos/paso7_clasificador.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso7_clasificador.py)
+- [`evaluacion/pozos.py`](https://github.com/zeus0-3/nexuz/blob/main/evaluacion/pozos.py)
+- [`evaluacion/metricas.py`](https://github.com/zeus0-3/nexuz/blob/main/evaluacion/metricas.py)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

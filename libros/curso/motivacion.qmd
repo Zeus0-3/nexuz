@@ -1,0 +1,13 @@
+# ¿Por qué NexuZ? {#sec-por-que}
+
+Antes de escribir una sola línea de código, vamos a contestar una pregunta sencilla. ¿Para qué sirve lo que vamos a construir? Si no la tienes clara, el código se vuelve una lista de instrucciones sin sentido. Si la tienes, cada paso se explica solo.
+
+{{< include ../../_compartido/motivacion.qmd >}}
+
+{{< include ../../_compartido/objetivo_alcance.qmd >}}
+
+## Antes de empezar
+
+No necesitas haber programado nunca. Vamos a ir despacio, una pieza a la vez, y cada término se explica la primera vez que aparece. Lo que sí necesitas es una pregunta que te dé curiosidad. Con esa pregunta en la mano, en los siguientes capítulos la vamos a convertir en un mapa de estudio.
+
+Vamos a hacerlo juntos. Cuando termines, tendrás una herramienta que funciona en tu computadora y que entiendes por dentro. Empecemos.

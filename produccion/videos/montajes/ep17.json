@@ -1,0 +1,17 @@
+{
+  "id": "ep17",
+  "salida": "salida/ep17.mp4",
+  "voz": "voz/ep17.m4a",
+  "subtitulos": "subtitulos/ep17.srt",
+  "guion": "produccion/tutorial/ep17/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep17"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "17"
+    }
+  ]
+}

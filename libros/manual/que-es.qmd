@@ -1,0 +1,32 @@
+# Qué es NexuZ y para quién {#sec-que-es}
+
+## El problema
+
+Una revisión bibliográfica empieza con una pregunta vaga («¿qué hay sobre intercambiadores de calor enterrados?») y termina, si no tienes cuidado, con cientos de títulos que leer. NexuZ nace de esa necesidad: Zeus hacía revisiones cada vez más largas y quiso un ayudante que las acortara sin esconderle nada.
+
+## Qué hace
+
+NexuZ sigue este camino [doc: `README.md`]:
+
+1. **Pregunta.** Escribes el tema.
+2. **Búsqueda.** Pide unos 100 registros a OpenAlex, un catálogo abierto de publicaciones científicas.
+3. **Enfoque.** Limpia los textos y los agrupa por parecido (TF-IDF y K-means: técnicas que cuentan palabras y juntan lo que se parece). Te propone preguntas más concretas y dibuja un mapa.
+4. **Tarjetas.** Te muestra artículos de uno en uno, en tres rondas. Tú te quedas con unos y tiras otros, y NexuZ aprende de eso.
+5. **Mapa de estudio.** Un grafo de conceptos y una lista corta de lectura, con una línea de «por qué leerlo».
+6. **Exportar.** Archivos `.md`, `.bib` y `.ris`.
+
+## Para quién es
+
+- Estudiantes que empiezan un tema y no saben por dónde entrar.
+- Investigadoras e investigadores que quieren una primera lista de lectura rápida.
+- Cualquier persona que quiera ver, con código corto y legible, cómo se arma un sistema así.
+
+Hay dos modos: **Estudiante** («¿Qué estudiamos hoy?») y **Científico** («¿Qué investigamos hoy?»).
+
+## Qué NexuZ no es
+
+No evalúa la calidad de un artículo ni reemplaza tu criterio. Lo más cercano en el estado del arte es Polaris [@prado2026], que **recupera** de varias bases y exporta RIS; su resumen no describe un paso de filtrado o priorización, y NexuZ trabaja en ese paso siguiente.
+
+## Qué se queda en tu computadora
+
+Todo corre local: el servidor, la caché y tus sesiones (`datos/`). Solo salen consultas a las fuentes de datos (OpenAlex por defecto). Tus claves viven en el archivo `.env`, que nunca debes compartir. [doc: `docs/INSTALAR.md`]

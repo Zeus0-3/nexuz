@@ -1,0 +1,158 @@
+[
+  {
+    "id": "cap0",
+    "comando": "$ nexuz capitulo 0 --apertura",
+    "titulo": "Apertura",
+    "subtitulo": "Presentación de NexuZ"
+  },
+  {
+    "id": "cap1",
+    "comando": "$ nexuz capitulo 1 --necesidad",
+    "titulo": "La necesidad",
+    "subtitulo": "Por qué nació esta herramienta"
+  },
+  {
+    "id": "cap2",
+    "comando": "$ nexuz capitulo 2 --idea",
+    "titulo": "La idea",
+    "subtitulo": "Filtrar y acercar, no juzgar"
+  },
+  {
+    "id": "cap3",
+    "comando": "$ nexuz capitulo 3 --como-piensa",
+    "titulo": "Cómo piensa",
+    "subtitulo": "El camino de una pregunta a un mapa"
+  },
+  {
+    "id": "cap4",
+    "comando": "$ nexuz capitulo 4 --demostracion",
+    "titulo": "Demostración",
+    "subtitulo": "NexuZ funcionando en vivo"
+  },
+  {
+    "id": "cap5",
+    "comando": "$ nexuz capitulo 5 --funciona",
+    "titulo": "¿Funciona?",
+    "subtitulo": "Lo que se midió, a ciegas"
+  },
+  {
+    "id": "cap6",
+    "comando": "$ nexuz capitulo 6 --limites-cierre",
+    "titulo": "Límites y cierre",
+    "subtitulo": "Lo que NexuZ no hace, y lo que sigue"
+  },
+  {
+    "id": "ep00",
+    "comando": "$ nexuz episodio 00 --bienvenida",
+    "titulo": "Bienvenida: qué vamos a construir",
+    "subtitulo": "NexuZ desde cero · Episodio 0"
+  },
+  {
+    "id": "ep01",
+    "comando": "$ nexuz episodio 01 --herramientas",
+    "titulo": "Herramientas: Python, la terminal, VS Code, venv y pip",
+    "subtitulo": "NexuZ desde cero · Episodio 1"
+  },
+  {
+    "id": "ep02",
+    "comando": "$ nexuz episodio 02 --apis",
+    "titulo": "Conseguir las APIs: OpenAlex y Ollama",
+    "subtitulo": "NexuZ desde cero · Episodio 2"
+  },
+  {
+    "id": "ep03",
+    "comando": "$ nexuz episodio 03 --openalex",
+    "titulo": "Primera búsqueda en OpenAlex",
+    "subtitulo": "NexuZ desde cero · Episodio 3"
+  },
+  {
+    "id": "ep04",
+    "comando": "$ nexuz episodio 04 --cache",
+    "titulo": "Caché, saldo agotado (429) y varias fuentes",
+    "subtitulo": "NexuZ desde cero · Episodio 4"
+  },
+  {
+    "id": "ep05",
+    "comando": "$ nexuz episodio 05 --tfidf",
+    "titulo": "Limpiar texto y TF-IDF",
+    "subtitulo": "NexuZ desde cero · Episodio 5"
+  },
+  {
+    "id": "ep06",
+    "comando": "$ nexuz episodio 06 --kmeans",
+    "titulo": "Agrupar con K-means, silhouette y mapa 2D",
+    "subtitulo": "NexuZ desde cero · Episodio 6"
+  },
+  {
+    "id": "ep07",
+    "comando": "$ nexuz episodio 07 --por-que",
+    "titulo": "¿Por qué apareció este artículo?",
+    "subtitulo": "NexuZ desde cero · Episodio 7"
+  },
+  {
+    "id": "ep08",
+    "comando": "$ nexuz episodio 08 --llm",
+    "titulo": "El LLM local: una sola llamada con respaldo",
+    "subtitulo": "NexuZ desde cero · Episodio 8"
+  },
+  {
+    "id": "ep09",
+    "comando": "$ nexuz episodio 09 --rocchio",
+    "titulo": "Tarjetas y Rocchio: aprender de lo que eliges",
+    "subtitulo": "NexuZ desde cero · Episodio 9"
+  },
+  {
+    "id": "ep10",
+    "comando": "$ nexuz episodio 10 --grafo-mmr",
+    "titulo": "El mapa de conceptos y la lista MMR",
+    "subtitulo": "NexuZ desde cero · Episodio 10"
+  },
+  {
+    "id": "ep11",
+    "comando": "$ nexuz episodio 11 --flujo",
+    "titulo": "Sesiones y el flujo completo",
+    "subtitulo": "NexuZ desde cero · Episodio 11"
+  },
+  {
+    "id": "ep12",
+    "comando": "$ nexuz episodio 12 --backend",
+    "titulo": "El backend: un servidor local con la biblioteca estándar",
+    "subtitulo": "NexuZ desde cero · Episodio 12"
+  },
+  {
+    "id": "ep13",
+    "comando": "$ nexuz episodio 13 --html",
+    "titulo": "Frontend I: HTML, el esqueleto de la página",
+    "subtitulo": "NexuZ desde cero · Episodio 13"
+  },
+  {
+    "id": "ep14",
+    "comando": "$ nexuz episodio 14 --css",
+    "titulo": "Frontend II: CSS y la interfaz de lujo",
+    "subtitulo": "NexuZ desde cero · Episodio 14"
+  },
+  {
+    "id": "ep15",
+    "comando": "$ nexuz episodio 15 --javascript",
+    "titulo": "Frontend III: JavaScript, la página que conversa",
+    "subtitulo": "NexuZ desde cero · Episodio 15"
+  },
+  {
+    "id": "ep16",
+    "comando": "$ nexuz episodio 16 --exportar",
+    "titulo": "Exportar a Obsidian, BibTeX y RIS",
+    "subtitulo": "NexuZ desde cero · Episodio 16"
+  },
+  {
+    "id": "ep17",
+    "comando": "$ nexuz episodio 17 --evaluar",
+    "titulo": "Evaluar",
+    "subtitulo": "NexuZ desde cero · Episodio 17"
+  },
+  {
+    "id": "ep18",
+    "comando": "$ nexuz episodio 18 --publicar",
+    "titulo": "Publicar",
+    "subtitulo": "NexuZ desde cero · Episodio 18"
+  }
+]

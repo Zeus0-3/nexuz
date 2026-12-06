@@ -1,0 +1,1427 @@
+{
+  "episodio": "17",
+  "titulo": "Evaluar con honestidad: P@10, nDCG@10 y el clasificador",
+  "archivo": "pasos/paso6_metricas.py",
+  "archivos": [
+    "pasos/paso6_metricas.py",
+    "pasos/paso7_clasificador.py",
+    "evaluacion/pozos.py",
+    "evaluacion/metricas.py"
+  ],
+  "intro_tecnologia": "Evaluar es medir, con datos y sin hacernos trampa, si un sistema que ordena artículos pone arriba los que de verdad sirven. P@10 cuenta cuántos de los primeros diez resultados son relevantes; nDCG@10 hace lo mismo pero premia más los aciertos que están en los primeros lugares. El «pozo ciego» es la lista mezclada que califica una persona sin saber qué sistema trajo cada artículo, y el clasificador es un modelo que aprende de esas calificaciones y se compara contra uno «tonto» que siempre responde lo mismo.",
+  "bloques": [
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 11,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Paso 6. Comparar tres formas de ordenar los mismos artículos y medir cuál pone arriba los relevantes.\"\"\"",
+          "que_hace": "Es la descripción del archivo, escrita entre tres comillas (un «docstring»: texto que Python guarda como nota de la pieza).",
+          "para_que": "Dice que aquí se comparan tres formas de ordenar los mismos artículos y se mide cuál pone arriba los relevantes.",
+          "resultado": "No ejecuta nada; es solo documentación."
+        },
+        {
+          "linea": 2,
+          "codigo": "import random",
+          "que_hace": "Trae el módulo random, que sirve para revolver cosas.",
+          "para_que": "Lo usamos para revolver el pozo, de modo que quien califica no sepa qué sistema trajo cada artículo.",
+          "resultado": "random queda disponible."
+        },
+        {
+          "linea": 3,
+          "codigo": "from pathlib import Path",
+          "que_hace": "Trae Path, una herramienta para escribir rutas de archivos sin pelearte con las diagonales de Windows.",
+          "para_que": "Con ella armamos la ruta de la carpeta de etiquetas.",
+          "resultado": "Path queda disponible."
+        },
+        {
+          "linea": 5,
+          "codigo": "import numpy as np",
+          "que_hace": "Trae la biblioteca numpy con el apodo np, hecha para cuentas con listas de números.",
+          "para_que": "Ahí vivirán las listas de ceros y puntajes de nDCG.",
+          "resultado": "Desde aquí, np.algo usa numpy."
+        },
+        {
+          "linea": 6,
+          "codigo": "import pandas as pd",
+          "que_hace": "Trae pandas con el apodo pd, la biblioteca de las tablas.",
+          "para_que": "El pozo se guarda como una tabla CSV, que se abre también en Excel.",
+          "resultado": "Desde aquí, pd.algo usa pandas."
+        },
+        {
+          "linea": 7,
+          "codigo": "from sklearn.metrics import ndcg_score",
+          "que_hace": "Trae ndcg_score de scikit-learn, la función que calcula el nDCG [doc].",
+          "para_que": "No reinventamos la fórmula: usamos la que ya está probada por mucha gente.",
+          "resultado": "ndcg_score queda disponible."
+        },
+        {
+          "linea": 9,
+          "codigo": "from pasos import RAIZ",
+          "que_hace": "Trae RAIZ, la ruta de la carpeta principal del proyecto, del paquete pasos.",
+          "para_que": "Así el código encuentra datos/etiquetas sin importar desde dónde lo corras.",
+          "resultado": "RAIZ queda disponible."
+        },
+        {
+          "linea": 11,
+          "codigo": "ETIQUETAS = RAIZ / \"datos\" / \"etiquetas\"",
+          "que_hace": "Crea ETIQUETAS: la carpeta datos/etiquetas, donde viven los CSV con los 1 y 0.",
+          "para_que": "Ahí se guardan los pozos y las etiquetas de quien califica.",
+          "resultado": "ETIQUETAS apunta a datos/etiquetas."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "Tres formas de ordenar",
+      "desde": 14,
+      "hasta": 21,
+      "pasos": [
+        {
+          "linea": 14,
+          "codigo": "def ordenes(por_que, similitud):",
+          "que_hace": "Define la función ordenes; recibe por_que (qué palabras de la consulta tiene cada artículo) y similitud (qué tan parecido es cada artículo a la consulta, con TF-IDF).",
+          "para_que": "Aquí nacen los tres «sistemas» que vamos a comparar.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 15,
+          "codigo": "    \"\"\"Índices del mejor al peor. Los registros vienen en el orden de OpenAlex y sorted()",
+          "que_hace": "Primera línea de la nota de la función: devuelve los índices (posiciones) del mejor al peor.",
+          "para_que": "Documenta que se devuelven posiciones, no títulos.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 16,
+          "codigo": "    respeta ese orden en los empates.",
+          "que_hace": "Segunda línea de la nota: aclara que los registros llegan en el orden de OpenAlex y que sorted() respeta ese orden cuando hay empates.",
+          "para_que": "Si dos artículos empatan, gana el que OpenAlex puso antes; así el resultado siempre sale igual.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 17,
+          "codigo": "    palabras_clave: cuántas palabras de la consulta tiene (como buscar con Ctrl+F).\"\"\"",
+          "que_hace": "Tercera línea de la nota: explica palabras_clave como contar cuántas palabras de la consulta tiene cada artículo, como buscar con Ctrl+F.",
+          "para_que": "Es el sistema más simple, y por eso es una buena vara de comparación.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 18,
+          "codigo": "    n = len(similitud)",
+          "que_hace": "Guarda en n cuántos artículos hay, con len.",
+          "para_que": "Se usa abajo para recorrer posiciones de 0 a n-1.",
+          "resultado": "n vale 100 en una búsqueda típica [supuesto: OpenAlex trae ~100]."
+        },
+        {
+          "linea": 19,
+          "codigo": "    return {\"palabras_clave\": sorted(range(n), key=lambda i: -len(por_que[i])),",
+          "que_hace": "Empieza a devolver un diccionario (pares nombre: valor). La primera pareja, palabras_clave, ordena las posiciones con sorted y como llave usa menos el largo de por_que[i].",
+          "para_que": "El signo menos hace que el que tiene más palabras de la consulta quede primero.",
+          "resultado": "La lista va del artículo con más palabras de la consulta al que menos."
+        },
+        {
+          "linea": 20,
+          "codigo": "            \"openalex\": list(range(n)),",
+          "que_hace": "Segunda pareja, openalex: simplemente la lista 0, 1, 2… en el orden en que llegó.",
+          "para_que": "Es el orden original de OpenAlex, sin tocarlo: la segunda vara de comparación.",
+          "resultado": "[0, 1, 2, … n-1]."
+        },
+        {
+          "linea": 21,
+          "codigo": "            \"nexuz\": sorted(range(n), key=lambda i: -similitud[i])}",
+          "que_hace": "Tercera pareja, nexuz: ordena de mayor a menor similitud TF-IDF y cierra el diccionario y la función con return.",
+          "para_que": "Es el orden que propone NexuZ: lo más cercano a la consulta, primero.",
+          "resultado": "Devuelve las tres listas juntas, con los nombres palabras_clave, openalex y nexuz."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "Armar el pozo ciego",
+      "desde": 24,
+      "hasta": 37,
+      "pasos": [
+        {
+          "linea": 24,
+          "codigo": "def guardar_pozo(r, nombre, k=10):",
+          "que_hace": "Define guardar_pozo; recibe r (los tres órdenes y los registros), un nombre y k=10, cuántos del principio de cada orden entran.",
+          "para_que": "Arma el «pozo ciego»: la lista que va a calificar una persona.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 25,
+          "codigo": "    \"\"\"Junta el top 10 de los tres órdenes y lo revuelve (semilla 42) en un CSV, para poner",
+          "que_hace": "Primera línea de la nota: junta el top 10 de los tres órdenes y los revuelve con semilla 42.",
+          "para_que": "La semilla fija hace que el revuelto sea siempre el mismo.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 26,
+          "codigo": "    1 o 0 en la columna relevante sin saber qué sistema trajo cada artículo.\"\"\"",
+          "que_hace": "Segunda línea de la nota: el objetivo es poner 1 o 0 en la columna relevante sin saber qué sistema trajo cada artículo.",
+          "para_que": "Esto es la «ciega»: evita que quien califica favorezca a un sistema sin darse cuenta.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 27,
+          "codigo": "    ruta = ETIQUETAS / f\"{nombre}.csv\"",
+          "que_hace": "Arma la ruta del archivo: la carpeta de etiquetas más el nombre y la terminación .csv.",
+          "para_que": "Es el archivo donde quedará el pozo.",
+          "resultado": "ruta vale datos/etiquetas/<nombre>.csv."
+        },
+        {
+          "linea": 28,
+          "codigo": "    if ruta.exists():   # ya puede tener etiquetas: no se toca",
+          "que_hace": "Con if pregunta si el archivo ya existe y, si sí, lo devuelve sin cambiarlo.",
+          "para_que": "Protege el trabajo ya hecho: si alguien ya calificó, no se borra nada.",
+          "resultado": "Si existe, la función termina aquí con la misma ruta."
+        },
+        {
+          "linea": 29,
+          "codigo": "        return ruta",
+          "que_hace": "Devuelve la ruta del archivo que ya existía (es lo que hace la condición de arriba).",
+          "para_que": "Así quien llamó recibe la ruta sin que se pise nada.",
+          "resultado": "Devuelve la ruta existente y la función termina."
+        },
+        {
+          "linea": 30,
+          "codigo": "    indices = sorted({i for orden in r[\"orden\"].values() for i in orden[:k]})",
+          "que_hace": "Arma un conjunto de índices: recorre los tres órdenes, toma los primeros k de cada uno y los junta sin repetir (las llaves {} hacen un conjunto); sorted los pone en fila.",
+          "para_que": "Si dos sistemas traen el mismo artículo, se califica una sola vez.",
+          "resultado": "Entre 10 y 30 índices, según cuántos se repitan."
+        },
+        {
+          "linea": 31,
+          "codigo": "    random.Random(42).shuffle(indices)",
+          "que_hace": "Revuelve la lista en su lugar con un generador de números al azar de semilla 42.",
+          "para_que": "Así el primer artículo de la lista no delata a qué sistema pertenece.",
+          "resultado": "indices queda en un orden mezclado, igual cada vez."
+        },
+        {
+          "linea": 32,
+          "codigo": "    filas = [{\"base\": r[\"base\"], \"terminos\": \";\".join(r[\"terminos\"]),",
+          "que_hace": "Empieza a armar las filas (una por artículo) con una lista por comprensión: base, términos de la consulta unidos con punto y coma.",
+          "para_que": "Cada fila es un renglón de la tabla.",
+          "resultado": "Primera parte de cada fila."
+        },
+        {
+          "linea": 33,
+          "codigo": "              \"openalex_id\": r[\"registros\"][i][\"openalex_id\"], \"titulo\": r[\"registros\"][i][\"titulo\"],",
+          "que_hace": "Sigue la fila con el identificador de OpenAlex y el título del artículo.",
+          "para_que": "Quien califica necesita leer el título.",
+          "resultado": "Segunda parte de cada fila."
+        },
+        {
+          "linea": 34,
+          "codigo": "              \"enlace\": r[\"registros\"][i][\"enlace\"], \"relevante\": \"\"} for i in indices]",
+          "que_hace": "Termina la fila con el enlace y la columna relevante vacía, y cierra el for: una fila por índice.",
+          "para_que": "La columna vacía es la que se llenará con 1 o 0; el enlace deja abrir el artículo.",
+          "resultado": "filas es una lista de diccionarios, uno por artículo."
+        },
+        {
+          "linea": 35,
+          "codigo": "    ETIQUETAS.mkdir(parents=True, exist_ok=True)",
+          "que_hace": "Crea la carpeta de etiquetas si no existe (parents=True crea las de arriba; exist_ok evita el error si ya está).",
+          "para_que": "Así no falla en una computadora recién descargada.",
+          "resultado": "La carpeta existe."
+        },
+        {
+          "linea": 36,
+          "codigo": "    pd.DataFrame(filas).to_csv(ruta, index=False, encoding=\"utf-8-sig\")   # utf-8-sig: Excel ve los acentos",
+          "que_hace": "Convierte las filas en una tabla pandas y la guarda como CSV. El comentario dice por qué utf-8-sig: para que Excel vea bien los acentos.",
+          "para_que": "Es el archivo que se abre para calificar.",
+          "resultado": "Aparece el archivo CSV en datos/etiquetas."
+        },
+        {
+          "linea": 37,
+          "codigo": "    return ruta",
+          "que_hace": "Devuelve la ruta del CSV con return.",
+          "para_que": "Quien llamó sabe dónde quedó el pozo.",
+          "resultado": "Devuelve la ruta."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "Guardar y leer las etiquetas",
+      "desde": 40,
+      "hasta": 48,
+      "pasos": [
+        {
+          "linea": 40,
+          "codigo": "def guardar_etiqueta(pozo, openalex_id=None, relevante=None):",
+          "que_hace": "Define guardar_etiqueta; recibe el nombre del pozo, y opcionalmente un openalex_id y un valor relevante (por defecto None, es decir, nada).",
+          "para_que": "Es la función que llama el botón «Sí me sirve» o «No» de la página.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 41,
+          "codigo": "    \"\"\"Escribe 1 o 0 en el CSV del pozo (lo llama el botón Sí/No) y devuelve todas las",
+          "que_hace": "Primera línea de la nota: escribe 1 o 0 en el CSV y devuelve todas las etiquetas en el orden del CSV.",
+          "para_que": "Documenta las dos tareas de la función: guardar y leer.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 42,
+          "codigo": "    etiquetas en el orden del CSV. Sin openalex_id solo las lee.\"\"\"",
+          "que_hace": "Segunda línea de la nota: si no le das openalex_id, solo lee.",
+          "para_que": "Así sirve también para recuperar el avance al reabrir.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 43,
+          "codigo": "    ruta = ETIQUETAS / Path(pozo).name",
+          "que_hace": "Arma la ruta usando solo el nombre final del archivo (Path(pozo).name).",
+          "para_que": "Evita que alguien escriba una ruta con ../ y salga de la carpeta.",
+          "resultado": "ruta apunta a un archivo dentro de datos/etiquetas."
+        },
+        {
+          "linea": 44,
+          "codigo": "    tabla = pd.read_csv(ruta, dtype=str, keep_default_na=False, encoding=\"utf-8-sig\")",
+          "que_hace": "Lee el CSV con pandas como texto (dtype=str) y sin convertir vacíos en NaN (keep_default_na=False).",
+          "para_que": "Así «1», «0» y vacío se quedan tal cual, sin sorpresas.",
+          "resultado": "tabla es la tabla del pozo."
+        },
+        {
+          "linea": 45,
+          "codigo": "    if openalex_id:",
+          "que_hace": "Con if revisa si llegó un openalex_id; si no, se salta el bloque de escritura.",
+          "para_que": "Es lo que separa «solo leer» de «guardar».",
+          "resultado": "Verdadero solo si se mandó un id."
+        },
+        {
+          "linea": 46,
+          "codigo": "        tabla.loc[tabla[\"openalex_id\"] == openalex_id, \"relevante\"] = str(relevante)",
+          "que_hace": "Busca en la tabla la fila de ese artículo y escribe str(relevante) en la columna relevante.",
+          "para_que": "Aquí se guarda el 1 o el 0 que puso la persona.",
+          "resultado": "Una celda de la tabla cambia."
+        },
+        {
+          "linea": 47,
+          "codigo": "        tabla.to_csv(ruta, index=False, encoding=\"utf-8-sig\")",
+          "que_hace": "Vuelve a guardar el CSV completo ya con el cambio.",
+          "para_que": "Así el avance no se pierde si se cierra la página.",
+          "resultado": "El archivo en disco queda actualizado."
+        },
+        {
+          "linea": 48,
+          "codigo": "    return dict(zip(tabla[\"openalex_id\"], tabla[\"relevante\"]))",
+          "que_hace": "Devuelve un diccionario que une cada openalex_id con su etiqueta (zip junta dos columnas).",
+          "para_que": "La página lo usa para pintar qué ya se calificó.",
+          "resultado": "Ejemplo: {\"W1\": \"1\", \"W2\": \"\"}."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "P@10: cuántos de los primeros 10 sirven",
+      "desde": 51,
+      "hasta": 53,
+      "pasos": [
+        {
+          "linea": 51,
+          "codigo": "def p_en_10(orden, relevantes):",
+          "que_hace": "Define p_en_10; recibe orden (la lista ordenada) y relevantes (diccionario posición: 1 o 0).",
+          "para_que": "Es la métrica más fácil de entender: cuántos de los primeros 10 sirven.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 52,
+          "codigo": "    \"\"\"Fracción de los primeros 10 que son relevantes. Lo no etiquetado cuenta como 0.\"\"\"",
+          "que_hace": "Nota de la función: fracción de los primeros 10 que son relevantes; lo que nadie etiquetó cuenta como 0.",
+          "para_que": "Aclara una decisión: sin etiqueta no se premia.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 53,
+          "codigo": "    return sum(relevantes.get(i, 0) for i in orden[:10]) / 10",
+          "que_hace": "Toma los primeros 10 de orden (orden[:10]), busca la etiqueta de cada uno con relevantes.get(i, 0) (0 si no hay), las suma y divide entre 10.",
+          "para_que": "Es la fórmula de P@10: relevantes encontrados entre 10.",
+          "resultado": "Un número de 0 a 1; si 4 de 10 sirven, vale 0.4."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso6_metricas.py",
+      "titulo": "nDCG@10: importa el lugar",
+      "desde": 56,
+      "hasta": 63,
+      "pasos": [
+        {
+          "linea": 56,
+          "codigo": "def ndcg_en_10(orden, relevantes):",
+          "que_hace": "Define ndcg_en_10; mismos datos de entrada que p_en_10.",
+          "para_que": "Aquí sí importa el lugar: un relevante en el lugar 1 vale más que en el 10 [@jarvelin2002].",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 57,
+          "codigo": "    \"\"\"nDCG@10: premia más un relevante en el lugar 1 que en el 10, y lo compara con el orden ideal.\"\"\"",
+          "que_hace": "Nota de la función: premia más un relevante en el lugar 1 que en el 10 y lo compara con el orden ideal.",
+          "para_que": "Resume la idea de nDCG: qué tan cerca estás de lo mejor posible.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 58,
+          "codigo": "    n = len(orden)",
+          "que_hace": "Guarda en n el largo de la lista.",
+          "para_que": "Se usa para crear listas del mismo tamaño.",
+          "resultado": "n vale 100 en una búsqueda típica."
+        },
+        {
+          "linea": 59,
+          "codigo": "    verdad = np.zeros(n)",
+          "que_hace": "Crea verdad: una lista de n ceros con np.zeros.",
+          "para_que": "Es la «respuesta correcta» que se irá llenando con los 1 y 0 del juez.",
+          "resultado": "Una lista de ceros."
+        },
+        {
+          "linea": 60,
+          "codigo": "    verdad[list(relevantes)] = list(relevantes.values())",
+          "que_hace": "Pone en verdad los valores de relevantes en sus posiciones.",
+          "para_que": "Deja las etiquetas del juez alineadas con las posiciones de la lista.",
+          "resultado": "En las posiciones juzgadas hay 1 o 0; el resto sigue en 0."
+        },
+        {
+          "linea": 61,
+          "codigo": "    puntaje = np.zeros(n)",
+          "que_hace": "Crea puntaje: otra lista de n ceros.",
+          "para_que": "Representa «qué tan arriba puso el sistema cada artículo».",
+          "resultado": "Una lista de ceros."
+        },
+        {
+          "linea": 62,
+          "codigo": "    puntaje[orden] = np.arange(n, 0, -1)   # el primero del orden recibe el puntaje más alto",
+          "que_hace": "Al primero del orden le da n, al segundo n-1, y así hasta 1 (np.arange(n, 0, -1)). El comentario lo dice: el primero recibe el puntaje más alto.",
+          "para_que": "ndcg_score espera puntajes, no posiciones; así convertimos un orden en puntajes.",
+          "resultado": "puntaje[orden[0]] vale n."
+        },
+        {
+          "linea": 63,
+          "codigo": "    return float(ndcg_score([verdad], [puntaje], k=10))",
+          "que_hace": "Llama a ndcg_score con la verdad, los puntajes y k=10, y lo convierte a número normal con float.",
+          "para_que": "Esa función calcula el descuento por lugar y lo divide entre el mejor orden posible [doc].",
+          "resultado": "Un número de 0 a 1; 1 es el orden perfecto."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso7_clasificador.py",
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 14,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Paso 7 (técnica extra). Clasificación supervisada: aprender de las etiquetas 1 y 0 qué es relevante.\"\"\"",
+          "que_hace": "Es el docstring del archivo: clasificación supervisada, aprender de las etiquetas 1 y 0 qué es relevante.",
+          "para_que": "Dice que este paso es una técnica extra: el programa aprende de ejemplos que alguien calificó.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 2,
+          "codigo": "import warnings",
+          "que_hace": "Trae el módulo warnings, que maneja los avisos amarillos de Python.",
+          "para_que": "Lo usamos para callar un aviso que ya entendemos (línea 17).",
+          "resultado": "warnings queda disponible."
+        },
+        {
+          "linea": 4,
+          "codigo": "import joblib",
+          "que_hace": "Trae joblib, que guarda objetos de Python en un archivo y los vuelve a leer.",
+          "para_que": "Con él guardamos el modelo entrenado para usarlo después.",
+          "resultado": "joblib queda disponible."
+        },
+        {
+          "linea": 5,
+          "codigo": "import numpy as np",
+          "que_hace": "Trae numpy con el apodo np.",
+          "para_que": "Para contar clases y ordenar pesos.",
+          "resultado": "Desde aquí, np.algo usa numpy."
+        },
+        {
+          "linea": 6,
+          "codigo": "import pandas as pd",
+          "que_hace": "Trae pandas con el apodo pd.",
+          "para_que": "Para devolver el resumen como tabla.",
+          "resultado": "Desde aquí, pd.algo usa pandas."
+        },
+        {
+          "linea": 7,
+          "codigo": "from sklearn.dummy import DummyClassifier",
+          "que_hace": "Trae DummyClassifier, el clasificador «tonto» de scikit-learn [doc].",
+          "para_que": "Es la vara mínima: si tu modelo no le gana al tonto, no aprendió nada.",
+          "resultado": "DummyClassifier queda disponible."
+        },
+        {
+          "linea": 8,
+          "codigo": "from sklearn.exceptions import UndefinedMetricWarning",
+          "que_hace": "Trae UndefinedMetricWarning, el tipo de aviso cuando una métrica sería 0 entre 0.",
+          "para_que": "Lo necesitamos para decirle a Python cuál aviso callar.",
+          "resultado": "El nombre queda disponible."
+        },
+        {
+          "linea": 9,
+          "codigo": "from sklearn.linear_model import LogisticRegression",
+          "que_hace": "Trae LogisticRegression, el modelo que aprende a separar relevantes de no relevantes.",
+          "para_que": "A pesar del nombre, aquí sirve para clasificar en dos clases.",
+          "resultado": "LogisticRegression queda disponible."
+        },
+        {
+          "linea": 10,
+          "codigo": "from sklearn.model_selection import StratifiedKFold, cross_validate",
+          "que_hace": "Trae StratifiedKFold y cross_validate, para la validación cruzada.",
+          "para_que": "Validación cruzada es probar el modelo con datos que no vio al entrenar, varias veces.",
+          "resultado": "Los dos nombres quedan disponibles."
+        },
+        {
+          "linea": 11,
+          "codigo": "from sklearn.pipeline import make_pipeline",
+          "que_hace": "Trae make_pipeline, que encadena pasos en una sola pieza.",
+          "para_que": "Encadena TF-IDF y regresión logística: texto entra, decisión sale.",
+          "resultado": "make_pipeline queda disponible."
+        },
+        {
+          "linea": 13,
+          "codigo": "from pasos import RAIZ",
+          "que_hace": "Trae RAIZ, la carpeta principal del proyecto.",
+          "para_que": "Para ubicar datos/modelo.joblib.",
+          "resultado": "RAIZ queda disponible."
+        },
+        {
+          "linea": 14,
+          "codigo": "from pasos.paso2_limpiar import crear_vectorizador",
+          "que_hace": "Trae crear_vectorizador, el TF-IDF que armamos en el episodio 5.",
+          "para_que": "Reutilizamos la misma limpieza del texto.",
+          "resultado": "crear_vectorizador queda disponible."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso7_clasificador.py",
+      "titulo": "Avisos y constantes",
+      "desde": 16,
+      "hasta": 19,
+      "pasos": [
+        {
+          "linea": 16,
+          "codigo": "# El clasificador tonto nunca dice \"relevante\", así que su precisión es 0/0; sklearn avisa y la cuenta como 0.",
+          "que_hace": "Comentario: el tonto nunca dice «relevante», así que su precisión es 0 entre 0 y sklearn avisa y la cuenta como 0.",
+          "para_que": "Explica por qué apagamos el aviso en la línea siguiente.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 17,
+          "codigo": "warnings.filterwarnings(\"ignore\", category=UndefinedMetricWarning)",
+          "que_hace": "Le dice a Python que ignore los avisos de tipo UndefinedMetricWarning.",
+          "para_que": "Sin esto, la pantalla se llenaría de avisos esperados.",
+          "resultado": "Ya no salen esos avisos."
+        },
+        {
+          "linea": 18,
+          "codigo": "MODELO = RAIZ / \"datos\" / \"modelo.joblib\"",
+          "que_hace": "Crea MODELO: la ruta datos/modelo.joblib.",
+          "para_que": "Ahí se guarda y de ahí se lee el modelo entrenado.",
+          "resultado": "MODELO apunta a ese archivo."
+        },
+        {
+          "linea": 19,
+          "codigo": "METRICAS = [\"precision\", \"recall\", \"f1\"]",
+          "que_hace": "Lista con las tres medidas: precision, recall y f1.",
+          "para_que": "Precisión: de lo que dijo «relevante», cuánto lo era. Recall: de lo relevante, cuánto encontró. F1 combina ambas.",
+          "resultado": "METRICAS es una lista de tres nombres."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso7_clasificador.py",
+      "titulo": "Entrenar y comparar contra el tonto",
+      "desde": 22,
+      "hasta": 38,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "def entrenar(textos, y):",
+          "que_hace": "Define entrenar; recibe textos (título y resumen de cada artículo) y y (la lista de 1 y 0 que puso el juez).",
+          "para_que": "Es todo el paso 7: comparar, entrenar y guardar.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 23,
+          "codigo": "    \"\"\"Validación cruzada de TF-IDF + regresión logística contra un clasificador \"tonto\" que",
+          "que_hace": "Primera línea de la nota: validación cruzada contra un clasificador «tonto» que siempre dice la clase más común.",
+          "para_que": "Aclara contra qué se compara el modelo.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 24,
+          "codigo": "    siempre dice la clase más común. Después entrena con todo y guarda el modelo.\"\"\"",
+          "que_hace": "Segunda línea de la nota: después entrena con todo y guarda el modelo.",
+          "para_que": "Documenta el segundo trabajo de la función.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 25,
+          "codigo": "    y = np.array(y)",
+          "que_hace": "Convierte y en un arreglo de numpy.",
+          "para_que": "np.bincount necesita ese formato.",
+          "resultado": "y es un arreglo de 1 y 0."
+        },
+        {
+          "linea": 26,
+          "codigo": "    pliegues = StratifiedKFold(n_splits=min(5, np.bincount(y).min()), shuffle=True, random_state=42)",
+          "que_hace": "Crea los pliegues: cuántos cortes usar es 5 o el número de ejemplos de la clase más rara, lo que sea menor; shuffle los mezcla y random_state=42 fija el azar.",
+          "para_que": "Cada pliegue conserva la proporción de relevantes y no relevantes; si hay pocos ejemplos, usa menos cortes.",
+          "resultado": "pliegues listo para repartir los datos."
+        },
+        {
+          "linea": 27,
+          "codigo": "    modelo = make_pipeline(crear_vectorizador(), LogisticRegression(class_weight=\"balanced\", max_iter=1000))",
+          "que_hace": "Arma el modelo con make_pipeline: primero el TF-IDF y luego la regresión logística con class_weight=\"balanced\" y máximo 1000 intentos.",
+          "para_que": "«balanced» da más peso a la clase con menos ejemplos; así no la ignora.",
+          "resultado": "modelo es una pieza que aprende de texto."
+        },
+        {
+          "linea": 28,
+          "codigo": "    tabla = {}",
+          "que_hace": "Crea tabla como diccionario vacío.",
+          "para_que": "Aquí guardaremos los resultados de cada clasificador.",
+          "resultado": "tabla vale {}."
+        },
+        {
+          "linea": 29,
+          "codigo": "    for nombre, m in [(\"regresion_logistica\", modelo), (\"tonto\", DummyClassifier(strategy=\"most_frequent\"))]:",
+          "que_hace": "Recorre una lista de dos parejas (nombre, modelo): la regresión logística y el tonto (DummyClassifier con strategy=\"most_frequent\").",
+          "para_que": "Los dos pasan exactamente por la misma prueba, para comparar justo.",
+          "resultado": "Dos vueltas del for."
+        },
+        {
+          "linea": 30,
+          "codigo": "        cv = cross_validate(m, textos, y, cv=pliegues, scoring=METRICAS)",
+          "que_hace": "Corre cross_validate: entrena y prueba el modelo en cada pliegue y mide las tres métricas.",
+          "para_que": "Es la prueba honesta: se evalúa con datos que no se usaron para entrenar.",
+          "resultado": "cv trae las calificaciones de cada pliegue."
+        },
+        {
+          "linea": 31,
+          "codigo": "        tabla[nombre] = {s: f\"{cv['test_' + s].mean():.3f} ± {cv['test_' + s].std():.3f}\" for s in METRICAS}",
+          "que_hace": "Por cada métrica guarda el promedio de los pliegues y su desviación estándar, con tres decimales, en texto «media ± desviación».",
+          "para_que": "La desviación dice qué tanto cambia el resultado de un pliegue a otro.",
+          "resultado": "Ejemplo de forma: «0.800 ± 0.100»."
+        },
+        {
+          "linea": 33,
+          "codigo": "    modelo.fit(textos, y)",
+          "que_hace": "Ya fuera del for, entrena el modelo con todos los datos (fit).",
+          "para_que": "Para el modelo guardado sí usamos todo lo calificado.",
+          "resultado": "modelo queda entrenado."
+        },
+        {
+          "linea": 34,
+          "codigo": "    joblib.dump(modelo, MODELO)",
+          "que_hace": "Guarda el modelo en el archivo MODELO con joblib.dump.",
+          "para_que": "Para poder usarlo después sin volver a entrenar.",
+          "resultado": "Aparece datos/modelo.joblib."
+        },
+        {
+          "linea": 35,
+          "codigo": "    pesos = modelo[-1].coef_[0]                     # peso de cada término en la decisión",
+          "que_hace": "Saca los pesos de la regresión logística (coef_[0]). El comentario dice: peso de cada término en la decisión.",
+          "para_que": "Un peso positivo empuja hacia «relevante»; uno negativo, hacia «no relevante».",
+          "resultado": "pesos tiene un número por término."
+        },
+        {
+          "linea": 36,
+          "codigo": "    nombres = modelo[0].get_feature_names_out()",
+          "que_hace": "Pide al TF-IDF los nombres de las columnas (los términos).",
+          "para_que": "Para saber a qué palabra corresponde cada peso.",
+          "resultado": "nombres es la lista de términos."
+        },
+        {
+          "linea": 37,
+          "codigo": "    orden = np.argsort(pesos)",
+          "que_hace": "Ordena las posiciones de menor a mayor peso con np.argsort.",
+          "para_que": "Para tomar los extremos de la lista.",
+          "resultado": "orden guarda las posiciones ordenadas."
+        },
+        {
+          "linea": 38,
+          "codigo": "    return pd.DataFrame(tabla), list(nombres[orden[::-1][:10]]), list(nombres[orden[:10]])",
+          "que_hace": "Devuelve tres cosas: la tabla de resultados, los 10 términos con más peso y los 10 con menos peso (orden[::-1] da la lista al revés).",
+          "para_que": "Así puedes ver qué palabras empujan a relevante y cuáles a no relevante.",
+          "resultado": "Una tabla y dos listas de 10 términos."
+        }
+      ]
+    },
+    {
+      "archivo": "pasos/paso7_clasificador.py",
+      "titulo": "Probabilidad de ser relevante",
+      "desde": 41,
+      "hasta": 45,
+      "pasos": [
+        {
+          "linea": 41,
+          "codigo": "def probabilidades(textos):",
+          "que_hace": "Define probabilidades; recibe textos nuevos.",
+          "para_que": "Convierte un texto en la probabilidad de que sea relevante.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 42,
+          "codigo": "    \"\"\"Probabilidad de ser relevante según el modelo guardado; None si aún no se entrena.\"\"\"",
+          "que_hace": "Nota de la función: probabilidad de ser relevante según el modelo guardado; None si aún no se entrena.",
+          "para_que": "Documenta el caso sin modelo.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 43,
+          "codigo": "    if not MODELO.exists():",
+          "que_hace": "Con if pregunta si el archivo del modelo no existe.",
+          "para_que": "Sin modelo no hay nada que predecir.",
+          "resultado": "Verdadero si nunca se entrenó."
+        },
+        {
+          "linea": 44,
+          "codigo": "        return None",
+          "que_hace": "Si no hay modelo, devuelve None, que en Python significa «nada».",
+          "para_que": "Quien llama sabe que debe seguir sin esta ayuda.",
+          "resultado": "Devuelve None."
+        },
+        {
+          "linea": 45,
+          "codigo": "    return joblib.load(MODELO).predict_proba(textos)[:, 1]",
+          "que_hace": "Carga el modelo y llama predict_proba; [:, 1] se queda con la columna de la clase 1 (relevante).",
+          "para_que": "Da una probabilidad por texto, de 0 a 1.",
+          "resultado": "Una lista de números entre 0 y 1."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/pozos.py",
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 13,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Arma el pozo ciego de cada tema de evaluacion/temas.json y una página para calificarlo.",
+          "que_hace": "Primera línea del docstring: arma el pozo ciego de cada tema de temas.json y una página para calificarlo.",
+          "para_que": "Dice qué produce este archivo.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 2,
+          "codigo": "Uso: python -m evaluacion.pozos   ->  evaluacion/pozos/<clave>.json  y  evaluacion/calificar_<clave>.html\"\"\"",
+          "que_hace": "Segunda línea del docstring: cómo se corre y qué archivos salen: un JSON por tema y una página calificar_<clave>.html.",
+          "para_que": "Es el instructivo corto.",
+          "resultado": "No ejecuta nada; cierra el docstring."
+        },
+        {
+          "linea": 3,
+          "codigo": "import json",
+          "que_hace": "Trae el módulo json, para leer y escribir archivos JSON.",
+          "para_que": "El pozo y los temas están en JSON.",
+          "resultado": "json queda disponible."
+        },
+        {
+          "linea": 4,
+          "codigo": "from pathlib import Path",
+          "que_hace": "Trae Path para manejar rutas.",
+          "para_que": "Para ubicar las carpetas junto a este archivo.",
+          "resultado": "Path queda disponible."
+        },
+        {
+          "linea": 6,
+          "codigo": "import httpx",
+          "que_hace": "Trae httpx, la biblioteca para pedir cosas a internet.",
+          "para_que": "Se usa para preguntar a OpenAlex el total de resultados.",
+          "resultado": "httpx queda disponible."
+        },
+        {
+          "linea": 8,
+          "codigo": "from pasos.paso1_buscar import CLAVE, URL",
+          "que_hace": "Trae CLAVE y URL del paso 1: la llave de acceso y la dirección de OpenAlex.",
+          "para_que": "Reutilizamos lo del episodio 3.",
+          "resultado": "CLAVE y URL quedan disponibles."
+        },
+        {
+          "linea": 9,
+          "codigo": "from v3 import flujo, sesion",
+          "que_hace": "Trae flujo y sesion de la carpeta v3, el backend de la app.",
+          "para_que": "El pozo se arma con el mismo flujo que usa la app, para evaluar lo que de verdad hace NexuZ.",
+          "resultado": "flujo y sesion quedan disponibles."
+        },
+        {
+          "linea": 10,
+          "codigo": "from v3.fuentes.openalex import armar_filtro",
+          "que_hace": "Trae armar_filtro, que convierte los filtros en el texto que entiende OpenAlex.",
+          "para_que": "Para que el conteo use los mismos filtros que la búsqueda.",
+          "resultado": "armar_filtro queda disponible."
+        },
+        {
+          "linea": 12,
+          "codigo": "AQUI = Path(__file__).parent",
+          "que_hace": "Crea AQUI: la carpeta donde vive este archivo.",
+          "para_que": "Sirve para encontrar temas.json, pozos/ y calificar.html.",
+          "resultado": "AQUI apunta a la carpeta evaluacion."
+        },
+        {
+          "linea": 13,
+          "codigo": "FILTROS = {\"modo\": \"cientifico\", \"tipo\": \"articulo\"}",
+          "que_hace": "Define FILTROS: modo científico y tipo artículo.",
+          "para_que": "Todos los temas se buscan con los mismos filtros.",
+          "resultado": "Un diccionario con dos pares."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/pozos.py",
+      "titulo": "Preguntarle a OpenAlex cuántos hay",
+      "desde": 16,
+      "hasta": 19,
+      "pasos": [
+        {
+          "linea": 16,
+          "codigo": "def total_api(consulta):",
+          "que_hace": "Define total_api; recibe la consulta.",
+          "para_que": "Para validar conteos, como hizo Polaris [@prado2026].",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 17,
+          "codigo": "    \"\"\"Cuántos resultados dice OpenAlex para la misma búsqueda (para validar conteos, como Polaris).\"\"\"",
+          "que_hace": "Nota de la función: cuántos resultados dice OpenAlex para la misma búsqueda.",
+          "para_que": "Documenta el propósito.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 18,
+          "codigo": "    p = {\"search.title_and_abstract\": consulta, \"filter\": armar_filtro(FILTROS), \"per_page\": 1, \"select\": \"id\"}",
+          "que_hace": "Arma los parámetros de la petición: texto buscado en título y resumen, el filtro, una sola por página y solo el id.",
+          "para_que": "Pedimos lo mínimo, porque solo queremos el conteo, no los artículos.",
+          "resultado": "p es un diccionario de parámetros."
+        },
+        {
+          "linea": 19,
+          "codigo": "    return httpx.get(URL, params={**p, \"api_key\": CLAVE} if CLAVE else p, timeout=30).json()[\"meta\"][\"count\"]",
+          "que_hace": "Hace la petición con httpx.get (agrega la llave si existe, espera máximo 30 segundos) y devuelve [\"meta\"][\"count\"].",
+          "para_que": "Ese número es el total de resultados que reporta OpenAlex.",
+          "resultado": "Un entero; para geotermia, 421 en el pozo ya guardado, evaluacion/pozos/geotermia.json [probado: leído de ese archivo; puede cambiar si se vuelve a armar]."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/pozos.py",
+      "titulo": "Armar el pozo y la página para calificar",
+      "desde": 22,
+      "hasta": 35,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "def armar(t):",
+          "que_hace": "Define armar; recibe t, un tema de temas.json.",
+          "para_que": "Es la función principal: arma todo el pozo de un tema.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 23,
+          "codigo": "    s = sesion.nueva({**FILTROS, \"pregunta\": t[\"consulta\"]})",
+          "que_hace": "Crea una sesión nueva con los filtros y la consulta del tema.",
+          "para_que": "Una sesión es el expediente de una búsqueda.",
+          "resultado": "s es la sesión."
+        },
+        {
+          "linea": 24,
+          "codigo": "    flujo.enfoque({\"id\": s[\"id\"], \"sin_llm\": True})   # el pozo no depende del LLM",
+          "que_hace": "Corre el paso del enfoque con sin_llm=True. El comentario dice: el pozo no depende del LLM.",
+          "para_que": "Así el pozo sale igual aunque Ollama esté apagado.",
+          "resultado": "La sesión queda con los grupos de K-means calculados (los órdenes de los tres sistemas se arman en el paso siguiente, elegir)."
+        },
+        {
+          "linea": 25,
+          "codigo": "    v = flujo.elegir({\"id\": s[\"id\"], \"general\": True})",
+          "que_hace": "Corre elegir con general=True para obtener las tarjetas de la ronda 1 (a ciegas).",
+          "para_que": "Las tarjetas de la ronda 1 no usan Rocchio; son lo que ve el usuario al empezar.",
+          "resultado": "v trae las tarjetas."
+        },
+        {
+          "linea": 26,
+          "codigo": "    s = sesion.abrir(s[\"id\"])",
+          "que_hace": "Vuelve a abrir la sesión desde el disco.",
+          "para_que": "Para leer los registros y órdenes ya guardados.",
+          "resultado": "s queda actualizada."
+        },
+        {
+          "linea": 27,
+          "codigo": "    ids = [r[\"openalex_id\"] for r in s[\"registros\"]]",
+          "que_hace": "Saca la lista de los identificadores de OpenAlex en el orden de la sesión.",
+          "para_que": "Con ella traducimos posiciones a ids.",
+          "resultado": "ids es una lista de ~100 ids."
+        },
+        {
+          "linea": 28,
+          "codigo": "    tarjetas = [{**c, \"openalex_id\": ids[c[\"i\"]], \"resumen\": s[\"registros\"][c[\"i\"]][\"resumen\"]} for c in v[\"tarjetas\"]]",
+          "que_hace": "Arma las tarjetas con el id y el resumen de cada artículo.",
+          "para_que": "La página para calificar muestra título, resumen y enlace.",
+          "resultado": "tarjetas es una lista de diccionarios."
+        },
+        {
+          "linea": 29,
+          "codigo": "    pozo = {**t, \"sesion\": s[\"id\"], \"total_api\": total_api(t[\"consulta\"]), \"recibidos\": len(ids),",
+          "que_hace": "Empieza a armar el diccionario del pozo: copia el tema, agrega la sesión, el total de OpenAlex y cuántos se recibieron.",
+          "para_que": "Deja constancia de qué se buscó y cuánto había.",
+          "resultado": "Primera parte del pozo."
+        },
+        {
+          "linea": 30,
+          "codigo": "            \"ordenes\": {k: [ids[i] for i in orden] for k, orden in s[\"ordenes\"].items()}, \"tarjetas\": tarjetas}",
+          "que_hace": "Sigue con los órdenes de los tres sistemas convertidos de posiciones a ids, y las tarjetas.",
+          "para_que": "Guardamos ids, no posiciones, para que el pozo no dependa del orden interno.",
+          "resultado": "pozo queda completo."
+        },
+        {
+          "linea": 31,
+          "codigo": "    (AQUI / \"pozos\" / f\"{t['clave']}.json\").write_text(json.dumps(pozo, ensure_ascii=False, indent=1), encoding=\"utf-8\")",
+          "que_hace": "Escribe el pozo como JSON en evaluacion/pozos/<clave>.json (ensure_ascii=False conserva acentos; indent=1 lo hace legible).",
+          "para_que": "Es el archivo que luego lee metricas.py para medir.",
+          "resultado": "Aparece un JSON por tema."
+        },
+        {
+          "linea": 32,
+          "codigo": "    plantilla = (AQUI / \"calificar.html\").read_text(encoding=\"utf-8\")",
+          "que_hace": "Lee la plantilla calificar.html.",
+          "para_que": "Es la página en blanco que se llenará con el pozo.",
+          "resultado": "plantilla es un texto largo."
+        },
+        {
+          "linea": 33,
+          "codigo": "    pagina = plantilla.replace(\"/*POZO*/null\", json.dumps(pozo | {\"ordenes\": None}, ensure_ascii=False))",
+          "que_hace": "Reemplaza la marca /*POZO*/null por el pozo, pero con ordenes en None.",
+          "para_que": "Así la página no lleva los órdenes y quien califica no puede saber qué sistema trajo qué: eso es el pozo ciego.",
+          "resultado": "pagina es la plantilla con datos."
+        },
+        {
+          "linea": 34,
+          "codigo": "    (AQUI / f\"calificar_{t['clave']}.html\").write_text(pagina, encoding=\"utf-8\")",
+          "que_hace": "Escribe la página como evaluacion/calificar_<clave>.html.",
+          "para_que": "Es el archivo que se manda a cada evaluador: un doble clic y listo.",
+          "resultado": "Aparece una página por tema."
+        },
+        {
+          "linea": 35,
+          "codigo": "    return t[\"clave\"], len(tarjetas), pozo[\"total_api\"]",
+          "que_hace": "Devuelve la clave, cuántas tarjetas hay y el total de OpenAlex.",
+          "para_que": "Para que el for de abajo imprima un resumen por tema.",
+          "resultado": "Una tupla de tres valores."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/pozos.py",
+      "titulo": "Correr los cinco temas",
+      "desde": 38,
+      "hasta": 40,
+      "pasos": [
+        {
+          "linea": 38,
+          "codigo": "if __name__ == \"__main__\":",
+          "que_hace": "Condición «si corriste este archivo directamente».",
+          "para_que": "Evita que se ejecute al importarlo desde otro lado.",
+          "resultado": "Verdadera solo con python -m evaluacion.pozos."
+        },
+        {
+          "linea": 39,
+          "codigo": "    for t in json.loads((AQUI / \"temas.json\").read_text(encoding=\"utf-8\")):",
+          "que_hace": "Lee temas.json y recorre cada tema con for.",
+          "para_que": "Son los cinco temas de la evaluación.",
+          "resultado": "Cinco vueltas."
+        },
+        {
+          "linea": 40,
+          "codigo": "        print(*armar(t))",
+          "que_hace": "Llama armar con cada tema e imprime el resultado con print(*...).",
+          "para_que": "Muestra clave, tarjetas y total por tema.",
+          "resultado": "Una línea de resumen por tema."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/metricas.py",
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 19,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Calcula P@10 y nDCG@10 de los tres sistemas con las respuestas de los evaluadores.",
+          "que_hace": "Primera línea del docstring: calcula P@10 y nDCG@10 de los tres sistemas con las respuestas de los evaluadores.",
+          "para_que": "Dice el propósito del archivo.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 2,
+          "codigo": "Uso: python -m evaluacion.metricas [carpeta_de_respuestas]",
+          "que_hace": "Segunda línea: uso y carpeta opcional de respuestas.",
+          "para_que": "Muestra cómo se corre.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 3,
+          "codigo": "Lee evaluacion/respuestas/respuestas_<clave>.csv y escribe tablas y figuras en resultados/evaluacion/.\"\"\"",
+          "que_hace": "Tercera línea: de dónde lee y dónde escribe tablas y figuras.",
+          "para_que": "Dice qué sale.",
+          "resultado": "No ejecuta nada; cierra el docstring."
+        },
+        {
+          "linea": 4,
+          "codigo": "import json",
+          "que_hace": "Trae json para leer los pozos.",
+          "para_que": "Los pozos están en JSON.",
+          "resultado": "json queda disponible."
+        },
+        {
+          "linea": 5,
+          "codigo": "import sys",
+          "que_hace": "Trae sys para leer lo que escribes al correr el programa.",
+          "para_que": "Permite pasar otra carpeta de respuestas.",
+          "resultado": "sys queda disponible."
+        },
+        {
+          "linea": 6,
+          "codigo": "from pathlib import Path",
+          "que_hace": "Trae Path para manejar rutas.",
+          "para_que": "Ubica carpetas junto al archivo.",
+          "resultado": "Path queda disponible."
+        },
+        {
+          "linea": 8,
+          "codigo": "import matplotlib",
+          "que_hace": "Trae matplotlib, la biblioteca para dibujar gráficas.",
+          "para_que": "Para la figura de barras.",
+          "resultado": "matplotlib queda disponible."
+        },
+        {
+          "linea": 9,
+          "codigo": "import pandas as pd",
+          "que_hace": "Trae pandas con el apodo pd.",
+          "para_que": "Para las tablas de resultados.",
+          "resultado": "Desde aquí, pd.algo usa pandas."
+        },
+        {
+          "linea": 11,
+          "codigo": "matplotlib.use(\"Agg\")   # sin ventana: solo guarda la imagen",
+          "que_hace": "Le dice a matplotlib que no abra ventana, solo guarde la imagen.",
+          "para_que": "Funciona aunque no haya pantalla.",
+          "resultado": "El modo queda en «Agg»."
+        },
+        {
+          "linea": 12,
+          "codigo": "import matplotlib.pyplot as plt   # noqa: E402",
+          "que_hace": "Trae pyplot con el apodo plt. El comentario noqa: E402 calla un aviso de estilo porque este import va después de use().",
+          "para_que": "Pyplot es la parte que dibuja.",
+          "resultado": "plt queda disponible."
+        },
+        {
+          "linea": 14,
+          "codigo": "from pasos import RAIZ   # noqa: E402",
+          "que_hace": "Trae RAIZ, la carpeta principal del proyecto.",
+          "para_que": "Para ubicar resultados/evaluacion.",
+          "resultado": "RAIZ queda disponible."
+        },
+        {
+          "linea": 15,
+          "codigo": "from pasos.paso6_metricas import ndcg_en_10, p_en_10   # noqa: E402",
+          "que_hace": "Trae ndcg_en_10 y p_en_10 del paso 6.",
+          "para_que": "Son las dos fórmulas que ya vimos; aquí solo se usan.",
+          "resultado": "Quedan disponibles."
+        },
+        {
+          "linea": 16,
+          "codigo": "from pasos.paso7_clasificador import entrenar   # noqa: E402",
+          "que_hace": "Trae entrenar del paso 7.",
+          "para_que": "Para entrenar el clasificador con lo calificado.",
+          "resultado": "entrenar queda disponible."
+        },
+        {
+          "linea": 18,
+          "codigo": "AQUI = Path(__file__).parent",
+          "que_hace": "Crea AQUI: la carpeta de este archivo.",
+          "para_que": "Para encontrar la carpeta pozos/ y respuestas/.",
+          "resultado": "AQUI apunta a evaluacion."
+        },
+        {
+          "linea": 19,
+          "codigo": "SALIDA = RAIZ / \"resultados\" / \"evaluacion\"",
+          "que_hace": "Crea SALIDA: resultados/evaluacion.",
+          "para_que": "Es donde se escriben tablas y figuras.",
+          "resultado": "SALIDA apunta a esa carpeta."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/metricas.py",
+      "titulo": "Medir un tema",
+      "desde": 22,
+      "hasta": 32,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "def medir(pozo, respuestas):",
+          "que_hace": "Define medir; recibe el pozo de un tema y las respuestas de su evaluador.",
+          "para_que": "Calcula una fila por sistema.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 23,
+          "codigo": "    \"\"\"Una fila por sistema. Los artículos se vuelven posiciones de la lista de 100 de ese tema.\"\"\"",
+          "que_hace": "Nota de la función: los artículos se vuelven posiciones de la lista de 100 de ese tema.",
+          "para_que": "Documenta la traducción de ids a posiciones.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 24,
+          "codigo": "    lugar = {a: i for i, a in enumerate(pozo[\"ordenes\"][\"openalex\"])}",
+          "que_hace": "Arma lugar: un diccionario id → posición, usando el orden de OpenAlex como referencia.",
+          "para_que": "Las métricas del paso 6 trabajan con posiciones, no con ids.",
+          "resultado": "lugar traduce cada id a un número."
+        },
+        {
+          "linea": 25,
+          "codigo": "    relevantes = {lugar[a]: int(v) for a, v in zip(respuestas[\"openalex_id\"], respuestas[\"relevante\"]) if a in lugar}",
+          "que_hace": "Arma relevantes: para cada respuesta, posición → 1 o 0, solo con los ids que están en la lista de 100 de ese tema.",
+          "para_que": "Es el diccionario que reciben p_en_10 y ndcg_en_10.",
+          "resultado": "relevantes tiene un par por artículo calificado."
+        },
+        {
+          "linea": 26,
+          "codigo": "    filas = []",
+          "que_hace": "Crea filas como lista vacía.",
+          "para_que": "Ahí caerá una fila por sistema.",
+          "resultado": "filas vale []."
+        },
+        {
+          "linea": 27,
+          "codigo": "    for sistema, ids in pozo[\"ordenes\"].items():",
+          "que_hace": "Recorre los tres sistemas del pozo con for, con su nombre y su lista de ids.",
+          "para_que": "Para medir cada uno con las mismas etiquetas.",
+          "resultado": "Tres vueltas."
+        },
+        {
+          "linea": 28,
+          "codigo": "        orden = [lugar[a] for a in ids]",
+          "que_hace": "Convierte los ids del sistema en posiciones.",
+          "para_que": "Para darle a las funciones lo que esperan.",
+          "resultado": "orden es una lista de posiciones."
+        },
+        {
+          "linea": 29,
+          "codigo": "        filas.append({\"tema\": pozo[\"clave\"], \"sistema\": sistema, \"juzgados\": len(relevantes),",
+          "que_hace": "Empieza la fila: tema, sistema, cuántos artículos se juzgaron.",
+          "para_que": "Para saber con cuántas etiquetas se midió.",
+          "resultado": "Primera parte de la fila."
+        },
+        {
+          "linea": 30,
+          "codigo": "                      \"relevantes\": sum(relevantes.values()), \"p10\": p_en_10(orden, relevantes),",
+          "que_hace": "Sigue con cuántos fueron relevantes y el P@10 del sistema.",
+          "para_que": "Cuántos sirvieron y qué fracción quedó arriba.",
+          "resultado": "Segunda parte de la fila."
+        },
+        {
+          "linea": 31,
+          "codigo": "                      \"ndcg10\": round(ndcg_en_10(orden, relevantes), 3)})",
+          "que_hace": "Termina la fila con el nDCG@10 redondeado a tres decimales, y cierra el append.",
+          "para_que": "Así la tabla no trae decimales de más.",
+          "resultado": "La fila se agrega a filas."
+        },
+        {
+          "linea": 32,
+          "codigo": "    return filas",
+          "que_hace": "Devuelve las filas.",
+          "para_que": "Quien llame arma la tabla.",
+          "resultado": "Tres filas, una por sistema."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/metricas.py",
+      "titulo": "Dibujar las barras",
+      "desde": 35,
+      "hasta": 43,
+      "pasos": [
+        {
+          "linea": 35,
+          "codigo": "def figura(tabla):",
+          "que_hace": "Define figura; recibe la tabla de todos los temas.",
+          "para_que": "Dibuja las barras de comparación.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 36,
+          "codigo": "    \"\"\"Barras de P@10 y nDCG@10 promedio por sistema.\"\"\"",
+          "que_hace": "Nota de la función: barras de P@10 y nDCG@10 promedio por sistema.",
+          "para_que": "Documenta qué dibuja.",
+          "resultado": "No ejecuta nada."
+        },
+        {
+          "linea": 37,
+          "codigo": "    promedio = tabla.groupby(\"sistema\")[[\"p10\", \"ndcg10\"]].mean().reindex([\"palabras_clave\", \"openalex\", \"nexuz\"])",
+          "que_hace": "Agrupa por sistema, saca el promedio de p10 y ndcg10, y fija el orden palabras_clave, openalex, nexuz.",
+          "para_que": "El promedio resume los cinco temas; el orden fijo mantiene la figura igual.",
+          "resultado": "promedio es una tabla de 3 filas."
+        },
+        {
+          "linea": 38,
+          "codigo": "    eje = promedio.plot.bar(rot=0, figsize=(7, 4), color=[\"#7c8aa5\", \"#a78bfa\"])",
+          "que_hace": "Dibuja barras (plot.bar) con tamaño 7×4 y dos colores.",
+          "para_que": "Un color por métrica.",
+          "resultado": "eje es el dibujo."
+        },
+        {
+          "linea": 39,
+          "codigo": "    eje.set_ylim(0, 1)",
+          "que_hace": "Fija el eje vertical de 0 a 1.",
+          "para_que": "Ambas métricas van de 0 a 1.",
+          "resultado": "Eje de 0 a 1."
+        },
+        {
+          "linea": 40,
+          "codigo": "    eje.set_ylabel(\"promedio en los temas\")",
+          "que_hace": "Pone la etiqueta del eje vertical.",
+          "para_que": "Para que se entienda qué se promedia.",
+          "resultado": "Texto del eje."
+        },
+        {
+          "linea": 41,
+          "codigo": "    eje.set_title(\"P@10 y nDCG@10 por sistema\")",
+          "que_hace": "Pone el título de la figura.",
+          "para_que": "Dice qué métricas se ven.",
+          "resultado": "Título puesto."
+        },
+        {
+          "linea": 42,
+          "codigo": "    plt.tight_layout()",
+          "que_hace": "Ajusta márgenes con tight_layout.",
+          "para_que": "Para que no se corten los textos.",
+          "resultado": "Márgenes acomodados."
+        },
+        {
+          "linea": 43,
+          "codigo": "    plt.savefig(SALIDA / \"metricas.png\", dpi=200)",
+          "que_hace": "Guarda la figura como metricas.png con resolución 200.",
+          "para_que": "Es la imagen para el informe.",
+          "resultado": "Aparece resultados/evaluacion/metricas.png."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/metricas.py",
+      "titulo": "Juntar todos los temas",
+      "desde": 46,
+      "hasta": 70,
+      "pasos": [
+        {
+          "linea": 46,
+          "codigo": "def main(carpeta):",
+          "que_hace": "Define main; recibe la carpeta con los CSV de respuestas.",
+          "para_que": "Es el director de orquesta de este archivo.",
+          "resultado": "Todavía no corre; solo queda definida."
+        },
+        {
+          "linea": 47,
+          "codigo": "    filas, textos, y, conteos = [], [], [], []",
+          "que_hace": "Crea cuatro listas vacías en una línea: filas, textos, y y conteos.",
+          "para_que": "Acumularán mediciones, textos, etiquetas y conteos de todos los temas.",
+          "resultado": "Cuatro listas vacías."
+        },
+        {
+          "linea": 48,
+          "codigo": "    for archivo in sorted(Path(carpeta).glob(\"respuestas_*.csv\")):",
+          "que_hace": "Recorre en orden los archivos respuestas_*.csv de la carpeta.",
+          "para_que": "Hay uno por tema.",
+          "resultado": "Una vuelta por archivo."
+        },
+        {
+          "linea": 49,
+          "codigo": "        respuestas = pd.read_csv(archivo, dtype=str, encoding=\"utf-8-sig\")",
+          "que_hace": "Lee el CSV de respuestas como texto.",
+          "para_que": "Con él sabemos qué calificó cada evaluador.",
+          "resultado": "respuestas es una tabla."
+        },
+        {
+          "linea": 50,
+          "codigo": "        respuestas = respuestas[respuestas[\"relevante\"].isin([\"0\", \"1\"])]",
+          "que_hace": "Se queda solo con las filas cuyo relevante es 0 o 1.",
+          "para_que": "Lo que no se calificó no cuenta.",
+          "resultado": "La tabla queda sin vacíos."
+        },
+        {
+          "linea": 51,
+          "codigo": "        pozo = json.loads((AQUI / \"pozos\" / f\"{respuestas['tema'].iloc[0]}.json\").read_text(encoding=\"utf-8\"))",
+          "que_hace": "Abre el pozo JSON que corresponde al tema de ese CSV.",
+          "para_que": "Trae los tres órdenes.",
+          "resultado": "pozo es un diccionario."
+        },
+        {
+          "linea": 52,
+          "codigo": "        filas += medir(pozo, respuestas)",
+          "que_hace": "Agrega a filas las mediciones de este tema (medir) con +=.",
+          "para_que": "Va juntando los temas.",
+          "resultado": "filas crece tres filas."
+        },
+        {
+          "linea": 53,
+          "codigo": "        texto = {t[\"openalex_id\"]: f\"{t['titulo']} {t['resumen']}\" for t in pozo[\"tarjetas\"]}",
+          "que_hace": "Arma un diccionario id → «título resumen» con las tarjetas del pozo.",
+          "para_que": "Es el texto que verá el clasificador.",
+          "resultado": "texto tiene un par por tarjeta."
+        },
+        {
+          "linea": 54,
+          "codigo": "        textos += [texto[a] for a in respuestas[\"openalex_id\"]]",
+          "que_hace": "Agrega a textos el texto de cada artículo calificado.",
+          "para_que": "Los ejemplos para entrenar.",
+          "resultado": "textos crece."
+        },
+        {
+          "linea": 55,
+          "codigo": "        y += respuestas[\"relevante\"].astype(int).tolist()",
+          "que_hace": "Agrega a y las etiquetas como enteros.",
+          "para_que": "Las respuestas correctas para entrenar.",
+          "resultado": "y crece."
+        },
+        {
+          "linea": 56,
+          "codigo": "        conteos.append({\"tema\": pozo[\"clave\"], \"consulta\": pozo[\"consulta\"], \"total_api\": pozo[\"total_api\"],",
+          "que_hace": "Empieza el conteo del tema: clave, consulta y total de OpenAlex.",
+          "para_que": "Para validar conteos.",
+          "resultado": "Primera parte."
+        },
+        {
+          "linea": 57,
+          "codigo": "                        \"total_web\": \"\", \"evaluador\": respuestas[\"evaluador\"].iloc[0]})",
+          "que_hace": "Sigue con total_web vacío (se llena a mano) y el nombre del evaluador.",
+          "para_que": "Deja constancia de quién calificó.",
+          "resultado": "Se agrega a conteos."
+        },
+        {
+          "linea": 58,
+          "codigo": "    if not filas:",
+          "que_hace": "Si filas quedó vacía (no hubo respuestas), la línea siguiente termina el programa.",
+          "para_que": "Evita crear tablas vacías.",
+          "resultado": "Verdadero solo si no hay respuestas."
+        },
+        {
+          "linea": 59,
+          "codigo": "        raise SystemExit(f\"No hay respuestas en {carpeta}.\")",
+          "que_hace": "Termina el programa con SystemExit y un mensaje que dice en qué carpeta no hubo respuestas.",
+          "para_que": "Un error claro es mejor que una tabla vacía.",
+          "resultado": "Se imprime «No hay respuestas en…» y el programa se detiene."
+        },
+        {
+          "linea": 60,
+          "codigo": "    SALIDA.mkdir(parents=True, exist_ok=True)",
+          "que_hace": "Crea la carpeta de salida si no existe.",
+          "para_que": "Para guardar ahí tablas y figuras.",
+          "resultado": "Carpeta lista."
+        },
+        {
+          "linea": 61,
+          "codigo": "    tabla = pd.DataFrame(filas)",
+          "que_hace": "Convierte las filas en una tabla pandas.",
+          "para_que": "Una fila por tema y sistema.",
+          "resultado": "tabla lista."
+        },
+        {
+          "linea": 62,
+          "codigo": "    tabla.to_csv(SALIDA / \"metricas_por_tema.csv\", index=False)",
+          "que_hace": "Guarda la tabla como metricas_por_tema.csv.",
+          "para_que": "Es el detalle por tema.",
+          "resultado": "Aparece el archivo."
+        },
+        {
+          "linea": 63,
+          "codigo": "    tabla.groupby(\"sistema\")[[\"p10\", \"ndcg10\"]].agg([\"mean\", \"std\"]).round(3).to_csv(SALIDA / \"metricas_promedio.csv\")",
+          "que_hace": "Calcula promedio y desviación por sistema, los redondea a tres decimales y los guarda en metricas_promedio.csv.",
+          "para_que": "Es el resumen que va al informe.",
+          "resultado": "Aparece el archivo."
+        },
+        {
+          "linea": 64,
+          "codigo": "    pd.DataFrame(conteos).to_csv(SALIDA / \"conteos.csv\", index=False)   # total_web se llena a mano en openalex.org",
+          "que_hace": "Guarda los conteos en conteos.csv; el comentario dice que total_web se llena a mano en openalex.org.",
+          "para_que": "Para comparar conteos, como hizo Polaris.",
+          "resultado": "Aparece el archivo."
+        },
+        {
+          "linea": 65,
+          "codigo": "    figura(tabla)",
+          "que_hace": "Llama a figura para dibujar las barras.",
+          "para_que": "Genera la imagen.",
+          "resultado": "Aparece metricas.png."
+        },
+        {
+          "linea": 66,
+          "codigo": "    print(tabla.to_string(index=False))",
+          "que_hace": "Imprime la tabla completa sin el número de fila.",
+          "para_que": "Verla en pantalla.",
+          "resultado": "La tabla en la terminal."
+        },
+        {
+          "linea": 67,
+          "codigo": "    if len(y) >= 10 and min(y.count(0), y.count(1)) >= 3:",
+          "que_hace": "Pregunta si hay al menos 10 etiquetas y al menos 3 de cada clase (min entre los ceros y los unos).",
+          "para_que": "El clasificador no sirve con tan pocos ejemplos.",
+          "resultado": "Verdadero solo con suficientes datos."
+        },
+        {
+          "linea": 68,
+          "codigo": "        resumen, si, no = entrenar(textos, y)",
+          "que_hace": "Llama a entrenar con textos y y.",
+          "para_que": "Valida y entrena el clasificador del paso 7.",
+          "resultado": "resumen, si y no."
+        },
+        {
+          "linea": 69,
+          "codigo": "        resumen.to_csv(SALIDA / \"clasificador.csv\")",
+          "que_hace": "Guarda el resumen en clasificador.csv.",
+          "para_que": "Para el informe.",
+          "resultado": "Aparece el archivo."
+        },
+        {
+          "linea": 70,
+          "codigo": "        print(resumen, \"\\nempujan a relevante:\", \", \".join(si), \"\\nempujan a no relevante:\", \", \".join(no))",
+          "que_hace": "Imprime el resumen y las palabras que empujan a relevante y a no relevante.",
+          "para_que": "Ver qué aprendió el modelo.",
+          "resultado": "Texto en pantalla."
+        }
+      ]
+    },
+    {
+      "archivo": "evaluacion/metricas.py",
+      "titulo": "Correr el archivo",
+      "desde": 73,
+      "hasta": 74,
+      "pasos": [
+        {
+          "linea": 73,
+          "codigo": "if __name__ == \"__main__\":",
+          "que_hace": "Condición «si corriste este archivo directamente».",
+          "para_que": "Evita correr al importarlo.",
+          "resultado": "Verdadera con python -m evaluacion.metricas."
+        },
+        {
+          "linea": 74,
+          "codigo": "    main(sys.argv[1] if len(sys.argv) > 1 else AQUI / \"respuestas\")",
+          "que_hace": "Llama a main con la carpeta que pasaste, o respuestas/ si no pasaste ninguna.",
+          "para_que": "Punto de entrada.",
+          "resultado": "Corre todo el análisis."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

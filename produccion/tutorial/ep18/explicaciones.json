@@ -1,0 +1,305 @@
+{
+  "episodio": "18",
+  "titulo": "Publicar: git, GitHub, licencias, Pages y Quarto",
+  "archivo": ".gitignore",
+  "intro_tecnologia": "Git es un programa que guarda el historial de un proyecto: cada vez que le dices «guarda esta versión» (un commit), toma una foto de todos tus archivos y le pone nombre y fecha, para que puedas volver atrás cuando quieras. GitHub es una página web que guarda una copia de ese historial en internet para compartirla. Es como un cuaderno con fotos fechadas de cada etapa, que además se puede dejar a la vista de todos.",
+  "bloques": [
+    {
+      "titulo": "Lo que nunca se sube",
+      "archivo": ".gitignore",
+      "desde": 1,
+      "hasta": 4,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": ".venv/",
+          "que_hace": "Una regla que dice: ignora la carpeta `.venv/`. La diagonal final indica que es una carpeta. Ahí vive el «entorno virtual», la caja donde están instaladas las bibliotecas de Python del proyecto.",
+          "para_que": "Esa carpeta pesa mucho y se puede volver a crear con `requirements.txt`; no tiene caso guardarla.",
+          "resultado": "git no la verá: no aparecerá en `git status` ni se subirá a GitHub."
+        },
+        {
+          "linea": 2,
+          "codigo": ".env",
+          "que_hace": "Ignora el archivo llamado `.env`, donde se guardan las claves secretas (por ejemplo, la clave de una API).",
+          "para_que": "Para que una clave jamás llegue a GitHub, donde cualquiera podría leerla. Regla de oro del proyecto: las claves solo viven en `.env`.",
+          "resultado": "Tu `.env` se queda en tu computadora y no se sube. [probado: la demo lo muestra ignorado por esta línea]"
+        },
+        {
+          "linea": 3,
+          "codigo": "__pycache__/",
+          "que_hace": "Ignora cualquier carpeta llamada `__pycache__`, donde Python guarda copias ya traducidas de tus scripts para arrancar más rápido.",
+          "para_que": "Son archivos automáticos, sin valor para quien lea el proyecto, que Python regenera solo.",
+          "resultado": "No se suben. [probado: la demo lo muestra ignorado por esta línea]"
+        },
+        {
+          "linea": 4,
+          "codigo": "*.pyc",
+          "que_hace": "Ignora todo archivo cuyo nombre termine en `.pyc`. El asterisco `*` significa «cualquier cosa».",
+          "para_que": "Es una segunda red de seguridad: atrapa esos archivos traducidos aunque estén fuera de `__pycache__`.",
+          "resultado": "Ningún `.pyc` se sube, esté donde esté."
+        }
+      ]
+    },
+    {
+      "titulo": "Datos y resultados",
+      "archivo": ".gitignore",
+      "desde": 5,
+      "hasta": 12,
+      "pasos": [
+        {
+          "linea": 8,
+          "codigo": "datos/nltk_data/",
+          "que_hace": "Cuatro reglas casi idénticas: ignoran las carpetas `datos/cache/` (respuestas guardadas de OpenAlex), `datos/sesiones/` (tus sesiones de uso), `datos/etiquetas/` (tus marcas de «relevante» o «no relevante») y `datos/nltk_data/` (los datos de la biblioteca nltk que usa la limpieza de texto). [probado: se leen en `pasos/paso6_metricas.py` y `pasos/paso2_limpiar.py`]",
+          "para_que": "Son datos que genera la app al usarla; cada persona crea los suyos, y algunos son personales.",
+          "resultado": "Quien clone el repositorio recibe el código sin tus datos de uso. Las cuatro hacen lo mismo."
+        },
+        {
+          "linea": 9,
+          "codigo": "datos/modelo.joblib",
+          "que_hace": "Ignora el archivo `datos/modelo.joblib`, el modelo entrenado que se guarda en disco.",
+          "para_que": "Lo guarda `pasos/paso7_clasificador.py` al entrenar con las etiquetas de cada quien, así que se puede volver a generar; y es un archivo binario que no se lee. [probado: `pasos/paso7_clasificador.py`]",
+          "resultado": "El modelo no se sube."
+        },
+        {
+          "linea": 10,
+          "codigo": "resultados/*",
+          "que_hace": "Ignora todo lo que haya dentro de `resultados/` (el `*` aquí significa «todo lo de esta carpeta»).",
+          "para_que": "Esa carpeta se llena de archivos generados que se pueden recrear con los scripts.",
+          "resultado": "Nada de `resultados/` se sube, salvo lo que la siguiente línea rescate. [probado: la demo lo muestra]"
+        },
+        {
+          "linea": 11,
+          "codigo": "!resultados/evaluacion/",
+          "que_hace": "Una regla con signo de exclamación `!` es una excepción: «esto sí, aunque una regla anterior lo ignore». Aquí rescata `resultados/evaluacion/`.",
+          "para_que": "Los resultados de la evaluación son parte del trabajo y de la ciencia abierta: quien quiera revisarlos debe poder verlos. El orden importa: la excepción va después de la regla que ignora.",
+          "resultado": "Esa subcarpeta sí se sube. [probado: la demo la muestra publicada]"
+        },
+        {
+          "linea": 12,
+          "codigo": "respaldo_v1/",
+          "que_hace": "Ignora la carpeta `respaldo_v1/`, copia de seguridad de la primera versión.",
+          "para_que": "Es una copia vieja de trabajo; el historial de git ya hace ese papel.",
+          "resultado": "No se sube."
+        }
+      ]
+    },
+    {
+      "titulo": "Producción pesada",
+      "archivo": ".gitignore",
+      "desde": 13,
+      "hasta": 18,
+      "pasos": [
+        {
+          "linea": 13,
+          "codigo": "# producción pesada (videos y grabaciones se regeneran con los scripts)",
+          "que_hace": "Una línea que empieza con `#` es un comentario: git la ignora y solo la leen las personas. Dice que la producción pesada (videos y grabaciones) se regenera con los scripts.",
+          "para_que": "Dejar la razón escrita ayuda a quien lea el archivo dentro de seis meses (quizá tú misma o tú mismo).",
+          "resultado": "No cambia nada para git; explica el grupo de reglas que sigue."
+        },
+        {
+          "linea": 14,
+          "codigo": "produccion/**/salida/",
+          "que_hace": "Ignora toda carpeta llamada `salida/` dentro de `produccion/`, a cualquier profundidad: los dos asteriscos `**` significan «cualquier cantidad de carpetas intermedias».",
+          "para_que": "Ahí caen los videos y las grabaciones, que pesan mucho y se rehacen con los scripts.",
+          "resultado": "Todo `produccion/…/salida/` queda fuera. [probado: la demo lo muestra ignorado por esta línea]"
+        },
+        {
+          "linea": 18,
+          "codigo": "*.m4a",
+          "que_hace": "Cuatro reglas casi idénticas: ignoran todo archivo que termine en `.mp4`, `.webm` (videos) o `.wav`, `.m4a` (audios).",
+          "para_que": "GitHub tiene límites de tamaño por archivo, y los videos se pueden volver a generar; el video final va en YouTube.",
+          "resultado": "Ningún video ni audio, esté donde esté, se sube. Las cuatro hacen lo mismo."
+        }
+      ]
+    },
+    {
+      "titulo": "Libros y herramientas",
+      "archivo": ".gitignore",
+      "desde": 19,
+      "hasta": 24,
+      "pasos": [
+        {
+          "linea": 19,
+          "codigo": "node_modules/",
+          "que_hace": "Ignora la carpeta `node_modules/`, donde Node.js guarda las bibliotecas que descarga.",
+          "para_que": "Es enorme y se reconstruye con un solo comando.",
+          "resultado": "No se sube."
+        },
+        {
+          "linea": 22,
+          "codigo": ".quarto/",
+          "que_hace": "Tres reglas casi idénticas: ignoran `_book/` (el libro terminado de Quarto), `_site/` (un sitio web terminado) y `.quarto/` (archivos de trabajo temporales de Quarto).",
+          "para_que": "Son el resultado de «compilar» los libros; lo importante son los `.qmd` fuente, de donde se regenera todo.",
+          "resultado": "Se sube el texto fuente y no el libro armado. [probado: la demo lo muestra para `_book/`]"
+        },
+        {
+          "linea": 23,
+          "codigo": "!evaluacion/pozos/",
+          "que_hace": "Otra excepción con `!`: pide que `evaluacion/pozos/` sí se guarde.",
+          "para_que": "Los pozos de evaluación son material que hace falta para repetir la evaluación. Hoy ninguna regla anterior ignora esa carpeta, así que esta línea no cambia nada: es una precaución por si algún día una regla general la alcanzara.",
+          "resultado": "La carpeta se sube de todos modos; la excepción la deja protegida si se agrega una regla general."
+        },
+        {
+          "linea": 24,
+          "codigo": "pruebas/salida/",
+          "que_hace": "Ignora la carpeta `pruebas/salida/`.",
+          "para_que": "Son capturas y grabaciones que generan las pruebas, no código.",
+          "resultado": "No se sube."
+        }
+      ]
+    },
+    {
+      "titulo": "El aviso de autoría: título y dueño",
+      "archivo": "NOTICE.md",
+      "desde": 1,
+      "hasta": 3,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "# Aviso de autoría y licencias",
+          "que_hace": "El título del aviso. En Markdown, el signo `#` al inicio de una línea crea un título grande.",
+          "para_que": "Es el primer lugar donde cualquiera que llegue al repositorio entiende de quién es y bajo qué reglas se comparte.",
+          "resultado": "Se ve como un título al abrir `NOTICE.md` en GitHub."
+        },
+        {
+          "linea": 3,
+          "codigo": "**NexuZ** © 2026 Zeus Neory López Flores (IER-UNAM).",
+          "que_hace": "Declara el nombre del proyecto (entre dobles asteriscos, que lo ponen en negritas), el símbolo de derechos de autor, el año y a quien lo escribió, con su institución.",
+          "para_que": "Dejar claro quién es la autora o el autor es lo que permite pedir crédito después.",
+          "resultado": "Queda registrado: NexuZ es de Zeus Neory López Flores, 2026."
+        }
+      ]
+    },
+    {
+      "titulo": "Las dos licencias",
+      "archivo": "NOTICE.md",
+      "desde": 5,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 5,
+          "codigo": "## Licencias",
+          "que_hace": "Un subtítulo (dos `##`) que abre la sección de licencias.",
+          "para_que": "Separa el aviso en partes fáciles de encontrar.",
+          "resultado": "La sección «Licencias» empieza aquí."
+        },
+        {
+          "linea": 8,
+          "codigo": "  **dar crédito al autor original** y **publicarla con la misma licencia y su código abierto**.",
+          "que_hace": "Las líneas 6 a 8 son un solo punto de lista: el **código** (carpetas `v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y los scripts) va con la **GNU GPL-3.0**. Quien reciba el código puede usarlo, estudiarlo, modificarlo y compartirlo; si distribuye una versión modificada, debe dar crédito al autor original y publicarla con la misma licencia y su código abierto.",
+          "para_que": "Es la idea de «copyleft»: compartir libremente, pero sin que nadie lo cierre después. Es la regla de dar crédito y dejar abierto.",
+          "resultado": "El código de NexuZ es software libre y sus derivados también lo serán."
+        },
+        {
+          "linea": 10,
+          "codigo": "  **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Atribución y compartir igual.",
+          "que_hace": "Las líneas 9 y 10 son otro punto de lista: los **libros, el informe, los guiones, los videos y las figuras** (`libros/`, `informe/`, `produccion/tutorial/`, `presentacion/`) van con **CC BY-SA 4.0**, con un enlace al texto oficial en español.",
+          "para_que": "CC BY-SA es la versión de la misma idea para contenidos que no son código: «BY» pide atribución (dar crédito) y «SA» (*share alike*) pide compartir igual, con la misma licencia.",
+          "resultado": "Puedes copiar y adaptar estos libros si das crédito y compartes tu versión igual de abierta."
+        }
+      ]
+    },
+    {
+      "titulo": "Cómo dar crédito",
+      "archivo": "NOTICE.md",
+      "desde": 12,
+      "hasta": 13,
+      "pasos": [
+        {
+          "linea": 12,
+          "codigo": "## Cómo dar crédito",
+          "que_hace": "Un subtítulo: «Cómo dar crédito».",
+          "para_que": "Pedir crédito sirve de poco si no dices cómo hacerlo.",
+          "resultado": "Abre la sección con la fórmula de cita."
+        },
+        {
+          "linea": 13,
+          "codigo": "> López Flores, Z. N. (2026). *NexuZ: de una pregunta vaga a un mapa de estudio* [software]. IER-UNAM.",
+          "que_hace": "Una cita en bloque (el signo `>` al inicio) con el formato de una referencia: apellido, iniciales, año, título en cursivas, tipo (software) e institución.",
+          "para_que": "Para que cualquier persona pueda copiar y pegar la referencia en su propio trabajo.",
+          "resultado": "Quien use NexuZ tiene una cita lista para copiar."
+        }
+      ]
+    },
+    {
+      "titulo": "Los materiales de terceros",
+      "archivo": "NOTICE.md",
+      "desde": 15,
+      "hasta": 20,
+      "pasos": [
+        {
+          "linea": 15,
+          "codigo": "## Terceros",
+          "que_hace": "Un subtítulo: «Terceros».",
+          "para_que": "Lo que no escribió Zeus tiene sus propias licencias, y hay que decirlo.",
+          "resultado": "Abre la lista de créditos a otras personas."
+        },
+        {
+          "linea": 16,
+          "codigo": "- **vis-network** (`web/lib/vis-network.min.js`): doble licencia Apache-2.0 / MIT.",
+          "que_hace": "Dice que `vis-network` (la biblioteca que dibuja el grafo, guardada en `web/lib/`) tiene doble licencia: Apache-2.0 o MIT.",
+          "para_que": "Si usas algo de otros, respetas su licencia y lo anuncias.",
+          "resultado": "Queda reconocida esa pieza."
+        },
+        {
+          "linea": 17,
+          "codigo": "- **OpenAlex**: metadatos bajo CC0 (https://openalex.org).",
+          "que_hace": "Dice que los metadatos de OpenAlex (títulos, autores, resúmenes) están bajo CC0, es decir, de dominio público.",
+          "para_que": "Es de dónde salen los artículos; conviene decir que su uso es libre.",
+          "resultado": "Queda reconocida la fuente de datos."
+        },
+        {
+          "linea": 18,
+          "codigo": "- **scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama**: ver sus licencias (BSD/MIT/Apache).",
+          "que_hace": "Remite a las licencias de las bibliotecas de Python que se usan (scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama), que son del tipo BSD, MIT o Apache.",
+          "para_que": "No copiamos sus textos; basta con nombrarlas y mandar a que se lean.",
+          "resultado": "Todas las bibliotecas quedan nombradas."
+        },
+        {
+          "linea": 20,
+          "codigo": "  doi:10.1016/j.softx.2026.103024, CC BY). No se copió su código.",
+          "que_hace": "Las líneas 19 y 20 son un solo punto de lista: reconocen a Polaris (Prado, Vanos y Rosales Chavez, 2026, *SoftwareX*, con su DOI) como inspiración metodológica y aclaran que no se copió su código.",
+          "para_que": "Dar crédito a quien te inspiró, y decir con honestidad qué sí se tomó (la idea) y qué no (el código).",
+          "resultado": "Queda registrada la inspiración y la ausencia de copia."
+        }
+      ]
+    },
+    {
+      "titulo": "El encabezado de la licencia GPL",
+      "archivo": "LICENSE",
+      "desde": 1,
+      "hasta": 6,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "                    GNU GENERAL PUBLIC LICENSE",
+          "que_hace": "El título del archivo: «GNU General Public License» (Licencia Pública General de GNU).",
+          "para_que": "Es el nombre oficial de la licencia, en inglés, tal como la publica la Free Software Foundation.",
+          "resultado": "Con solo leer esta línea sabes de qué licencia se trata."
+        },
+        {
+          "linea": 2,
+          "codigo": "                       Version 3, 29 June 2007",
+          "que_hace": "La versión de la licencia: la 3, del 29 de junio de 2007. Por eso se escribe «GPL-3.0».",
+          "para_que": "Existen versiones distintas y conviene decir cuál aplica.",
+          "resultado": "El proyecto queda bajo la versión 3."
+        },
+        {
+          "linea": 4,
+          "codigo": " Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>",
+          "que_hace": "El derecho de autor del *texto de la licencia*: es de la Free Software Foundation, con su enlace.",
+          "para_que": "No es el derecho de NexuZ (ese está en `NOTICE.md`), sino el del documento de licencia que se copió completo.",
+          "resultado": "Aclara de quién es el texto que sigue."
+        },
+        {
+          "linea": 6,
+          "codigo": " of this license document, but changing it is not allowed.",
+          "que_hace": "Las líneas 5 y 6 dicen una sola cosa: todos pueden copiar y repartir copias exactas de este documento, pero no se permite cambiarlo.",
+          "para_que": "El texto de la licencia debe ser idéntico en todos los proyectos para que signifique lo mismo en todos lados.",
+          "resultado": "Por eso este archivo se copia tal cual y no se edita."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

@@ -1,0 +1,46 @@
+<!-- Capítulo 5: ¿Funciona? (7:00–8:30) -->
+<section class="slide" data-comando="nexuz --evaluar" data-titulo="¿<em>Funciona</em>?" data-notes="Cortinilla del capítulo (≈5 s). Decir: «Ahora la pregunta importante: ¿esto de verdad ayuda?»"></section>
+
+<section class="slide" data-title="Cinco temas reales" data-notes="Cinco temas reales, de gente real: geotermia EAHE, eólica en México, disconfort térmico en oficinas, LLM para revisiones sistemáticas y secado solar de pigmentos. Un experto por tema. [probado: evaluacion/temas.json]">
+  <div class="eyebrow a">Diseño de la evaluación</div>
+  <h2 class="a" style="--d:1">Cinco temas, <em>cinco expertos</em></h2>
+  <ul>
+    <li class="a" style="--d:2">Geotermia EAHE · Eólica en México</li>
+    <li class="a" style="--d:3">Disconfort térmico en oficinas</li>
+    <li class="a" style="--d:4">LLM para revisiones · Secado solar</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="A ciegas, un solo pozo" data-notes="Juntamos el top 10 de tres sistemas: palabras clave, orden de OpenAlex y NexuZ. Se revuelven en un solo pozo y cada experto califica sin saber qué sistema trajo cada artículo. [probado: evaluacion/pozos.py]">
+  <div class="eyebrow a">Sin hacer trampa</div>
+  <h2 class="a" style="--d:1">Un pozo, <em>a ciegas</em></h2>
+  <ul>
+    <li class="a" style="--d:2">Top 10 de tres sistemas, revueltos</li>
+    <li class="a" style="--d:3">Palabras clave · OpenAlex · NexuZ</li>
+    <li class="a" style="--d:4">El experto no sabe quién trajo qué</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="Dos métricas" data-notes="P@10: de los diez primeros, cuántos le sirven al experto. nDCG@10: además premia que los buenos estén arriba, no al fondo de la lista. Son dos métricas estándar de recuperación de información. [doc]">
+  <div class="eyebrow a">Cómo se mide</div>
+  <h2 class="a" style="--d:1">Dos <em>métricas</em></h2>
+  <div class="cols">
+    <div class="card a" style="--d:2"><p><b>P@10</b><br>¿Cuántos de los 10 primeros sirven?</p></div>
+    <div class="card a" style="--d:3"><p><b>nDCG@10</b><br>¿Están los buenos arriba?</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Conteos contra la web" data-notes="Preparamos la validación de que los conteos de la API coincidan con lo que muestra la página web de OpenAlex para la misma consulta, una práctica que Polaris describe en su validación (Prado, Vanos y Rosales Chavez, 2026; DOI 10.1016/j.softx.2026.103024); aquí la adaptamos a OpenAlex. Se llena a mano en conteos.csv. [doc: evaluacion/LEEME.md; aún no corrida]">
+  <div class="eyebrow a">Validación</div>
+  <h2 class="a" style="--d:1">¿La API cuenta <em>igual que la web</em>?</h2>
+  <ul>
+    <li class="a" style="--d:2">Misma consulta, dos lugares</li>
+    <li class="a" style="--d:3">Práctica tomada de Polaris</li>
+  </ul>
+</section>
+
+<section class="slide" data-title="Resultados" data-notes="PENDIENTE: el integrador llena este contenedor con un script cuando existan los resultados. Decir los números reales de la tabla; no inventar ninguno.">
+  <div class="eyebrow a">Resultados</div>
+  <h2 class="a" style="--d:1">Los <em>números</em></h2>
+  <div id="tabla-resultados" class="a mono" style="--d:2">[RESULTADOS PENDIENTES]</div>
+</section>

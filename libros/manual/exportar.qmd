@@ -1,0 +1,37 @@
+# Exportar y usar tus resultados {#sec-exportar}
+
+En la pantalla final pulsa **Exportar .md, .bib y .ris**. NexuZ escribe tres archivos en la carpeta `resultados/` con el nombre `sesion_<id>`, donde `<id>` es la fecha y hora de la sesión. [doc: `v3/exportar.py`]
+
+| Archivo | Para qué sirve |
+|---|---|
+| `sesion_<id>.md` | Nota en Markdown para **Obsidian** |
+| `sesion_<id>.bib` | Referencias en BibTeX (LaTeX, Quarto, Zotero) |
+| `sesion_<id>.ris` | Referencias en RIS (Zotero, Mendeley, EndNote, Rayyan) |
+
+El grafo se baja aparte con **Bajar grafo .png**, porque la imagen sale del navegador y no del servidor. [doc: `v3/exportar.py`]
+
+::: {.callout-note}
+El texto de la interfaz dice `.md, .bib y .ris`. El `README.md` del repositorio todavía menciona solo `.md` y `.bib` y un `.png`; el código sí genera los tres formatos.
+:::
+
+## Abrir la nota en Obsidian
+
+1. Instala Obsidian (<https://obsidian.md>) y crea o abre una bóveda (*vault*, la carpeta de tus notas).
+2. Copia `sesion_<id>.md` dentro de la bóveda.
+3. Ábrelo. Tiene tu pregunta, los datos de la sesión, la sección **Conceptos** con cada concepto como enlace `[[concepto]]` (Obsidian los une en su grafo) y la sección **Documentos** con cada artículo, su año, su tipo y si es abierto (🟢), de pago (🟣) o sin dato (⚪).
+
+## Abrir las referencias en Zotero
+
+1. Instala Zotero (<https://www.zotero.org>).
+2. Menú **Archivo → Importar…** y elige `sesion_<id>.ris` (o el `.bib`).
+3. Zotero crea una colección con los artículos. El RIS incluye autores, título, año, revista, DOI, enlace y resumen cuando existen. [doc: `v3/exportar.py`]
+
+El mismo `.ris` sirve para Mendeley, EndNote o Rayyan.
+
+## Usar el `.bib` en Quarto o LaTeX
+
+Pon el archivo junto a tu documento y cítalo en el encabezado (`bibliography: sesion_<id>.bib`). Las claves tienen la forma `ApellidoAño_número`, por ejemplo `Smith2020_3`. [doc]
+
+## Un aviso honesto
+
+Revisa los metadatos antes de citar: vienen de OpenAlex tal cual y algunos registros pueden estar incompletos. [supuesto: no se midió qué tan completos son]

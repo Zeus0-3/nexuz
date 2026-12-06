@@ -1,0 +1,23 @@
+# Introducción
+
+## Problema
+
+Una búsqueda académica en línea suele devolver cientos de resultados sin un orden que ayude a decidir por dónde empezar. Quien investiga debe leer títulos y resúmenes uno por uno, repetir la consulta con otras palabras y reconstruir a mano qué subtemas aparecen. En nuestro caso, las revisiones bibliográficas que hemos hecho para proyectos de investigación y de aprendizaje se volvieron cada vez más largas, y de ahí surgió la necesidad de una herramienta que reduzca ese trabajo sin sustituir el criterio de quien lee.
+
+## Tema y finalidad
+
+**Tema.** Recuperación y organización de literatura científica con técnicas de aprendizaje automático (representación TF-IDF [@salton1988], agrupamiento con K-means [@macqueen1967] y un modelo de lenguaje local).
+
+**Finalidad.** Construir y evaluar NexuZ, una aplicación local que convierte una pregunta en un mapa de estudio y una lista de lectura corta, para comprobar con calificaciones humanas si ayuda a encontrar lo relevante. La idea central es que NexuZ filtra y acerca: no juzga la calidad ni la veracidad de ningún artículo.
+
+## Alcance
+
+El sistema consulta OpenAlex [@priem2022] y trabaja solo con metadatos (título, resumen, año, DOI y enlace); no descarga textos completos. Recupera 100 documentos por pregunta (`per_page: 100` en `pasos/paso1_buscar.py`; `n=100` en `v3/fuentes/openalex.py`). Los agrupa con K-means eligiendo k entre 3 y 6 por silhouette [@rousseeuw1987] (`k_min=3`, `k_max=6` en `pasos/paso3_agrupar.py`) y hace una sola llamada por sesión a un modelo local mediante Ollama (`v3/llm.py`), con un respaldo que funciona sin modelo. La evaluación cubre cinco temas reales calificados a ciegas por un experto en cada uno. Quedan fuera las cuentas de usuario, los servicios en la nube y cualquier evaluación de calidad de los artículos.
+
+## Trabajo relacionado
+
+Polaris [@prado2026] es un sistema automatizado de recuperación de literatura que consulta varias bases y exporta los resultados en formato RIS; su resumen describe la recuperación, la bitácora y la exportación RIS, pero no un paso que filtre o priorice lo recuperado. NexuZ se ocupa del paso siguiente. La idea de agrupar los resultados para explorarlos tiene antecedentes en Scatter/Gather [@cutting1992], que usa agrupamiento para navegar colecciones grandes de documentos; aquí se combina con realimentación por relevancia (Rocchio [@rocchio1971]) y con una lista de lectura que reduce redundancia (MMR [@carbonell1998]).
+
+## Estructura del documento
+
+El informe presenta, en orden, los objetivos, la metodología (flujo de la aplicación y parámetros), el diseño de la evaluación, los resultados, las limitaciones y las conclusiones. Los resultados numéricos se incluyen solo cuando existen en `resultados/`. [RESULTADOS PENDIENTES]

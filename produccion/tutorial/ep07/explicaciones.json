@@ -1,0 +1,191 @@
+{
+  "episodio": "07",
+  "titulo": "¿Por qué apareció este artículo?",
+  "archivo": "pasos/paso4_explicar.py",
+  "intro_tecnologia": "La similitud coseno mide qué tan parecidos son dos textos convertidos en vectores de números. Si los dos vectores miden 1, el coseno es la suma de multiplicar, palabra por palabra, el peso en un texto por el peso en el otro. Cada multiplicación es el aporte de una palabra, y eso permite decir exactamente por qué apareció un artículo.",
+  "bloques": [
+    {
+      "titulo": "Importar las herramientas",
+      "desde": 1,
+      "hasta": 3,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Paso 4. Por qué apareció cada artículo: similitud coseno con la consulta, palabra por palabra.\"\"\"",
+          "que_hace": "Es el texto de presentación del archivo (una cadena entre comillas triples). Python no lo ejecuta: es para que las personas sepan qué hace el archivo.",
+          "para_que": "Sirve de etiqueta: dice que este es el paso 4 y que explica, palabra por palabra, por qué apareció cada artículo.",
+          "resultado": "No produce nada en pantalla; queda como documentación del archivo."
+        },
+        {
+          "linea": 2,
+          "codigo": "import numpy as np",
+          "que_hace": "Importa numpy y le pone el apodo np.",
+          "para_que": "numpy es la biblioteca para trabajar con listas de números en bloque (vectores y matrices). Aquí hace el vector de la consulta y calcula su longitud.",
+          "resultado": "Desde aquí podemos escribir np.zeros, np.linalg.norm y np.asarray."
+        },
+        {
+          "linea": 3,
+          "codigo": "import pandas as pd",
+          "que_hace": "Importa pandas y le pone el apodo pd.",
+          "para_que": "pandas es la biblioteca de tablas y series de datos. Aquí sirve para ordenar a los artículos dentro de su grupo.",
+          "resultado": "Desde aquí podemos escribir pd.Series."
+        }
+      ]
+    },
+    {
+      "titulo": "La función y su explicación",
+      "desde": 6,
+      "hasta": 9,
+      "pasos": [
+        {
+          "linea": 6,
+          "codigo": "def explicar(X, Xg, vec, terminos, km):",
+          "que_hace": "Define una función llamada explicar que recibe cinco cosas: X, Xg, vec, terminos y km.",
+          "para_que": "X es la tabla TF-IDF (un renglón por artículo), Xg es la misma tabla con las columnas de la consulta en cero (y los renglones vueltos a normalizar), vec es el vectorizador, terminos son las palabras de la consulta que están en el vocabulario (también en singular o plural, y en pares de palabras como «heat exchanger») y km es el K-means ya entrenado.",
+          "resultado": "Todavía no corre nada: solo queda definida. Corre cuando alguien la llama."
+        },
+        {
+          "linea": 7,
+          "codigo": "    \"\"\"La consulta se vuelve un vector con el idf de sus palabras y se normaliza.",
+          "que_hace": "Primera línea del texto explicativo de la función (docstring): dice que la consulta se vuelve un vector con el idf de sus palabras y se normaliza.",
+          "para_que": "Recuerda la receta: qué se hace con la pregunta del usuario antes de compararla con los artículos.",
+          "resultado": "No se ejecuta; es documentación."
+        },
+        {
+          "linea": 8,
+          "codigo": "    Como los renglones de X también miden 1, el coseno es el producto punto, y cada",
+          "que_hace": "Segunda línea del docstring: como los renglones de X también miden 1, el coseno es el producto punto.",
+          "para_que": "Explica el truco matemático: si dos vectores miden 1, comparar su ángulo es lo mismo que multiplicar y sumar.",
+          "resultado": "No se ejecuta; es documentación."
+        },
+        {
+          "linea": 9,
+          "codigo": "    sumando (peso en el artículo × peso en la consulta) es el aporte de una palabra.\"\"\"",
+          "que_hace": "Tercera línea del docstring: cada sumando (peso en el artículo × peso en la consulta) es el aporte de una palabra.",
+          "para_que": "Es la idea central del episodio: la similitud es una suma, y cada palabra pone su parte.",
+          "resultado": "No se ejecuta; cierra el docstring con las comillas triples."
+        }
+      ]
+    },
+    {
+      "titulo": "El vector de la consulta",
+      "desde": 10,
+      "hasta": 13,
+      "pasos": [
+        {
+          "linea": 10,
+          "codigo": "    columnas = [vec.vocabulary_[t] for t in terminos]",
+          "que_hace": "Crea una lista llamada columnas con el número de columna que tiene cada palabra de la consulta en la tabla X.",
+          "para_que": "vec.vocabulary_ es un diccionario que dice en qué columna vive cada término. Así sabemos dónde poner el peso de cada palabra de la consulta.",
+          "resultado": "Una lista de números, por ejemplo uno por cada palabra de terminos."
+        },
+        {
+          "linea": 11,
+          "codigo": "    q = np.zeros(X.shape[1])",
+          "que_hace": "Crea q, un vector lleno de ceros, con tantos lugares como columnas tiene X.",
+          "para_que": "q es la consulta convertida en números. X.shape[1] es el número de columnas (de términos).",
+          "resultado": "Un vector de ceros del mismo ancho que el vocabulario."
+        },
+        {
+          "linea": 12,
+          "codigo": "    q[columnas] = vec.idf_[columnas]",
+          "que_hace": "En los lugares de las palabras de la consulta, pone su idf.",
+          "para_que": "El idf mide qué tan rara es una palabra en la colección; las palabras raras pesan más. La consulta no tiene frecuencia propia, por eso usamos solo el idf.",
+          "resultado": "q ya no es todo ceros: tiene números positivos en las columnas de la consulta."
+        },
+        {
+          "linea": 13,
+          "codigo": "    q = q / np.linalg.norm(q)",
+          "que_hace": "Divide q entre su longitud (norma) para que mida 1.",
+          "para_que": "Los renglones de X miden 1; si q también mide 1, el producto punto es el coseno.",
+          "resultado": "q queda normalizado: su longitud es exactamente 1."
+        }
+      ]
+    },
+    {
+      "titulo": "Aporte de cada palabra",
+      "desde": 15,
+      "hasta": 20,
+      "pasos": [
+        {
+          "linea": 15,
+          "codigo": "    aportes = X.multiply(q).tocsr()",
+          "que_hace": "Multiplica cada renglón de X por q, posición por posición, y se asegura de que quede en formato disperso eficiente (csr).",
+          "para_que": "Cada celda resultante es peso en el artículo × peso en la consulta: el aporte de una palabra. Solo las columnas de la consulta pueden ser distintas de cero.",
+          "resultado": "Una tabla con un renglón por artículo y casi todo ceros."
+        },
+        {
+          "linea": 16,
+          "codigo": "    aportes.eliminate_zeros()   # quedan solo las palabras que el artículo comparte con la consulta",
+          "que_hace": "Borra de la tabla los ceros que quedaron guardados de forma explícita.",
+          "para_que": "Así cada renglón solo recuerda las palabras que el artículo comparte con la consulta (lo dice el comentario de la misma línea).",
+          "resultado": "La tabla de aportes queda limpia: solo lo que importa."
+        },
+        {
+          "linea": 17,
+          "codigo": "    similitud = np.asarray(aportes.sum(axis=1)).ravel()",
+          "que_hace": "Suma los aportes de cada renglón y lo convierte en una lista plana de números.",
+          "para_que": "La suma de los aportes de un artículo es su similitud coseno con la consulta.",
+          "resultado": "similitud: un número por artículo, de 0 (nada en común) hacia 1."
+        },
+        {
+          "linea": 18,
+          "codigo": "    nombres = vec.get_feature_names_out()",
+          "que_hace": "Guarda los nombres de las columnas, es decir, las palabras del vocabulario.",
+          "para_que": "Hace falta para traducir el número de columna a la palabra real.",
+          "resultado": "nombres: lista de términos en el mismo orden que las columnas."
+        },
+        {
+          "linea": 19,
+          "codigo": "    por_que = [{str(nombres[j]): round(float(v), 3) for j, v in zip(fila.indices, fila.data)}",
+          "que_hace": "Empieza una lista por comprensión: para cada artículo (fila) arma un diccionario palabra → aporte redondeado a 3 decimales.",
+          "para_que": "Es la respuesta a «¿por qué apareció?»: la lista de palabras con lo que cada una aportó. fila.indices son las columnas con aporte y fila.data sus valores.",
+          "resultado": "Para cada artículo, algo como {\"heat exchanger\": 0.012, ...}."
+        },
+        {
+          "linea": 20,
+          "codigo": "               for fila in aportes]",
+          "que_hace": "Segunda línea de la misma instrucción: recorre cada fila de la tabla de aportes.",
+          "para_que": "Completa la lista por comprensión que empezó arriba, una entrada por artículo.",
+          "resultado": "por_que: lista con un diccionario por artículo; vacío si no comparte palabras."
+        }
+      ]
+    },
+    {
+      "titulo": "Puesto dentro del grupo",
+      "desde": 22,
+      "hasta": 25,
+      "pasos": [
+        {
+          "linea": 22,
+          "codigo": "    # Puesto dentro de su grupo: 1 = el más cercano al centroide (el más típico).",
+          "que_hace": "Comentario: avisa que ahora calcularemos el puesto del artículo dentro de su grupo.",
+          "para_que": "Aclara que 1 significa el más cercano al centroide (el centro del grupo), el más típico.",
+          "resultado": "No se ejecuta; es una nota para quien lee."
+        },
+        {
+          "linea": 23,
+          "codigo": "    distancia = km.transform(Xg).min(axis=1)",
+          "que_hace": "Calcula la distancia de cada artículo a cada centroide y se queda con la menor.",
+          "para_que": "La menor distancia es la del centroide de su propio grupo. Xg es la tabla con la que se entrenó el K-means.",
+          "resultado": "distancia: un número por artículo; más pequeño = más típico de su grupo."
+        },
+        {
+          "linea": 24,
+          "codigo": "    puesto_grupo = pd.Series(distancia).groupby(km.labels_).rank(method=\"first\").astype(int)",
+          "que_hace": "Ordena a los artículos dentro de su grupo por distancia y les da puesto 1, 2, 3…, como enteros.",
+          "para_que": "groupby(km.labels_) separa por grupo; rank(method=\"first\") numera sin empates.",
+          "resultado": "puesto_grupo: el puesto de cada artículo dentro de su grupo."
+        },
+        {
+          "linea": 25,
+          "codigo": "    return similitud, por_que, list(puesto_grupo)",
+          "que_hace": "Devuelve tres cosas: la similitud, el por qué y el puesto.",
+          "para_que": "Es lo que usa la página de resultados para mostrar la explicación de cada tarjeta.",
+          "resultado": "Una tupla de tres listas, cada una con un elemento por artículo."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

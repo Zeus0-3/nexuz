@@ -1,0 +1,25 @@
+# Conclusiones
+
+## Qué se logró frente a cada objetivo específico
+
+NexuZ quedó construido como una aplicación local que va de una pregunta a un mapa de estudio y una lista de lectura de 10 artículos exportable. La tabla resume, objetivo por objetivo, lo que se cumplió en la versión congelada (etiqueta `v1.0-codigo`) y lo que aún depende de la evaluación con calificaciones humanas.
+
+| Objetivo específico | Qué se logró | Estado |
+|---|---|---|
+| 1. Recuperar 100 documentos de OpenAlex [@priem2022] | La búsqueda pide 100 documentos por pregunta (`n=100` en `v3/fuentes/openalex.py`; `per_page: 100` en `pasos/paso1_buscar.py`) y exige resumen (`has_abstract:true`). | Implementado |
+| 2. Representar con TF-IDF y agrupar con K-means | TF-IDF [@salton1988] con `ngram_range=(1, 2)`, `min_df=2`, `sublinear_tf=True` (`pasos/paso2_limpiar.py`); K-means [@macqueen1967] con k entre 3 y 6 elegido por silhouette [@rousseeuw1987] (`k_min=3`, `k_max=6`, `tam_min=5`, `n_init=10`, `random_state=42` en `pasos/paso3_agrupar.py`) y mapa 2D con `TruncatedSVD`. | Implementado |
+| 3. Pregunta de enfoque con una sola llamada a un LLM local | Una llamada por sesión a `gemma3:4b` o `qwen3.5:9b` con Ollama (`MODELOS` en `v3/llm.py`), con respaldo sin modelo (`respaldo`) cuando Ollama falla o la respuesta no es válida. | Implementado |
+| 4. Afinar y priorizar en tres rondas | `MAX_RONDAS = 3` (`v3/flujo.py`); Rocchio [@rocchio1971] con `alfa=1`, `beta=0.75`, `gamma=0.15` y MMR [@carbonell1998] con `lambda_=0.7` (`v3/aprender.py`); exporta a .md, .bib y .ris (`v3/exportar.py`). | Implementado; su utilidad real depende de la evaluación [RESULTADOS PENDIENTES] |
+| 5. Evaluar 5 temas con P@10 y nDCG@10 [@jarvelin2002] | Están listos los 5 temas (`evaluacion/temas.json`), los pozos de calificación a ciegas (`evaluacion/pozos.py`) y el cálculo de métricas (`evaluacion/metricas.py`). | Resultados: [RESULTADOS PENDIENTES] |
+
+Dos conclusiones de diseño se sostienen sin depender de las calificaciones. Primero, el flujo completo funciona de forma local, con una sola salida a la red (las consultas a OpenAlex) y con un respaldo que permite usarlo aunque el modelo de lenguaje falle. Segundo, cada parámetro del método está fijado en un archivo concreto del código, de modo que el trabajo se puede reproducir y auditar.
+
+Si NexuZ de verdad mejora la búsqueda frente a las palabras clave o frente al orden de OpenAlex es algo que este documento no afirma todavía: esa comparación se resuelve con las calificaciones de los expertos. [RESULTADOS PENDIENTES]
+
+## Trabajo futuro
+
+- Completar la evaluación con los cinco temas y reportar P@10 y nDCG@10 de los tres sistemas, con su interpretación. [RESULTADOS PENDIENTES]
+- Ampliar la evaluación con más temas y más de un evaluador por tema, para estimar el acuerdo entre ellos.
+- Probar representaciones que capten significado (por ejemplo, vectores de oraciones) frente a TF-IDF, y comparar con la herramienta Polaris [@prado2026], que recupera de varias bases (según su resumen no describe filtrar ni priorizar); NexuZ ataca el paso siguiente.
+- Incorporar más fuentes de literatura además de OpenAlex y el trabajo con textos completos, hoy fuera del alcance.
+- Probar el clasificador de relevancia (`pasos/paso7_clasificador.py`) con más tarjetas calificadas, cuando existan.

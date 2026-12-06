@@ -1,0 +1,17 @@
+# Limitaciones
+
+Los resultados de este trabajo deben leerse con las siguientes restricciones, que provienen del diseño de la evaluación y de las herramientas empleadas.
+
+**Pocos temas y sin significancia estadística.** La evaluación abarca solo cinco temas (`evaluacion/temas.json`). Con tan pocas unidades no es posible contrastar hipótesis con una prueba estadística, de modo que las diferencias entre los tres sistemas se describen y no se declaran significativas. Los resultados no se generalizan a otros campos.
+
+**Un evaluador por tema.** Cada tema fue calificado a ciegas por una sola persona experta (campo `evaluador` en `evaluacion/temas.json`). No se midió el acuerdo entre evaluadores y la relevancia es, por tanto, un juicio individual.
+
+**Agrupamiento débil en texto.** El número de grupos se elige por silhouette [@rousseeuw1987] entre 3 y 6 (`k_min=3`, `k_max=6`, `pasos/paso3_agrupar.py`). En una corrida de prueba con la consulta «agrivoltaic» los valores fueron del orden de 0.003 a 0.006 (`resultados/agrivoltaic_silhouette.csv`), es decir, cercanos a cero. Esto es habitual con vectores TF-IDF dispersos [@salton1988]: los grupos son una ayuda para explorar y no una partición nítida.
+
+**Resúmenes faltantes y mezcla de idiomas.** Se piden documentos con resumen (`has_abstract:true`, `v3/fuentes/openalex.py`), de modo que quedan fuera los que no lo tienen y la cobertura depende de qué tan completos estén los metadatos. Además, el vocabulario se limpia con palabras vacías en inglés y en español (`lista_stopwords`, `pasos/paso2_limpiar.py`), pero un mismo concepto escrito en ambos idiomas se representa con términos distintos y los documentos en español quedan separados de los de inglés.
+
+**Dependencia de OpenAlex y de su cuota.** Toda la recuperación proviene de OpenAlex [@priem2022] y se limita a 100 documentos por pregunta (`n=100`, `v3/fuentes/openalex.py`). Si la fuente responde 429 se acaba la cuota y no se reintenta (`SinSaldo`, `v3/fuentes/__init__.py`); solo las consultas guardadas en la caché local pueden repetirse sin saldo.
+
+**El modelo de lenguaje puede equivocarse.** Por esa razón solo redacta la pregunta de enfoque y las consultas acotadas, en una sola llamada (`preguntar_enfoque`, `v3/llm.py`). Una salida con formato inválido se descarta y se usa una respuesta fija (`valido`, `respaldo`), pero una pregunta bien formada aún puede ser poco acertada. El modelo no ordena ni califica artículos.
+
+**Falsos positivos de palabras.** La búsqueda por texto coincide con cadenas, no con significado. Por ejemplo, en la consulta de energía eólica en México pueden aparecer documentos que mencionan «New Mexico» (estado de Estados Unidos); un caso se observó en la demostración web (`web/demo/`, donde una fuente es la Universidad de Nuevo México). NexuZ los acerca igual que a los demás, porque filtra y no juzga.

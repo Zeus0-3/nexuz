@@ -1,0 +1,23 @@
+NexuZ: pregunta -> búsqueda -> grupos -> enfoque
+
+1. Pregunta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+2. OpenAlex (desde la caché): 100 artículos con resumen
+   - Design of earth–air heat exchanger system (2015)
+   - SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER (2025)
+   - Parametric Optimization of Earth to Air Heat Exchanger Using Response  (2019)
+3. TF-IDF: tabla de 100 documentos x 1865 palabras
+4. K-means: 5 grupos
+   grupo 0: transfer, global, pressure
+   grupo 1: eahx, long, meteorological
+   grupo 2: greenhouse, progress, needs
+   grupo 3: heating, cooling, arid
+   grupo 4: model, eahe, system
+5. Pregunta de enfoque (respaldo sin LLM):
+   ¿Cuál de estos temas se acerca más a lo que buscas?
+   * transfer, global, pressure
+   * eahx, long, meteorological
+   * greenhouse, progress, needs
+   * heating, cooling, arid
+   * model, eahe, system
+
+Siguen: tarjetas en 3 rondas, grafo de conceptos, lista de lectura y exportar. Eso lo construimos en el curso.

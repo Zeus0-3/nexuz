@@ -1,0 +1,13 @@
+{
+  "id": "prueba",
+  "nota": "Montaje de prueba del sistema: cortinilla ep05 + recorrido ep05 + animación tfidf, sin voz.",
+  "salida": "salida/prueba.mp4",
+  "voz": "voz/prueba.m4a",
+  "guion": "produccion/tutorial/ep05/guion.md",
+  "guion_recortado": true,
+  "piezas": [
+    {"tipo": "cortinilla", "id": "ep05"},
+    {"tipo": "recorrido", "ep": "05"},
+    {"tipo": "animacion", "nombre": "tfidf"}
+  ]
+}

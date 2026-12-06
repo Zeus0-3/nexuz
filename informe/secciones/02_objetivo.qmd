@@ -1,0 +1,15 @@
+# Objetivo
+
+## Objetivo general
+
+Construir y evaluar NexuZ, una aplicación local que, a partir de una pregunta en texto, recupere metadatos de OpenAlex [@priem2022], los organice en grupos temáticos con TF-IDF [@salton1988] y K-means [@macqueen1967] y entregue una lista de lectura corta, para medir con calificaciones humanas a ciegas si ayuda a encontrar lo relevante. NexuZ filtra y acerca: no juzga la calidad ni la veracidad de ningún artículo.
+
+## Objetivos específicos
+
+Cada objetivo se puede comprobar con un valor fijado en el código de la versión congelada (etiqueta `v1.0-codigo`).
+
+1. **Recuperar** 100 documentos de OpenAlex por pregunta, conservando su procedencia y sin duplicados (`n=100` en `v3/fuentes/openalex.py`; `per_page: 100` en `pasos/paso1_buscar.py`).
+2. **Representar y agrupar** cada documento con TF-IDF sobre unigramas y bigramas (`ngram_range=(1, 2)`, `min_df=2`, `sublinear_tf=True` en `pasos/paso2_limpiar.py`) y agruparlos con K-means, eligiendo k entre 3 y 6 con el coeficiente de silhouette [@rousseeuw1987] (`k_min=3`, `k_max=6` en `pasos/paso3_agrupar.py`), con un mapa en 2D.
+3. **Proponer una pregunta de enfoque** con una sola llamada por sesión a un modelo de lenguaje local mediante Ollama (modelos `gemma3:4b` y `qwen3.5:9b` en `v3/llm.py`), con un respaldo que funcione sin modelo.
+4. **Afinar y priorizar** en tres rondas de tarjetas (`MAX_RONDAS = 3` en `v3/flujo.py`; la ronda 1 muestra la unión sin repetir de los 10 primeros de tres órdenes, hasta 30 tarjetas; las rondas 2 y 3 traen 10 tarjetas nuevas cada una): la primera a ciegas y las otras dos con realimentación de Rocchio [@rocchio1971] (`alfa=1`, `beta=0.75`, `gamma=0.15` en `v3/aprender.py`). Con ello se produce una lista de lectura de 10 artículos que reduce redundancia con MMR [@carbonell1998] (`lambda_=0.7` en `v3/aprender.py`).
+5. **Evaluar** 5 temas reales (`evaluacion/temas.json`), cada uno calificado a ciegas por un experto, y comparar tres sistemas (palabras clave, orden de OpenAlex y NexuZ) con P@10 y nDCG@10 [@jarvelin2002]. Los resultados se reportan en la sección correspondiente. [RESULTADOS PENDIENTES]

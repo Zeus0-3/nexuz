@@ -1,0 +1,72 @@
+## Por qué hacer una revisión del estado del arte
+
+Antes de construir algo conviene preguntarse si ya existe. Fíjate que una revisión bibliográfica tiene varios pasos: buscar, quitar lo que no sirve, ordenar lo que queda y decidir qué leer primero. Cada paso tiene herramientas y trabajos propios. Aquí recorremos los que leímos (al menos su resumen en OpenAlex, [@priem2022]) y, para cada tema, vemos qué resuelve y qué hueco deja. Todas las citas de esta sección se comprobaron por DOI en OpenAlex el 5 de diciembre de 2026.
+
+Una palabra que va a aparecer mucho: **recuperar** es traer documentos de una base de datos a partir de una consulta; **filtrar** es quedarse con una parte; **agrupar** es juntar los que se parecen entre sí; **priorizar** es decidir cuáles se leen primero.
+
+## Herramientas que recuperan
+
+Polaris [@prado2026] es un programa de código abierto, hecho en R, que automatiza la recuperación bibliográfica en PubMed, Scopus, ScienceDirect y Semantic Scholar desde una sola interfaz gráfica. Estandariza los metadatos, exporta los resultados en formato RIS, guarda bitácoras de búsqueda y apoya flujos de revisión reproducibles alineados con PRISMA. Su validación comparó los conteos contra las interfaces web oficiales de cada base y encontró acuerdo casi perfecto.
+
+Lo que resuelve: el trabajo manual y repetitivo de buscar en varias bases. El hueco: según su resumen, Polaris entrega el conjunto de resultados, pero no describe un paso que filtre, agrupe o ordene ese conjunto para quien lo va a leer. Ese paso queda en manos de la persona.
+
+## Herramientas de cribado en revisiones sistemáticas
+
+Cuando ya hay un montón de registros, el siguiente paso es el **cribado**: leer título y resumen y decidir si cada trabajo entra o no. Rayyan [@ouzzani2016] es una aplicación web y móvil que ayuda con ese cribado inicial mediante semiautomatización; sus autores la probaron con dos revisiones Cochrane cuyos estudios incluidos ya se habían elegido a mano (con 1030 y 273 registros). Harrison y colaboradores [@harrison2020] identificaron herramientas de cribado de títulos y resúmenes en el ámbito de la salud y evaluaron su usabilidad con un análisis de características y una encuesta a quienes hacen revisiones sistemáticas.
+
+ASReview [@vandeschoot2021] propone un flujo de aprendizaje activo: el programa aprende de las decisiones de la persona y va mostrando primero lo que parece más relevante. Los autores muestran, con simulaciones, que el aprendizaje activo puede ser mucho más eficiente que revisar a mano manteniendo la calidad, y que el software es abierto.
+
+Lo que resuelve: acelerar el cribado cuando hay miles de registros y el objetivo es una revisión sistemática formal. El hueco: estas herramientas parten de que ya tienes los registros y de que sabes qué buscas. No describen un paso previo de exploración, para quien todavía tiene una pregunta vaga y necesita ver qué temas existen.
+
+## Cribado asistido por modelos de lenguaje
+
+Los grandes modelos de lenguaje (LLM, programas entrenados con enormes cantidades de texto que generan respuestas en lenguaje natural) se han probado como cribadores. Khraisha y colaboradores [@khraisha2024] evaluaron GPT-4 con un enfoque en que no interviene ninguna persona y reportan que, al corregir por el acuerdo debido al azar y por el desbalance de los datos, el desempeño bajó en todas las etapas; su conclusión es que hay que tener mucha precaución. Delgado-Chaves y colaboradores [@delgado2025] compararon 18 LLM contra la selección humana en tres revisiones sistemáticas y concluyen que los modelos pueden reducir la carga de un revisor entre 33 % y 93 % en el cribado de títulos y resúmenes, pero que la redacción de los criterios de inclusión y exclusión influye de manera importante en el resultado.
+
+Lo que resuelve: muestra que un LLM puede ahorrar trabajo si los criterios están bien escritos. El hueco: ambos estudios tratan al modelo como quien decide qué entra y qué no, y los resultados dependen de criterios que ya deben existir. Además, la misma literatura pide cautela al dejarlo solo.
+
+## Agrupar los resultados de una búsqueda
+
+Cutting y colaboradores [@cutting1992] propusieron Scatter/Gather, un enfoque basado en agrupamiento para navegar colecciones grandes de documentos. Hearst y Pedersen [@hearst1996] aplicaron Scatter/Gather a resultados de búsqueda como alternativa a la lista de títulos ordenada. Encontraron mejoras significativas frente al orden por similitud y lo tomaron como evidencia de la hipótesis del agrupamiento: los documentos relevantes tienden a parecerse más entre sí que a los no relevantes.
+
+Carpineto y colaboradores [@carpineto2009] revisaron los motores de agrupamiento web. Subrayan que la calidad de las etiquetas de cada grupo importa tanto como la estructura del agrupamiento, y que agrupar resultados de búsqueda tiene requisitos que los algoritmos de agrupamiento clásicos no cubren. Los algoritmos clásicos que usa NexuZ, K-means [@macqueen1967] con TF-IDF [@salton1988] y con el número de grupos elegido por silhouette [@rousseeuw1987], están implementados en scikit-learn [@pedregosa2011].
+
+Lo que resuelve: ver la estructura temática de un conjunto de resultados sin leerlo entero. El hueco: agrupar no dice por dónde empezar, y las etiquetas de grupo pueden quedar poco claras.
+
+## Aprender de lo que eliges
+
+La **retroalimentación de relevancia** consiste en que el sistema ajusta la búsqueda con base en los documentos que la persona marca como útiles. Rocchio [@rocchio1971] la formalizó dentro del sistema SMART; Ruthven y Lalmas [@ruthven2003] la revisan e incluyen tanto técnicas automáticas, donde el sistema modifica la consulta, como interactivas, donde la persona controla esa modificación. También consideran las interfaces y las características de quienes buscan que afectan el éxito.
+
+Lo que resuelve: acercar los resultados a lo que la persona de verdad quiere, sin que tenga que reformular la consulta. El hueco: la literatura que revisamos la trata como mejora de la consulta; la reúne poco con un mapa de temas ni con una lista corta de lectura.
+
+## Ordenar con diversidad y medir con nDCG
+
+Si solo ordenas por parecido, los primeros resultados pueden ser casi el mismo trabajo repetido. Carbonell y Goldstein [@carbonell1998] propusieron la **relevancia marginal máxima (MMR)**, un reordenamiento basado en diversidad para reordenar documentos y producir resúmenes. Para medir si un orden es bueno, Järvelin y Kekäläinen [@jarvelin2002] definieron métricas basadas en ganancia acumulada, de las que sale el nDCG, que premia poner lo relevante arriba. NexuZ usa MMR para su lista de lectura y nDCG@10, junto con la precisión en los diez primeros, para su evaluación a ciegas con cinco temas [RESULTADOS PENDIENTES].
+
+## Mapas de conceptos y co-ocurrencia
+
+Un mapa de conceptos se arma con una red donde cada palabra clave es un nodo y cada par que aparece junto en un mismo artículo es un enlace. Radhakrishnan y colaboradores [@radhakrishnan2017] proponen usar esas redes de co-ocurrencia de palabras clave antes de una revisión sistemática para guiarla y acelerarla, y lo demuestran con literatura sobre riesgos ambientales, de salud y de seguridad de lo nano. VOSviewer [@vaneck2010] es un programa gratuito para construir y ver mapas bibliométricos, con atención especial a que se vean bien y a que mapas grandes sigan siendo legibles.
+
+Lo que resuelve: ver cómo se conectan los conceptos de un campo. El hueco: son herramientas de análisis y visualización sobre un corpus que ya tienes; no resuelven la pregunta de qué leer primero ni aprenden de tus elecciones.
+
+## Tabla comparativa
+
+La tabla solo incluye lo que dicen las fuentes citadas. «No describe» significa que su resumen no menciona esa función; no afirmamos que sea imposible.
+
+| Herramienta o trabajo | Qué hace | Qué no hace (según su resumen) |
+|---|---|---|
+| Polaris [@prado2026] | Recupera de PubMed, Scopus, ScienceDirect y Semantic Scholar; exporta RIS; guarda bitácoras | No describe filtrado, agrupamiento ni priorización de los resultados |
+| Rayyan [@ouzzani2016] | Semiautomatiza el cribado inicial de títulos y resúmenes | No describe agrupar por temas ni mapa de conceptos |
+| ASReview [@vandeschoot2021] | Aprendizaje activo para acelerar el cribado de títulos y resúmenes | Parte de registros ya reunidos; no describe agrupar ni mapa de conceptos |
+| LLM en cribado [@khraisha2024; @delgado2025] | Clasifican registros como incluidos o excluidos | Dependen de criterios de inclusión ya redactados; piden cautela si se usan sin revisión humana |
+| Scatter/Gather [@cutting1992; @hearst1996] | Agrupa documentos para navegar la colección o los resultados | No describe lista de lectura ni exportación a gestores de referencias |
+| Motores de agrupamiento web [@carpineto2009] | Organizan resultados por temas con etiquetas | No describe aprender de la persona ni priorizar lecturas |
+| Redes de palabras clave [@radhakrishnan2017] | Mapa de co-ocurrencia para guiar una revisión | Se aplica a un corpus ya reunido; no describe retroalimentación |
+| VOSviewer [@vaneck2010] | Construye y muestra mapas bibliométricos | No describe recuperar ni priorizar lecturas |
+
+## Dónde se ubica NexuZ
+
+Si juntamos todo, las piezas existen, pero sueltas. Polaris recupera. Rayyan, ASReview y los LLM atacan el cribado cuando ya hay una revisión formal en marcha. Scatter/Gather y los motores de agrupamiento ordenan resultados por temas. La retroalimentación de relevancia aprende de lo que marcas. MMR diversifica y las redes de co-ocurrencia dibujan conceptos.
+
+NexuZ junta esas ideas en un solo camino pensado para quien empieza con una pregunta vaga: busca en OpenAlex, **filtra** y limpia el texto, **agrupa** con K-means y dibuja un mapa, **aprende de tus elecciones** en tres rondas con Rocchio y **prioriza** una lista corta de lectura con MMR (según cercanía a tu pregunta y diversidad, no según la calidad del artículo). Usa un LLM local una sola vez, para sugerir una pregunta de enfoque, y tiene un respaldo que funciona sin él.
+
+Eso sí: NexuZ **filtra y acerca, no juzga**. No dice si un artículo es bueno ni lo incluye o excluye por calidad; tú decides. Por eso no compite con Rayyan ni con ASReview, que sirven cuando la revisión ya es formal, ni con Polaris, que se queda antes: NexuZ ocupa el paso que está entre la lista recuperada y la lectura. Que esta combinación realmente ayude, medida con cinco temas calificados a ciegas, es lo que mostrará la evaluación [RESULTADOS PENDIENTES].

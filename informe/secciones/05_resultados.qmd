@@ -1,0 +1,36 @@
+# Resultados
+
+Esta sección reúne lo que se midió y lo que se observó al probar NexuZ. Distinguimos dos tipos de resultado: el cuantitativo, que proviene de la evaluación a ciegas con cinco temas, y el cualitativo, que consiste en capturas de la aplicación funcionando. Los números de la parte cuantitativa no se escriben a mano: los produce el script `informe/generar_resultados.py` a partir de los archivos de `resultados/evaluacion/` y se incluyen automáticamente más abajo.
+
+## Qué se mide
+
+La evaluación compara tres sistemas sobre los mismos artículos de cada tema: la búsqueda por palabras clave (el orden depende de cuántas palabras de la consulta contiene cada artículo, `pasos/paso6_metricas.py`), el orden original de OpenAlex [@priem2022] y el orden de NexuZ, que ordena por similitud TF-IDF [@salton1988]. Para cada tema se junta el top 10 de los tres sistemas, se revuelve con la semilla 42 y se entrega a un evaluador que marca cada artículo como relevante (1) o no relevante (0) sin saber qué sistema lo trajo (`evaluacion/pozos.py`, `evaluacion/LEEME.md`). Los temas y sus consultas están en `evaluacion/temas.json`: geotermia con intercambiadores tierra-aire, energía eólica en México, disconfort térmico en oficinas, modelos de lenguaje para revisiones sistemáticas y secado solar de pigmentos.
+
+Las tablas que aparecen en la sección generada miden lo siguiente.
+
+- **Métricas por tema** (`metricas_por_tema.csv`): una fila por tema y sistema, con los artículos juzgados, cuántos resultaron relevantes, la precisión en los diez primeros lugares (P@10, la proporción de relevantes entre los diez primeros) y el nDCG@10, que premia que un relevante aparezca en un lugar alto y lo compara con el orden ideal [@jarvelin2002]. Ambas se calculan en `pasos/paso6_metricas.py` (`p_en_10`, `ndcg_en_10`).
+- **Promedio y desviación estándar** (`metricas_promedio.csv`): la media y la desviación de P@10 y nDCG@10 de cada sistema en los cinco temas. Con cinco temas y un solo evaluador por tema, la desviación importa tanto como la media.
+- **Clasificador** (`clasificador.csv`): con las respuestas de los evaluadores se entrena una regresión logística sobre TF-IDF y se compara contra un clasificador «tonto» que siempre responde la clase más frecuente, con validación cruzada estratificada de hasta 5 pliegues y semilla 42 (`pasos/paso7_clasificador.py`; precisión, exhaustividad y F1). Solo se calcula si hay al menos 10 respuestas y 3 de cada clase (`evaluacion/metricas.py`).
+- **Conteos** (`conteos.csv`): por consulta, el total de resultados que reporta la API de OpenAlex y el total que se ve en su sitio web, que se anota a mano; sirve para dimensionar cuántos documentos quedan fuera de los alrededor de 100 que NexuZ procesa por sesión (`v3/sesion.py`, `n=100`).
+
+[RESULTADOS PENDIENTES: la figura y las tablas se generan con `evaluacion/metricas.py` y se incluyen desde `05_resultados_generado.qmd`; retirar este aviso cuando existan los datos.]
+
+La figura `metricas.png` resume el promedio de P@10 y nDCG@10 por sistema. Los resultados deben leerse como una comparación sobre cinco temas y no como una prueba general de superioridad: NexuZ filtra y acerca, no juzga.
+
+{{< include secciones/05_resultados_generado.qmd >}}
+
+## Resultado cualitativo: la aplicación funcionando
+
+Las siguientes capturas provienen de un recorrido real de la aplicación en el navegador (`pruebas/recorrido_app.py`, salidas en `pruebas/salida/`). Muestran el flujo descrito en la metodología: pregunta, agrupación con una pregunta de enfoque, tarjetas en rondas con retroalimentación, lista de lectura y exportación. Los parámetros del flujo son los del código congelado: TF-IDF con unigramas y bigramas y `min_df=2` (`pasos/paso2_limpiar.py`); K-means con k de 3 a 6, `n_init=10`, `random_state=42`, elegido por silhouette coseno y sin grupos de menos de 5 artículos (`pasos/paso3_agrupar.py`); retroalimentación de Rocchio con α=1, β=0.75 y γ=0.15, y lista de lectura con MMR y λ=0.7 (`v3/aprender.py`); un máximo de 3 rondas (`v3/flujo.py`, `MAX_RONDAS`); y una sola llamada al modelo local, `gemma3:4b` en modo rápido o `qwen3.5:9b` en modo cuidadoso, con límite de espera de 180 s y respaldo sin modelo si falla (`v3/llm.py`).
+
+![Pantalla de inicio de NexuZ.](imagenes/01_inicio.png){width=45%}
+
+![Pregunta de enfoque propuesta a partir de los grupos.](imagenes/04_enfoque.png){width=45%}
+
+![Primera ronda de tarjetas, sin indicar qué sistema trajo cada artículo.](imagenes/05_ronda1.png){width=45%}
+
+![Resultado final: mapa, grupos y lista de lectura.](imagenes/06_resultado.png){width=45%}
+
+![Exportación de la lista en .md, .bib y .ris.](imagenes/07_exportado.png){width=45%}
+
+Estas capturas muestran que el sistema completo corre de principio a fin en una computadora personal; no sustituyen a las métricas para saber si ayuda a encontrar lo relevante.

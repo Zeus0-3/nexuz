@@ -1,0 +1,26 @@
+== 1. Las rutas del servidor ==
+['/abrir', '/elegir', '/enfoque', '/exportar', '/historial', '/nueva', '/resultado', '/ronda']
+
+== 2. GET: el servidor entrega la página (web/index.html) ==
+código: 200 | tipo: text/html | bytes: 6097
+empieza con: <!doctype html>
+
+== 3. POST /historial: todavía no hay sesiones (carpeta temporal) ==
+(200, [])
+
+== 4. POST /nueva: busca con la caché y guarda la sesión ==
+código HTTP: 200
+paso: buscado | registros: 100 | id con forma AAAAMMDD-HHMMSS: True
+primer título: Design of earth–air heat exchanger system
+
+== 5. POST /historial y POST /abrir: ahora sí hay una sesión ==
+sesiones: 1 | claves de cada una: ['fecha', 'id', 'paso', 'pregunta']
+al abrir, paso: buscado
+
+== 6. Errores: la página no se congela ==
+consulta sin caché -> (200, {'error': 'openalex: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.', 'sin_saldo': True})
+ruta que no existe -> (200, {'error': "'/ruta_inexistente'"})
+abrir una sesión que no existe -> ['error']
+¿el servidor sigue vivo? /historial -> 1 sesión
+
+Servidor cerrado.

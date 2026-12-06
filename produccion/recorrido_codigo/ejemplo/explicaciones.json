@@ -1,0 +1,58 @@
+{
+  "episodio": "ejemplo",
+  "titulo": "La función rocchio",
+  "archivo": "v3/aprender.py",
+  "intro_tecnologia": "Rocchio es una fórmula vieja y sencilla para mover una búsqueda hacia lo que te gustó y alejarla de lo que descartaste.",
+  "bloques": [
+    {
+      "titulo": "Promedio de las tarjetas elegidas",
+      "desde": 7,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 7,
+          "codigo": "def _media(X, filas):",
+          "que_hace": "Define la función `_media`, que recibe la matriz `X` y una lista de filas.",
+          "para_que": "Para sacar el «artículo promedio» de un grupo de tarjetas.",
+          "resultado": "Python guarda la función; todavía no se ejecuta."
+        },
+        {
+          "linea": 10,
+          "codigo": "    return X[filas].mean(axis=0) if len(filas) else np.zeros(X.shape[1])",
+          "que_hace": "Si hay filas, promedia esos renglones de la matriz; si no hay ninguna, devuelve puras ceros.",
+          "para_que": "Para que el cálculo no falle cuando no dejaste o no tiraste ninguna tarjeta.",
+          "resultado": "Un vector con un número por cada palabra del vocabulario."
+        }
+      ]
+    },
+    {
+      "titulo": "La fórmula de Rocchio",
+      "desde": 13,
+      "hasta": 16,
+      "pasos": [
+        {
+          "linea": 13,
+          "codigo": "def rocchio(q, X, dejados, tirados, alfa=1, beta=0.75, gamma=0.15):",
+          "que_hace": "Define `rocchio` con la consulta `q`, la matriz `X`, las tarjetas dejadas y las tiradas, más tres pesos: `alfa`, `beta` y `gamma`.",
+          "para_que": "Los pesos dicen cuánto cuenta la consulta original, lo que dejaste y lo que tiraste.",
+          "resultado": "La función queda lista para llamarse en cada ronda."
+        },
+        {
+          "linea": 15,
+          "codigo": "    nueva = alfa * np.asarray(q, dtype=float) + beta * _media(X, dejados) - gamma * _media(X, tirados)",
+          "que_hace": "Suma la consulta original, suma el promedio de lo dejado (con peso `beta`) y resta el promedio de lo tirado (con peso `gamma`).",
+          "para_que": "Para acercar la nueva consulta a lo que te gustó y alejarla de lo que no.",
+          "resultado": "Un vector nuevo; puede traer algunos valores negativos."
+        },
+        {
+          "linea": 16,
+          "codigo": "    return np.clip(nueva, 0, None)",
+          "que_hace": "Con `np.clip` convierte en cero cualquier valor negativo.",
+          "para_que": "Porque una palabra no puede pesar menos que nada en la consulta.",
+          "resultado": "Devuelve la consulta nueva, que se usa en la siguiente ronda."
+        }
+      ]
+    }
+  ],
+  "salida": ""
+}

@@ -1,0 +1,25 @@
+# Prefacio {.unnumbered}
+
+Este libro te lleva de la mano para construir **NexuZ**: una app que corre en tu computadora y convierte una pregunta vaga («quiero entender la geotermia superficial») en un mapa de estudio y una lista de lectura corta. NexuZ filtra y acerca, no juzga: nunca dice qué artículo es «bueno», solo te ayuda a llegar más rápido a los que se parecen a lo que buscas.
+
+## Para quién es
+
+Para ti, aunque nunca hayas programado. Cada término se explica la primera vez que aparece, y cada línea de código importante se explica con tres preguntas: qué hace, para qué sirve y qué resultado da. Si ya programas, puedes saltar a los capítulos que te interesen.
+
+## Cómo usar el libro y los videos
+
+Cada capítulo corresponde a un episodio del curso en video. Lo ideal es ver el episodio, leer el capítulo con el código a un lado y escribir tú mismo cada paso. Los recuadros «Video del episodio» llevan al video correspondiente cuando esté publicado. El código del libro es el mismo de la app terminada, así que siempre puedes comparar con él.
+
+Las afirmaciones llevan marcas de origen cuando hace falta: [doc] viene de documentación oficial, [probado] significa que se corrió y se observó, [supuesto] es una suposición que todavía no se comprueba.
+
+## Qué vas a construir
+
+Un flujo completo, en este orden: tu pregunta, una búsqueda en OpenAlex, limpieza del texto y TF-IDF, agrupación con K-means, una sola llamada a un modelo de lenguaje local para sugerirte una pregunta de enfoque, tarjetas para marcar lo que te sirve en tres rondas, un grafo de conceptos y una lista de lectura, y al final la exportación a `.md`, `.bib` y `.ris`. Después se le pone cara: servidor, HTML, CSS y JavaScript.
+
+## Licencias
+
+Los contenidos de este libro se publican bajo **CC BY-SA 4.0**; el código, bajo **GPL-3.0**. © 2026 Zeus Neory López Flores.
+
+## Agradecimientos
+
+A quienes revisaron y calificaron a ciegas los temas de la evaluación: [CONFIRMAR ZEUS: nombres de los evaluadores]. Y a las personas que mantienen las herramientas abiertas que hacen posible este proyecto.

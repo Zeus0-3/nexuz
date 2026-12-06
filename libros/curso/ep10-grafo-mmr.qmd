@@ -1,0 +1,269 @@
+# El mapa de conceptos y la lista MMR
+
+¡Hola de nuevo! En el episodio anterior vimos cómo NexuZ te explica *por qué* le apareció cada artículo: qué palabras lo acercan a tu pregunta. Hoy damos el último paso del flujo: con los artículos que dejaste armamos un **mapa de conceptos** (bolitas unidas por rayitas) y una **lista de lectura corta** que sea relevante pero que no repita lo mismo diez veces. Vamos despacio; no necesitas saber programar.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep10 -->
+:::
+
+## ¿Qué es un grafo y qué es MMR?
+
+Imagina el mapa del metro. Cada estación es una bolita y cada tramo de vía es una rayita que une dos estaciones. A eso las matemáticas le llaman **grafo**. En NexuZ usamos los nombres **nodo** (la bolita) y **nexo** (la rayita).
+
+- **Nodo.** Un concepto: una palabra o un par de palabras que aparece en tus artículos, como `earth air`. Hay un nodo especial, el 0, que es tu pregunta.
+- **Nexo.** Una rayita entre dos conceptos que salen juntos en los mismos artículos.
+- **Co-ocurrencia.** Que dos cosas «ocurran juntas». Son dos amigos que siempre llegan a la misma fiesta: si cada vez que aparece uno aparece el otro, su rayita es fuerte. Para saber cuántos artículos comparten, armamos una tabla de unos y ceros (un 1 significa «este artículo menciona el concepto») y la multiplicamos por sí misma. Esa multiplicación cuenta, de un solo golpe, los artículos que comparte cada pareja de conceptos [@salton1988]. No te preocupes por la multiplicación: más abajo la vemos con calma.
+- **Los 3 compañeros más fuertes.** Si uniéramos cada concepto con todos los demás saldría una maraña de rayas. Por eso cada concepto se une solo con sus 3 compañeros que más coinciden con él.
+- **MMR** (*Maximal Marginal Relevance*, relevancia marginal máxima) [@carbonell1998]. Piensa en armar el menú de una fiesta: no sirves cinco tipos de pastel de chocolate aunque el chocolate sea lo más rico; escoges uno de chocolate, uno de fresa, uno de limón. MMR hace eso con los artículos: elige primero el más relevante y, en cada turno siguiente, prefiere uno que **sea relevante pero distinto** de los que ya escogió.
+- **λ (lambda).** Es una letra griega que aquí funciona como una perilla entre 0 y 1: decide qué pesa más. En el código se escribe `lambda_` (con guion bajo al final, porque `lambda` ya es una palabra reservada de Python). Con `lambda_=1` solo importa lo relevante; con 0 solo importa lo distinto. NexuZ usa **0.7**: 70 % relevancia y 30 % novedad.
+- **Relevante.** Aquí quiere decir «se parece mucho a tu pregunta». Ya lo medimos en episodios anteriores con TF-IDF (una forma de dar más peso a las palabras que distinguen un artículo) y con la similitud del coseno (un número entre 0 y 1: mientras más cerca de 1, más se parecen dos textos).
+
+## ¿Para qué lo usamos en NexuZ?
+
+Entra en el **último paso del flujo**, justo antes de exportar: pregunta → búsqueda en OpenAlex → limpieza y TF-IDF → K-means y mapa 2D → pregunta de enfoque → tarjetas en 3 rondas → **grafo de conceptos y lista de lectura MMR** → exportar `.md`, `.bib` y `.ris`.
+
+- El **mapa de conceptos** se dibuja solo con los artículos que *dejaste* en las tarjetas. Te muestra de qué hablan juntos y qué temas se tocan entre sí.
+- La **lista de lectura** (`v3/flujo.py`, función `resultado`) llama a `mmr` con 10 como valor normal. Así tus primeras lecturas cubren varias ideas y no son diez versiones del mismo trabajo.
+
+Recuerda la frase central: **NexuZ filtra y acerca, no juzga.** El mapa y la lista no dicen qué artículo es mejor; solo te ayudan a decidir por dónde empezar a leer.
+
+## El código, línea por línea
+
+Leeremos dos archivos reales de NexuZ, en su versión congelada (es decir, que ya no cambia): `v3/conceptos.py` (el mapa) y la función `mmr` de `v3/aprender.py` (la lista). Cada número del código tiene su explicación abajo. Si te pierdes, vuelve a la analogía del metro y del menú de fiesta.
+
+Antes de empezar, cuatro palabras que verás seguido. No hay que memorizarlas; aquí las tienes a la mano:
+
+- **Lista.** Una fila de cosas en orden, como una lista del súper: `[3, 5, 8]`.
+- **Diccionario.** Una libreta donde cada dato tiene su etiqueta: `{"id": 0, "label": "geotermia"}`. Buscas por la etiqueta y te da el dato.
+- **Ciclo** (`for`, `while`). Una instrucción que repite lo mismo varias veces, como «para cada plato de la mesa, lávalo».
+- **Matriz o tabla de números.** Filas y columnas de números, como una hoja de Excel. Aquí cada fila es un artículo y cada columna es una palabra.
+
+### Archivo `v3/conceptos.py`
+
+#### Importar la herramienta de números
+
+Empezamos sacando del cajón la herramienta que nos ayuda con las cuentas.
+
+```python
+"""Mapa de conceptos: nodos = terminos TF-IDF, nexos = documentos que comparten."""  # <1>
+import numpy as np  # <2>
+```
+1. **Es la descripción del archivo, escrita entre comillas triples (un «docstring»).** Sirve para que cualquiera que abra el archivo sepa de qué trata: los nodos son términos (las palabras o pares de palabras) y los nexos son documentos que comparten. Resultado: Python no la ejecuta; es una nota pegada al archivo. (Un «documento» aquí es un artículo de tu búsqueda.)
+2. **Trae `numpy`, una biblioteca para hacer cuentas con tablas de números, y le pone el apodo `np`.** Sirve para que numpy haga la matemática de este archivo (sumar, ordenar, contar). Resultado: desde aquí podemos escribir `np.algo(...)`.
+
+#### La función grafo y lo que recibe
+
+Una función es una receta con nombre: recibe ingredientes y devuelve un platillo.
+
+```python
+def grafo(X, vec, dejados, grupos, consulta, n_max=40):  # <1>
+    """X: matriz TF-IDF; dejados: indices de documentos que quedan; grupos: grupo de cada dejado.  # <2>
+    Devuelve {nodos, nexos} para vis-network. Nodo 0 = la consulta."""  # <3>
+```
+1. **Define la función `grafo`. Recibe seis ingredientes.** La matriz TF-IDF `X` (la tabla de pesos de cada palabra en cada artículo), el vectorizador `vec` (la herramienta que sabe qué palabra le toca a cada columna), los documentos `dejados`, el grupo de cada uno (`grupos`, el que encontró K-means en un episodio anterior), la `consulta` (tu pregunta) y el máximo de conceptos `n_max`, que vale 40 si no dices otra cosa. Sirve para agrupar en un solo lugar todo lo necesario para dibujar el mapa. Resultado: todavía no corre nada; Python solo aprende la receta.
+2. **Primera línea de la explicación de la función: dice qué es cada ingrediente.** Sirve para que quien lea sepa qué mandarle a la función. Resultado: es solo texto de ayuda.
+3. **Segunda línea de la explicación: dice qué devuelve y que el nodo 0 es la consulta.** Sirve para recordar el formato de la respuesta, pensado para la biblioteca vis-network que dibuja el mapa. Resultado: es solo texto de ayuda; cierra el docstring con las comillas triples.
+
+#### Contar en cuántos documentos sale cada término
+
+Aquí nace la lista de conceptos: nos quedamos con los términos que más se repiten entre los documentos que dejaste.
+
+```python
+    sub = (X[dejados] > 0).astype(int).tocsc()          # 1 si el documento tiene el termino  # <1>
+    cuenta = np.asarray(sub.sum(axis=0)).ravel()           # en cuantos documentos sale  # <2>
+    mejores = [j for j in np.argsort(-cuenta)[:n_max] if cuenta[j] > 0]  # <3>
+    nombres = vec.get_feature_names_out()  # <4>
+    grupos = np.asarray(grupos)  # <5>
+```
+1. **Toma solo las filas de los documentos que dejaste (`X[dejados]`), pregunta si cada número es mayor que cero (¿el documento tiene ese término?) y lo convierte en unos y ceros.** Sirve para olvidar «cuánto pesa» cada término y quedarnos solo con «aparece» o «no aparece». Resultado: `sub` es una tabla de unos y ceros: una fila por documento, una columna por término.
+2. **Suma cada columna de `sub` (`sum(axis=0)`) y lo acomoda como una lista plana con `ravel()`.** Sirve para saber en cuántos de tus documentos sale cada término. Resultado: `cuenta` es una lista con un número por término, por ejemplo 10 si sale en los 10 documentos.
+3. **Ordena los términos del que más aparece al que menos (`np.argsort(-cuenta)`), se queda con los primeros `n_max` y descarta los que aparecen cero veces.** Sirve para elegir los conceptos más presentes sin llenar el mapa de palabras. Resultado: `mejores` es la lista de posiciones de los conceptos que serán nodos.
+4. **Pide al vectorizador los nombres de todos los términos.** Sirve para poder convertir una posición en una palabra legible. Resultado: `nombres` es una lista de palabras en el mismo orden que las columnas.
+5. **Convierte la lista `grupos` en un arreglo de numpy.** Sirve para poder usar `grupos[filas]` para escoger varios grupos de una sola vez más abajo. Resultado: `grupos` queda lista para consultarse con una lista de posiciones.
+
+#### Crear los nodos
+
+Un nodo es una bolita del mapa. Primero ponemos la bolita central (tu pregunta) y luego una por cada concepto.
+
+```python
+    nodos = [{"id": 0, "label": consulta, "tamano": len(dejados), "grupo": -1}]  # <1>
+    for i, j in enumerate(mejores, 1):  # <2>
+        filas = sub[:, j].nonzero()[0]  # <3>
+        grupo = int(np.bincount(grupos[filas]).argmax())   # grupo donde mas aparece  # <4>
+        nodos.append({"id": i, "label": nombres[j], "tamano": int(cuenta[j]), "grupo": grupo})  # <5>
+```
+1. **Crea la lista `nodos` con un primer nodo: el 0, que lleva como etiqueta tu consulta, tamaño igual al número de documentos y grupo -1.** Sirve para tener en el centro del mapa la pregunta que hiciste. Resultado: `nodos` tiene un elemento; el grupo -1 significa «no pertenece a ningún grupo».
+2. **Recorre los conceptos elegidos. `enumerate(mejores, 1)` entrega dos cosas a la vez: `i` (1, 2, 3…, el número del nodo) y `j` (la posición del término).** Sirve para repetir el mismo trabajo para cada concepto y darle un número de nodo. Resultado: las tres líneas siguientes se ejecutan una vez por cada concepto.
+3. **Busca en qué filas (documentos) el término `j` vale 1 (`nonzero()[0]`).** Sirve para saber cuáles de tus documentos contienen este concepto. Resultado: `filas` es la lista de documentos que tienen el término.
+4. **Cuenta cuántos de esos documentos hay en cada grupo (`np.bincount`) y toma el grupo con más (`argmax`).** Sirve para pintar cada concepto del color del grupo donde más aparece. Resultado: `grupo` es un número entero, por ejemplo 3.
+5. **Agrega a `nodos` un nodo nuevo con su número, la palabra, su tamaño (en cuántos documentos sale) y su grupo.** Sirve para que cada bolita sepa cómo llamarse, qué tan grande dibujarse y de qué color. Resultado: al terminar el ciclo, `nodos` tiene la consulta más un nodo por concepto.
+
+#### Nexos entre la consulta y cada concepto
+
+Un nexo es la rayita que une dos bolitas.
+
+```python
+    # Nexo a la consulta: mas corto cuanto mas frecuente el termino.  # <1>
+    nexos = [{"desde": 0, "hasta": n["id"], "juntos": n["tamano"]} for n in nodos[1:]]  # <2>
+```
+1. **Comentario que explica la regla: mientras más frecuente el término, más corto el nexo.** Sirve para que quien lea entienda la intención de las rayitas. Resultado: Python lo ignora.
+2. **Crea la lista `nexos`: una rayita desde el nodo 0 hasta cada concepto, y guarda en `juntos` el tamaño del concepto.** Sirve para unir la consulta con todos sus conceptos. Resultado: `nexos` tiene un elemento por cada concepto.
+
+#### Co-ocurrencia: los 3 compañeros más fuertes
+
+Dos conceptos «co-ocurren» cuando salen juntos en los mismos documentos, como dos amigos que siempre llegan a la misma fiesta.
+
+```python
+    juntos = (sub[:, mejores].T @ sub[:, mejores]).toarray()  # documentos en comun  # <1>
+    np.fill_diagonal(juntos, 0)  # <2>
+    pares = set()  # <3>
+    for a in range(len(mejores)):   # cada concepto se une solo con sus 3 companeros mas fuertes (si no, sale una maraña)  # <4>
+        for b in np.argsort(-juntos[a])[:3]:  # <5>
+            if juntos[a, b] >= 2:  # <6>
+                pares.add((min(a, int(b)), max(a, int(b))))  # <7>
+    nexos += [{"desde": a + 1, "hasta": b + 1, "juntos": int(juntos[a, b])} for a, b in sorted(pares)]  # <8>
+    return {"nodos": nodos, "nexos": nexos}  # <9>
+```
+1. **Multiplica la tabla de unos y ceros por su propia transpuesta (`.T @`).** La transpuesta es la misma tabla «acostada»: las filas pasan a ser columnas. El símbolo `@` es la multiplicación de tablas. Cada casilla (a, b) del resultado cuenta cuántos documentos tienen a la vez el concepto a y el concepto b. Por último, `toarray()` la vuelve una tabla común. Sirve para medir qué tan seguido salen juntos dos conceptos (la co-ocurrencia). Resultado: `juntos` es una tabla cuadrada de conceptos por conceptos.
+2. **Pone ceros en la diagonal de `juntos`.** Sirve para que un concepto no se elija a sí mismo como su mejor compañero. Resultado: la diagonal queda en 0.
+3. **Crea un conjunto vacío `pares`, una bolsa que no guarda repetidos.** Sirve para juntar las parejas sin que ninguna salga dos veces. Resultado: `pares` empieza vacío.
+4. **Recorre cada concepto `a`; el comentario explica que cada uno se une solo con sus 3 compañeros más fuertes porque, si no, saldría una maraña.** Sirve para evitar un mapa lleno de rayas. Resultado: las tres líneas de abajo se repiten por cada concepto.
+5. **Ordena a los demás conceptos de mayor a menor co-ocurrencia con `a` y recorre solo los 3 primeros (`[:3]`).** Sirve para quedarnos con los tres compañeros más fuertes de `a`. Resultado: `b` toma, uno por uno, el número de cada compañero.
+6. **Pregunta si `a` y `b` comparten al menos 2 documentos.** Sirve para pedir que la coincidencia no sea de un solo documento. Resultado: solo si es verdad se ejecuta la línea siguiente.
+7. **Agrega la pareja a `pares`, siempre con el número menor primero (`min`, `max`).** Sirve para que la pareja (2, 5) y la (5, 2) sean la misma y no se dupliquen. Resultado: `pares` crece con parejas únicas.
+8. **Convierte cada pareja en un nexo con su número de nodo (se suma 1 porque el nodo 0 es la consulta) y el número de documentos que comparten. `sorted` las ordena.** Sirve para agregar esas rayitas a la lista `nexos`. Resultado: `nexos` ahora tiene las rayitas de la consulta y las de los conceptos entre sí.
+9. **Devuelve un diccionario con los nodos y los nexos.** Sirve para entregar el mapa terminado a quien llamó a la función. Resultado: `{"nodos": [...], "nexos": [...]}`, listo para vis-network.
+
+### Archivo `v3/aprender.py`
+
+#### Importar las herramientas de aprender.py
+
+Recordamos las primeras líneas del archivo antes de ir a la función que nos interesa.
+
+```python
+"""Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir."""  # <1>
+import numpy as np  # <2>
+
+from pasos.paso6_metricas import guardar_pozo, ordenes  # <3>
+```
+1. **Es la descripción del archivo: aprender de las tarjetas que dejas o tiras con Rocchio, MMR y el pozo para medir.** Sirve para ubicar a MMR dentro del archivo. Resultado: Python no la ejecuta.
+2. **Trae `numpy` con el apodo `np`.** Sirve para que MMR haga sus cuentas con tablas de números. Resultado: desde aquí existe `np`.
+3. **Trae dos funciones del paso 6 (`guardar_pozo`, `ordenes`) que usan otras partes del archivo.** Sirve para la parte del «pozo» para medir; MMR no las necesita. Resultado: quedan disponibles; en este episodio no las usamos.
+
+#### MMR: preparar la tabla de parecidos
+
+MMR significa «relevancia marginal máxima». Para escoger documentos distintos entre sí, primero necesitamos saber qué tanto se parece cada documento a cada otro. Lo medimos con el coseno, que ya conoces: 1 es idéntico y 0 es «no tienen nada en común».
+
+```python
+def mmr(similitud, X, n, lambda_=0.7):  # <1>
+    """Elige n indices: parecidos a la consulta pero distintos entre si (coseno)."""  # <2>
+    X = np.asarray(X.todense() if hasattr(X, "todense") else X, dtype=float)  # <3>
+    normas = np.linalg.norm(X, axis=1, keepdims=True)  # <4>
+    U = X / np.where(normas == 0, 1, normas)  # <5>
+    entre = U @ U.T   # similitud coseno entre documentos  # <6>
+```
+1. **Define `mmr` con cuatro entradas: la `similitud` de cada documento con tu consulta, la matriz `X`, cuántos quieres (`n`) y `lambda_`, que vale 0.7 si no dices otra cosa.** Sirve para pedir la lista de lectura de tamaño `n`; `lambda_` decide qué pesa más: lo relevante o lo distinto. Resultado: todavía no corre; solo define la receta.
+2. **Descripción: elige `n` índices parecidos a la consulta pero distintos entre sí (coseno).** Sirve para recordar el objetivo: relevante pero distinto. Resultado: solo texto de ayuda.
+3. **Si `X` viene en formato ralo (una tabla con casi todo ceros, que Python guarda comprimida para ahorrar espacio) la vuelve tabla completa (`todense`) y la convierte en números decimales.** Sirve para poder hacer cuentas simples con ella. Resultado: `X` es ahora una tabla común de numpy.
+4. **Calcula la «longitud» de cada fila (`np.linalg.norm`).** Imagina cada documento como una flecha: la longitud es qué tan larga es. Sirve para poder comparar solo hacia dónde apunta cada flecha (de qué habla el documento) y no su tamaño (qué tan largo es el texto). Resultado: `normas` tiene un número por documento.
+5. **Divide cada fila entre su longitud; si una longitud es 0, divide entre 1 para no romper nada (en matemáticas no se puede dividir entre 0).** Sirve para dejar cada documento con longitud 1. Resultado: `U` es la tabla normalizada, es decir, con todas las flechas del mismo largo.
+6. **Multiplica `U` por su transpuesta (la tabla «acostada») y así obtiene el coseno entre cada par de documentos.** Sirve para tener a la mano qué tan parecido es cada documento a cualquier otro. Resultado: `entre[i][j]` vale 1 si son idénticos y 0 si no comparten nada.
+
+#### MMR: elegir uno por uno
+
+Ahora el ciclo: en cada vuelta escogemos al mejor candidato, descontando a los que se parecen a lo ya elegido.
+
+```python
+    elegidos, resto = [], list(range(len(similitud)))  # <1>
+    while resto and len(elegidos) < n:  # <2>
+        puntaje = [lambda_ * similitud[i] - (1 - lambda_) * max((entre[i][j] for j in elegidos), default=0)  # <3>
+                   for i in resto]  # <4>
+        elegidos.append(resto.pop(int(np.argmax(puntaje))))  # <5>
+    return elegidos  # <6>
+```
+1. **Crea dos listas: `elegidos` (vacía) y `resto` (todos los números de documento, de 0 hasta el último).** Sirve para llevar la cuenta de a quién ya escogimos y a quién falta. Resultado: `elegidos = []` y `resto = [0, 1, 2, …]`.
+2. **Repite mientras queden candidatos y todavía no tengamos `n` elegidos.** Sirve para parar en cuanto la lista de lectura esté completa. Resultado: las líneas siguientes corren una vez por cada documento elegido.
+3. **Para cada candidato `i`, calcula un puntaje: `lambda_ × similitud con la consulta − (1 − lambda_) × su mayor parecido con alguno de los ya elegidos`.** En palabras: un premio por parecerse a tu pregunta, menos un castigo por parecerse a algo que ya escogimos. Si todavía no hay elegidos, el castigo es 0 (`default=0`). Sirve para premiar lo relevante (0.7) y castigar lo repetido (0.3). Resultado: un puntaje alto significa «relevante y distinto de lo que ya tengo».
+4. **Continúa la línea anterior: hace ese cálculo para cada `i` de `resto`.** Sirve para producir un puntaje por cada candidato que falta. Resultado: `puntaje` es una lista con un número por candidato.
+5. **Busca la posición del puntaje más alto (`argmax`), saca a ese documento de `resto` (`pop`) y lo agrega a `elegidos`.** Sirve para escoger al mejor de esta vuelta. Resultado: `elegidos` crece de uno en uno.
+6. **Devuelve la lista de documentos elegidos, en el orden en que se eligieron.** Sirve para entregar la lista de lectura. Resultado: una lista de números de documento, por ejemplo `[18, 40, 7, …]`.
+
+## Pruébalo tú
+
+Desde la carpeta principal de NexuZ, en una terminal, corre el demo. No usa internet: lee la caché de la consulta de geotermia.
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep10\demo.py
+```
+
+Esto fue lo que salió cuando lo corrimos (copiado de `salida.txt`):
+
+```
+== 1. El mapa de conceptos (8 nodos) ==
+  nodo 0: geotermia EAHE         tamaño 10 grupo -1
+  nodo 1: air                    tamaño 10 grupo  3
+  nodo 2: earth                  tamaño 10 grupo  3
+  nodo 3: air heat               tamaño 10 grupo  3
+  nodo 4: earth air              tamaño 10 grupo  3
+  nodo 5: heat                   tamaño 10 grupo  3
+  nodo 6: exchangers             tamaño  9 grupo  3
+  nodo 7: heat exchanger         tamaño  9 grupo  3
+  nodo 8: exchanger              tamaño  9 grupo  3
+  nexos con la consulta: 8
+  nexos entre conceptos: 18
+    air <-> earth | documentos juntos: 10
+    air <-> air heat | documentos juntos: 10
+    air <-> earth air | documentos juntos: 10
+    air <-> heat | documentos juntos: 10
+    air <-> exchangers | documentos juntos: 9
+
+== 2. Un ejemplo chiquito de MMR (3 documentos) ==
+  similitud a la consulta: [1.0, 0.9, 0.6] (el 0 y el 1 son casi iguales)
+  lambda=1.0 (solo relevancia): [0, 1]
+  lambda=0.7 (la de NexuZ)    : [0, 2]
+
+== 3. Lista de lectura real: top 10 por similitud contra MMR ==
+  Top 10 por similitud -> parecido promedio entre sí: 0.088
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+     11  0.153  Analysis of the Energy Efficiency of the Earth-To-Air Heat Exchanger
+  Lista MMR (lambda 0.7) -> parecido promedio entre sí: 0.087
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     72  0.149  Machine Learning-Based Forecasting of Outlet Air Temperature in an Ear
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+  En ambas listas: 9 de 10
+```
+
+Fíjate en tres cosas, todas reales:
+
+- **Sección 1.** En este ejemplo simulamos que «dejaste» los 10 documentos más parecidos a la consulta. Como comparten casi todas las palabras de la búsqueda, los conceptos salen con tamaño 9 o 10 (en cuántos de los 10 documentos aparecen) y todos quedan en el grupo 3 (el grupo de K-means donde más salen). Con tarjetas que dejaste tú, el mapa sería más variado. Cada concepto se une con un máximo de 3 compañeros y por eso hay 18 nexos entre conceptos, y no los 28 que saldrían si todos se unieran con todos (8 × 7 ÷ 2 = 28).
+- **Sección 2.** Con tres documentos de juguete se ve la idea: el 0 y el 1 son casi iguales. Con `lambda_=1.0` MMR elige `[0, 1]`, puro parecido a la consulta. Con `lambda_=0.7` prefiere `[0, 2]`: cambia el 1 por un documento un poco menos relevante pero distinto.
+- **Sección 3.** Con los artículos reales, la lista MMR y el top 10 por similitud comparten 9 de 10 documentos, y su parecido promedio entre sí es casi igual (0.088 contra 0.087). Es decir, en esta consulta, que es muy específica, MMR cambia poco. Y está bien decirlo: es información honesta. Mi idea, que todavía no probé, es que MMR ayuda más cuando los documentos relevantes se repiten mucho entre sí [supuesto]. [RESULTADOS PENDIENTES] sobre si mejora la evaluación con expertos.
+
+## Resumen
+
+- Un **grafo** es un conjunto de **nodos** (conceptos) unidos por **nexos** (rayitas).
+- Dos conceptos están unidos cuando **co-ocurren**: comparten al menos 2 de tus documentos.
+- Cada concepto se une solo con sus **3 compañeros más fuertes** para que el mapa no sea una maraña.
+- El color de cada nodo es el grupo (de K-means) donde más aparece; su tamaño es en cuántos documentos sale.
+- **MMR** arma la lista de lectura: en cada turno puntúa `λ × relevancia − (1 − λ) × parecido con lo ya elegido`.
+- NexuZ usa **λ = 0.7**: relevante, pero distinto. Y recuerda: NexuZ filtra y acerca, no juzga.
+
+## Ejercicio
+
+En `demo.py`, cambia `lambda_=0.7` por `lambda_=0.9` en la sección 2 (el ejemplo de tres documentos) y corre el demo otra vez. ¿Qué lista sale? No tengas miedo: es papel, lápiz y un poco de aritmética.
+
+*Pista:* haz la cuenta a mano para el documento 1 y para el 2, después de elegir el 0. Con λ = 0.9 el castigo por parecerse al 0 vale solo `0.1 × 0.995`, y el premio por relevancia, `0.9 × 0.9`. ¿Cuál puntaje queda más alto?
+
+## Código en GitHub
+
+Archivos de este episodio: [`v3/conceptos.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/conceptos.py) y [`v3/aprender.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/aprender.py).
+
+------------------------------------------------------------------------
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

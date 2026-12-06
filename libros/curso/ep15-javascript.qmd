@@ -1,0 +1,544 @@
+# Frontend III: JavaScript, la página que conversa {#sec-ep15}
+
+¡Hola de nuevo! En el episodio 13 armamos el esqueleto de la página con HTML y en el 14 le dimos aspecto con CSS. Pero hasta ahora la página es una fotografía bonita: le das clic y no pasa nada. Hoy le damos voz. Vamos a leer `web/app.js`, que es el archivo de JavaScript, y te explico cada pieza con calma. Es largo (219 líneas), pero no te asustes: lo recorremos por bloques y juntos. No necesitas haber programado nunca; si algo suena raro, aquí lo aclaramos.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep15 -->
+:::
+
+## ¿Qué es JavaScript?
+
+**JavaScript** es un lenguaje de programación (una forma de escribir instrucciones para que la computadora las siga) que vive dentro del **navegador**, o sea, el programa con el que ves páginas web, como Edge o Chrome. HTML dice *qué hay* en la página, CSS dice *cómo se ve* y JavaScript dice *qué pasa cuando haces algo*: un clic, una tecla, una respuesta que llega.
+
+Una analogía cotidiana: un restaurante. La cocina es Python: prepara los platos (busca, calcula, agrupa). La carta y las mesas son HTML y CSS. JavaScript es el **mesero**: toma tu pedido, lo lleva a la cocina, espera y te trae el plato a la mesa. No cocina nada; por eso la primera línea del archivo dice «Python hace todo el cálculo; aquí solo se pinta y se pregunta». («Pintar» aquí quiere decir dibujar algo en la pantalla.)
+
+Antes de leer, unas palabras que verás mucho. No hace falta memorizarlas: vuelve aquí cuando alguna se te escape.
+
+- **Servidor:** el programa de Python que corre en tu computadora cuando abres `NexuZ.bat`. Es «la cocina» del restaurante: recibe pedidos y devuelve respuestas.
+
+- **Variable:** una cajita con nombre donde guardas un dato. `const` es una cajita que no cambia (una constante); `let`, una que sí puede cambiar.
+- **Función:** una receta con nombre. La escribes una vez y la «llamas» cuando la necesites.
+- **`async` / `await` y `fetch`:** `fetch` hace una petición, es decir, un pedido al servidor. Como la respuesta tarda, se escribe `await` («espera aquí») dentro de una función marcada como `async`. Así la página no se congela mientras llega la respuesta.
+- **Evento:** algo que ocurre, como pulsar una tecla. Con `addEventListener` le dices a la página «cuando pase esto, ejecuta esto».
+- **Lista y objeto:** una lista es una fila de datos, como `["a", "b"]`. Un objeto es una ficha con campos con nombre, como `{ nombre: "Ana", edad: 20 }`.
+- **JSON:** una forma de escribir listas y objetos como texto, para que el servidor y la página se pasen datos. Los archivos `.json` son eso.
+- **Id y clase:** en HTML, un **id** es el nombre único de un elemento de la página, y una **clase** es una etiqueta que pueden compartir varios elementos; el CSS usa esas etiquetas para dar aspecto.
+- **Flecha `=>`:** una forma corta de escribir una función. `(x) => x + 1` se lee «dado x, devuelve x más 1».
+
+## ¿Para qué lo usamos en NexuZ?
+
+JavaScript está en **todos los pasos** del flujo, pero solo como mesero. Pinta cada pantalla (pregunta, opciones de enfoque, tarjetas, resultado), manda al servidor lo que decides (`/nueva`, `/elegir`, `/ronda`…) y dibuja el grafo de conceptos con la biblioteca **vis-network**. También maneja las flechas del teclado en las tarjetas y el **modo demo**: GitHub Pages no corre Python, así que la demo lee respuestas ya calculadas de la carpeta `web/demo/` en lugar de preguntarle al servidor.
+
+Recuerda: **NexuZ filtra y acerca, no juzga.** Las tarjetas y el grafo te ayudan a decidir tú; la página no califica ningún artículo.
+
+## El código, línea por línea
+
+Vamos a leer el archivo en 11 bloques, uno por uno. Primero ves el código y debajo una lista numerada. Los números `<1>`, `<2>`… pegados al código son pistas: el `<1>` se explica en el punto 1 de la lista, y así sucesivamente.
+
+No todas las líneas tienen número. Las líneas en blanco y los comentarios (notas que empiezan con `//`, escritas para humanos; la computadora las ignora) no llevan explicación. Las llaves que solo cierran algo (`}`, `});`) se explican junto con la línea que las abre. Y cuando una línea hace varias cosas a la vez, te lo avisamos.
+
+De cada línea te decimos qué hace, para qué sirve y qué resultado da. Si no entiendes todos los símbolos, tranquilo: quédate con el «para qué».
+
+### Constantes y atajos (líneas 1–9)
+
+```javascript
+// NexuZ v3: la página por pasos. Python hace todo el cálculo; aquí solo se pinta y se pregunta.
+const INTENCIONES = {  // <1>
+  estudiante: { entender: "Entender el tema", formula: "Una fórmula o método", ejemplos: "Ejemplos y aplicaciones" },
+  cientifico: { ya_lo_hizo: "¿Alguien ya lo hizo?", como_lo_hicieron: "¿Cómo lo hicieron?", validar: "Validar mi método" },
+};
+const COLORES = ["#a88bfa", "#4fc1ff", "#f0b429", "#3fb950", "#f778ba", "#ff7b72"];  // <2>
+const $ = (id) => document.getElementById(id);  // <3>
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);  // <4>
+let modo = "", id = "", mazo = [], pos = 0, elegidas = [], red = null;  // <5>
+```
+
+1. **Línea 2.** Crea una constante (un dato que no va a cambiar) llamada INTENCIONES: dos listas de opciones (para estudiante y para científico), cada opción con una clave y un texto. Ocupa las líneas 2 a 5. *Para qué:* Guardar en un solo lugar los textos del menú «¿Qué quieres saber?», según quién use la app. *Resultado:* Más adelante, `INTENCIONES.estudiante` da las tres opciones del estudiante.
+2. **Línea 6.** Crea la constante COLORES: una lista con seis colores escritos en código hexadecimal (un `#` seguido de letras y números que la computadora entiende como color). *Para qué:* Que cada grupo de artículos tenga siempre el mismo color en el mapa, en las opciones y en el grafo. *Resultado:* `COLORES[0]` vale `#a88bfa` (morado).
+3. **Línea 7.** Crea el atajo `$`: una función que recibe un id (el nombre único de un elemento) y devuelve ese elemento de la página. Sí, `$` es un nombre válido para una función. *Para qué:* Escribir `$("aviso")` en lugar de la frase larga `document.getElementById("aviso")`. *Resultado:* `$("aviso")` devuelve la caja de avisos de la página.
+4. **Línea 8.** Crea `esc`: convierte a texto, cambia los símbolos `& < > "` por sus versiones seguras y, si el dato no existe, usa texto vacío. *Para qué:* Que un título raro, como uno con `<`, no se interprete como código HTML (el lenguaje del esqueleto de la página) y la rompa. *Resultado:* `esc("a<b")` devuelve `a&lt;b`.
+5. **Línea 9.** Declara las variables de memoria de la página: modo, id de sesión, mazo de tarjetas, posición en el mazo, tarjetas elegidas y la red del grafo. *Para qué:* Recordar en qué punto del recorrido va la persona; `let` significa que su valor puede cambiar. *Resultado:* Al empezar, `modo` y `id` son texto vacío y `mazo` es una lista vacía.
+
+### Modo demo: leer archivos en vez de preguntar (líneas 11–20)
+
+```javascript
+// Demo (GitHub Pages no corre Python): lee respuestas ya calculadas de demo/<sesión>/ en vez de preguntar al servidor.
+const DEMO = location.hostname.endsWith("github.io") || location.search.includes("demo");  // <1>
+let rondaDemo = 0;  // <2>
+function archivoDemo(ruta, datos) {  // <3>
+  if (ruta === "/historial") return "demo/sesiones.json";  // <4>
+  if (ruta === "/abrir") { rondaDemo = 0; return `demo/${id}/enfoque.json`; }  // <5>
+  if (ruta === "/elegir") return `demo/${id}/tarjetas1.json`;  // <6>
+  if (ruta === "/ronda") return `demo/${id}/${datos.terminar ? "resultado" : ["tarjetas2", "tarjetas3", "resultado"][rondaDemo++] || "resultado"}.json`;  // <7>
+  if (ruta === "/resultado") return `demo/${id}/resultado.json`;  // <8>
+}
+```
+
+1. **Línea 12.** Crea `DEMO`: vale verdadero si la dirección termina en `github.io` o si trae `?demo`. *Para qué:* GitHub Pages solo guarda archivos y no corre Python; así la página sabe que está en la vitrina. *Resultado:* En tu laptop vale `false`; publicada en GitHub Pages, `true`.
+2. **Línea 13.** Crea el contador `rondaDemo` en 0. *Para qué:* Saber qué ronda de tarjetas toca mostrar en la demo. *Resultado:* Empieza en 0.
+3. **Línea 14.** Declara la función `archivoDemo`, que recibe la ruta que se pediría al servidor y los datos. *Para qué:* Traducir «pregunta al servidor» a «abre este archivo ya calculado». *Resultado:* Devuelve el nombre de un archivo `.json` de la carpeta `demo/`.
+4. **Línea 15.** Si la ruta es `/historial`, devuelve `demo/sesiones.json`. *Para qué:* El historial de la demo es la lista de las cinco sesiones guardadas. *Resultado:* Devuelve `"demo/sesiones.json"`.
+5. **Línea 16.** Si la ruta es `/abrir`, reinicia `rondaDemo` a 0 y devuelve `enfoque.json` de la sesión elegida. La plantilla con `${id}` mete el id dentro del texto. *Para qué:* Al abrir una sesión se empieza por la pantalla de enfoque. *Resultado:* Devuelve `demo/<id>/enfoque.json`.
+6. **Línea 17.** Si la ruta es `/elegir`, devuelve las tarjetas de la primera ronda. *Para qué:* Elegir una opción de enfoque lleva a la ronda 1. *Resultado:* Devuelve `demo/<id>/tarjetas1.json`.
+7. **Línea 18.** Si la ruta es `/ronda`, elige entre `resultado` (si la persona pidió terminar) o la siguiente de `tarjetas2`, `tarjetas3`, `resultado`; el `++` avanza el contador. *Para qué:* Cada vez que se termina una ronda, la demo muestra la siguiente ya guardada. *Resultado:* Primera vez `tarjetas2.json`, segunda `tarjetas3.json`, tercera `resultado.json`.
+8. **Línea 19.** Si la ruta es `/resultado`, devuelve `resultado.json` de la sesión. *Para qué:* Ajustar los controles del resultado vuelve a pintar el mismo archivo. *Resultado:* Devuelve `demo/<id>/resultado.json`. Para otras rutas, la función no devuelve nada.
+
+### pedir: hablar con el servidor (líneas 22–37)
+
+```javascript
+async function pedir(ruta, datos = {}) {  // <1>
+  if (DEMO) {  // <2>
+    const archivo = archivoDemo(ruta, datos);  // <3>
+    const r = archivo ? await fetch(archivo).then((x) => x.json())  // <4>
+      : { error: "En la demo solo se recorren sesiones ya calculadas. Para buscar tus propios temas instala NexuZ (ver el Manual)." };  // <5>
+    $("aviso").style.display = r.error ? "block" : "none";  // <6>
+    $("aviso").textContent = r.error || "";  // <7>
+    return r.error ? null : r;  // <8>
+  }
+  const r = await fetch(ruta, { method: "POST", body: JSON.stringify({ id, ...datos }) }).then((x) => x.json())  // <9>
+    .catch(() => ({ error: "NexuZ no responde: abre NexuZ.bat y deja abierta su ventana negra." }));  // <10>
+  $("aviso").style.display = r.error ? "block" : "none";  // <11>
+  $("aviso").className = r.sin_saldo ? "grande" : "";   // 429: aviso grande, la página no se congela  // <12>
+  $("aviso").textContent = r.error || "";  // <13>
+  return r.error ? null : r;  // <14>
+}
+```
+
+1. **Línea 22.** Declara `pedir`, una función `async` (asíncrona): puede esperar respuestas sin congelar la página. Recibe una ruta y datos (por defecto, vacíos). *Para qué:* Es la única puerta de la página hacia Python: todo lo demás pide a través de ella. *Resultado:* `await pedir("/historial")` devuelve la lista de sesiones.
+2. **Línea 23.** Pregunta si estamos en modo demo. *Para qué:* Separar el camino de la demo del camino real. *Resultado:* Entra al bloque solo en la demo.
+3. **Línea 24.** Averigua qué archivo toca usando `archivoDemo`. *Para qué:* Saber qué respuesta ya calculada leer. *Resultado:* `archivo` es un texto como `demo/<id>/enfoque.json`, o nada.
+4. **Línea 25.** Si hay archivo, lo pide con `fetch` y convierte la respuesta con `.json()`; `await` espera a que llegue. *Para qué:* Leer el archivo guardado como si fuera la respuesta del servidor. *Resultado:* `r` queda con el contenido del archivo (un objeto).
+5. **Línea 26.** Si no hay archivo, arma una respuesta con un mensaje de error en español. *Para qué:* Explicar que en la demo no se pueden buscar temas nuevos. *Resultado:* `r` es `{ error: "En la demo solo se recorren…" }`.
+6. **Línea 27.** Muestra u oculta la caja de avisos: `block` si hubo error, `none` si no. *Para qué:* Que la persona vea el problema sin que la página se rompa. *Resultado:* Aparece u desaparece el aviso.
+7. **Línea 28.** Escribe en la caja de avisos el texto del error, o texto vacío. *Para qué:* Decir con palabras qué pasó. *Resultado:* El aviso muestra el mensaje.
+8. **Línea 29.** Devuelve `null` si hubo error y, si no, la respuesta. *Para qué:* Quien llame a `pedir` revisa si recibió `null` y no sigue. *Resultado:* `null` o un objeto con datos.
+9. **Línea 31.** Camino real: envía con `fetch` un POST (un envío de datos) al servidor con el id y los datos convertidos a texto JSON (`JSON.stringify`), y convierte la respuesta con `.json()`. Sigue en la línea 32. *Para qué:* Mandar al servidor Python lo que la persona hizo. *Resultado:* `r` es la respuesta del servidor.
+10. **Línea 32.** `.catch` atrapa el fallo si el servidor no responde y crea una respuesta con un mensaje claro. *Para qué:* Si olvidaste abrir NexuZ.bat, la página lo dice en vez de quedarse muda. *Resultado:* `r` es `{ error: "NexuZ no responde…" }`.
+11. **Línea 33.** Igual que la línea 27: muestra u oculta el aviso según haya error. *Para qué:* Mismo comportamiento que en la demo. *Resultado:* Aviso visible o escondido.
+12. **Línea 34.** Si el servidor dijo que se acabó el saldo (`sin_saldo`), al aviso se le pone la clase `grande` (una etiqueta que el CSS usa para agrandarlo); si no, ninguna. *Para qué:* Un aviso grande para el caso de saldo agotado. *Resultado:* El aviso cambia de tamaño.
+13. **Línea 35.** Escribe el texto del error en el aviso. *Para qué:* Igual que la línea 28. *Resultado:* El aviso muestra el mensaje.
+14. **Línea 36.** Devuelve `null` si hubo error y, si no, la respuesta. *Para qué:* Igual que la línea 29. *Resultado:* `null` o datos.
+
+### mostrar: cambiar de pantalla (líneas 39–48)
+
+```javascript
+function mostrar(paso, avance) {
+  document.querySelectorAll(".paso").forEach((s) => s.classList.toggle("activo", s.id === paso));  // <1>
+  $("progreso").style.width = avance + "%";  // <2>
+  const orden = [...document.querySelectorAll("#pasos span")].map((e) => e.dataset.paso);   // chips de arriba  // <3>
+  document.querySelectorAll("#pasos span").forEach((e, k) => {  // <4>
+    e.classList.toggle("actual", e.dataset.paso === paso);  // <5>
+    e.classList.toggle("hecho", k < orden.indexOf(paso));  // <6>
+  });
+  window.scrollTo(0, 0);  // <7>
+}
+```
+
+1. **Línea 40.** Recorre todas las secciones con clase `paso` y a cada una le enciende la clase `activo` solo si su id es la pantalla pedida. *Para qué:* Mostrar una sola pantalla a la vez; el CSS esconde las que no son `activo`. *Resultado:* Una sección activa, las demás ocultas.
+2. **Línea 41.** Pone el ancho de la barra de progreso igual al porcentaje recibido. *Para qué:* Mostrar cuánto falta para terminar. *Resultado:* `mostrar("paso1", 10)` deja la barra al 10 %.
+3. **Línea 42.** Arma la lista de los pasos de las etiquetas superiores, leyendo el atributo `data-paso` de cada una. *Para qué:* Conocer el orden de los pasos. *Resultado:* `orden` es una lista como `["inicio", "paso1", …]`.
+4. **Línea 43.** Recorre cada etiqueta de la fila de arriba con su posición `k`. *Para qué:* Pintar cuál es la actual y cuáles ya pasaron. *Resultado:* Se ejecutan las líneas 44 y 45 una vez por etiqueta.
+5. **Línea 44.** Marca como `actual` la etiqueta del paso en curso. *Para qué:* Resaltar dónde estás. *Resultado:* Una etiqueta resaltada.
+6. **Línea 45.** Marca como `hecho` las etiquetas anteriores al paso actual. *Para qué:* Mostrar el camino ya recorrido. *Resultado:* Las anteriores quedan marcadas.
+7. **Línea 47.** Sube la página hasta arriba. *Para qué:* Que cada pantalla nueva se vea desde el principio. *Resultado:* La página queda al inicio.
+
+### Insignia e inicio (líneas 50–62)
+
+```javascript
+// Verde = acceso abierto, morado = de pago. Sin dato (caché vieja) no se pinta.
+const insignia = (d) => d.acceso_abierto == null ? ""  // <1>
+  : d.acceso_abierto ? '<span class="insignia abierto">acceso abierto</span>' : '<span class="insignia pago">de pago</span>';  // <2>
+
+async function inicio() {  // <3>
+  id = "";  // <4>
+  mostrar("inicio", 0);  // <5>
+  if (DEMO) { $("demo").style.display = "block"; $("demo").textContent = "Demo con sesiones ya calculadas: abre una del historial. Tus clics no cambian el resultado."; }  // <6>
+  const sesiones = await pedir("/historial");  // <7>
+  if (sesiones && sesiones.length)  // <8>
+    $("historial").innerHTML = sesiones.map((s) =>  // <9>
+      `<div class="sesion" onclick="abrir('${s.id}')"><b>${esc(s.pregunta)}</b> <span class="nota">· ${s.fecha} · ${s.modo} · ${s.paso || ""}</span></div>`).join("");  // <10>
+}
+```
+
+1. **Línea 51.** Crea `insignia`: si no se sabe si el artículo es de acceso abierto, devuelve texto vacío. Sigue en la línea 52. *Para qué:* No inventar un dato que la caché vieja no tiene. *Resultado:* `""` cuando `acceso_abierto` no existe.
+2. **Línea 52.** Si es abierto, devuelve la etiqueta verde «acceso abierto»; si no, la morada «de pago». *Para qué:* Avisar de un vistazo si podrás leer el artículo gratis. *Resultado:* Un trozo de HTML con la insignia.
+3. **Línea 54.** Declara `inicio`, función asíncrona que prepara la pantalla de entrada. *Para qué:* Es lo primero que se ve. *Resultado:* Muestra el inicio con el historial.
+4. **Línea 55.** Vacía el id de la sesión. *Para qué:* Empezar sin sesión abierta. *Resultado:* `id` queda en texto vacío.
+5. **Línea 56.** Muestra la pantalla `inicio` con la barra en 0. *Para qué:* Llevar a la persona a la portada. *Resultado:* Se ve la portada.
+6. **Línea 57.** En modo demo, enseña la caja `demo` con un mensaje que dice que las sesiones ya están calculadas. *Para qué:* No engañar: avisar que es una vitrina. *Resultado:* Aparece el letrero de demo.
+7. **Línea 58.** Pide al servidor (o al archivo demo) el historial y espera la respuesta. *Para qué:* Traer las sesiones pasadas. *Resultado:* `sesiones` es una lista de objetos.
+8. **Línea 59.** Si hay sesiones y la lista no está vacía, entra al bloque. *Para qué:* No pintar nada si no hay historial. *Resultado:* Condición verdadera o falsa.
+9. **Línea 60.** Con `.map` convierte cada sesión en un trozo de HTML y con `.join("")` los une; el resultado va dentro de la caja `historial`. Sigue en la línea 61. *Para qué:* Pintar el historial como una lista de recuadros. *Resultado:* Aparece un recuadro por sesión.
+10. **Línea 61.** Cada recuadro muestra la pregunta (con `esc`), la fecha, el modo y el paso, y al hacer clic llama a `abrir` con el id. *Para qué:* Que se pueda retomar una sesión con un clic. *Resultado:* Clic → `abrir('<id>')`.
+
+### elegirModo y buscar (paso 1) (líneas 64–85)
+
+```javascript
+function elegirModo(m) {
+  modo = m;  // <1>
+  $("titulo1").textContent = m === "estudiante" ? "¿Qué estudiamos hoy?" : "¿Qué investigamos hoy?";  // <2>
+  $("intencion").innerHTML = Object.entries(INTENCIONES[m]).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");  // <3>
+  $("cajaNivel").style.display = m === "estudiante" ? "block" : "none";  // <4>
+  mostrar("paso1", 10);  // <5>
+}
+
+// Paso 1: búsqueda amplia (~100 documentos).
+async function buscar() {  // <6>
+  if (!$("pregunta").value.trim()) return;  // <7>
+  $("textoEspera").textContent = "Buscando documentos…";  // <8>
+  mostrar("espera", 15);  // <9>
+  const datos = { modo, nivel: modo === "estudiante" ? $("nivel").value : "", abierto: $("abierto").checked,  // <10>
+    fuentes_extra: [...document.querySelectorAll(".extra:checked")].map((c) => c.value) };
+  ["pregunta", "intencion", "tipo", "desde", "hasta", "idioma", "pais"].forEach((k) => (datos[k] = $(k).value.trim()));  // <11>
+  datos.pais = datos.pais.toLowerCase();  // <12>
+  const s = await pedir("/nueva", datos);  // <13>
+  if (!s) return mostrar("paso1", 10);  // <14>
+  id = s.id;  // <15>
+  enfoque(false);  // <16>
+}
+```
+
+1. **Línea 65.** Guarda el modo elegido en la variable `modo`. *Para qué:* Recordar si eres estudiante o científico. *Resultado:* `modo` vale `"estudiante"` o `"cientifico"`.
+2. **Línea 66.** Cambia el título según el modo, con un `?` que elige entre dos textos. *Para qué:* Hablarle a cada persona a su manera. *Resultado:* «¿Qué estudiamos hoy?» o «¿Qué investigamos hoy?».
+3. **Línea 67.** Convierte las opciones del modo en etiquetas `<option>` del menú. *Para qué:* Que el menú de intención cambie con el modo. *Resultado:* El menú muestra tres opciones.
+4. **Línea 68.** Muestra la caja del nivel solo para estudiantes. *Para qué:* El nivel solo aplica a quien estudia. *Resultado:* Caja visible u oculta.
+5. **Línea 69.** Lleva a la pantalla `paso1` con la barra en 10. *Para qué:* Pasar al formulario de búsqueda. *Resultado:* Se ve el formulario.
+6. **Línea 73.** Declara `buscar` (asíncrona), la acción del paso 1. *Para qué:* Empieza la búsqueda amplia (~100 documentos). *Resultado:* Termina con `enfoque(false)`.
+7. **Línea 74.** Si la pregunta escrita está vacía, termina sin hacer nada (`trim` quita espacios). *Para qué:* No buscar sin pregunta. *Resultado:* Nada pasa.
+8. **Línea 75.** Escribe en la pantalla de espera «Buscando documentos…». *Para qué:* Decirle a la persona qué está pasando. *Resultado:* Texto de espera.
+9. **Línea 76.** Muestra la pantalla `espera` con la barra en 15. *Para qué:* Que se vea que algo trabaja. *Resultado:* Pantalla de espera.
+10. **Línea 77.** Crea el objeto `datos` con el modo, el nivel, si quiere solo acceso abierto y las fuentes extra marcadas (las casillas `.extra:checked`). Sigue en la línea 78. *Para qué:* Reunir lo que la persona llenó. *Resultado:* `datos` con cuatro campos.
+11. **Línea 79.** Para cada nombre de la lista (pregunta, intención, tipo, desde, hasta, idioma, país) copia el valor del campo, sin espacios, a `datos`. *Para qué:* Siete campos en una sola línea, en vez de siete líneas casi iguales. *Resultado:* `datos.pregunta`, `datos.idioma`, etc.
+12. **Línea 80.** Pasa el país a minúsculas. *Para qué:* Normalizar lo que escribió la persona para que «MX» y «mx» se envíen igual. *Resultado:* `"MX"` queda `"mx"`.
+13. **Línea 81.** Pide al servidor `/nueva` con los datos y espera. *Para qué:* Crear la sesión y buscar. *Resultado:* `s` es la sesión creada.
+14. **Línea 82.** Si no hubo respuesta, regresa al formulario. *Para qué:* Dejar que la persona corrija. *Resultado:* Vuelve a `paso1`.
+15. **Línea 83.** Guarda el id de la sesión nueva. *Para qué:* Las siguientes peticiones llevan ese id. *Resultado:* `id` con la hora de la sesión.
+16. **Línea 84.** Llama a `enfoque(false)`, el paso 2. *Para qué:* Seguir al agrupamiento. *Resultado:* Empieza el paso 2.
+
+### enfoque y pintarEnfoque (paso 2) (líneas 87–108)
+
+```javascript
+// Paso 2: K-means + una llamada al LLM. "Seguir sin LLM" pide lo mismo con la pregunta fija.
+async function enfoque(sinLlm) {  // <1>
+  $("textoEspera").textContent = "Agrupando documentos y pidiendo al LLM la pregunta de enfoque (puede tardar ~1 min).";  // <2>
+  mostrar("espera", 25);  // <3>
+  const v = await pedir("/enfoque", { sin_llm: sinLlm });  // <4>
+  if (v && $("espera").classList.contains("activo")) pintarEnfoque(v);   // la que llegue primero  // <5>
+}
+
+function pintarEnfoque(v) {  // <6>
+  $("preguntaEnfoque").textContent = v.pregunta.pregunta;  // <7>
+  $("origenEnfoque").textContent = v.pregunta.generado_por_llm ? "Pregunta redactada por el LLM [generado]." : "Pregunta fija (sin LLM), con las etiquetas de K-means.";  // <8>
+  $("opciones").innerHTML = v.pregunta.opciones.map((o, k) =>  // <9>
+    `<div class="caja clic" style="border-left:6px solid ${COLORES[k]}" onclick="elegir(${k})"><b>${esc(o.texto)}</b>
+     <div class="nota">${esc(v.grupos[k]?.titulos.join(" · "))}</div></div>`).join("");
+  const xs = v.puntos.map((p) => p[0]), ys = v.puntos.map((p) => p[1]);  // <10>
+  const a100 = (a, m, M) => (100 * (a - m)) / (M - m || 1);   // escala a 0-100  // <11>
+  $("mapa").innerHTML = v.puntos.map((p) =>  // <12>
+    `<circle cx="${a100(p[0], Math.min(...xs), Math.max(...xs))}" cy="${a100(p[1], Math.min(...ys), Math.max(...ys))}" r="1.6" fill="${COLORES[p[2]]}"/>`).join("");
+  mostrar("enfoque", 35);  // <13>
+}
+
+async function elegir(k) { pintar(await pedir("/elegir", { opcion: k })); }  // <14>
+```
+
+1. **Línea 88.** Declara `enfoque`; recibe `sinLlm`, verdadero si se pide seguir sin el modelo de lenguaje. *Para qué:* Paso 2: K-means y una llamada al LLM. *Resultado:* Pide `/enfoque`.
+2. **Línea 89.** Escribe el aviso de espera, que puede tardar cerca de un minuto. *Para qué:* Ser honestos con el tiempo. *Resultado:* Texto de espera.
+3. **Línea 90.** Muestra la pantalla de espera con la barra en 25. *Para qué:* Avance visible. *Resultado:* Barra al 25 %.
+4. **Línea 91.** Pide `/enfoque` con `sin_llm` y espera. *Para qué:* Obtener la pregunta de enfoque, los grupos y los puntos. *Resultado:* `v` es un objeto con `pregunta`, `grupos` y `puntos`.
+5. **Línea 92.** Si hubo respuesta y la pantalla de espera sigue activa, pinta el enfoque. *Para qué:* Si llegan dos respuestas, solo se usa la primera. *Resultado:* Se llama a `pintarEnfoque(v)`.
+6. **Línea 95.** Declara `pintarEnfoque`, que dibuja el paso 2 con la respuesta `v`. *Para qué:* Separar «pedir» de «pintar». *Resultado:* Dibuja opciones y mapa.
+7. **Línea 96.** Escribe la pregunta de enfoque. *Para qué:* Es la pregunta que guía la elección. *Resultado:* El título de la pantalla.
+8. **Línea 97.** Escribe de dónde salió la pregunta: del LLM o fija con etiquetas de K-means. *Para qué:* Transparencia sobre qué es generado. *Resultado:* «… [generado]» o «Pregunta fija…».
+9. **Línea 98.** Convierte cada opción en una caja con borde del color de su grupo y clic que llama a `elegir(k)`. Ocupa las líneas 98 a 100. *Para qué:* Un recuadro por tema posible. *Resultado:* Una caja de color por opción (en la demo, seis).
+10. **Línea 101.** Saca de los puntos dos listas: las x y las y. *Para qué:* Para escalar el mapa. *Resultado:* `xs` y `ys`.
+11. **Línea 102.** Crea `a100`, que convierte un valor a escala de 0 a 100 (el `|| 1` evita dividir entre cero). *Para qué:* Que el mapa quepa en el dibujo. *Resultado:* Un número entre 0 y 100.
+12. **Línea 103.** Para cada punto crea un círculo de SVG (un dibujo hecho con instrucciones, no una foto) con su posición escalada y el color de su grupo, y los pone en `mapa`. Ocupa las líneas 103 y 104. *Para qué:* Dibujar el mapa 2D de documentos. *Resultado:* Un punto de color por documento (en la demo, 100).
+13. **Línea 105.** Muestra la pantalla `enfoque` con la barra en 35. *Para qué:* Cambiar de pantalla al final. *Resultado:* Se ve el paso 2.
+14. **Línea 108.** `elegir(k)` pide `/elegir` con la opción k y entrega la respuesta a `pintar`. *Para qué:* Una línea para el clic de una opción. *Resultado:* Aparecen las tarjetas de la ronda 1.
+
+### Tarjetas (pasos 3 y 4) (líneas 110–147)
+
+```javascript
+// Pasos 3 y 4: tarjetas. Ronda 1 = pozo a ciegas; rondas 2-3 = Rocchio.
+function pintarTarjetas(v) {  // <1>
+  mazo = v.tarjetas; pos = 0; elegidas = [];  // <2>
+  $("tituloRonda").textContent = `Ronda ${v.ronda} de 3`;  // <3>
+  $("avisoRonda").textContent = v.aviso  // <4>
+    ? `Dejaste más de: ${v.aviso.suben.join(", ")}. Tiraste más de: ${v.aviso.bajan.join(", ")}.`
+    : "Ronda a ciegas: decide sin saber quién trajo cada documento.";
+  mostrar("tarjetas", 45 + 15 * (v.ronda - 1));  // <5>
+  pintarTarjeta();  // <6>
+}
+
+function pintarTarjeta() {  // <7>
+  const d = mazo[pos];  // <8>
+  if (!d) return terminarRonda(false);  // <9>
+  $("cuenta").textContent = `${pos + 1} de ${mazo.length}`;  // <10>
+  $("tarjeta").className = "caja";  // <11>
+  $("tarjeta").innerHTML = `<h3><a href="${esc(d.enlace)}" target="_blank">${esc(d.titulo)}</a></h3>
+    <p class="nota">${d.anio || ""} · ${esc(d.tipo || "tipo ?")} · ${esc(d.fuente || "")} ${insignia(d)}</p><p>${esc(d.resumen) || "<i>Sin resumen.</i>"}</p>`;  // <12>
+}
+
+function mover(destino) {  // <13>
+  if (!mazo[pos]) return;  // <14>
+  elegidas.push({ i: mazo[pos].i, destino });  // <15>
+  $("tarjeta").className = "caja " + { tirados: "basura", dejados: "queda", saltados: "salta" }[destino];  // <16>
+  pos++;  // <17>
+  setTimeout(pintarTarjeta, 350);   // espera la animación  // <18>
+}
+
+function deshacer() {  // <19>
+  if (!elegidas.length) return;  // <20>
+  elegidas.pop(); pos--;  // <21>
+  pintarTarjeta();  // <22>
+}
+
+async function terminarRonda(terminar) {  // <23>
+  const de = (x) => elegidas.filter((e) => e.destino === x).map((e) => e.i);  // <24>
+  pintar(await pedir("/ronda", { dejados: de("dejados"), tirados: de("tirados"), terminar }));  // <25>
+}
+```
+
+1. **Línea 111.** Declara `pintarTarjetas` que recibe la ronda `v`. *Para qué:* Dibujar el mazo de la ronda. *Resultado:* Prepara el mazo.
+2. **Línea 112.** Guarda las tarjetas, pone la posición en 0 y vacía las elegidas. *Para qué:* Empezar la ronda desde cero. *Resultado:* `mazo` con tarjetas, `pos` en 0.
+3. **Línea 113.** Escribe «Ronda N de 3» con una plantilla. *Para qué:* Saber en qué ronda vas. *Resultado:* «Ronda 1 de 3».
+4. **Línea 114.** Si hay `aviso`, escribe qué temas subiste y bajaste (`join` une la lista); si no, el texto de ronda a ciegas. Ocupa las líneas 114 a 116. *Para qué:* Mostrar cómo se ajustaron las tarjetas a lo que dejaste y tiraste (el método se llama Rocchio), o recordar que la ronda 1 es a ciegas. *Resultado:* Texto del aviso.
+5. **Línea 117.** Muestra la pantalla `tarjetas`; la barra sube con la ronda (45, 60 o 75). *Para qué:* Avance visible. *Resultado:* Barra al 45, 60 o 75 %.
+6. **Línea 118.** Llama a `pintarTarjeta` para mostrar la primera. *Para qué:* Arrancar la ronda. *Resultado:* Primera tarjeta.
+7. **Línea 121.** Declara `pintarTarjeta`, que dibuja la tarjeta actual. *Para qué:* Una tarjeta a la vez. *Resultado:* Tarjeta en pantalla.
+8. **Línea 122.** Toma del mazo la tarjeta en la posición actual. *Para qué:* Saber cuál toca. *Resultado:* `d` es la tarjeta o nada.
+9. **Línea 123.** Si ya no hay tarjeta, termina la ronda (`terminarRonda(false)`). *Para qué:* Fin natural del mazo. *Resultado:* Se pide la siguiente ronda.
+10. **Línea 124.** Escribe «3 de 20»: posición más uno y total. *Para qué:* Contador. *Resultado:* Texto de cuenta.
+11. **Línea 125.** Quita de la tarjeta la clase de la animación anterior y deja solo `caja`. *Para qué:* Limpiar la animación anterior. *Resultado:* Tarjeta neutra.
+12. **Línea 126.** Pone en la tarjeta el título como enlace (abre en otra pestaña). Sigue en las líneas 127 y 128. *Para qué:* Que puedas abrir el artículo. *Resultado:* Título con enlace.
+13. **Línea 130.** Declara `mover`, que recibe el destino de la tarjeta. *Para qué:* Una función para las tres decisiones. *Resultado:* Registra y avanza.
+14. **Línea 131.** Si ya no hay tarjeta en esta posición, sale sin hacer nada. *Para qué:* Evitar errores por pulsar de más. *Resultado:* Nada pasa.
+15. **Línea 132.** Agrega a `elegidas` el índice de la tarjeta y su destino. *Para qué:* Guardar la decisión. *Resultado:* `elegidas` crece en uno.
+16. **Línea 133.** Pone en la tarjeta la clase de su destino (`basura`, `queda` o `salta`). *Para qué:* Que la tarjeta se anime al decidir. *Resultado:* Según el CSS, la tarjeta sale a la izquierda, a la derecha o hacia arriba y se desvanece.
+17. **Línea 134.** Avanza la posición en uno (`++`). *Para qué:* Pasar a la siguiente. *Resultado:* `pos` sube.
+18. **Línea 135.** Dentro de 350 milisegundos pinta la siguiente tarjeta (`setTimeout`). *Para qué:* Esperar a que termine la animación. *Resultado:* Aparece la tarjeta nueva.
+19. **Línea 138.** Declara `deshacer`. *Para qué:* Corregir un error. *Resultado:* Retrocede una tarjeta.
+20. **Línea 139.** Si no hay decisiones, sale. *Para qué:* Nada que deshacer. *Resultado:* Nada pasa.
+21. **Línea 140.** Quita la última decisión (`pop`) y retrocede la posición. Ambas acciones en una línea. *Para qué:* Volver a la tarjeta anterior. *Resultado:* `pos` baja en uno.
+22. **Línea 141.** Vuelve a pintar la tarjeta. *Para qué:* Mostrar la anterior. *Resultado:* Tarjeta anterior.
+23. **Línea 144.** Declara `terminarRonda`, que recibe `terminar`. *Para qué:* Cerrar la ronda y pedir la siguiente. *Resultado:* Pide `/ronda`.
+24. **Línea 145.** Crea `de`: dada una decisión, filtra `elegidas` y devuelve los índices de esas tarjetas. *Para qué:* Evitar escribir el filtro dos veces. *Resultado:* `de("dejados")` es una lista de números.
+25. **Línea 146.** Pide `/ronda` con los dejados, los tirados y `terminar`, y pasa la respuesta a `pintar`. *Para qué:* Enviar tus decisiones al servidor. *Resultado:* Nueva ronda o resultado.
+
+### Teclas y arrastre (líneas 149–161)
+
+```javascript
+// Flechas: ← basura, → me lo quedo, ↑ saltar, ↓ deshacer. También se puede arrastrar.
+document.addEventListener("keydown", (e) => {  // <1>
+  if (!$("tarjetas").classList.contains("activo")) return;  // <2>
+  const destino = { ArrowLeft: "tirados", ArrowRight: "dejados", ArrowUp: "saltados" }[e.key];  // <3>
+  if (destino) mover(destino);  // <4>
+  if (e.key === "ArrowDown") deshacer();  // <5>
+});
+let inicioX = 0;  // <6>
+$("tarjeta").addEventListener("dragstart", (e) => (inicioX = e.clientX));  // <7>
+$("tarjeta").addEventListener("dragend", (e) => {  // <8>
+  const dx = e.clientX - inicioX;  // <9>
+  if (Math.abs(dx) > 80) mover(dx > 0 ? "dejados" : "tirados");  // <10>
+});
+```
+
+1. **Línea 150.** Registra un oyente: cada vez que se pulsa una tecla (`keydown`) se ejecuta la función. Ocupa de la 150 a la 155. *Para qué:* Que puedas jugar con el teclado. *Resultado:* La página escucha el teclado.
+2. **Línea 151.** Si la pantalla de tarjetas no está activa, sale. *Para qué:* No usar las flechas en otras pantallas. *Resultado:* Nada pasa.
+3. **Línea 152.** Traduce la tecla a un destino: izquierda tira, derecha deja, arriba salta. *Para qué:* Un diccionario en lugar de tres `if`. *Resultado:* `destino` o nada.
+4. **Línea 153.** Si hay destino, llama a `mover`. *Para qué:* Aplicar la decisión. *Resultado:* La tarjeta se mueve.
+5. **Línea 154.** Si la tecla es abajo, llama a `deshacer`. *Para qué:* Corregir. *Resultado:* Una tarjeta atrás.
+6. **Línea 156.** Crea `inicioX`, donde se guarda dónde empezó el arrastre. *Para qué:* Medir cuánto se arrastró. *Resultado:* Empieza en 0.
+7. **Línea 157.** Al empezar a arrastrar la tarjeta, guarda la posición horizontal del ratón. *Para qué:* Punto de partida. *Resultado:* `inicioX` con un número.
+8. **Línea 158.** Al soltar la tarjeta, ejecuta una función. Ocupa las líneas 158 a 161. *Para qué:* Terminar el gesto. *Resultado:* Evalúa el arrastre.
+9. **Línea 159.** Calcula la distancia horizontal recorrida. *Para qué:* Saber hacia dónde y cuánto. *Resultado:* `dx` positivo si fue a la derecha.
+10. **Línea 160.** Si la distancia absoluta pasa de 80 píxeles, mueve a «dejados» si fue a la derecha o a «tirados» si fue a la izquierda. *Para qué:* Ignorar arrastres accidentales. *Resultado:* Tarjeta decidida o nada.
+
+### Resultado: lista de lectura y grafo (paso 5) (líneas 163–208)
+
+```javascript
+// Paso 5: grafo de conceptos (izquierda) y lista de lectura MMR (derecha).
+async function resultado() {  // <1>
+  $("valorConceptos").textContent = $("conceptos").value;  // <2>
+  pintar(await pedir("/resultado", { n: $("n").value, conceptos: $("conceptos").value }));  // <3>
+}
+
+function pintarResultado(v) {  // <4>
+  mostrar("resultado", 90);   // antes del grafo: vis no dibuja en un contenedor oculto  // <5>
+  $("tituloResultado").textContent = "Tu mapa de estudio";  // <6>
+  $("n").value = v.n; $("conceptos").value = v.conceptos; $("valorConceptos").textContent = v.conceptos;  // <7>
+  const doc = (d) => `<div class="doc"><a href="${esc(d.enlace)}" target="_blank">${esc(d.titulo)}</a> ${insignia(d)}
+    <div class="nota">${d.anio || ""} · ${esc(d.tipo || "")}${d.por_que ? " · por qué leerlo: " + esc(d.por_que.join(", ")) : ""}</div></div>`;  // <8>
+  $("lectura").innerHTML = v.lista.map(doc).join("") +  // <9>
+    (v.pago.length ? "<h3>Fuentes de pago (tu clave)</h3>" + v.pago.map(doc).join("") : "");
+  const corto = (t) => (t.length > 34 ? t.slice(0, 32) + "…" : t);   // la pregunta central puede ser larga  // <10>
+  const nodos = v.red.nodos.map((n) => ({ id: n.id, label: corto(n.label), value: n.tamano,  // <11>
+    color: n.grupo < 0 ? "#ffffff" : COLORES[n.grupo], font: { color: "#e7e5e0", face: "Atkinson Hyperlegible", size: n.grupo < 0 ? 20 : 15 } }));
+  // Nexo a la pregunta: más corto cuanto más se repite el concepto.
+  const nexos = v.red.nexos.map((e) => ({ from: e.desde, to: e.hasta, value: e.desde ? e.juntos : 1,  // <12>
+    length: e.desde ? undefined : 90 + 900 / e.juntos, title: `juntos en ${e.juntos}`, color: { color: "#3a3f4f", highlight: "#a88bfa", hover: "#4fc1ff" } }));
+  red = new vis.Network($("red"), { nodes: nodos, edges: nexos },  // <13>
+    { nodes: { shape: "dot", scaling: { min: 6, max: 30 }, borderWidth: 0 }, edges: { smooth: false, scaling: { min: 1, max: 5 } },
+      physics: { barnesHut: { gravitationalConstant: -9000, springLength: 140, avoidOverlap: 0.5 }, stabilization: { iterations: 300 } },
+      interaction: { hover: true } });
+  red.once("stabilizationIterationsDone", () => red.fit({ animation: true }));  // <14>
+  red.on("click", (p) => resaltar(p.nodes.length ? v.red.nodos[p.nodes[0]].label : ""));  // <15>
+}
+
+// Clic en un concepto: se resaltan los artículos de la lista que lo tienen (título o por qué).
+function resaltar(concepto) {  // <16>
+  document.querySelectorAll("#lectura .doc").forEach((d) =>  // <17>
+    d.classList.toggle("luz", !!concepto && d.textContent.toLowerCase().includes(concepto.toLowerCase())));  // <18>
+}
+
+async function exportar() {  // <19>
+  if (DEMO) return ($("archivos").textContent = "En la demo no se exporta: instala NexuZ para guardar .md, .bib y .ris.");  // <20>
+  const r = await pedir("/exportar");  // <21>
+  if (r) { $("archivos").textContent = "Guardado en: " + r.archivos.join(" · "); $("progreso").style.width = "100%"; }  // <22>
+}
+
+function bajarPng() {  // <23>
+  const a = document.createElement("a");  // <24>
+  a.href = red.canvas.frame.canvas.toDataURL("image/png");  // <25>
+  a.download = `nexuz_${id}.png`;  // <26>
+  a.click();  // <27>
+}
+```
+
+1. **Línea 164.** Declara `resultado` (asíncrona), que se llama al mover los controles. *Para qué:* Volver a pedir el resultado con otros valores. *Resultado:* Repinta el resultado.
+2. **Línea 165.** Copia el valor del deslizador de conceptos al número visible. *Para qué:* Que se vea el número elegido. *Resultado:* El texto cambia.
+3. **Línea 166.** Pide `/resultado` con `n` y `conceptos` y pinta la respuesta. *Para qué:* Recalcular lista y grafo. *Resultado:* Resultado actualizado.
+4. **Línea 169.** Declara `pintarResultado`, que dibuja el paso 5. *Para qué:* La pantalla final. *Resultado:* Lista y grafo.
+5. **Línea 170.** Muestra la pantalla `resultado` con la barra en 90, antes de dibujar el grafo. *Para qué:* vis-network no dibuja en un contenedor oculto. *Resultado:* Pantalla visible.
+6. **Línea 171.** Pone el título «Tu mapa de estudio». *Para qué:* Título. *Resultado:* Título en pantalla.
+7. **Línea 172.** Ajusta los controles `n` y `conceptos` a los valores de la respuesta. Hay tres acciones en la misma línea. *Para qué:* Sincronizar los controles. *Resultado:* Controles con los valores.
+8. **Línea 173.** Crea `doc`, que convierte un artículo en un recuadro con título enlazado, insignia, año, tipo y «por qué leerlo». Ocupa las líneas 173 y 174. *Para qué:* Mismo recuadro para la lista y para las de pago. *Resultado:* Un trozo de HTML.
+9. **Línea 175.** Pinta la lista de lectura; si hay fuentes de pago, agrega su encabezado y su lista. Ocupa las líneas 175 y 176. *Para qué:* Separar lo que puedes leer de lo de pago. *Resultado:* Lista en pantalla.
+10. **Línea 177.** Crea `corto`: recorta etiquetas de más de 34 caracteres y añade «…». *Para qué:* Etiquetas largas estorban en el grafo. *Resultado:* Texto de máximo 34 caracteres.
+11. **Línea 178.** Convierte los nodos de la respuesta en nodos de vis-network con etiqueta, tamaño, color y letra. Ocupa las líneas 178 y 179. *Para qué:* Preparar los círculos del grafo; la pregunta central en blanco. *Resultado:* Lista `nodos`.
+12. **Línea 181.** Convierte los nexos en aristas con grosor, largo, texto y colores; el nexo a la pregunta es más corto cuanto más se repite. Ocupa las líneas 181 y 182. *Para qué:* Que los conceptos relacionados queden cerca. *Resultado:* Lista `nexos`.
+13. **Línea 183.** Crea la red con `new vis.Network`, pasa el contenedor `red`, los datos y las opciones de dibujo y física. Ocupa de la 183 a la 186. *Para qué:* Dibujar el grafo que se mueve y se acomoda. *Resultado:* Un grafo interactivo.
+14. **Línea 187.** Cuando la red termine de acomodarse, ajusta la vista para que quepa (`fit`). `once` lo hace una sola vez. *Para qué:* Que se vea completo. *Resultado:* El grafo se centra.
+15. **Línea 188.** Al hacer clic en un nodo, resalta los artículos que lo mencionan; si no hay nodo, quita el resalte. *Para qué:* Navegar la lista desde el grafo. *Resultado:* Artículos iluminados.
+16. **Línea 192.** Declara `resaltar`, que recibe el concepto. *Para qué:* Conectar el grafo con la lista. *Resultado:* Marca artículos.
+17. **Línea 193.** Recorre cada recuadro de la lista de lectura. Sigue en la línea 194. *Para qué:* Revisar uno por uno. *Resultado:* Se ejecuta por recuadro.
+18. **Línea 194.** Enciende la clase `luz` si hay concepto y el texto del recuadro lo contiene (todo en minúsculas). *Para qué:* Iluminar los artículos con ese concepto. *Resultado:* Recuadros iluminados.
+19. **Línea 197.** Declara `exportar` (asíncrona). *Para qué:* Guardar los resultados. *Resultado:* Escribe archivos.
+20. **Línea 198.** En la demo, avisa que no se exporta y sale. *Para qué:* La demo no corre Python. *Resultado:* Mensaje de aviso.
+21. **Línea 199.** Pide `/exportar`. *Para qué:* Que Python escriba .md, .bib y .ris. *Resultado:* `r` con la lista de archivos.
+22. **Línea 200.** Si hubo respuesta, muestra dónde se guardaron y llena la barra al 100 %. *Para qué:* Confirmar el guardado. *Resultado:* «Guardado en: …».
+23. **Línea 203.** Declara `bajarPng`. *Para qué:* Descargar el grafo como imagen. *Resultado:* Descarga un PNG.
+24. **Línea 204.** Crea un enlace invisible con `createElement`. *Para qué:* Truco para descargar. *Resultado:* `a` es un enlace vacío.
+25. **Línea 205.** Pone como destino el dibujo del grafo convertido a PNG con `toDataURL`. *Para qué:* Convertir el lienzo en archivo. *Resultado:* El enlace contiene la imagen.
+26. **Línea 206.** Pone el nombre del archivo `nexuz_<id>.png`. *Para qué:* Nombre ordenado. *Resultado:* Nombre de descarga.
+27. **Línea 207.** Simula un clic en el enlace. *Para qué:* Se inicia la descarga. *Resultado:* El navegador descarga el PNG.
+
+### pintar, abrir y arranque (líneas 210–219)
+
+```javascript
+// Retomar: cada respuesta trae su "paso" y se pinta donde iba.
+function pintar(v) {  // <1>
+  if (!v) return;  // <2>
+  if (v.paso === "buscado") return enfoque(false);  // <3>
+  ({ enfoque: pintarEnfoque, tarjetas: pintarTarjetas, resultado: pintarResultado })[v.paso](v);  // <4>
+}
+
+async function abrir(sesion) { id = sesion; pintar(await pedir("/abrir")); }  // <5>
+
+inicio();  // <6>
+```
+
+1. **Línea 211.** Declara `pintar`, que recibe cualquier respuesta con su `paso`. *Para qué:* Retomar una sesión donde iba. *Resultado:* Redirige al dibujo correcto.
+2. **Línea 212.** Si no hay respuesta, sale. *Para qué:* Evitar errores tras un aviso. *Resultado:* Nada pasa.
+3. **Línea 213.** Si el paso es `buscado`, llama a `enfoque(false)`. *Para qué:* La sesión terminó la búsqueda pero no el agrupamiento. *Resultado:* Se calcula el enfoque.
+4. **Línea 214.** Usa el paso como llave para elegir `pintarEnfoque`, `pintarTarjetas` o `pintarResultado` y la llama con `v`. *Para qué:* Evitar un `if` por cada paso. *Resultado:* La pantalla que corresponde.
+5. **Línea 217.** Declara `abrir`: guarda el id, pide `/abrir` y pinta. *Para qué:* Un clic en el historial reabre la sesión. *Resultado:* La sesión abierta.
+6. **Línea 219.** Llama a `inicio()`. *Para qué:* Arranque: todo lo anterior solo declara funciones y esto las pone a andar. *Resultado:* Aparece la portada.
+## Pruébalo tú
+
+Este demo no ejecuta el JavaScript (eso lo hace el navegador). Lee `web/app.js` como texto, lista sus funciones y muestra las respuestas ya calculadas de `web/demo/` que usa el modo demo. Desde la raíz del repositorio:
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+.venv\Scripts\python.exe produccion\tutorial\ep15\demo.py
+```
+
+Salida real:
+
+```text
+Archivo: web/app.js (219 líneas)
+
+Funciones declaradas:
+  línea  14: archivoDemo(ruta, datos)
+  línea  22: async pedir(ruta, datos = {})
+  línea  39: mostrar(paso, avance)
+  línea  54: async inicio()
+  línea  64: elegirModo(m)
+  línea  73: async buscar()
+  línea  88: async enfoque(sinLlm)
+  línea  95: pintarEnfoque(v)
+  línea 108: async elegir(k)
+  línea 111: pintarTarjetas(v)
+  línea 121: pintarTarjeta()
+  línea 130: mover(destino)
+  línea 138: deshacer()
+  línea 144: async terminarRonda(terminar)
+  línea 164: async resultado()
+  línea 169: pintarResultado(v)
+  línea 192: resaltar(concepto)
+  línea 197: async exportar()
+  línea 203: bajarPng()
+  línea 211: pintar(v)
+  línea 217: async abrir(sesion)
+
+Pantallas e ids que toca con $("..."):
+  abierto, archivos, aviso, avisoRonda, cajaNivel, conceptos, cuenta, demo, espera, historial, intencion, lectura, mapa, n, nivel, opciones, origenEnfoque, pregunta, preguntaEnfoque, progreso, red, tarjeta, tarjetas, textoEspera, titulo1, tituloResultado, tituloRonda, valorConceptos
+
+Rutas que pide al servidor con pedir(...):
+  /abrir, /elegir, /enfoque, /exportar, /historial, /nueva, /resultado, /ronda
+
+web/demo/sesiones.json: 5 sesiones
+  20261205-214516 · Intercambiadores de calor tierra-aire (geotermia)
+  20261205-214519 · Energía eólica en México
+  20261205-214522 · Disconfort térmico en oficinas
+  20261205-214525 · LLM para revisiones sistemáticas
+  20261205-214529 · Secado solar y pigmentos
+
+Archivos de la primera sesión (web\demo\20261205-214516):
+  enfoque.json (4754 bytes)
+  resultado.json (19239 bytes)
+  tarjetas1.json (24929 bytes)
+  tarjetas2.json (10261 bytes)
+  tarjetas3.json (10191 bytes)
+
+enfoque.json -> lo que pinta pintarEnfoque:
+  claves: paso, pregunta, grupos, puntos
+  pregunta de enfoque: ¿Cuál de estos temas se acerca más a lo que buscas?
+  opciones: 6
+  puntos del mapa: 100 | primer punto [x, y, grupo]: [0.288, -0.183, 0]
+```
+
+Para ver el JavaScript funcionando de verdad, abre la app con `NexuZ.bat` (se abre sola en `http://127.0.0.1:8000`) y recorre un tema. Para ver el modo demo, escribe `?demo` al final de esa dirección (`http://127.0.0.1:8000/?demo`) y abre una sesión del historial. [supuesto: no lo probé en un navegador; sale de leer `DEMO` en la línea 12 y de que el servidor entrega la carpeta `web/`]
+
+## Resumen
+
+- JavaScript es el «mesero» de la página: recibe tus clics y teclas, pide al servidor y pinta la respuesta.
+- `pedir` es la única puerta hacia Python: usa `fetch` con `async`/`await` y atrapa el error si el servidor no responde.
+- El modo demo cambia las preguntas al servidor por la lectura de archivos `.json` ya calculados.
+- `mostrar` enciende una pantalla y apaga las demás; cada paso tiene su función `pintar…`.
+- Las flechas del teclado y el arrastre llaman a `mover` y `deshacer`.
+- vis-network dibuja el grafo de conceptos; un clic en un nodo ilumina los artículos de la lista.
+
+## Ejercicio
+
+En `web/app.js`, la línea 6 define los colores. Cámbiale uno, por ejemplo `"#4fc1ff"` por `"#ff0000"`, recarga la página en modo demo y mira qué grupo cambió de color. Después vuelve a poner el original.
+
+*Pista:* los colores se usan por posición (`COLORES[1]` es el segundo). Los puntos del mapa del paso 2 y la caja de opciones del mismo grupo cambian juntos. Antes de editar haz una copia del archivo: el código de la app está congelado en la versión `v1.0-codigo`.
+
+## Archivos de este episodio
+
+- [`web/app.js`](https://github.com/zeus0-3/nexuz/blob/main/web/app.js)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

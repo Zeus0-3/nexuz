@@ -1,0 +1,37 @@
+# Arrancar NexuZ {#sec-arrancar}
+
+## Cada día
+
+1. Abre la carpeta `NexuZ`.
+2. Doble clic en **`NexuZ.bat`**.
+
+Ese archivo hace tres cosas: entra a la carpeta del proyecto, activa `.venv` y ejecuta `python -m v3.servidor`. [doc: `NexuZ.bat`]
+
+3. Aparece una ventana negra con el mensaje `NexuZ abierto en http://127.0.0.1:8000  (Ctrl+C para cerrar)` y se abre tu navegador en esa dirección. [doc: `v3/servidor.py`]
+
+![Pantalla de inicio de NexuZ](imagenes/01_inicio.png){#fig-inicio}
+
+::: {.callout-tip}
+La dirección `127.0.0.1` significa «esta misma computadora»: nadie más puede entrar a tu NexuZ.
+:::
+
+## Cerrar
+
+En la ventana negra, **Ctrl+C**. Mientras esa ventana esté abierta, la app funciona.
+
+## Si el navegador no se abre solo
+
+Escribe a mano `http://127.0.0.1:8000` en la barra de direcciones.
+
+## Alternativa sin el `.bat`
+
+Desde una terminal dentro de la carpeta:
+
+```
+.venv\Scripts\activate
+python -m v3.servidor
+```
+
+## Demo en línea
+
+Sin instalar nada: <https://zeus0-3.github.io/nexuz/app/> **[cuando se publique]**.

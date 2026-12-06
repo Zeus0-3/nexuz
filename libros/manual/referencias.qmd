@@ -1,0 +1,6 @@
+# Referencias {#sec-referencias .unnumbered}
+
+Las claves de este manual vienen de `_compartido/referencias.bib`. Solo se listan las que se citan arriba.
+
+::: {#refs}
+:::

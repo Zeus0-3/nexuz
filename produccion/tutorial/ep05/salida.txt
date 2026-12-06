@@ -1,0 +1,35 @@
+== 1. Quitar repetidos ==
+artículos en la caché: 100 | sin repetidos: 100
+
+== 2. Limpiar un texto ==
+título: Design of earth–air heat exchanger system
+texto limpio (primeros 200 caracteres):
+Design of earth–air heat exchanger system. The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the
+
+== 3. Stopwords ==
+cuántas palabras se ignoran: 433
+algunas: ['about', 'above', 'abstract', 'after', 'again', 'against', 'ain', 'algo', 'algunas', 'algunos', 'all', 'also']
+
+== 4. Vectorizar todo ==
+forma de la matriz (artículos, términos): (100, 1945)
+celdas distintas de cero: 9984 de 194500
+norma del primer renglón: 1.0
+
+== 5. Una matriz pequeña: 3 documentos y sus 6 términos con más peso ==
+término                            doc1   doc2   doc3
+optimization                       0.000  0.157  0.151
+eahe system                        0.087  0.111  0.106
+developed                          0.140  0.103  0.058
+system                             0.071  0.084  0.071
+eahe                               0.078  0.074  0.071
+model                              0.041  0.102  0.070
+doc1: Design of earth–air heat exchanger system
+doc2: SIMULATION MODEL OF EARTH TO AIR HEAT EXCHANGER
+doc3: Parametric Optimization of Earth to Air Heat Exchanger Using Response 
+
+== 6. Los términos con más peso del primer artículo ==
+equations                    0.177
+design equations             0.171
+developed                    0.140
+calculate                    0.134
+heat transfer                0.131

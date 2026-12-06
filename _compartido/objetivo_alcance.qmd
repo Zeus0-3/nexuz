@@ -1,0 +1,31 @@
+## Objetivo general
+
+Construir una aplicación local que, a partir de una pregunta en texto, recupere metadatos de OpenAlex, los organice en grupos temáticos con TF-IDF y K-means y entregue una lista de lectura corta, para medir después con evaluadores humanos si ayuda a encontrar lo relevante.
+
+## Objetivos específicos
+
+1. Recuperar alrededor de 100 documentos de OpenAlex por pregunta, conservando su procedencia y quitando duplicados.
+2. Representar cada documento con TF-IDF y agruparlos con K-means, eligiendo el número de grupos k entre 3 y 6 con el coeficiente de silhouette [@rousseeuw1987], y mostrar un mapa en 2D.
+3. Hacer una sola llamada al modelo de lenguaje local por sesión para proponer una pregunta de enfoque, con respaldo que funcione sin modelo.
+4. Afinar la búsqueda en tres rondas de tarjetas (la primera a ciegas, las otras dos con Rocchio [@rocchio1971]) y producir una lista de lectura con MMR [@carbonell1998].
+5. Evaluar 5 temas reales, cada uno calificado a ciegas por un experto, y comparar tres sistemas con P@10 y nDCG@10 [@jarvelin2002]: palabras clave, orden de OpenAlex y NexuZ. [RESULTADOS PENDIENTES]
+
+## Alcance: qué hace y qué no hace
+
+| Sí hace | No hace |
+|---|---|
+| Recupera metadatos (título, resumen, año, DOI, enlace) de OpenAlex | No descarga artículos completos |
+| Agrupa y ordena los resultados, y explica por qué aparece cada uno | No evalúa la calidad ni la veracidad de un artículo |
+| Usa un modelo de lenguaje local, una sola vez por sesión | No usa chats en línea ni envía tus preguntas a un modelo remoto |
+| Exporta tu lista a .md, .bib y .ris | No tiene cuentas de usuario ni base de datos en la nube |
+| Funciona en tu computadora, con respaldo si el modelo falla | No es un servidor ni una aplicación móvil |
+| Mezcla inglés y español, mostrando el idioma de cada artículo | No sustituye la lectura ni la decisión de quien investiga |
+
+## Técnicas del curso que usa
+
+| Letra | Técnica | Dónde aparece en NexuZ |
+|---|---|---|
+| d | Vectorización de textos | TF-IDF sobre título y resumen [@salton1988] |
+| c | Agrupamiento con K-means | Grupos temáticos y mapa 2D [@macqueen1967] |
+| e | LLM local | Pregunta de enfoque, con Ollama y sin chats en línea |
+| a | Aprendizaje supervisado | Clasificador de relevancia con las tarjetas calificadas |

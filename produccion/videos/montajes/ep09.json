@@ -1,0 +1,21 @@
+{
+  "id": "ep09",
+  "salida": "salida/ep09.mp4",
+  "voz": "voz/ep09.m4a",
+  "subtitulos": "subtitulos/ep09.srt",
+  "guion": "produccion/tutorial/ep09/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep09"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "09"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "rocchio"
+    }
+  ]
+}

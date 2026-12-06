@@ -1,0 +1,17 @@
+Python: 3.14.7
+Ejecutable: .venv\Scripts\python.exe
+¿Dentro del .venv? True
+
+Bibliotecas de requirements.txt:
+  numpy          2.5.5    arreglos de números
+  scipy          1.18.1   matemáticas (la usa scikit-learn por dentro)
+  pandas         3.1.1    tablas de datos
+  scikit-learn   1.9.1    TF-IDF y K-means
+  nltk           3.10.4   palabras vacías (stopwords)
+  httpx          0.28.1   hablar con OpenAlex por internet
+  python-dotenv  1.2.4    leer claves del archivo .env
+  matplotlib     3.11.2   dibujar el mapa 2D
+  joblib         1.6.0    guardar y cargar modelos
+  ollama         0.6.3    hablar con el LLM local
+
+Importar numpy, pandas, sklearn y httpx: sin errores

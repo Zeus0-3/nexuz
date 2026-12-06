@@ -1,0 +1,21 @@
+{
+  "id": "ep06",
+  "salida": "salida/ep06.mp4",
+  "voz": "voz/ep06.m4a",
+  "subtitulos": "subtitulos/ep06.srt",
+  "guion": "produccion/tutorial/ep06/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep06"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "06"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "kmeans"
+    }
+  ]
+}

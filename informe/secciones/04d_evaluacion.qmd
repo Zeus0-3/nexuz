@@ -1,0 +1,50 @@
+# Metodología de evaluación y clasificador supervisado
+
+Esta sección describe cómo se mide si NexuZ ayuda a encontrar lo relevante (apartado 4.10) y la técnica supervisada que aprende de esas calificaciones (apartado 4.11). Los resultados numéricos de la evaluación se reportan en la sección de resultados; aquí solo se documentan el diseño y los parámetros, cada uno con su archivo de origen en el código congelado.
+
+## Diseño de la evaluación
+
+**Pregunta que se responde.** ¿Pone NexuZ más artículos relevantes entre los primeros diez que dos referencias sencillas, la búsqueda por palabras clave y el orden de la propia base de datos? Como NexuZ filtra y acerca pero no juzga, la evaluación mide solamente la relevancia para el tema consultado y no la calidad de los artículos.
+
+**Temas y consultas.** Se eligieron cinco temas reales, cada uno con una consulta fija definida en `evaluacion/temas.json` y un experto distinto que calificó los artículos de su tema. La consulta se introduce tal cual, sin acotarla a un grupo (opción `general` en `elegir`, `v3/flujo.py`). Para cada tema se recibieron los documentos que recupera OpenAlex [@priem2022] con los filtros `modo: cientifico` y `tipo: articulo` (`FILTROS` en `evaluacion/pozos.py`); `total_api` es el conteo que OpenAlex declara para la misma búsqueda (`total_api` en `evaluacion/pozos.py`, valor guardado en `evaluacion/pozos/<clave>.json`).
+
+| Tema | Consulta | `total_api` | Documentos recibidos |
+|---|---|---:|---:|
+| Intercambiadores de calor tierra-aire (geotermia) | `"earth-to-air heat exchanger" OR "earth-air heat exchanger"` | 421 | 100 |
+| Energía eólica en México | `"wind energy" AND Mexico` | 233 | 100 |
+| Disconfort térmico en oficinas | `"thermal discomfort" AND office` | 123 | 100 |
+| LLM para revisiones sistemáticas | `"large language model" AND "systematic review" AND screening` | 451 | 99 |
+| Secado solar y pigmentos | `"solar drying" AND (pigment OR colorant OR dye OR anthocyanin OR carotenoid)` | 98 | 98 |
+
+: Temas de evaluación, consultas y conteos de OpenAlex (fuente: `evaluacion/temas.json` y `evaluacion/pozos/*.json`). {#tbl-temas}
+
+**Tres sistemas comparados.** Los tres ordenan los mismos documentos recibidos (`ordenes` en `pasos/paso6_metricas.py`):
+
+- *Palabras clave*: ordena por cuántos términos de la consulta contiene cada documento, como una búsqueda con Ctrl+F (`palabras_clave`).
+- *OpenAlex*: conserva el orden en que llegó la respuesta (`openalex`).
+- *NexuZ*: ordena por la similitud coseno entre la consulta y cada documento en el espacio TF-IDF (`nexuz`; la similitud se calcula como `X @ q` en `v3/flujo.py`). En los empates, `sorted` respeta el orden de OpenAlex.
+
+**Pozo ciego.** Para que el evaluador no sepa qué sistema trajo cada artículo, se reúne la unión de los diez primeros de los tres órdenes (`k=10` en `guardar_pozo`, `pasos/paso6_metricas.py`; el mismo criterio se aplica en `v3/flujo.py`), se eliminan duplicados y se mezclan con semilla fija, `random.Random(42).shuffle`. Cada artículo se muestra con título y resumen en una página independiente por tema (`evaluacion/calificar_<clave>.html`), y el experto responde Sí (1) o No (0). El pozo de cada tema contiene entre 21 y 24 artículos (campo `tarjetas` de `evaluacion/pozos/*.json`: 23, 21, 23, 21 y 24, en el orden de la tabla). Lo que no se califica cuenta como 0 en las métricas (`p_en_10`).
+
+**Métricas.** Se usan dos, ambas a profundidad 10:
+
+- *P@10* (precisión en 10): fracción de los diez primeros que son relevantes (`p_en_10`, `pasos/paso6_metricas.py`).
+- *nDCG@10*: ganancia acumulada descontada normalizada [@jarvelin2002]. Premia que los relevantes estén en los primeros lugares y se normaliza contra el orden ideal; se calcula con `ndcg_score(..., k=10)` de scikit-learn [@pedregosa2011] (`ndcg_en_10`, mismo archivo). La relevancia es binaria.
+
+`evaluacion/metricas.py` calcula las dos métricas para cada tema y sistema, y reporta además el promedio y la desviación estándar entre temas (`metricas_promedio.csv`).
+
+**Validación de conteos.** Siguiendo la práctica de Polaris [@prado2026], el conteo que devuelve la API se contrasta con el que muestra la interfaz web de OpenAlex para la misma consulta. `evaluacion/metricas.py` escribe `conteos.csv` con `total_api` y deja `total_web` vacío para llenarlo a mano en openalex.org. Esta comprobación asegura que el código recupera lo mismo que vería una persona.
+
+## Clasificador supervisado
+
+**Finalidad.** Las calificaciones 1 y 0 de los expertos son datos etiquetados. Con ellas se entrena un clasificador que predice si un artículo es relevante a partir de su título y resumen. Es una técnica adicional de aprendizaje supervisado; no sustituye a la evaluación anterior.
+
+**Datos.** Se toman todos los artículos calificados de los cinco temas: el texto es `titulo + resumen` y la etiqueta es la calificación (`main` en `evaluacion/metricas.py`). El clasificador solo se entrena si hay al menos 10 etiquetas y cada clase tiene al menos 3 ejemplos (condición en `main`).
+
+**Modelo.** Una tubería (`make_pipeline`) con el mismo TF-IDF del resto del sistema (`crear_vectorizador`: unigramas y bigramas, `min_df=2`, `sublinear_tf=True`, `pasos/paso2_limpiar.py`) y regresión logística con `class_weight="balanced"` y `max_iter=1000` (`entrenar`, `pasos/paso7_clasificador.py`). El balanceo compensa que lo relevante suele ser minoría.
+
+**Línea base.** Se compara contra un clasificador «tonto» que siempre responde la clase más frecuente (`DummyClassifier(strategy="most_frequent")`). Si el modelo real no supera esa línea, no aprendió nada útil.
+
+**Validación.** Validación cruzada estratificada, que conserva la proporción de relevantes en cada pliegue: `StratifiedKFold` con `n_splits=min(5, np.bincount(y).min())`, `shuffle=True` y `random_state=42`. Se reportan precisión, exhaustividad (*recall*) y F1 como media ± desviación estándar entre pliegues (`METRICAS` y `cross_validate` en el mismo archivo). Como el clasificador tonto nunca predice «relevante», su precisión no está definida (0/0) y se cuenta como 0 (`UndefinedMetricWarning` silenciado en el archivo).
+
+**Interpretación.** Tras la validación el modelo se reentrena con todos los datos y se guarda en `datos/modelo.joblib`. `entrenar` devuelve también los diez términos de mayor y de menor peso, que muestran qué palabras empujan hacia «relevante» o «no relevante». El modelo guardado puede asignar una probabilidad de relevancia (`probabilidades`).

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>TF-IDF · NexuZ</title>
+<style>
+@font-face{font-family:"Atkinson";src:url("../../web/fuentes/AtkinsonHyperlegible-400.woff2");font-weight:400}
+@font-face{font-family:"Atkinson";src:url("../../web/fuentes/AtkinsonHyperlegible-700.woff2");font-weight:700}
+@font-face{font-family:"JBM";src:url("../../web/fuentes/JetBrainsMono-400.woff2");font-weight:400}
+@font-face{font-family:"JBM";src:url("../../web/fuentes/JetBrainsMono-600.woff2");font-weight:600}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#c{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;color:#e8e9ee;font-family:Atkinson,sans-serif;font-size:34px;overflow:hidden}
+.a{position:absolute;opacity:0}
+h1{margin:0;font-size:64px;font-weight:700;color:#a78bfa}
+.sub{font-size:38px;color:#e8e9ee}
+.mono{font-family:JBM,monospace}
+.rt{font-size:32px;line-height:1.2;width:700px;left:90px;color:#e8e9ee}
+.ph{font-size:32px;font-weight:700;color:#a78bfa;width:140px;text-align:center;left:0}
+.cell{position:absolute;border-radius:50%;opacity:0;display:flex;align-items:center;justify-content:center;font-family:JBM,monospace;font-weight:600;color:#0e0f13}
+.ln{position:absolute;background:#2a2c36;height:2px}
+</style></head><body>
+<div id="c"></div>
+<script>
+// Datos reales: caché de geotermia (EAHE), 100 documentos; título+resumen, minúsculas, sin lematizar.
+var D={N:100,pal:["air","heat","soil","humidity","climate","learning"],
+tit:["A Review on Earth to Air Heat Exchanger (EAHE) System","Operational control of earth-to-air heat exchanger using reinforcement learning","Numerical Assessment of Earth to Air Heat Exchanger with Variable Humidity Conditions in Greenhouses","Evaluation of an Earth-to-Air Heat Exchanger for the North-East of Iran with Semi-Arid Climate"],
+tf:[[3,3,1,0,0,0],[3,4,0,0,0,2],[10,7,0,6,0,0],[3,2,0,0,1,0]],df:[99,99,49,10,28,1],idf:[1.01,1.01,1.7,3.22,2.25,4.92]};
+var DUR=34000,PAUSA=/[?&]pausa=1/.test(location.search);
+window.ANIM_DURACION_MS=DUR;
+var c=document.getElementById("c");
+function el(cls,html,x,y,st){var e=document.createElement("div");e.className=cls;e.innerHTML=html||"";e.style.left=x+"px";e.style.top=y+"px";if(st)e.style.cssText+=";"+st;c.appendChild(e);return e}
+var X0=860,CW=160,Y0=290,RH=135,R=62;
+var acc="#a78bfa",azul="#4fc1ff",verde="#3ddc97",rojo="#ff6b6b";
+var titulo=el("a","<h1>TF-IDF: ¿qué palabra distingue a cada documento?</h1>",90,50);
+var sub=el("a","<span class='sub'>Cuatro títulos reales de la caché de geotermia y seis palabras.</span>",90,150);
+var heads=D.pal.map(function(w,j){return el("a mono",w,X0+j*CW-10,Y0-70,"width:"+(CW+20)+"px;text-align:center;font-size:30px;color:"+azul+";font-weight:600")});
+var rows=D.tit.map(function(t,i){return el("a rt",t,90,0)});
+rows.forEach(function(e,i){e.style.top=(Y0+i*RH+RH/2-(D.tit[i].length>70?58:38))+"px"});
+var lines=[];for(var i=0;i<=4;i++){var l=el("a ln","",90,Y0+i*RH-6,"width:1740px");lines.push(l)}
+var cells=[];
+D.tf.forEach(function(fila,i){fila.forEach(function(v,j){
+ var cx=X0+j*CW+CW/2-0,cy=Y0+i*RH+RH/2-4,e=el("cell","",cx,cy);e.dataset.i=i;e.dataset.j=j;cells.push(e)})});
+// pie IDF
+var dfl=el("a mono","",90,Y0+4*RH+24,"font-size:32px;color:"+rojo);
+dfl.innerHTML="en cuántos de 100 documentos está";
+var dfv=D.pal.map(function(w,j){return el("a mono",D.df[j]+"/100",X0+j*CW-10,Y0+4*RH+24,"width:"+(CW+20)+"px;text-align:center;font-size:32px;color:"+rojo+";font-weight:600")});
+var idl=el("a mono","",90,Y0+4*RH+76,"font-size:32px;color:"+verde);
+idl.innerHTML="IDF = ln((1+100)/(1+df)) + 1";
+var idv=D.pal.map(function(w,j){return el("a mono",D.idf[j].toFixed(2),X0+j*CW-10,Y0+4*RH+76,"width:"+(CW+20)+"px;text-align:center;font-size:32px;color:"+verde+";font-weight:600")});
+var fase=el("a","",90,975,"font-size:38px;font-weight:700;width:1740px");
+
+function cl(x,a,b){return Math.max(0,Math.min(1,(x-a)/(b-a)))}
+function ea(x){return 1-Math.pow(1-x,3)}
+function vis(e,o){e.style.opacity=o}
+function render(t){
+ vis(titulo,ea(cl(t,300,1500)));
+ vis(sub,ea(cl(t,1200,2400)));
+ heads.forEach(function(e,j){vis(e,ea(cl(t,3000+j*250,3800+j*250)))});
+ rows.forEach(function(e,i){vis(e,ea(cl(t,3400+i*350,4300+i*350)))});
+ lines.forEach(function(e,i){vis(e,ea(cl(t,3000+i*150,4000+i*150))*.9)});
+ // fase 1 TF: 6500-12500 crecen por frecuencia (radio por raíz del valor)
+ var tf1=ea(cl(t,7000,11000)), idfp=ea(cl(t,15500,21500)), maxv=0;
+ cells.forEach(function(e,n){
+  var i=+e.dataset.i,j=+e.dataset.j,tf=D.tf[i][j],w=tf*D.idf[j];
+  var rtf=R*Math.sqrt(tf/10)*tf1, rf=R*Math.sqrt(w/4.92/5);
+  var r=rtf+(rf-R*Math.sqrt(tf/10))*idfp*(tf1>0?1:0);
+  if(tf==0)r=0;
+  var show=tf>0?1:0;
+  var d=Math.max(0,r)*2;
+  e.style.width=d+"px";e.style.height=d+"px";
+  e.style.marginLeft=(-d/2)+"px";e.style.marginTop=(-d/2)+"px";
+  e.style.opacity=show*cl(tf1,0.02,0.2);
+  var col=idfp<.5?azul:verde;
+  e.style.background=idfp<.5?azul:(D.idf[j]<1.5?rojo:verde);
+  e.style.fontSize="26px";
+  var txt="";
+  if(d>56){txt=idfp<.5?String(tf):(w).toFixed(1)}
+  e.textContent=txt;
+ });
+ // textos de fase
+ var f="",fc=acc;
+ if(t<6500){f="";}
+ else if(t<14500){f="1 · TF: cuántas veces aparece la palabra en el documento. Más veces, círculo más grande.";fc=azul}
+ else if(t<24500){f="2 · IDF: si la palabra está en casi todos los documentos, pesa poco. Si es rara, pesa mucho.";fc=verde}
+ else f="3 · Peso = TF × IDF. Lo común se encoge; lo raro y propio de cada documento destaca.";
+ fase.textContent=f;fase.style.color=fc;
+ var fo=(t<6500)?0:(t<14500?ea(cl(t,6500,7500)):(t<24500?ea(cl(t,14500,15500)):ea(cl(t,24500,25500))));
+ vis(fase,fo);
+ var pie=ea(cl(t,13500,15000));
+ vis(dfl,pie);dfv.forEach(function(e,j){vis(e,ea(cl(t,13800+j*250,15000+j*250)))});
+ var pie2=ea(cl(t,16000,17500));
+ vis(idl,pie2);idv.forEach(function(e,j){vis(e,ea(cl(t,16200+j*250,17500+j*250)))});
+}
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);c.style.transform="scale("+s+")";c.style.left=((innerWidth-1920*s)/2)+"px";c.style.top=((innerHeight-1080*s)/2)+"px"}
+addEventListener("resize",fit);fit();
+if(PAUSA){document.fonts.ready.then(function(){render(DUR)});render(DUR)}
+else{var t0=null;(function loop(ts){if(t0===null)t0=ts;var t=Math.min(ts-t0,DUR);render(t);if(t<DUR)requestAnimationFrame(loop)})(performance.now());
+ document.fonts.ready.then(function(){t0=null})}
+window.ANIM_RENDER=render;
+</script></body></html>

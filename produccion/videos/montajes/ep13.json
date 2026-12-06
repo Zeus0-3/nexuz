@@ -1,0 +1,17 @@
+{
+  "id": "ep13",
+  "salida": "salida/ep13.mp4",
+  "voz": "voz/ep13.m4a",
+  "subtitulos": "subtitulos/ep13.srt",
+  "guion": "produccion/tutorial/ep13/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep13"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "13"
+    }
+  ]
+}

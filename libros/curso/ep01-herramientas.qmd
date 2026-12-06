@@ -1,0 +1,148 @@
+# Herramientas: Python, la terminal, VS Code, venv y pip {#sec-ep01}
+
+¡Bienvenida, bienvenido! En el episodio anterior vimos de dónde nace NexuZ y qué vamos a construir juntos. Hoy toca lo menos glamuroso, pero lo más importante: dejar tu computadora lista. Vamos a conocer cinco herramientas: Python, la terminal, VS Code, el entorno virtual `.venv` y `pip`. No necesitas saber nada de programación. Vamos despacio, y cada palabra rara te la explico la primera vez que aparece. Si algo no te queda claro a la primera, es normal: relee con calma y sigue.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep01 -->
+:::
+
+## ¿Qué es Python y para qué sirven las demás herramientas?
+
+Un **lenguaje de programación** es una forma de escribir instrucciones en texto, con reglas muy claras, para que la computadora las ejecute. Piénsalo como una receta de cocina. La computadora es una cocinera muy obediente: hace exactamente lo que dice la receta, ni más ni menos. Si la receta dice «sal», pone sal; no adivina que querías pimienta.
+
+**Python** es uno de esos lenguajes. Lo elegimos por dos razones: se lee casi como inglés sencillo y tiene bibliotecas para todo lo que NexuZ necesita. Una **biblioteca** es código que otras personas ya escribieron y compartieron. Es como pedir prestado un recetario en lugar de inventar cada plato desde cero.
+
+Las demás herramientas son la cocina donde trabajamos. Un **comando** es una de esas órdenes escritas: una línea de texto que le pides a la computadora que haga. Vamos una por una:
+
+- **La terminal** (en Windows, PowerShell) es una ventana donde, en lugar de hacer clic en botones, escribes comandos. Al principio se siente rara, como hablar con alguien que solo entiende frases exactas, pero después de un rato te das cuenta de que es muy rápida. Para abrirla en Windows, presiona la tecla de Windows, escribe `PowerShell` y dale Enter. Por ejemplo, `python --version` le pregunta a la computadora qué versión de Python tiene [probado: salida en la sección «Pruébalo tú»].
+- **VS Code** (Visual Studio Code) es un editor de texto pensado para código: colorea las palabras, avisa errores y trae una terminal integrada. Es la libreta donde escribes la receta.
+- **El entorno virtual `.venv`** es una carpeta con su propia copia de Python y sus propias bibliotecas, aislada de lo demás. Imagina una caja de herramientas por proyecto: lo que metes en la caja de NexuZ no se mezcla ni estorba a otros proyectos. Por costumbre la carpeta se llama `.venv` (se lee «punto venv»; «venv» viene de *virtual environment*, «entorno virtual» en inglés).
+- **`pip`** es el instalador de bibliotecas de Python. Le dices el nombre de una biblioteca y la descarga e instala en tu caja.
+
+::: {.callout-tip title="Primero, instalar Python y VS Code"}
+Si todavía no los tienes, descarga el instalador de Python desde python.org y el de VS Code desde code.visualstudio.com, y ábrelos como cualquier programa de Windows. En el instalador de Python, marca la casilla «Add python.exe to PATH» antes de instalar: así la terminal sabrá dónde encontrar a Python [doc: documentación de Python para Windows]. Para comprobarlo, abre la terminal y escribe `python --version`; si responde con un número de versión, ya quedó.
+:::
+
+Ahora, los comandos típicos para preparar la caja. Se escriben en la terminal, dentro de la carpeta del proyecto (la carpeta de tu computadora donde vive NexuZ) [doc: documentación de Python, módulo `venv`]:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+El primero crea la caja. El segundo la activa; cuando funciona, aparece `(.venv)` al inicio del renglón de la terminal, y esa es tu señal de que estás dentro de la caja. El tercero instala todo lo que pide la lista `requirements.txt`, que es como una lista de compras con una biblioteca por renglón.
+
+Si al activar Windows te dice que «la ejecución de scripts está deshabilitada», no es tu culpa: es una protección de Windows. Escribe `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde que sí y vuelve a intentar [doc: documentación de PowerShell].
+
+## ¿Para qué lo usamos en NexuZ?
+
+Estas herramientas son el paso cero del flujo. Antes de buscar en OpenAlex, limpiar texto con TF-IDF o agrupar con K-means, necesitamos Python y las bibliotecas instaladas. No te asustes con esos nombres: en los siguientes episodios los vemos uno por uno. Por ahora, basta con esta idea de cada uno:
+
+- **OpenAlex** es un catálogo abierto de artículos científicos, al que NexuZ le pregunta por internet.
+- **TF-IDF** es una forma de convertir texto en números, según qué palabras pesan más en cada texto.
+- **K-means** es un método que agrupa los artículos que se parecen.
+- **LLM** (modelo de lenguaje) es el tipo de inteligencia artificial detrás de los chats como ChatGPT o Claude; aquí corre en tu propia computadora.
+
+Con eso en mente, lo concreto de este episodio es:
+
+- `requirements.txt` es la lista de bibliotecas que NexuZ usa en todo su flujo, desde la búsqueda hasta los pasos de agrupación y la llamada al LLM local.
+- `NexuZ.bat` es un pequeño archivo que, con doble clic, entra a la carpeta, activa el `.venv` y arranca el servidor de la app. Un **servidor** es un programa que se queda encendido esperando peticiones; aquí es tu propia computadora la que atiende a tu navegador. `NexuZ.bat` es el botón de encendido.
+
+Recuerda la idea central: **NexuZ filtra y acerca, no juzga.** Estas herramientas no cambian esa idea; solo permiten que corra en tu compu.
+
+## El código, línea por línea
+
+Son dos archivos muy cortos. El primero es `requirements.txt`: una biblioteca por renglón. Los números 1, 2… que ves a la derecha de cada línea señalan su explicación, que viene justo debajo del bloque.
+
+```bash
+numpy # <1>
+scipy # <2>
+pandas # <3>
+scikit-learn # <4>
+nltk # <5>
+httpx # <6>
+python-dotenv # <7>
+matplotlib # <8>
+joblib # <9>
+ollama # <10>
+```
+1. **numpy**: biblioteca para trabajar con números en bloques (arreglos). Un arreglo es una fila o tabla de números que la computadora maneja muy rápido. Las matrices de TF-IDF (tablas de números) y las distancias entre artículos se calculan con ella. Resultado: `pip` la instala en el `.venv`.
+2. **scipy**: matemáticas científicas. NexuZ no la llama directamente: scikit-learn la usa por dentro [doc]. Resultado: queda instalada para que `sklearn` funcione.
+3. **pandas**: biblioteca para tablas (filas y columnas). Los pasos de NexuZ (tablas de métricas, resultados por grupo) usan tablas de pandas. Resultado: pip la instala.
+4. **scikit-learn**: aprendizaje automático, o sea, programas que encuentran patrones en los datos. Aquí viven el TF-IDF y el K-means. Un detalle curioso: se instala con el nombre `scikit-learn`, pero en el código se escribe `sklearn`.
+5. **nltk**: herramientas para texto. NexuZ la usa para la lista de palabras vacías («de», «la», «the») que se descartan antes del TF-IDF.
+6. **httpx**: hace peticiones por internet, es decir, pide información a otra computadora y recibe la respuesta. Con ella NexuZ le pregunta a OpenAlex por los artículos.
+7. **python-dotenv**: lee el archivo `.env`, donde van las claves (contraseñas de servicios), para que nunca queden escritas en el código. Se importa como `dotenv`.
+8. **matplotlib**: dibuja gráficas. En los pasos del curso dibuja el mapa 2D (una imagen PNG) donde se ven los grupos de artículos.
+9. **joblib**: guarda objetos de Python en disco y los vuelve a cargar. En el paso del clasificador guarda el modelo ya entrenado y lo carga sin repetir el entrenamiento.
+10. **ollama**: biblioteca para hablar con Ollama, el programa que corre el LLM en tu computadora. Permite la única llamada al LLM por sesión.
+
+El segundo archivo es `NexuZ.bat`, un «archivo por lotes» de Windows: una lista de comandos que se ejecutan en orden al hacer doble clic. Piensa en una receta ya escrita que solo hay que encender.
+
+```bash
+@echo off # <1>
+cd /d "%~dp0" # <2>
+call .venv\Scripts\activate # <3>
+python -m v3.servidor # <4>
+pause # <5>
+```
+1. **`@echo off`**: apaga el «eco», es decir, Windows deja de imprimir cada comando antes de ejecutarlo. Sirve para que la ventana se vea limpia; solo verás los mensajes del programa.
+2. **`cd /d "%~dp0"`**: `cd` (de *change directory*) cambia de carpeta, y `%~dp0` significa «la carpeta donde vive este archivo». Así funciona sin importar desde dónde lo abras. Resultado: la terminal queda en la raíz de NexuZ.
+3. **`call .venv\Scripts\activate`**: activa el entorno virtual para usar su Python y sus bibliotecas. Resultado: aparece `(.venv)` al inicio del renglón.
+4. **`python -m v3.servidor`**: corre el módulo `v3.servidor` (un módulo es un archivo de Python que se puede ejecutar), que arranca el servidor local de NexuZ. La dirección `127.0.0.1` es la forma de decir «esta misma computadora», y `8000` es la «puerta» por la que responde. Resultado: la app queda en `http://127.0.0.1:8000` y se abre en tu navegador.
+5. **`pause`**: espera a que presiones una tecla antes de cerrar la ventana, para que alcances a leer cualquier error.
+
+## Pruébalo tú
+
+Ahora te toca. La raíz del proyecto es la carpeta principal de NexuZ, la que contiene `requirements.txt`. Abre la terminal ahí y corre mi pequeño demo con el Python del `.venv`. Comprueba dos cosas: que estás dentro del entorno virtual y que cada biblioteca de `requirements.txt` está instalada:
+
+```powershell
+.venv\Scripts\python.exe produccion\tutorial\ep01\demo.py
+```
+
+Esto fue lo que salió en mi computadora [probado]. Las versiones pueden ser distintas en la tuya, y está bien:
+
+```text
+Python: 3.14.7
+Ejecutable: .venv\Scripts\python.exe
+¿Dentro del .venv? True
+
+Bibliotecas de requirements.txt:
+  numpy          2.5.5    arreglos de números
+  scipy          1.18.1   matemáticas (la usa scikit-learn por dentro)
+  pandas         3.1.1    tablas de datos
+  scikit-learn   1.9.1    TF-IDF y K-means
+  nltk           3.10.4   palabras vacías (stopwords)
+  httpx          0.28.1   hablar con OpenAlex por internet
+  python-dotenv  1.2.4    leer claves del archivo .env
+  matplotlib     3.11.2   dibujar el mapa 2D
+  joblib         1.6.0    guardar y cargar modelos
+  ollama         0.6.3    hablar con el LLM local
+
+Importar numpy, pandas, sklearn y httpx: sin errores
+```
+
+Si ves `¿Dentro del .venv? True` («verdadero»), todo va bien. Si ves `False` («falso»), no te preocupes: solo falta activar el entorno con el segundo comando de arriba.
+
+## Resumen
+
+- Un lenguaje de programación es una forma de escribir instrucciones para la computadora; Python es el que usamos.
+- La terminal recibe órdenes escritas; VS Code es el editor donde escribes el código.
+- El entorno virtual `.venv` aísla las bibliotecas de cada proyecto; `pip` las instala.
+- `requirements.txt` lista las diez bibliotecas de NexuZ y `pip install -r requirements.txt` las instala todas.
+- `NexuZ.bat` activa el `.venv` y arranca el servidor con doble clic.
+
+## Ejercicio
+
+Abre una terminal en la carpeta de NexuZ, activa el `.venv` y escribe `pip list`. Encuentra en la lista las diez bibliotecas de `requirements.txt` y anota la versión de tres de ellas.
+
+*Pista:* si no aparece `(.venv)` al inicio del renglón, falta activarlo con el segundo comando de la sección «¿Qué es Python…?». Puedes comparar con la salida del demo que viste arriba.
+
+## Archivos de este episodio
+
+- [`requirements.txt`](https://github.com/zeus0-3/nexuz/blob/main/requirements.txt)
+- [`NexuZ.bat`](https://github.com/zeus0-3/nexuz/blob/main/NexuZ.bat)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

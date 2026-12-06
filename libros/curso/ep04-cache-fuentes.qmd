@@ -1,0 +1,275 @@
+# Caché, saldo agotado (429) y varias fuentes
+
+¡Hola de nuevo! En el episodio anterior aprendimos a preguntarle a OpenAlex y a recibir una lista de trabajos científicos. (OpenAlex es un catálogo gratuito en internet con millones de artículos científicos.) Funcionó muy bien, pero hay un detalle práctico. Cada pregunta gasta un poquito de «saldo», que es la cantidad de preguntas que OpenAlex nos deja hacer por día. Es como los datos de un plan de celular: si te los acabas, tienes que esperar.
+
+Hoy vamos a aprender a no desperdiciar ese saldo. Guardaremos cada respuesta para no pedirla dos veces. Anotaremos todo en una bitácora. Reaccionaremos con calma cuando el saldo se acabe. Y veremos cómo sumar más fuentes de datos. Vamos despacio y yo voy contigo; no necesitas saber programar.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep04 -->
+:::
+
+## ¿Qué es una caché?
+
+Imagina que cada vez que quieres saber cuántas tortillas lleva un kilo tuvieras que ir a la tortillería a preguntar. Qué flojera, ¿no? Mejor lo anotas en un papelito pegado al refri: la próxima vez solo lo lees. Ese papelito es una **caché**: un lugar donde guardas lo que ya fuiste a buscar para no volver a buscarlo.
+
+Antes de seguir, dos palabras que vas a escuchar mucho:
+
+- **Servidor.** Es una computadora lejana que contesta cuando le preguntas algo por internet. OpenAlex es un servidor: la «tortillería» a la que vamos a preguntar.
+- **Petición.** Es cada pregunta que le mandamos a un servidor. Cada petición gasta un poquito de saldo.
+
+Ahora sí, cuatro ideas nuevas, todas con la misma cara de «papelito en el refri»:
+
+- **Caché.** Una carpeta (`datos/cache`) con un archivo por cada pregunta que ya hicimos.
+- **Hash SHA-1.** Una «huella digital» de un texto. Siempre da 40 letras y números. El mismo texto da siempre la misma huella, y si cambias una sola coma, la huella es otra. La usamos como nombre del archivo, así encontramos la respuesta justa sin confundirla con otra.
+- **Error 429.** Los servidores avisan cómo les fue con un número. El 200 significa «todo bien». El 429 significa «demasiadas peticiones: ya se acabó tu cuota». Nuestro código lo reconoce, te avisa y no insiste.
+- **Bitácora.** Un cuaderno (`datos/registro.csv`) donde se anota la fecha, la fuente, la consulta, cuántos resultados hubo y si salió bien. Es una idea que tomamos de Polaris [@prado2026], un trabajo que ya había hecho algo parecido. Sirve para que una búsqueda se pueda repetir y revisar después.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Entra en el **primer paso del flujo**, la búsqueda: pregunta → **búsqueda en OpenAlex** → limpieza y TF-IDF → K-means → ... (los pasos que siguen los veremos en los próximos episodios). Todo lo que NexuZ hace después parte de esa lista de unos 100 trabajos.
+
+Si la búsqueda se hiciera desde cero cada vez, el saldo se acabaría rápido. Y la app dejaría de funcionar justo cuando más la necesitas. Por eso hacemos tres cosas:
+
+- Con la caché, repetir una pregunta es instantáneo y gratis.
+- Con el aviso `SinSaldo`, la app te explica qué pasó en lugar de romperse.
+- Con las fuentes extra (DOAB, DOAJ y otras; son otros catálogos de libros y revistas) puedes ampliar la búsqueda. Vienen **apagadas por defecto**: NexuZ filtra y acerca, y no te carga con fuentes que no pediste.
+
+## El código, línea por línea
+
+Leeremos dos archivos reales de NexuZ, en su versión congelada (es decir, una copia que ya no vamos a cambiar). Primero `v3/fuentes/__init__.py`, que tiene la caché, la bitácora y el 429. Luego la función `buscar` de `v3/sesion.py`, que une las fuentes.
+
+Cómo leer esta parte: el código está en una caja, y cada línea trae un número pegado, como `# <3>`. Ese número te manda a la explicación que está justo debajo de la caja. Una **función** es una receta con nombre: la defines una vez y la usas cuando quieras. Una **variable** es una etiqueta con nombre pegada a un dato, como `REGISTRO`. Si te pierdes, no pasa nada: vuelve a la analogía del papelito en el refri.
+
+### Archivo `v3/fuentes/__init__.py`
+
+#### Importar las herramientas
+
+Antes de cocinar, sacamos los utensilios del cajón. Cada `import` trae una herramienta que otra persona ya construyó.
+
+```python
+"""Fuentes de búsqueda. Cada una tiene buscar(consulta, filtros, n) y devuelve registros con las mismas llaves."""  # <1>
+import csv  # <2>
+import hashlib  # <3>
+import json  # <4>
+from datetime import datetime  # <5>
+
+import httpx  # <6>
+
+from pasos import RAIZ  # <7>
+from pasos.paso1_buscar import CACHE  # <8>
+```
+1. **Es la descripción del archivo, escrita entre comillas triples (un «docstring»).** Sirve para que quien lea el archivo sepa de qué trata sin leer el código. Resultado: Python no la ejecuta; solo es una nota que se queda pegada al archivo.
+2. **Trae la herramienta `csv`, que sabe leer y escribir tablas en formato CSV (texto separado por comas).** Sirve para: la bitácora de búsquedas es un archivo CSV; esta herramienta lo escribe sin que tengamos que cuidar las comas a mano. Resultado: desde aquí podemos escribir `csv.writer(...)`.
+3. **Trae `hashlib`, la herramienta que calcula «huellas digitales» de un texto.** Sirve para: con ella le daremos nombre único a cada archivo de la caché. Resultado: desde aquí podemos escribir `hashlib.sha1(...)`.
+4. **Trae `json`, que convierte datos de Python a texto y de texto a datos de Python.** Sirve para: las respuestas de OpenAlex viajan en formato JSON y así también las guardamos en la caché. Resultado: desde aquí existen `json.dumps` (a texto) y `json.loads` (a datos).
+5. **Trae solo una pieza de `datetime`: `datetime`, que nos dice la fecha y la hora de ahora.** Sirve para poner la hora a cada renglón de la bitácora. Resultado: desde aquí podemos escribir `datetime.now()`.
+6. **Trae `httpx`, una biblioteca para hacer peticiones a internet (visitar una dirección web desde el código).** Sirve para: es la herramienta que de verdad «sale» a pedirle datos a OpenAlex. Resultado: desde aquí podemos escribir `httpx.get(...)`.
+7. **Trae `RAIZ` del paquete `pasos`: la ruta de la carpeta principal de NexuZ.** Sirve para armar rutas de archivos que funcionen sin importar desde dónde corras el programa. Resultado: `RAIZ` vale la carpeta `NexuZ/`.
+8. **Trae `CACHE` del paso 1: la ruta de la carpeta `datos/cache`.** Sirve para usar la misma carpeta de caché que ya usaba el paso 1. Resultado: `CACHE` vale la ruta `NexuZ/datos/cache`.
+
+#### Dónde vive la bitácora
+
+Una sola línea: decimos en qué archivo anotaremos cada búsqueda.
+
+```python
+REGISTRO = RAIZ / "datos" / "registro.csv"  # <1>
+```
+1. **Crea la variable `REGISTRO` y le pone la ruta `datos/registro.csv`.** Aquí el signo `/` no divide números: pega nombres de carpetas para formar una ruta (así funcionan las rutas de `pathlib`, la herramienta de Python para eso). Sirve para que todas las funciones apunten al mismo cuaderno de anotaciones. Resultado: `REGISTRO` vale `NexuZ/datos/registro.csv`. El archivo todavía no se crea; eso pasa al anotar.
+
+#### El aviso especial «SinSaldo»
+
+Inventamos nuestro propio tipo de error para poder reconocerlo y tratarlo distinto.
+
+```python
+class SinSaldo(RuntimeError):  # <1>
+    """La fuente respondió 429: se acabó la cuota. No se reintenta."""  # <2>
+```
+1. **Define una clase nueva, `SinSaldo`, que es un tipo de error.** Una clase es un molde para crear cosas; este molde crea avisos de error, y «hereda de `RuntimeError`» quiere decir que parte de un error genérico que Python ya trae. Sirve para poder atrapar este problema por su nombre y no confundirlo con otros fallos. Resultado: existe un error llamado `SinSaldo` que podremos lanzar con `raise` («lanzar» un error es levantar la mano y gritar «¡algo salió mal!»).
+2. **Docstring: explica que `SinSaldo` significa que la fuente respondió 429 y que no se reintenta.** Sirve para recordarnos la regla: si se acabó el saldo, insistir no sirve de nada. Resultado: solo es documentación; no cambia el comportamiento.
+
+#### La bitácora: anotar cada búsqueda
+
+Idea tomada de Polaris [@prado2026]: dejar un renglón por cada consulta, con su fecha, para que la revisión se pueda repetir.
+
+```python
+def anotar(nombre, parametros, total, estado):  # <1>
+    """Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado."""  # <2>
+    nueva = not REGISTRO.exists()  # <3>
+    REGISTRO.parent.mkdir(parents=True, exist_ok=True)  # <4>
+    with REGISTRO.open("a", encoding="utf-8", newline="") as f:  # <5>
+        if nueva:  # <6>
+            csv.writer(f).writerow(["fecha", "fuente", "consulta", "total", "estado"])  # <7>
+        consulta = json.dumps(parametros, ensure_ascii=False)  # <8>
+        csv.writer(f).writerow([datetime.now().isoformat(timespec="seconds"), nombre, consulta, total, estado])  # <9>
+```
+1. **Define la función `anotar`, que recibe cuatro datos: nombre de la fuente, parámetros de la consulta, total de resultados y estado.** Sirve para guardar una línea de la bitácora cada vez que salimos a internet. Resultado: existe `anotar(...)`, que aún no hace nada hasta que alguien la llama.
+2. **Docstring: resume qué guarda la bitácora (fecha, fuente, consulta, total y estado).** Sirve para que quien lea sepa qué columnas tendrá el CSV. Resultado: documentación, sin efecto.
+3. **Revisa si el archivo `registro.csv` todavía no existe y guarda la respuesta (`True` o `False`) en `nueva`.** Sirve para saber si hay que escribir primero la fila de encabezados. Resultado: `nueva` es `True` solo la primera vez que se anota algo.
+4. **Crea la carpeta `datos/` si no existe (`parents=True` crea las de arriba; `exist_ok=True` evita el error si ya estaba).** Sirve para que escribir el archivo no falle en una instalación recién descargada. Resultado: la carpeta `datos/` existe seguro.
+5. **Abre el archivo en modo «agregar» (`"a"`, de append), con acentos bien guardados (`utf-8`) y sin renglones en blanco extra (`newline=""`). El `with` lo cierra solo al terminar.** Sirve para añadir renglones al final sin borrar los anteriores. Resultado: `f` es el archivo abierto, listo para escribir al final.
+6. **Pregunta: ¿es un archivo nuevo?** Sirve para: solo en ese caso se escribe el encabezado. Resultado: si `nueva` es `False`, se salta la línea siguiente.
+7. **Escribe la fila de títulos: fecha, fuente, consulta, total y estado.** Sirve para que el CSV se entienda al abrirlo en Excel. Resultado: la primera línea del archivo queda con los cinco encabezados.
+8. **Convierte los parámetros de la consulta en un texto JSON (`ensure_ascii=False` deja los acentos como son).** Sirve para meter toda la consulta en una sola celda del CSV. Resultado: `consulta` es un texto como `{"filter": "has_abstract:true", ...}`.
+9. **Escribe un renglón con la hora de ahora (hasta los segundos), la fuente, la consulta, el total y el estado.** Sirve para: es la anotación en sí: queda constancia de qué se buscó y cuándo. Resultado: una línea nueva al final de `registro.csv`.
+
+#### Pedir con caché
+
+La función principal del episodio. Primero mira en el cajón; solo si no está ahí, sale a internet.
+
+```python
+def pedir(nombre, url, parametros, secreto=None, cabeceras=None):  # <1>
+    """GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan."""  # <2>
+    hash_ = hashlib.sha1(json.dumps([nombre, url, parametros], sort_keys=True).encode()).hexdigest()  # <3>
+    ruta = CACHE / f"{nombre}_{hash_}.json"  # <4>
+    if ruta.exists():  # <5>
+        return json.loads(ruta.read_text(encoding="utf-8"))  # <6>
+    r = httpx.get(url, params={**parametros, **(secreto or {})}, headers=cabeceras, timeout=30)  # <7>
+    if r.status_code == 429:  # <8>
+        anotar(nombre, parametros, "", "sin_saldo")  # <9>
+        raise SinSaldo(f"{nombre}: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.")  # <10>
+    r.raise_for_status()  # <11>
+    datos = r.json()  # <12>
+    total = datos.get("meta", {}).get("count", "") if isinstance(datos, dict) else len(datos)  # <13>
+    anotar(nombre, parametros, total, "ok")  # <14>
+    if datos:  # <15>
+        CACHE.mkdir(parents=True, exist_ok=True)  # <16>
+        ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")  # <17>
+    return datos  # <18>
+```
+1. **Define `pedir`, que recibe el nombre de la fuente, la dirección web, los parámetros y, opcionalmente, una clave secreta y cabeceras.** Sirve para: es la única puerta por la que todas las fuentes salen a internet. Resultado: existe `pedir(...)`; devuelve los datos de la fuente.
+2. **Docstring: dice que hay caché, que la clave secreta no entra al hash y que las respuestas vacías no se guardan.** Sirve para recordar tres reglas importantes de un vistazo. Resultado: documentación, sin efecto.
+3. **Esta línea tiene varios pasos encadenados; léelos de adentro hacia afuera.** Primero mete nombre, dirección y parámetros en una lista y la convierte a texto (con `sort_keys=True` para que el orden de los datos no cambie el resultado). Luego pasa ese texto a bytes con `.encode()` (la forma en que la computadora guarda las letras por dentro). Al final calcula su huella SHA-1, escrita con 40 caracteres hexadecimales (los números del 0 al 9 y las letras de la a a la f). Sirve para que las mismas preguntas den siempre la misma huella y las preguntas distintas, huellas distintas. Es el nombre del archivo de caché. La clave secreta se deja fuera a propósito. Resultado: `hash_` es algo como `f111664e…bdfe` (40 caracteres).
+4. **Arma la ruta del archivo de caché: carpeta `CACHE`, nombre de la fuente, guion bajo y la huella.** Sirve para saber dónde buscar (o dónde guardar) esta respuesta. Resultado: `ruta` es algo como `datos/cache/openalex_f111…json`.
+5. **Pregunta si ese archivo ya existe.** Sirve para: si existe, ya hicimos esta misma pregunta antes. Resultado: si es `True`, entra a la línea siguiente.
+6. **Lee el archivo guardado y lo convierte otra vez en datos de Python, y termina la función ahí (`return`).** Sirve para: es el ahorro: no hay internet, no se gasta saldo y es instantáneo. Resultado: devuelve las mismas respuestas de la primera vez.
+7. **Sale a internet con `httpx.get`, que es hacer una petición.** Junta los parámetros (los datos de la pregunta) con la clave secreta, si hay una. Manda las cabeceras (datos extra de presentación, como una tarjeta que dice quién eres) y espera como máximo 30 segundos. Sirve para: es la única línea que realmente gasta cuota de la fuente. Resultado: `r` es la respuesta del servidor, con un código de estado (200 = bien, 429 = demasiadas peticiones).
+8. **Pregunta si el servidor contestó con el código 429.** Sirve para: el 429 significa «demasiadas peticiones»; aquí el código lo trata como «se acabó tu cuota». Resultado: si es así, entra a las dos líneas siguientes.
+9. **Anota en la bitácora el intento con total vacío y estado `sin_saldo`.** Sirve para que quede registrado cuándo y con qué consulta se acabó el saldo. Resultado: un renglón nuevo en `registro.csv` con `sin_saldo`.
+10. **Lanza (`raise`) el error `SinSaldo` con un mensaje amable: se acabó la cuota, intenta más tarde o usa la caché.** Sirve para detener el programa en ese punto con un mensaje claro y sin reintentar. Resultado: quien llamó a `pedir` recibe una excepción `SinSaldo` en lugar de datos.
+11. **Si el servidor contestó con cualquier otro error (404, 500…), lanza una excepción de `httpx`.** Sirve para no seguir como si todo hubiera salido bien. Resultado: con una respuesta buena, no pasa nada y el programa sigue.
+12. **Convierte el cuerpo de la respuesta (texto JSON) en datos de Python.** Sirve para poder contar y recorrer lo que llegó. Resultado: `datos` es un diccionario (una lista de datos con nombre, como una ficha con campos) o una lista (datos en fila) con los resultados.
+13. **Calcula `total`: si `datos` es un diccionario, toma `meta.count` (cuántos resultados hay en total en OpenAlex); si es lista, cuenta sus elementos.** Sirve para anotar en la bitácora cuántos resultados existen. Resultado: `total` es un número; por ejemplo, 421 en la respuesta guardada en la caché para la consulta de geotermia [probado].
+14. **Anota en la bitácora la búsqueda con su total y el estado `ok`.** Sirve para: dejar constancia de cada consulta exitosa. Resultado: otro renglón en `registro.csv`.
+15. **Pregunta si `datos` trae algo: un diccionario o una lista vacíos cuentan como `False`.** Sirve para no guardar en la caché respuestas vacías, porque taparían resultados futuros: si hoy llega vacía por un tropiezo, mañana seguiríamos leyendo ese vacío en lugar de pedir de nuevo. Resultado: solo si hay algo, se ejecutan los dos puntos siguientes (16 y 17). Ojo: una respuesta de OpenAlex con `meta` y `results` vacío sigue siendo un diccionario con contenido, así que sí se guardaría.
+16. **Crea la carpeta de caché si no existe.** Sirve para que guardar no falle la primera vez. Resultado: la carpeta `datos/cache/` existe.
+17. **Guarda los datos como texto JSON en el archivo de la caché, con acentos bien escritos.** Sirve para que la próxima vez el punto 5 diga `True` y no se gaste saldo. Resultado: aparece un archivo nuevo en `datos/cache/`.
+18. **Devuelve los datos recién descargados a quien llamó a `pedir`.** Sirve para que el resto del programa los use. Resultado: el llamador recibe los resultados.
+
+### Archivo `v3/sesion.py`
+
+#### Importar y preparar sesion.py
+
+Ahora pasamos al archivo `v3/sesion.py`, donde se usa todo lo anterior. Solo veremos la parte que importa hoy: la función `buscar`.
+
+```python
+"""v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión."""  # <1>
+import json  # <2>
+from datetime import datetime  # <3>
+
+from pasos import RAIZ  # <4>
+from v3 import fuentes  # <5>
+from v3.fuentes import doab, doaj, openalex, pago, semanticscholar, unpaywall  # noqa: F401  (se cargan para getattr)  # <6>
+
+SESIONES = RAIZ / "datos" / "sesiones"  # <7>
+# Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.  # <8>
+INTENCIONES = {"ya_lo_hizo": {"sort": "cited_by_count:desc"}, "como_lo_hicieron": {"tipo": "article|review"}}  # <9>
+```
+1. **Docstring: «v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión».** Sirve para: dice de qué trata este archivo. Resultado: solo documentación.
+2. **Trae `json`.** Sirve para guardar y leer sesiones como texto JSON (más adelante en el archivo). Resultado: desde aquí podemos usar `json`.
+3. **Trae `datetime` para la fecha y la hora.** Sirve para: se usa en `nueva` para ponerle fecha e identificador a la sesión. Resultado: desde aquí podemos usar `datetime.now()`.
+4. **Trae `RAIZ`, la carpeta principal de NexuZ.** Sirve para ubicar la carpeta `datos/sesiones`. Resultado: `RAIZ` vale `NexuZ/`.
+5. **Trae el paquete `fuentes` (el archivo que acabamos de leer).** Sirve para usar `fuentes.openalex` y las demás fuentes. Resultado: existe el nombre `fuentes` dentro de este archivo.
+6. **Trae cada fuente por separado: DOAB, DOAJ, OpenAlex, la de pago (un paquete con varios conectores), Semantic Scholar y Unpaywall.** El comentario `noqa` le dice al revisor automático de código que no se queje por las que no se usan directamente por su nombre. Sirve para que `getattr` (punto 8 de la función `buscar`, más abajo) pueda encontrar cualquier fuente por su nombre: al importar cada una, queda colgada del paquete `fuentes`. Resultado: todas las fuentes quedan cargadas; `fuentes.doab`, `fuentes.doaj`, etc. ya existen.
+7. **Define `SESIONES`: la carpeta `datos/sesiones`.** Sirve para: ahí se guardará cada búsqueda para el historial. Resultado: `SESIONES` vale `NexuZ/datos/sesiones`.
+8. **Comentario: dice que las intenciones solo cambian la búsqueda en estos casos y que las demás solo reordenan después.** Sirve para que quien lea entienda por qué el diccionario siguiente es tan corto. Resultado: solo documentación.
+9. **Define un diccionario con las dos intenciones que cambian lo que se pide a OpenAlex: «ya lo hizo» pide ordenar por citas y «cómo lo hicieron» pide solo artículos y revisiones.** Sirve para traducir lo que el usuario quiere hacer en filtros de búsqueda. Resultado: `INTENCIONES` tiene dos entradas con su filtro.
+
+#### La función buscar
+
+Esta función une todo: busca en OpenAlex y, si tú lo pides, también en otras fuentes.
+
+```python
+def buscar(s, n=100):  # <1>
+    """Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache."""  # <2>
+    intencion = INTENCIONES.get(s.get("intencion"), {})  # <3>
+    f = {**s, "tipo_intencion": intencion.get("tipo"), "sort": intencion.get("sort")}  # <4>
+    registros = fuentes.openalex.buscar(s["pregunta"], f, n)  # <5>
+    for nombre in s.get("fuentes_extra", []):   # apagadas por defecto  # <6>
+        try:   # si una fuente falla, las demás siguen  # <7>
+            registros += getattr(fuentes, nombre).buscar(s["pregunta"], f, n)  # <8>
+        except Exception as error:  # <9>
+            s.setdefault("avisos_fuentes", []).append(f"{nombre} no respondió: {type(error).__name__}")  # <10>
+    return unpaywall.corregir_acceso(registros)   # solo actúa si hay UNPAYWALL_EMAIL en .env  # <11>
+```
+1. **Define `buscar`, que recibe la sesión `s` y cuántos resultados traer (`n`, 100 si no dices otra cosa).** Sirve para: es el paso 1 del flujo: de la pregunta a una lista de registros. Resultado: existe `buscar(s, n=100)`.
+2. **Docstring: dice que busca en OpenAlex y, si las encendieron, en DOAB y DOAJ, usando la caché.** Sirve para recordar que las fuentes extra son opcionales. Resultado: solo documentación.
+3. **Mira la intención guardada en la sesión y busca su filtro en `INTENCIONES`; si no hay intención conocida, usa un diccionario vacío.** Sirve para saber si hay que ordenar o filtrar por tipo. Resultado: `intencion` es un diccionario como `{"tipo": "article|review"}` o `{}`.
+4. **Arma el diccionario de filtros `f`: copia todo lo de la sesión y agrega el tipo y el orden de la intención.** Sirve para: es lo que recibirán las fuentes para construir su consulta. Resultado: `f` trae los filtros del usuario más `tipo_intencion` y `sort`.
+5. **Busca en OpenAlex la pregunta de la sesión y guarda los resultados en `registros`. Aquí es donde entra la caché de `pedir`.** Sirve para: OpenAlex es la fuente principal: siempre se consulta. Esta línea no está dentro del `try`: si OpenAlex falla (por ejemplo, con `SinSaldo`), la búsqueda completa falla. Resultado: `registros` es una lista de hasta 100 trabajos científicos; en nuestra demo, 100.
+6. **Recorre la lista `fuentes_extra` de la sesión, nombre por nombre (eso es un ciclo `for`: repetir lo mismo para cada elemento); si la sesión no la trae, usa una lista vacía.** Sirve para: las demás fuentes están apagadas por defecto: solo corren si el usuario las enciende. Resultado: sin fuentes extra, el ciclo no da ninguna vuelta.
+7. **Inicia un bloque `try`: «intenta esto; si algo sale mal, ve al `except`».** Sirve para que una fuente caída no tumbe toda la búsqueda. Resultado: lo que está debajo se ejecuta protegido.
+8. **Con `getattr` busca dentro de `fuentes` la fuente que se llama como `nombre` (por ejemplo `doab`), le pide sus resultados y los suma a `registros`.** `getattr` es como decir «tráeme del cajón `fuentes` lo que tenga esta etiqueta». Sirve para: así se agregan fuentes nuevas sin escribir un `if` por cada una. Resultado: `registros` crece con los resultados de esa fuente.
+9. **Si hubo un error de cualquier tipo, atrapa el error y lo llama `error`.** Sirve para: es el «plan B» del `try`. Resultado: el programa no se detiene.
+10. **Agrega a la lista de avisos de la sesión un mensaje: «<fuente> no respondió: <tipo de error>». `setdefault` crea la lista si todavía no existía.** Sirve para que el usuario sepa qué fuente falló, sin ver un error feo. Resultado: en la demo: `'doab no respondió: SinSaldo'`.
+11. **Pasa los registros por Unpaywall y devuelve el resultado.** Unpaywall es un servicio que avisa si un artículo marcado como «de pago» tiene en realidad una copia gratuita. Solo revisa (hasta 20) los que son de pago y tienen DOI (el «número de serie» de un artículo), y solo actúa si hay un correo en `.env` (un archivo privado donde se guardan los datos personales y las claves). Sirve para: es lo que `buscar` entrega al resto del flujo. Resultado: la lista de registros; si había correo en `.env`, algunos de pago pueden quedar marcados como de acceso abierto.
+
+## Pruébalo tú
+
+Desde la carpeta principal de NexuZ (`NexuZ/`), en una terminal:
+
+```
+.venv\Scripts\python.exe produccion\tutorial\ep04\demo.py
+```
+
+Una **terminal** es una ventana donde le escribes órdenes a la computadora con texto. Si no has usado una, no te preocupes: basta con copiar y pegar la línea de arriba.
+
+El demo **no sale a internet**. Cambia la función que llama a internet por una falsa que siempre responde 429, así que no gastas saldo, y tampoco toca tu bitácora real. Esto fue lo que mostró en nuestra computadora. La hora de la bitácora temporal será otra cuando lo corras en la tuya. La salida real:
+
+```
+== 1. El nombre de la caché es un hash SHA-1 ==
+hash: f111664ed9a625fed0b86d4aec0632f0fc81bdfe
+¿existe el archivo en la caché? True - openalex_f111664ed9a625fed0b86d4aec0632f0fc81bdfe.json
+
+== 2. Buscar con caché: cero llamadas a internet ==
+registros devueltos: 100
+primer título: Design of earth–air heat exchanger system
+llamadas a internet: 0
+
+== 3. Una consulta que no está en caché: la fuente responde 429 ==
+SinSaldo: openalex: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.
+llamadas a internet: 1
+bitácora temporal:
+2026-12-05T22:03:32,openalex,"{""search.title_and_abstract"": ""consulta de prueba sin caché""}",,sin_saldo
+(la bitácora real, datos/registro.csv, no se tocó: True )
+
+== 4. Fuentes extra: si una falla, las demás siguen ==
+registros que sí llegaron (OpenAlex): 100
+avisos: ['doab no respondió: SinSaldo']
+sin fuentes_extra, ¿hay avisos? False
+```
+
+Fíjate en tres cosas: en la sección 2 hubo **cero llamadas a internet** porque la respuesta ya estaba en la caché; en la sección 3 una consulta nueva recibió el 429 y se anotó `sin_saldo`; y en la sección 4 una fuente extra falló pero los 100 registros de OpenAlex llegaron igual, con un aviso.
+
+## Resumen
+
+- Una **caché** guarda las respuestas ya pedidas para no gastar saldo dos veces.
+- El **hash SHA-1** de la pregunta (sin la clave secreta) es el nombre del archivo de la caché.
+- Las respuestas totalmente vacías (`{}` o `[]`) no se guardan, para no tapar resultados futuros.
+- Cada salida a internet se anota en `datos/registro.csv` (idea de Polaris).
+- El error **429** significa «cuota agotada»: NexuZ lo anota, lanza `SinSaldo` y no reintenta.
+- Las **fuentes extra** están apagadas por defecto y, si una falla, las demás siguen.
+
+## Ejercicio
+
+En `demo.py`, cambia la consulta `CONSULTA` por `'"wind energy" AND Mexico'` (otra de las cinco consultas con caché) y corre el demo otra vez. ¿Qué pasa con el hash y con los registros devueltos?
+
+*Pista:* es la línea que empieza con `CONSULTA =`. Si la comilla te confunde, usa comillas simples por fuera y dobles por dentro, como ya está en el archivo. Compara el primer título que sale con el de geotermia: son temas distintos, y aun así no se gastó saldo (cero llamadas a internet), porque esa consulta también está en la caché. El hash es otro porque la pregunta cambió.
+
+## Código en GitHub
+
+Archivos de este episodio: [`v3/fuentes/__init__.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/fuentes/__init__.py) y [`v3/sesion.py`](https://github.com/zeus0-3/nexuz/blob/main/v3/sesion.py).
+
+------------------------------------------------------------------------
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

@@ -1,0 +1,17 @@
+{
+  "id": "ep15",
+  "salida": "salida/ep15.mp4",
+  "voz": "voz/ep15.m4a",
+  "subtitulos": "subtitulos/ep15.srt",
+  "guion": "produccion/tutorial/ep15/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep15"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "15"
+    }
+  ]
+}

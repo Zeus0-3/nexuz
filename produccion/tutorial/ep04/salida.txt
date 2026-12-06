@@ -1,0 +1,20 @@
+== 1. El nombre de la caché es un hash SHA-1 ==
+hash: f111664ed9a625fed0b86d4aec0632f0fc81bdfe
+¿existe el archivo en la caché? True - openalex_f111664ed9a625fed0b86d4aec0632f0fc81bdfe.json
+
+== 2. Buscar con caché: cero llamadas a internet ==
+registros devueltos: 100
+primer título: Design of earth–air heat exchanger system
+llamadas a internet: 0
+
+== 3. Una consulta que no está en caché: la fuente responde 429 ==
+SinSaldo: openalex: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.
+llamadas a internet: 1
+bitácora temporal:
+2026-12-05T22:03:32,openalex,"{""search.title_and_abstract"": ""consulta de prueba sin caché""}",,sin_saldo
+(la bitácora real, datos/registro.csv, no se tocó: True )
+
+== 4. Fuentes extra: si una falla, las demás siguen ==
+registros que sí llegaron (OpenAlex): 100
+avisos: ['doab no respondió: SinSaldo']
+sin fuentes_extra, ¿hay avisos? False

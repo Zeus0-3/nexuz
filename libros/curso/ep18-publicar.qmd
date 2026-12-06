@@ -1,0 +1,306 @@
+# Publicar: git, GitHub, licencias, Pages y Quarto {#sec-ep18}
+
+¡Bienvenida, bienvenido, a un episodio muy especial! En el episodio anterior vimos cómo se mide NexuZ con cinco temas reales calificados a ciegas (los resultados reales aún están [RESULTADOS PENDIENTES]). Ya tenemos una app que funciona y un método honesto para medirla. Ahora toca lo que convierte un proyecto de tu computadora en algo que otras personas pueden ver, usar y aprender: **publicarlo**. Hoy hablamos de git, de GitHub, de licencias, de GitHub Pages y de Quarto. No necesitas haber programado nunca; vamos con calma, paso a paso.
+
+Una cosa que te ayudará: en este episodio verás algunos **comandos**. Un comando es una instrucción escrita que le das a la computadora, en una ventana de texto llamada **terminal**, en lugar de hacer clic en botones. Por ejemplo, `git init` significa «git, empieza a guardar el historial de esta carpeta». No tienes que memorizarlos: aquí te explico cada uno, y los que no son para correr hoy te lo digo claramente.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep18 -->
+:::
+
+::: {.callout-important title="Una aclaración antes de empezar"}
+Al escribir este capítulo, el repositorio de NexuZ **todavía no se ha publicado**. Los comandos de subida que verás son de **ejemplo**: así se harían, pero aquí no los ejecutamos. Lo que sí corremos, y verás su salida real, es un repositorio de juguete (uno de práctica, con archivos de mentira) en una carpeta temporal, es decir, una carpeta que se borra sola al terminar.
+:::
+
+## ¿Qué es git?
+
+**git** es un programa que guarda el **historial** de un proyecto. Cada vez que llegas a un punto que quieres recordar, le dices «guarda esta versión» y git toma una foto de todos tus archivos. A esa foto se le llama **commit**. Lleva un mensaje que tú escribes («agregué el mapa»). Lleva también el nombre de quien la hizo, la fecha y un código corto único, como un número de folio (por ejemplo `5ceb06a`).
+
+Una analogía: un cuaderno de laboratorio con fotos fechadas. Si algo sale mal, abres la foto de ayer y regresas a ese momento. Y como cada foto dice quién la tomó y cuándo, siempre se sabe cómo llegó el proyecto a donde está.
+
+Para leer este episodio te servirán estas palabras:
+
+- **Repositorio** (o «repo»): la carpeta de un proyecto junto con todo su historial de commits. Se crea con `git init`.
+- **Commit**: una foto de la carpeta en un momento. Se hace en dos pasos: `git add` (eliges qué entra en la foto) y `git commit` (la tomas, con su mensaje).
+- **Rama** (*branch*): una línea de historia, como un camino por el que van tus commits. La principal se llama `main`.
+- **Remoto** (*remote*): una copia del repositorio en otro lugar, como GitHub. El remoto principal suele llamarse `origin`.
+- **`git push`**: manda tus commits al remoto.
+
+### ¿Qué es GitHub?
+
+**GitHub** es una página web donde se guardan repositorios de git. git funciona en tu computadora, sin internet. GitHub es el lugar en internet donde dejas una copia. Sirve para compartirla, para que otras personas la descarguen (a eso se le llama **clonar**) y para tener un respaldo. Si git es el cuaderno, GitHub es la repisa pública de la biblioteca donde lo pones. El repositorio de NexuZ está pensado para vivir en `https://github.com/zeus0-3/nexuz`.
+
+### ¿Qué es una licencia y por qué dos?
+
+Cuando publicas algo, quien lo encuentra no sabe qué puede hacer con ello: ¿copiarlo?, ¿modificarlo?, ¿venderlo? **Una licencia** es el texto que lo dice. Y si no pones licencia, por defecto casi nada está permitido: la gente no sabría si puede usarlo sin pedirte permiso. NexuZ usa dos licencias, una para cada tipo de cosa:
+
+- **GPL-3.0** (*GNU General Public License*, versión 3) para el **código**. Dice: puedes usarlo, estudiarlo, modificarlo y compartirlo; pero si compartes una versión modificada, debes **dar crédito** al autor original y **dejarla abierta** con la misma licencia.
+- **CC BY-SA 4.0** (*Creative Commons Atribución–CompartirIgual*) para los **libros, guiones, videos y figuras**. «BY» es atribución: da crédito. «SA» es *share alike*: comparte igual, con la misma licencia.
+
+¿Por qué esas dos? Porque dicen lo mismo en dos idiomas: **da crédito y deja abierto**. NexuZ nació del aprendizaje, de proyectos abiertos y de bases de datos abiertas como OpenAlex; lo justo es que lo que se construya encima también quede abierto. La GPL está pensada para programas y CC BY-SA para textos e imágenes, por eso se usa cada una donde corresponde. [doc: https://www.gnu.org/licenses/gpl-3.0.html y https://creativecommons.org/licenses/by-sa/4.0/deed.es]
+
+### ¿Qué es GitHub Pages?
+
+**GitHub Pages** es un servicio de GitHub que convierte los archivos de un repositorio en una página web pública, sin que tengas que rentar ni mantener un servidor (una computadora siempre encendida que entrega páginas a quien las pide). Es ideal para páginas «estáticas». Eso quiere decir que ya están completas y no necesitan un programa corriendo detrás, como un cartel impreso. La demo grabada de NexuZ (la carpeta `web/demo`) y los libros son justo eso. [doc: https://docs.github.com/es/pages]
+
+### ¿Qué es Quarto?
+
+**Quarto** es una herramienta que toma texto sencillo y lo convierte en un libro. Ese texto está en archivos `.qmd`, que son **Markdown** (una forma de escribir títulos y negritas con signos simples, como `#`) con bloques de código. El libro puede salir como página web (HTML), como PDF o como libro electrónico (EPUB). Es lo que estás leyendo ahora: este capítulo es un archivo `ep18-publicar.qmd`. Con un comando, Quarto arma todo el libro y puede dejarlo publicado en GitHub Pages. [doc: https://quarto.org/docs/publishing/github-pages.html]
+
+## ¿Para qué lo usamos en NexuZ?
+
+Este episodio no cambia el flujo de la app (pregunta → búsqueda → mapa → tarjetas → exportar). Entra **al final de todo**, cuando ya hay algo que mostrar. Fíjate en las cinco piezas y en qué hace cada una:
+
+1. **git** guarda el historial del código y los libros. NexuZ lleva una etiqueta (`v1.0-codigo`) que marca la versión congelada del código, como una foto con nombre especial.
+2. **`.gitignore`** le dice a git qué **no** guardar: las claves secretas, los datos personales de uso, los videos pesados y los libros ya armados.
+3. **`LICENSE` y `NOTICE.md`** dicen a quién pertenece y qué se puede hacer con él.
+4. **GitHub** guarda la copia pública del repositorio.
+5. **GitHub Pages** publica la demo de la app y **Quarto** arma los libros que se publican allí.
+
+Y conecta con una regla que viene desde el principio: las claves van solo en `.env`, y `.env` **nunca** se sube. Esa protección la hace la línea 2 del `.gitignore`.
+
+## El código, línea por línea
+
+Hoy no hay Python: los tres archivos son texto común, como una nota. Los recorremos en bloques. Cada bloque trae círculos con número, y cada número corresponde a una explicación que va justo debajo. Cuando varias líneas seguidas hacen lo mismo, las agrupamos y el número queda en la **última** línea del grupo. Las líneas en blanco no se anotan. Un detalle: los dos primeros archivos no son programas. Los marcamos como `bash` y `markdown` solo para que el libro pueda poner los círculos junto a cada línea; no te preocupes por esos nombres.
+
+Primero, `.gitignore` (24 líneas). El nombre empieza con punto y significa «git, ignora esto». Cada línea es una **regla**: un nombre o patrón de archivos que git no debe guardar. Piensa en la lista de cosas que **no** metes a la maleta.
+
+### 1. Lo que nunca se sube
+
+*Archivo `.gitignore`, líneas 1–4.* Primero, las reglas que protegen tus secretos y evitan subir basura. Son las cuatro primeras líneas.
+
+```bash
+.venv/  # <1>
+.env  # <2>
+__pycache__/  # <3>
+*.pyc  # <4>
+```
+1. Una regla que dice: ignora la carpeta `.venv/`. La diagonal final indica que es una carpeta. Ahí vive el «entorno virtual», la caja donde están instaladas las bibliotecas de Python del proyecto (una biblioteca es un paquete de código ya hecho que tomamos prestado). *Para qué:* Esa carpeta pesa mucho y se puede volver a crear con `requirements.txt`, la lista de bibliotecas que el proyecto necesita. No tiene caso guardarla. *Resultado:* git no la verá: no aparecerá en `git status` (el comando que muestra qué archivos son nuevos o cambiaron) ni se subirá a GitHub.
+2. Ignora el archivo llamado `.env`, donde se guardan las claves secretas (por ejemplo, la clave de una API, que es la puerta por la que un programa le pide datos a otro servicio, y que se abre con una contraseña). *Para qué:* Para que una clave jamás llegue a GitHub, donde cualquiera podría leerla. Regla de oro del proyecto: las claves solo viven en `.env`. *Resultado:* Tu `.env` se queda en tu computadora y no se sube. [probado: la demo lo muestra ignorado por esta línea]
+3. Ignora cualquier carpeta llamada `__pycache__`, donde Python guarda copias ya traducidas de tus scripts (los archivos de código) para arrancar más rápido. *Para qué:* Son archivos automáticos, sin valor para quien lea el proyecto, que Python regenera solo. *Resultado:* No se suben. [probado: la demo lo muestra ignorado por esta línea]
+4. Ignora todo archivo cuyo nombre termine en `.pyc`. El asterisco `*` significa «cualquier cosa». *Para qué:* Es una segunda red de seguridad: atrapa esos archivos traducidos aunque estén fuera de `__pycache__`. *Resultado:* Ningún `.pyc` se sube, esté donde esté.
+
+### 2. Datos y resultados
+
+*Archivo `.gitignore`, líneas 5–12.* Ahora los datos que genera la app al usarla, y la excepción que deja pública la evaluación.
+
+```bash
+datos/cache/
+datos/sesiones/
+datos/etiquetas/
+datos/nltk_data/  # <1>
+datos/modelo.joblib  # <2>
+resultados/*  # <3>
+!resultados/evaluacion/  # <4>
+respaldo_v1/  # <5>
+```
+1. Cuatro reglas casi idénticas: ignoran las carpetas `datos/cache/` (respuestas guardadas de OpenAlex), `datos/sesiones/` (tus sesiones de uso), `datos/etiquetas/` (tus marcas de «relevante» o «no relevante») y `datos/nltk_data/` (los datos de la biblioteca nltk que usa la limpieza de texto). [probado: se leen en `pasos/paso6_metricas.py` y `pasos/paso2_limpiar.py`] *Para qué:* Son datos que genera la app al usarla; cada persona crea los suyos, y algunos son personales. *Resultado:* Quien clone el repositorio recibe el código sin tus datos de uso. Las cuatro hacen lo mismo.
+2. Ignora el archivo `datos/modelo.joblib`, el modelo entrenado que se guarda en disco (el «aprendizaje» del programa, guardado para no repetirlo). *Para qué:* Lo guarda `pasos/paso7_clasificador.py` al entrenar con las etiquetas de cada quien, así que se puede volver a generar. Además es un archivo binario, es decir, hecho para la máquina: una persona no puede leerlo. [probado: `pasos/paso7_clasificador.py`] *Resultado:* El modelo no se sube.
+3. Ignora todo lo que haya dentro de `resultados/` (el `*` aquí significa «todo lo de esta carpeta»). *Para qué:* Esa carpeta se llena de archivos generados que se pueden recrear con los scripts. *Resultado:* Nada de `resultados/` se sube, salvo lo que la siguiente línea rescate. [probado: la demo lo muestra]
+4. Una regla con signo de exclamación `!` es una excepción: «esto sí, aunque una regla anterior lo ignore». Aquí rescata `resultados/evaluacion/`. *Para qué:* Los resultados de la evaluación son parte del trabajo y de la ciencia abierta: quien quiera revisarlos debe poder verlos. El orden importa: la excepción va después de la regla que ignora. *Resultado:* Esa subcarpeta sí se sube. [probado: la demo la muestra publicada]
+5. Ignora la carpeta `respaldo_v1/`, copia de seguridad de la primera versión. *Para qué:* Es una copia vieja de trabajo; el historial de git ya hace ese papel. *Resultado:* No se sube.
+
+### 3. Producción pesada
+
+*Archivo `.gitignore`, líneas 13–18.* Los videos y audios pesan mucho, así que se quedan fuera.
+
+```bash
+# producción pesada (videos y grabaciones se regeneran con los scripts)  # <1>
+produccion/**/salida/  # <2>
+*.mp4
+*.webm
+*.wav
+*.m4a  # <3>
+```
+1. Una línea que empieza con `#` es un comentario: git la ignora y solo la leen las personas. Dice que la producción pesada (videos y grabaciones) se regenera con los scripts. *Para qué:* Dejar la razón escrita ayuda a quien lea el archivo dentro de seis meses (quizá tú misma o tú mismo). *Resultado:* No cambia nada para git; explica el grupo de reglas que sigue.
+2. Ignora toda carpeta llamada `salida/` dentro de `produccion/`, a cualquier profundidad: los dos asteriscos `**` significan «cualquier cantidad de carpetas intermedias». *Para qué:* Ahí caen los videos y las grabaciones, que pesan mucho y se rehacen con los scripts. *Resultado:* Todo `produccion/…/salida/` queda fuera. [probado: la demo lo muestra ignorado por esta línea]
+3. Cuatro reglas casi idénticas: ignoran todo archivo que termine en `.mp4`, `.webm` (videos) o `.wav`, `.m4a` (audios). *Para qué:* GitHub tiene límites de tamaño por archivo, y los videos se pueden volver a generar; el video final va en YouTube. *Resultado:* Ningún video ni audio, esté donde esté, se sube. Las cuatro hacen lo mismo.
+
+### 4. Libros y herramientas
+
+*Archivo `.gitignore`, líneas 19–24.* Y por último, lo que sale de compilar los libros y de las pruebas.
+
+```bash
+node_modules/  # <1>
+_book/
+_site/
+.quarto/  # <2>
+!evaluacion/pozos/  # <3>
+pruebas/salida/  # <4>
+```
+1. Ignora la carpeta `node_modules/`, donde Node.js (otra herramienta para correr programas, hecha para JavaScript) guarda las bibliotecas que descarga. *Para qué:* Es enorme y se reconstruye con un solo comando. *Resultado:* No se sube.
+2. Tres reglas casi idénticas: ignoran `_book/` (el libro terminado de Quarto), `_site/` (un sitio web terminado) y `.quarto/` (archivos de trabajo temporales de Quarto). *Para qué:* Son el resultado de «compilar» los libros, o sea, de armarlos a partir del texto fuente, igual que se hornea un pastel a partir de la receta. Lo importante son los `.qmd` fuente, de donde se regenera todo. *Resultado:* Se sube el texto fuente y no el libro armado. [probado: la demo lo muestra para `_book/`]
+3. Otra excepción con `!`: pide que `evaluacion/pozos/` sí se guarde. *Para qué:* Los pozos de evaluación son material que hace falta para repetir la evaluación. Hoy ninguna regla anterior ignora esa carpeta, así que esta línea no cambia nada: es una precaución por si algún día una regla general la alcanzara. *Resultado:* La carpeta se sube de todos modos; la excepción la deja protegida si se agrega una regla general.
+4. Ignora la carpeta `pruebas/salida/`. *Para qué:* Son capturas y grabaciones que generan las pruebas, no código. *Resultado:* No se sube.
+
+### 5. El aviso de autoría: título y dueño
+
+*Archivo `NOTICE.md`, líneas 1–3.* Pasamos al segundo archivo, `NOTICE.md` (el «aviso»): dice de quién es NexuZ y bajo qué reglas se comparte. Está escrito en **Markdown**, un formato de texto sencillo donde `#` hace títulos, `**así**` hace negritas y `-` hace listas.
+
+```markdown
+# Aviso de autoría y licencias  <!-- <1> -->
+
+**NexuZ** © 2026 Zeus Neory López Flores (IER-UNAM).  <!-- <2> -->
+```
+1. El título del aviso. En Markdown, el signo `#` al inicio de una línea crea un título grande. *Para qué:* Es el primer lugar donde cualquiera que llegue al repositorio entiende de quién es y bajo qué reglas se comparte. *Resultado:* Se ve como un título al abrir `NOTICE.md` en GitHub.
+2. Declara el nombre del proyecto (entre dobles asteriscos, que lo ponen en negritas), el símbolo de derechos de autor, el año y a quien lo escribió, con su institución. *Para qué:* Dejar claro quién es la autora o el autor es lo que permite pedir crédito después. *Resultado:* Queda registrado: NexuZ es de Zeus Neory López Flores, 2026.
+
+### 6. Las dos licencias
+
+*Archivo `NOTICE.md`, líneas 5–10.* Aquí está el corazón de las licencias.
+
+```markdown
+## Licencias  <!-- <1> -->
+- **Código** (`v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y scripts): **GNU GPL-3.0** (ver `LICENSE`).
+  Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada, debes
+  **dar crédito al autor original** y **publicarla con la misma licencia y su código abierto**.  <!-- <2> -->
+- **Libros, informe, guiones, videos y figuras** (`libros/`, `informe/`, `produccion/tutorial/`, `presentacion/`):
+  **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Atribución y compartir igual.  <!-- <3> -->
+```
+1. Un subtítulo (dos `##`) que abre la sección de licencias. *Para qué:* Separa el aviso en partes fáciles de encontrar. *Resultado:* La sección «Licencias» empieza aquí.
+2. Las líneas 6 a 8 son un solo punto de lista: el **código** (carpetas `v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y los scripts) va con la **GNU GPL-3.0**. Quien reciba el código puede usarlo, estudiarlo, modificarlo y compartirlo; si distribuye una versión modificada, debe dar crédito al autor original y publicarla con la misma licencia y su código abierto. *Para qué:* Es la idea de «copyleft» (un juego de palabras con *copyright*): compartir libremente, pero sin que nadie lo cierre después. Es la regla de dar crédito y dejar abierto. *Resultado:* El código de NexuZ es software libre y sus derivados también lo serán.
+3. Las líneas 9 y 10 son otro punto de lista: los **libros, el informe, los guiones, los videos y las figuras** (`libros/`, `informe/`, `produccion/tutorial/`, `presentacion/`) van con **CC BY-SA 4.0**, con un enlace al texto oficial en español. *Para qué:* CC BY-SA es la versión de la misma idea para contenidos que no son código: «BY» pide atribución (dar crédito) y «SA» (*share alike*) pide compartir igual, con la misma licencia. *Resultado:* Puedes copiar y adaptar estos libros si das crédito y compartes tu versión igual de abierta.
+
+### 7. Cómo dar crédito
+
+*Archivo `NOTICE.md`, líneas 12–13.* Pedir crédito necesita dos cosas: pedirlo y decir cómo.
+
+```markdown
+## Cómo dar crédito  <!-- <1> -->
+> López Flores, Z. N. (2026). *NexuZ: de una pregunta vaga a un mapa de estudio* [software]. IER-UNAM.  <!-- <2> -->
+```
+1. Un subtítulo: «Cómo dar crédito». *Para qué:* Pedir crédito sirve de poco si no dices cómo hacerlo. *Resultado:* Abre la sección con la fórmula de cita.
+2. Una cita en bloque (el signo `>` al inicio) con el formato de una referencia: apellido, iniciales, año, título en cursivas, tipo (software) e institución. *Para qué:* Para que cualquier persona pueda copiar y pegar la referencia en su propio trabajo. *Resultado:* Quien use NexuZ tiene una cita lista para copiar.
+
+### 8. Los materiales de terceros
+
+*Archivo `NOTICE.md`, líneas 15–20.* Y nadie trabaja solo: reconocemos lo que usamos de otras personas.
+
+```markdown
+## Terceros  <!-- <1> -->
+- **vis-network** (`web/lib/vis-network.min.js`): doble licencia Apache-2.0 / MIT.  <!-- <2> -->
+- **OpenAlex**: metadatos bajo CC0 (https://openalex.org).  <!-- <3> -->
+- **scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama**: ver sus licencias (BSD/MIT/Apache).  <!-- <4> -->
+- **Inspiración metodológica:** Polaris (Prado, Vanos y Rosales Chavez, 2026, *SoftwareX* 36:103024,
+  doi:10.1016/j.softx.2026.103024, CC BY). No se copió su código.  <!-- <5> -->
+```
+1. Un subtítulo: «Terceros». *Para qué:* Lo que no escribió Zeus tiene sus propias licencias, y hay que decirlo. *Resultado:* Abre la lista de créditos a otras personas.
+2. Dice que `vis-network` (la biblioteca que dibuja el grafo, guardada en `web/lib/`) tiene doble licencia: Apache-2.0 o MIT. *Para qué:* Si usas algo de otros, respetas su licencia y lo anuncias. *Resultado:* Queda reconocida esa pieza.
+3. Dice que los metadatos de OpenAlex (los datos que describen cada artículo: título, autores, resumen) están bajo CC0, es decir, de dominio público: cualquiera puede usarlos sin pedir permiso. *Para qué:* Es de dónde salen los artículos; conviene decir que su uso es libre. *Resultado:* Queda reconocida la fuente de datos.
+4. Remite a las licencias de las bibliotecas de Python que se usan (scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama), que son del tipo BSD, MIT o Apache. *Para qué:* No copiamos sus textos; basta con nombrarlas y mandar a que se lean. *Resultado:* Todas las bibliotecas quedan nombradas.
+5. Las líneas 19 y 20 son un solo punto de lista: reconocen a Polaris (Prado, Vanos y Rosales Chavez, 2026, *SoftwareX*, con su DOI) como inspiración metodológica y aclaran que no se copió su código. *Para qué:* Dar crédito a quien te inspiró, y decir con honestidad qué sí se tomó (la idea) y qué no (el código). *Resultado:* Queda registrada la inspiración y la ausencia de copia.
+
+### 9. El encabezado de la licencia GPL
+
+*Archivo `LICENSE`, líneas 1–6.* El tercer archivo es `LICENSE`. Es larguísimo (674 líneas: es el texto legal completo de la GPL-3.0 tal cual lo publica la Free Software Foundation), así que solo leemos su encabezado, las primeras líneas. El resto no se toca.
+
+```markdown
+                    GNU GENERAL PUBLIC LICENSE  <!-- <1> -->
+                       Version 3, 29 June 2007  <!-- <2> -->
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>  <!-- <3> -->
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.  <!-- <4> -->
+```
+1. El título del archivo: «GNU General Public License» (Licencia Pública General de GNU). *Para qué:* Es el nombre oficial de la licencia, en inglés, tal como la publica la Free Software Foundation. *Resultado:* Con solo leer esta línea sabes de qué licencia se trata.
+2. La versión de la licencia: la 3, del 29 de junio de 2007. Por eso se escribe «GPL-3.0». *Para qué:* Existen versiones distintas y conviene decir cuál aplica. *Resultado:* El proyecto queda bajo la versión 3.
+3. El derecho de autor del *texto de la licencia*: es de la Free Software Foundation, con su enlace. *Para qué:* No es el derecho de NexuZ (ese está en `NOTICE.md`), sino el del documento de licencia que se copió completo. *Resultado:* Aclara de quién es el texto que sigue.
+4. Las líneas 5 y 6 dicen una sola cosa: todos pueden copiar y repartir copias exactas de este documento, pero no se permite cambiarlo. *Para qué:* El texto de la licencia debe ser idéntico en todos los proyectos para que signifique lo mismo en todos lados. *Resultado:* Por eso este archivo se copia tal cual y no se edita.
+
+## Pruébalo tú
+
+Como el repositorio de NexuZ aún no se publica, probamos con uno **de juguete** en una carpeta temporal que se borra al terminar. El demo es un pequeño programa que escribí para este episodio. Copia el `.gitignore` real y crea archivos de mentira (unos se publican, otros no). Después hace un commit de verdad. No toca el repositorio de NexuZ ni usa internet, así que no puedes romper nada. Escribe esto en la terminal, desde la carpeta principal del proyecto (la «raíz»):
+
+```bash
+.venv\Scripts\python.exe produccion\tutorial\ep18\demo.py
+```
+
+Esta es la salida real (copiada de `produccion/tutorial/ep18/salida.txt`; el código corto del commit puede variar en tu computadora):
+
+```
+== 1. Los tres archivos del episodio ==
+.gitignore: 24 líneas
+NOTICE.md: 20 líneas
+LICENSE: 674 líneas
+Primera línea útil de LICENSE: GNU GENERAL PUBLIC LICENSE
+
+== 2. git init en una carpeta de juguete ==
+Initialized empty Git repository in <carpeta temporal>/juguete/.git/
+
+== 3. git status: lo que git ve como nuevo (lo ignorado no aparece) ==
+?? .gitignore
+?? README.md
+?? nexuz.py
+?? resultados/evaluacion/final.csv
+
+== 4. git check-ignore -v: qué línea de .gitignore ignora cada archivo ==
+.env                                       -> .gitignore:2:.env
+__pycache__/nexuz.cpython-312.pyc          -> .gitignore:3:__pycache__/
+datos/cache/consulta.json                  -> .gitignore:5:datos/cache/
+libros/curso/_book/index.html              -> .gitignore:20:_book/
+produccion/ep01/salida/video.mp4           -> .gitignore:14:produccion/**/salida/
+resultados/borrador.txt                    -> .gitignore:10:resultados/*
+resultados/evaluacion/final.csv            -> NO se ignora (se publica)
+
+== 5. git add + git commit + git log ==
+[main (root-commit) 5ceb06a]
+5ceb06a Demo NexuZ 2026-01-01 Primer commit: README, código y .gitignore
+Archivos que quedaron guardados en el commit:
+.gitignore
+README.md
+nexuz.py
+resultados/evaluacion/final.csv
+
+== 6. Comandos de subida (solo de ejemplo, NO se ejecutan; el repo aún no se publica) ==
+$ git remote add origin https://github.com/zeus0-3/nexuz.git
+$ git branch -M main
+$ git push -u origin main
+```
+
+Si la salida se ve larga, no te asustes: no hay que entender cada línea. Fíjate solo en tres cosas:
+
+- `.env` queda ignorado por la **línea 2** del `.gitignore`: tu clave secreta no se publicaría.
+- `resultados/borrador.txt` se ignora por la línea 10 (`resultados/*`), pero `resultados/evaluacion/final.csv` **sí se publica**, gracias a la excepción de la línea 11.
+- El commit solo guardó cuatro archivos: justo los que no estaban ignorados.
+
+### Los comandos de subida (solo de ejemplo)
+
+Cuando Zeus decida publicar, los comandos serán de esta forma. **No los ejecutes todavía**: el repositorio no existe en GitHub.
+
+```bash
+git remote add origin https://github.com/zeus0-3/nexuz.git  # <1>
+git branch -M main  # <2>
+git push -u origin main  # <3>
+```
+1. Le dice a git dónde está el remoto y lo bautiza `origin`. *Para qué:* para que sepa a qué dirección mandar el historial. *Resultado:* tu repositorio local queda enlazado con el de GitHub.
+2. Renombra la rama actual a `main`. *Para qué:* para que coincida con la rama principal de GitHub. *Resultado:* la rama se llama `main`.
+3. Manda tus commits al remoto; `-u` recuerda la conexión. *Para qué:* subir el historial a internet. *Resultado:* el código aparece en GitHub y, la próxima vez, basta escribir `git push`. [doc: https://docs.github.com/es/get-started]
+
+Para los libros, Quarto trae su propio comando de publicación, `quarto publish gh-pages`, que arma el libro y lo deja en GitHub Pages. [doc: https://quarto.org/docs/publishing/github-pages.html] También es de ejemplo: aún no lo corremos.
+
+## Resumen
+
+- **git** guarda el historial del proyecto en *commits*, fotos con mensaje, autor y fecha.
+- **GitHub** guarda una copia pública del repositorio; **`git push`** la sube.
+- **`.gitignore`** lista lo que git no debe guardar: claves (`.env`), datos de uso, videos, libros armados. Las líneas con `!` son excepciones; las que empiezan con `#`, comentarios.
+- **GPL-3.0** protege el código y **CC BY-SA 4.0** los contenidos; las dos dicen: da crédito y deja abierto.
+- **`NOTICE.md`** dice de quién es NexuZ, cómo citarlo y qué hay de terceros; **`LICENSE`** es el texto legal completo de la GPL-3.0.
+- **GitHub Pages** publica la demo y los libros; **Quarto** arma los libros.
+- Los comandos de subida de este capítulo son de ejemplo: el repositorio aún no se publica.
+
+## Ejercicio
+
+Un ejercicio sencillo, para que lo pruebes a tu ritmo. Sin tocar el `.gitignore` de NexuZ, adivina: ¿se subiría a GitHub un archivo llamado `datos/sesiones/ayer.json`? ¿Y uno llamado `resultados/evaluacion/notas.md`? Luego compruébalo con el demo.
+
+*Pista:* mira las líneas 6, 10 y 11 del `.gitignore`. Copia `demo.py` con otro nombre, agrega esos dos archivos con `crear(repo, "…", "x")` junto a los demás, y mira cuáles aparecen en la lista de `git status`.
+
+## Los archivos en GitHub
+
+- [`.gitignore`](https://github.com/zeus0-3/nexuz/blob/main/.gitignore)
+- [`NOTICE.md`](https://github.com/zeus0-3/nexuz/blob/main/NOTICE.md)
+- [`LICENSE`](https://github.com/zeus0-3/nexuz/blob/main/LICENSE)
+
+***
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

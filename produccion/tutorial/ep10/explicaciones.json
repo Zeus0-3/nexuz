@@ -1,0 +1,377 @@
+{
+  "episodio": "10",
+  "titulo": "El mapa de conceptos y la lista MMR",
+  "archivo": "v3/conceptos.py y v3/aprender.py (función mmr)",
+  "intro_tecnologia": "Un grafo (o mapa de conceptos) es un dibujo de bolitas, llamadas nodos, unidas por rayitas, llamadas nexos. En NexuZ cada bolita es un concepto (una palabra o par de palabras) y cada rayita dice que dos conceptos salen juntos en los mismos documentos: eso se llama co-ocurrencia. MMR (relevancia marginal máxima) es una forma de armar una lista que sea relevante pero no repetida [@carbonell1998]; se explica en el libro.",
+  "bloques": [
+    {
+      "titulo": "Importar la herramienta de números",
+      "archivo": "v3/conceptos.py",
+      "desde": 1,
+      "hasta": 2,
+      "intro": "Empezamos sacando del cajón la herramienta que nos ayuda con las cuentas.",
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Mapa de conceptos: nodos = terminos TF-IDF, nexos = documentos que comparten.\"\"\"",
+          "que_hace": "Es la descripción del archivo, escrita entre comillas triples (un «docstring»).",
+          "para_que": "que cualquiera que abra el archivo sepa de qué trata: los nodos son términos y los nexos son documentos que comparten.",
+          "resultado": "Python no la ejecuta; es una nota pegada al archivo."
+        },
+        {
+          "linea": 2,
+          "codigo": "import numpy as np",
+          "que_hace": "Trae `numpy`, una biblioteca para hacer cuentas con tablas de números, y le pone el apodo `np`.",
+          "para_que": "que numpy haga la matemática de este archivo (sumar, ordenar, contar).",
+          "resultado": "Desde aquí podemos escribir `np.algo(...)`."
+        }
+      ]
+    },
+    {
+      "titulo": "La función grafo y lo que recibe",
+      "archivo": "v3/conceptos.py",
+      "desde": 5,
+      "hasta": 7,
+      "intro": "Una función es una receta con nombre: recibe ingredientes y devuelve un platillo.",
+      "pasos": [
+        {
+          "linea": 5,
+          "codigo": "def grafo(X, vec, dejados, grupos, consulta, n_max=40):",
+          "que_hace": "Define la función `grafo`, que recibe la matriz TF-IDF `X`, el vectorizador `vec`, los documentos `dejados`, el grupo de cada uno (`grupos`), la `consulta` y el máximo de conceptos `n_max`, que vale 40 si no dices otra cosa.",
+          "para_que": "agrupar en un solo lugar todo lo necesario para dibujar el mapa.",
+          "resultado": "Todavía no corre nada; Python solo aprende la receta."
+        },
+        {
+          "linea": 6,
+          "codigo": "    \"\"\"X: matriz TF-IDF; dejados: indices de documentos que quedan; grupos: grupo de cada dejado.",
+          "que_hace": "Primera línea de la explicación de la función: dice qué es cada ingrediente.",
+          "para_que": "que quien lea sepa qué mandarle a la función.",
+          "resultado": "Es solo texto de ayuda."
+        },
+        {
+          "linea": 7,
+          "codigo": "    Devuelve {nodos, nexos} para vis-network. Nodo 0 = la consulta.\"\"\"",
+          "que_hace": "Segunda línea de la explicación: dice qué devuelve y que el nodo 0 es la consulta.",
+          "para_que": "recordar el formato de la respuesta, pensado para la biblioteca vis-network que dibuja el mapa.",
+          "resultado": "Es solo texto de ayuda; cierra el docstring con las comillas triples."
+        }
+      ]
+    },
+    {
+      "titulo": "Contar en cuántos documentos sale cada término",
+      "archivo": "v3/conceptos.py",
+      "desde": 8,
+      "hasta": 12,
+      "intro": "Aquí nace la lista de conceptos: nos quedamos con los términos que más se repiten entre los documentos que dejaste.",
+      "pasos": [
+        {
+          "linea": 8,
+          "codigo": "    sub = (X[dejados] > 0).astype(int).tocsc()          # 1 si el documento tiene el termino",
+          "que_hace": "Toma solo las filas de los documentos que dejaste (`X[dejados]`), pregunta si cada número es mayor que cero (¿el documento tiene ese término?) y lo convierte en unos y ceros.",
+          "para_que": "olvidar «cuánto pesa» cada término y quedarnos solo con «aparece» o «no aparece».",
+          "resultado": "`sub` es una tabla de unos y ceros: una fila por documento, una columna por término."
+        },
+        {
+          "linea": 9,
+          "codigo": "    cuenta = np.asarray(sub.sum(axis=0)).ravel()           # en cuantos documentos sale",
+          "que_hace": "Suma cada columna de `sub` (`sum(axis=0)`) y lo acomoda como una lista plana con `ravel()`.",
+          "para_que": "saber en cuántos de tus documentos sale cada término.",
+          "resultado": "`cuenta` es una lista con un número por término, por ejemplo 10 si sale en los 10 documentos."
+        },
+        {
+          "linea": 10,
+          "codigo": "    mejores = [j for j in np.argsort(-cuenta)[:n_max] if cuenta[j] > 0]",
+          "que_hace": "Ordena los términos del que más aparece al que menos (`np.argsort(-cuenta)`), se queda con los primeros `n_max` y descarta los que aparecen cero veces.",
+          "para_que": "elegir los conceptos más presentes sin llenar el mapa de palabras.",
+          "resultado": "`mejores` es la lista de posiciones de los conceptos que serán nodos."
+        },
+        {
+          "linea": 11,
+          "codigo": "    nombres = vec.get_feature_names_out()",
+          "que_hace": "Pide al vectorizador los nombres de todos los términos.",
+          "para_que": "poder convertir una posición en una palabra legible.",
+          "resultado": "`nombres` es una lista de palabras en el mismo orden que las columnas."
+        },
+        {
+          "linea": 12,
+          "codigo": "    grupos = np.asarray(grupos)",
+          "que_hace": "Convierte la lista `grupos` en un arreglo de numpy.",
+          "para_que": "poder usar `grupos[filas]` para escoger varios grupos de una sola vez más abajo.",
+          "resultado": "`grupos` queda lista para consultarse con una lista de posiciones."
+        }
+      ]
+    },
+    {
+      "titulo": "Crear los nodos",
+      "archivo": "v3/conceptos.py",
+      "desde": 13,
+      "hasta": 17,
+      "intro": "Un nodo es una bolita del mapa. Primero ponemos la bolita central (tu pregunta) y luego una por cada concepto.",
+      "pasos": [
+        {
+          "linea": 13,
+          "codigo": "    nodos = [{\"id\": 0, \"label\": consulta, \"tamano\": len(dejados), \"grupo\": -1}]",
+          "que_hace": "Crea la lista `nodos` con un primer nodo: el 0, que lleva como etiqueta tu consulta, tamaño igual al número de documentos y grupo -1.",
+          "para_que": "tener en el centro del mapa la pregunta que hiciste.",
+          "resultado": "`nodos` tiene un elemento; el grupo -1 significa «no pertenece a ningún grupo»."
+        },
+        {
+          "linea": 14,
+          "codigo": "    for i, j in enumerate(mejores, 1):",
+          "que_hace": "Recorre los conceptos elegidos. `enumerate(mejores, 1)` entrega dos cosas a la vez: `i` (1, 2, 3…, el número del nodo) y `j` (la posición del término).",
+          "para_que": "repetir el mismo trabajo para cada concepto y darle un número de nodo.",
+          "resultado": "Las tres líneas siguientes se ejecutan una vez por cada concepto."
+        },
+        {
+          "linea": 15,
+          "codigo": "        filas = sub[:, j].nonzero()[0]",
+          "que_hace": "Busca en qué filas (documentos) el término `j` vale 1 (`nonzero()[0]`).",
+          "para_que": "saber cuáles de tus documentos contienen este concepto.",
+          "resultado": "`filas` es la lista de documentos que tienen el término."
+        },
+        {
+          "linea": 16,
+          "codigo": "        grupo = int(np.bincount(grupos[filas]).argmax())   # grupo donde mas aparece",
+          "que_hace": "Cuenta cuántos de esos documentos hay en cada grupo (`np.bincount`) y toma el grupo con más (`argmax`).",
+          "para_que": "pintar cada concepto del color del grupo donde más aparece.",
+          "resultado": "`grupo` es un número entero, por ejemplo 3."
+        },
+        {
+          "linea": 17,
+          "codigo": "        nodos.append({\"id\": i, \"label\": nombres[j], \"tamano\": int(cuenta[j]), \"grupo\": grupo})",
+          "que_hace": "Agrega a `nodos` un nodo nuevo con su número, la palabra, su tamaño (en cuántos documentos sale) y su grupo.",
+          "para_que": "que cada bolita sepa cómo llamarse, qué tan grande dibujarse y de qué color.",
+          "resultado": "Al terminar el ciclo, `nodos` tiene la consulta más un nodo por concepto."
+        }
+      ]
+    },
+    {
+      "titulo": "Nexos entre la consulta y cada concepto",
+      "archivo": "v3/conceptos.py",
+      "desde": 18,
+      "hasta": 19,
+      "intro": "Un nexo es la rayita que une dos bolitas.",
+      "pasos": [
+        {
+          "linea": 18,
+          "codigo": "    # Nexo a la consulta: mas corto cuanto mas frecuente el termino.",
+          "que_hace": "Comentario que explica la regla: mientras más frecuente el término, más corto el nexo.",
+          "para_que": "que quien lea entienda la intención de las rayitas.",
+          "resultado": "Python lo ignora."
+        },
+        {
+          "linea": 19,
+          "codigo": "    nexos = [{\"desde\": 0, \"hasta\": n[\"id\"], \"juntos\": n[\"tamano\"]} for n in nodos[1:]]",
+          "que_hace": "Crea la lista `nexos`: una rayita desde el nodo 0 hasta cada concepto, y guarda en `juntos` el tamaño del concepto.",
+          "para_que": "unir la consulta con todos sus conceptos.",
+          "resultado": "`nexos` tiene un elemento por cada concepto."
+        }
+      ]
+    },
+    {
+      "titulo": "Co-ocurrencia: los 3 compañeros más fuertes",
+      "archivo": "v3/conceptos.py",
+      "desde": 20,
+      "hasta": 28,
+      "intro": "Dos conceptos «co-ocurren» cuando salen juntos en los mismos documentos, como dos amigos que siempre llegan a la misma fiesta.",
+      "pasos": [
+        {
+          "linea": 20,
+          "codigo": "    juntos = (sub[:, mejores].T @ sub[:, mejores]).toarray()  # documentos en comun",
+          "que_hace": "Multiplica la tabla de unos y ceros por su propia transpuesta (`.T @`): cada casilla (a, b) cuenta cuántos documentos tienen a la vez el concepto a y el concepto b. `toarray()` la vuelve una tabla común.",
+          "para_que": "medir qué tan seguido salen juntos dos conceptos (la co-ocurrencia).",
+          "resultado": "`juntos` es una tabla cuadrada de conceptos por conceptos."
+        },
+        {
+          "linea": 21,
+          "codigo": "    np.fill_diagonal(juntos, 0)",
+          "que_hace": "Pone ceros en la diagonal de `juntos`.",
+          "para_que": "que un concepto no se elija a sí mismo como su mejor compañero.",
+          "resultado": "La diagonal queda en 0."
+        },
+        {
+          "linea": 22,
+          "codigo": "    pares = set()",
+          "que_hace": "Crea un conjunto vacío `pares`, una bolsa que no guarda repetidos.",
+          "para_que": "juntar las parejas sin que ninguna salga dos veces.",
+          "resultado": "`pares` empieza vacío."
+        },
+        {
+          "linea": 23,
+          "codigo": "    for a in range(len(mejores)):   # cada concepto se une solo con sus 3 companeros mas fuertes (si no, sale una maraña)",
+          "que_hace": "Recorre cada concepto `a`; el comentario explica que cada uno se une solo con sus 3 compañeros más fuertes porque, si no, saldría una maraña.",
+          "para_que": "evitar un mapa lleno de rayas.",
+          "resultado": "Las tres líneas de abajo se repiten por cada concepto."
+        },
+        {
+          "linea": 24,
+          "codigo": "        for b in np.argsort(-juntos[a])[:3]:",
+          "que_hace": "Ordena a los demás conceptos de mayor a menor co-ocurrencia con `a` y recorre solo los 3 primeros (`[:3]`).",
+          "para_que": "quedarnos con los tres compañeros más fuertes de `a`.",
+          "resultado": "`b` toma, uno por uno, el número de cada compañero."
+        },
+        {
+          "linea": 25,
+          "codigo": "            if juntos[a, b] >= 2:",
+          "que_hace": "Pregunta si `a` y `b` comparten al menos 2 documentos.",
+          "para_que": "pedir que la coincidencia no sea de un solo documento.",
+          "resultado": "Solo si es verdad se ejecuta la línea siguiente."
+        },
+        {
+          "linea": 26,
+          "codigo": "                pares.add((min(a, int(b)), max(a, int(b))))",
+          "que_hace": "Agrega la pareja a `pares`, siempre con el número menor primero (`min`, `max`).",
+          "para_que": "que la pareja (2, 5) y la (5, 2) sean la misma y no se dupliquen.",
+          "resultado": "`pares` crece con parejas únicas."
+        },
+        {
+          "linea": 27,
+          "codigo": "    nexos += [{\"desde\": a + 1, \"hasta\": b + 1, \"juntos\": int(juntos[a, b])} for a, b in sorted(pares)]",
+          "que_hace": "Convierte cada pareja en un nexo con su número de nodo (se suma 1 porque el nodo 0 es la consulta) y el número de documentos que comparten. `sorted` las ordena.",
+          "para_que": "agregar esas rayitas a la lista `nexos`.",
+          "resultado": "`nexos` ahora tiene las rayitas de la consulta y las de los conceptos entre sí."
+        },
+        {
+          "linea": 28,
+          "codigo": "    return {\"nodos\": nodos, \"nexos\": nexos}",
+          "que_hace": "Devuelve un diccionario con los nodos y los nexos.",
+          "para_que": "entregar el mapa terminado a quien llamó a la función.",
+          "resultado": "Resultado: `{\"nodos\": [...], \"nexos\": [...]}`, listo para vis-network."
+        }
+      ]
+    },
+    {
+      "titulo": "Importar las herramientas de aprender.py",
+      "archivo": "v3/aprender.py",
+      "desde": 1,
+      "hasta": 4,
+      "intro": "Recordamos las primeras líneas del archivo antes de ir a la función que nos interesa.",
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir.\"\"\"",
+          "que_hace": "Es la descripción del archivo: aprender de las tarjetas que dejas o tiras con Rocchio, MMR y el pozo para medir.",
+          "para_que": "ubicar a MMR dentro del archivo.",
+          "resultado": "Python no la ejecuta."
+        },
+        {
+          "linea": 2,
+          "codigo": "import numpy as np",
+          "que_hace": "Trae `numpy` con el apodo `np`.",
+          "para_que": "MMR hace cuentas con tablas de números.",
+          "resultado": "Desde aquí existe `np`."
+        },
+        {
+          "linea": 4,
+          "codigo": "from pasos.paso6_metricas import guardar_pozo, ordenes",
+          "que_hace": "Trae dos funciones del paso 6 (`guardar_pozo`, `ordenes`) que usan otras partes del archivo.",
+          "para_que": "la parte del «pozo» para medir; MMR no las necesita.",
+          "resultado": "Quedan disponibles; en este episodio no las usamos."
+        }
+      ]
+    },
+    {
+      "titulo": "MMR: preparar la tabla de parecidos",
+      "archivo": "v3/aprender.py",
+      "desde": 19,
+      "hasta": 24,
+      "intro": "MMR significa «relevancia marginal máxima». Primero medimos qué tanto se parece cada documento a cada otro.",
+      "pasos": [
+        {
+          "linea": 19,
+          "codigo": "def mmr(similitud, X, n, lambda_=0.7):",
+          "que_hace": "Define `mmr` con cuatro entradas: la `similitud` de cada documento con tu consulta, la matriz `X`, cuántos quieres (`n`) y `lambda_`, que vale 0.7 si no dices otra cosa.",
+          "para_que": "pedir la lista de lectura de tamaño `n`; `lambda_` decide qué pesa más: lo relevante o lo distinto.",
+          "resultado": "Todavía no corre; solo define la receta."
+        },
+        {
+          "linea": 20,
+          "codigo": "    \"\"\"Elige n indices: parecidos a la consulta pero distintos entre si (coseno).\"\"\"",
+          "que_hace": "Descripción: elige `n` índices parecidos a la consulta pero distintos entre sí (coseno).",
+          "para_que": "recordar el objetivo: relevante pero distinto.",
+          "resultado": "Solo texto de ayuda."
+        },
+        {
+          "linea": 21,
+          "codigo": "    X = np.asarray(X.todense() if hasattr(X, \"todense\") else X, dtype=float)",
+          "que_hace": "Si `X` viene en formato ralo (casi todo ceros) la vuelve tabla completa (`todense`) y la convierte en números decimales.",
+          "para_que": "poder hacer cuentas simples con ella.",
+          "resultado": "`X` es ahora una tabla común de numpy."
+        },
+        {
+          "linea": 22,
+          "codigo": "    normas = np.linalg.norm(X, axis=1, keepdims=True)",
+          "que_hace": "Calcula la «longitud» de cada fila (`np.linalg.norm`).",
+          "para_que": "para poder comparar solo la dirección de los documentos y no su tamaño.",
+          "resultado": "`normas` tiene un número por documento."
+        },
+        {
+          "linea": 23,
+          "codigo": "    U = X / np.where(normas == 0, 1, normas)",
+          "que_hace": "Divide cada fila entre su longitud; si una longitud es 0, divide entre 1 para no romper nada.",
+          "para_que": "dejar cada documento con longitud 1.",
+          "resultado": "`U` es la tabla normalizada."
+        },
+        {
+          "linea": 24,
+          "codigo": "    entre = U @ U.T   # similitud coseno entre documentos",
+          "que_hace": "Multiplica `U` por su transpuesta: cada casilla es el coseno entre dos documentos.",
+          "para_que": "tener a la mano qué tan parecido es cada documento a cualquier otro.",
+          "resultado": "`entre[i][j]` vale 1 si son idénticos y 0 si no comparten nada."
+        }
+      ]
+    },
+    {
+      "titulo": "MMR: elegir uno por uno",
+      "archivo": "v3/aprender.py",
+      "desde": 25,
+      "hasta": 30,
+      "intro": "Ahora el ciclo: en cada vuelta escogemos al mejor candidato, descontando a los que se parecen a lo ya elegido.",
+      "pasos": [
+        {
+          "linea": 25,
+          "codigo": "    elegidos, resto = [], list(range(len(similitud)))",
+          "que_hace": "Crea dos listas: `elegidos` (vacía) y `resto` (todos los números de documento, de 0 hasta el último).",
+          "para_que": "llevar la cuenta de a quién ya escogimos y a quién falta.",
+          "resultado": "`elegidos = []` y `resto = [0, 1, 2, …]`."
+        },
+        {
+          "linea": 26,
+          "codigo": "    while resto and len(elegidos) < n:",
+          "que_hace": "Repite mientras queden candidatos y todavía no tengamos `n` elegidos.",
+          "para_que": "parar en cuanto la lista de lectura esté completa.",
+          "resultado": "Las líneas siguientes corren una vez por cada documento elegido."
+        },
+        {
+          "linea": 27,
+          "codigo": "        puntaje = [lambda_ * similitud[i] - (1 - lambda_) * max((entre[i][j] for j in elegidos), default=0)",
+          "que_hace": "Para cada candidato `i`, calcula `lambda_ × similitud con la consulta − (1 − lambda_) × su mayor parecido con alguno de los ya elegidos`. Si todavía no hay elegidos, el castigo es 0 (`default=0`).",
+          "para_que": "premiar lo relevante (0.7) y castigar lo repetido (0.3).",
+          "resultado": "Un puntaje alto significa «relevante y distinto de lo que ya tengo»."
+        },
+        {
+          "linea": 28,
+          "codigo": "                   for i in resto]",
+          "que_hace": "Continúa la línea anterior: hace ese cálculo para cada `i` de `resto`.",
+          "para_que": "producir un puntaje por cada candidato que falta.",
+          "resultado": "`puntaje` es una lista con un número por candidato."
+        },
+        {
+          "linea": 29,
+          "codigo": "        elegidos.append(resto.pop(int(np.argmax(puntaje))))",
+          "que_hace": "Busca la posición del puntaje más alto (`argmax`), saca a ese documento de `resto` (`pop`) y lo agrega a `elegidos`.",
+          "para_que": "escoger al mejor de esta vuelta.",
+          "resultado": "`elegidos` crece de uno en uno."
+        },
+        {
+          "linea": 30,
+          "codigo": "    return elegidos",
+          "que_hace": "Devuelve la lista de documentos elegidos, en el orden en que se eligieron.",
+          "para_que": "entregar la lista de lectura.",
+          "resultado": "Resultado: una lista de números de documento, por ejemplo `[18, 40, 7, …]`."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

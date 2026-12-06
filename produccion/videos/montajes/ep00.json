@@ -1,0 +1,17 @@
+{
+  "id": "ep00",
+  "salida": "salida/ep00.mp4",
+  "voz": "voz/ep00.m4a",
+  "subtitulos": "subtitulos/ep00.srt",
+  "guion": "produccion/tutorial/ep00/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep00"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "00"
+    }
+  ]
+}

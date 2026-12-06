@@ -1,0 +1,21 @@
+{
+  "id": "ep05",
+  "salida": "salida/ep05.mp4",
+  "voz": "voz/ep05.m4a",
+  "subtitulos": "subtitulos/ep05.srt",
+  "guion": "produccion/tutorial/ep05/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep05"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "05"
+    },
+    {
+      "tipo": "animacion",
+      "nombre": "tfidf"
+    }
+  ]
+}

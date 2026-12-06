@@ -1,0 +1,25 @@
+# Alcance
+
+## Qué hace y qué no hace
+
+| Sí hace | No hace |
+|---|---|
+| Recupera metadatos (título, resumen, año, DOI, enlace) de OpenAlex | No descarga artículos completos |
+| Agrupa y ordena los resultados, y muestra por qué aparece cada uno | No evalúa la calidad ni la veracidad de un artículo |
+| Usa un modelo de lenguaje local, una sola vez por sesión | No usa chats en línea ni envía las preguntas a un modelo remoto |
+| Exporta la lista a .md, .bib y .ris | No tiene cuentas de usuario ni base de datos en la nube |
+| Funciona en la computadora de quien lo usa, con respaldo si el modelo falla | No es un servidor público ni una aplicación móvil |
+| Admite documentos en inglés y en español | No sustituye la lectura ni la decisión de quien investiga |
+
+## Técnicas del curso utilizadas
+
+| Letra | Técnica | Dónde aparece en NexuZ |
+|---|---|---|
+| d | Vectorización de textos | TF-IDF sobre título y resumen [@salton1988], con scikit-learn [@pedregosa2011] |
+| c | Agrupamiento con K-means | Grupos temáticos y mapa 2D [@macqueen1967] |
+| e | Modelo de lenguaje local | Pregunta de enfoque con Ollama, sin chats en línea |
+| a | Aprendizaje supervisado | Clasificador de relevancia entrenado con las tarjetas calificadas (`pasos/paso7_clasificador.py`; se evalúa en `evaluar.py`) |
+
+## Fuera del alcance
+
+Quedan fuera las cuentas de usuario, los servicios en la nube, la lectura de textos completos y cualquier juicio sobre la calidad de los artículos. La evaluación se limita a cinco temas con un experto por tema, por lo que sus conclusiones no se generalizan a otros campos. [RESULTADOS PENDIENTES]

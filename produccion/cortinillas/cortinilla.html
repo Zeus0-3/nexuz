@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cortinilla NexuZ</title>
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;src:url("../../web/fuentes/AtkinsonHyperlegible-400.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;src:url("../../web/fuentes/AtkinsonHyperlegible-700.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;src:url("../../web/fuentes/JetBrainsMono-400.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:600;src:url("../../web/fuentes/JetBrainsMono-600.woff2") format("woff2")}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#escena{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000;transform-origin:0 0;
+  display:flex;flex-direction:column;justify-content:center;padding:0 160px;box-sizing:border-box}
+#cmd{font:600 54px/1.3 "JetBrains Mono",monospace;color:#39ff6a;white-space:pre;min-height:70px}
+#cur{display:inline-block;width:30px;height:56px;background:#39ff6a;vertical-align:-8px;margin-left:4px;animation:parpadeo 1s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+#bloque{margin-top:90px;opacity:0;transition:opacity .7s}
+#titulo{font:700 128px/1.1 "Atkinson Hyperlegible",sans-serif;color:#fff}
+#sub{font:400 48px/1.3 "Atkinson Hyperlegible",sans-serif;color:#9fe8b4;margin-top:28px}
+#escena.fuera{opacity:0;transition:opacity .7s}
+</style>
+</head>
+<body>
+<div id="escena"><div id="cmd"><span id="txt"></span><span id="cur"></span></div>
+<div id="bloque"><div id="titulo"></div><div id="sub"></div></div></div>
+<script id="datos" type="application/json">
+[
+  {
+    "id": "cap0",
+    "comando": "$ nexuz capitulo 0 --apertura",
+    "titulo": "Apertura",
+    "subtitulo": "Presentación de NexuZ"
+  },
+  {
+    "id": "cap1",
+    "comando": "$ nexuz capitulo 1 --necesidad",
+    "titulo": "La necesidad",
+    "subtitulo": "Por qué nació esta herramienta"
+  },
+  {
+    "id": "cap2",
+    "comando": "$ nexuz capitulo 2 --idea",
+    "titulo": "La idea",
+    "subtitulo": "Filtrar y acercar, no juzgar"
+  },
+  {
+    "id": "cap3",
+    "comando": "$ nexuz capitulo 3 --como-piensa",
+    "titulo": "Cómo piensa",
+    "subtitulo": "El camino de una pregunta a un mapa"
+  },
+  {
+    "id": "cap4",
+    "comando": "$ nexuz capitulo 4 --demostracion",
+    "titulo": "Demostración",
+    "subtitulo": "NexuZ funcionando en vivo"
+  },
+  {
+    "id": "cap5",
+    "comando": "$ nexuz capitulo 5 --funciona",
+    "titulo": "¿Funciona?",
+    "subtitulo": "Lo que se midió, a ciegas"
+  },
+  {
+    "id": "cap6",
+    "comando": "$ nexuz capitulo 6 --limites-cierre",
+    "titulo": "Límites y cierre",
+    "subtitulo": "Lo que NexuZ no hace, y lo que sigue"
+  },
+  {
+    "id": "ep00",
+    "comando": "$ nexuz episodio 00 --bienvenida",
+    "titulo": "Bienvenida: qué vamos a construir",
+    "subtitulo": "NexuZ desde cero · Episodio 0"
+  },
+  {
+    "id": "ep01",
+    "comando": "$ nexuz episodio 01 --herramientas",
+    "titulo": "Herramientas: Python, la terminal, VS Code, venv y pip",
+    "subtitulo": "NexuZ desde cero · Episodio 1"
+  },
+  {
+    "id": "ep02",
+    "comando": "$ nexuz episodio 02 --apis",
+    "titulo": "Conseguir las APIs: OpenAlex y Ollama",
+    "subtitulo": "NexuZ desde cero · Episodio 2"
+  },
+  {
+    "id": "ep03",
+    "comando": "$ nexuz episodio 03 --openalex",
+    "titulo": "Primera búsqueda en OpenAlex",
+    "subtitulo": "NexuZ desde cero · Episodio 3"
+  },
+  {
+    "id": "ep04",
+    "comando": "$ nexuz episodio 04 --cache",
+    "titulo": "Caché, saldo agotado (429) y varias fuentes",
+    "subtitulo": "NexuZ desde cero · Episodio 4"
+  },
+  {
+    "id": "ep05",
+    "comando": "$ nexuz episodio 05 --tfidf",
+    "titulo": "Limpiar texto y TF-IDF",
+    "subtitulo": "NexuZ desde cero · Episodio 5"
+  },
+  {
+    "id": "ep06",
+    "comando": "$ nexuz episodio 06 --kmeans",
+    "titulo": "Agrupar con K-means, silhouette y mapa 2D",
+    "subtitulo": "NexuZ desde cero · Episodio 6"
+  },
+  {
+    "id": "ep07",
+    "comando": "$ nexuz episodio 07 --por-que",
+    "titulo": "¿Por qué apareció este artículo?",
+    "subtitulo": "NexuZ desde cero · Episodio 7"
+  },
+  {
+    "id": "ep08",
+    "comando": "$ nexuz episodio 08 --llm",
+    "titulo": "El LLM local: una sola llamada con respaldo",
+    "subtitulo": "NexuZ desde cero · Episodio 8"
+  },
+  {
+    "id": "ep09",
+    "comando": "$ nexuz episodio 09 --rocchio",
+    "titulo": "Tarjetas y Rocchio: aprender de lo que eliges",
+    "subtitulo": "NexuZ desde cero · Episodio 9"
+  },
+  {
+    "id": "ep10",
+    "comando": "$ nexuz episodio 10 --grafo-mmr",
+    "titulo": "El mapa de conceptos y la lista MMR",
+    "subtitulo": "NexuZ desde cero · Episodio 10"
+  },
+  {
+    "id": "ep11",
+    "comando": "$ nexuz episodio 11 --flujo",
+    "titulo": "Sesiones y el flujo completo",
+    "subtitulo": "NexuZ desde cero · Episodio 11"
+  },
+  {
+    "id": "ep12",
+    "comando": "$ nexuz episodio 12 --backend",
+    "titulo": "El backend: un servidor local con la biblioteca estándar",
+    "subtitulo": "NexuZ desde cero · Episodio 12"
+  },
+  {
+    "id": "ep13",
+    "comando": "$ nexuz episodio 13 --html",
+    "titulo": "Frontend I: HTML, el esqueleto de la página",
+    "subtitulo": "NexuZ desde cero · Episodio 13"
+  },
+  {
+    "id": "ep14",
+    "comando": "$ nexuz episodio 14 --css",
+    "titulo": "Frontend II: CSS y la interfaz de lujo",
+    "subtitulo": "NexuZ desde cero · Episodio 14"
+  },
+  {
+    "id": "ep15",
+    "comando": "$ nexuz episodio 15 --javascript",
+    "titulo": "Frontend III: JavaScript, la página que conversa",
+    "subtitulo": "NexuZ desde cero · Episodio 15"
+  },
+  {
+    "id": "ep16",
+    "comando": "$ nexuz episodio 16 --exportar",
+    "titulo": "Exportar a Obsidian, BibTeX y RIS",
+    "subtitulo": "NexuZ desde cero · Episodio 16"
+  },
+  {
+    "id": "ep17",
+    "comando": "$ nexuz episodio 17 --evaluar",
+    "titulo": "Evaluar",
+    "subtitulo": "NexuZ desde cero · Episodio 17"
+  },
+  {
+    "id": "ep18",
+    "comando": "$ nexuz episodio 18 --publicar",
+    "titulo": "Publicar",
+    "subtitulo": "NexuZ desde cero · Episodio 18"
+  }
+]
+</script>
+<script>
+// Tiempos en milisegundos (se pueden cambiar aquí)
+var T = {inicio: 500, tecla: 55, pausa: 500, aparece: 700, sostiene: 2000, desvanece: 700};
+var params = new URLSearchParams(location.search);
+var esc = document.getElementById("escena");
+function ajustar(){ var k = Math.min(innerWidth/1920, innerHeight/1080);
+  esc.style.transform = "translate(" + (innerWidth-1920*k)/2 + "px," + (innerHeight-1080*k)/2 + "px) scale(" + k + ")"; }
+addEventListener("resize", ajustar); ajustar();
+
+var ctx = null;
+function clic(){ // sonido opcional: ?sonido=1
+  if (params.get("sonido") !== "1") return;
+  try { ctx = ctx || new AudioContext(); var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 900 + Math.random()*300; g.gain.value = 0.04;
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.025); } catch (e) {}
+}
+
+function elegir(lista){
+  var id = params.get("id") || lista[0].id;
+  return lista.filter(function(c){ return c.id === id; })[0] || lista[0];
+}
+function correr(c){
+  window.CORTINILLA_MS = T.inicio + c.comando.length*T.tecla + T.pausa + T.aparece + T.sostiene + T.desvanece;
+  document.getElementById("titulo").textContent = c.titulo;
+  document.getElementById("sub").textContent = c.subtitulo;
+  var txt = document.getElementById("txt"), i = 0;
+  function tecla(){ if (i < c.comando.length){ txt.textContent += c.comando[i++]; clic(); setTimeout(tecla, T.tecla); } else {
+    setTimeout(function(){ document.getElementById("bloque").style.opacity = 1;
+      setTimeout(function(){ esc.classList.add("fuera"); window.CORTINILLA_FIN = true; }, T.aparece + T.sostiene); }, T.pausa); } }
+  setTimeout(tecla, T.inicio);
+}
+var incrustado = JSON.parse(document.getElementById("datos").textContent);
+function listo(lista){ correr(elegir(lista)); }
+// Con http(s) se lee cortinillas.json; con file:// (o si falla) se usa la copia incrustada.
+if (location.protocol === "file:") listo(incrustado);
+else fetch("cortinillas.json").then(function(r){ return r.json(); }).then(listo).catch(function(){ listo(incrustado); });
+</script>
+</body>
+</html>

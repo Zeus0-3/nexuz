@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Flujo de NexuZ (animación)</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee}
+#tit{position:absolute;left:0;width:1920px;top:70px;text-align:center;font-size:72px;font-weight:700;color:#a78bfa}
+#sub{position:absolute;left:0;width:1920px;top:170px;text-align:center;font-size:40px;color:#9a9aab}
+#linea{position:absolute;left:60px;top:360px;height:8px;width:1800px;background:#23252e;border-radius:4px}
+#relleno{position:absolute;left:60px;top:360px;height:8px;width:0;background:linear-gradient(90deg,#a78bfa,#4fc1ff);border-radius:4px}
+.p{position:absolute;top:300px;width:275px;opacity:0}
+.num{width:128px;height:128px;margin:0 auto;border-radius:50%;background:#15171d;border:6px solid var(--c);color:var(--c);font-size:64px;font-weight:700;line-height:116px;text-align:center;box-shadow:0 0 0 12px #0e0f13}
+.n{margin-top:40px;text-align:center;font-size:48px;font-weight:700;color:var(--c)}
+.d{margin-top:16px;text-align:center;font-size:34px;line-height:1.3}
+.m{margin-top:14px;text-align:center;font-family:JBMono,monospace;font-size:32px;color:#9a9aab}
+#frase{position:absolute;left:0;width:1920px;top:880px;text-align:center;font-size:84px;font-weight:700;opacity:0}
+#frase i{font-style:normal;color:#3ddc97}
+</style></head><body>
+<div id="esc">
+<div id="tit">El flujo de NexuZ</div>
+<div id="sub">De una pregunta vaga a una lista de lectura corta</div>
+<div id="linea"></div><div id="relleno"></div>
+<div id="pasos"></div>
+<div id="frase">NexuZ <i>filtra y acerca</i>, no juzga.</div>
+</div>
+<script>
+// Pasos del flujo: nombre, descripción, detalle técnico y color.
+const PASOS=[
+ ["Pregunta","Escribes lo que quieres estudiar","tu texto libre","#a78bfa"],
+ ["Búsqueda","OpenAlex trae unos 100 artículos","~100 docs","#4fc1ff"],
+ ["Enfoque","Agrupa y propone una pregunta","TF-IDF<br>K-means<br>1 llamada LLM","#3ddc97"],
+ ["Tarjetas","Marcas lo que te sirve en 3 rondas","Rocchio","#ff6b6b"],
+ ["Mapa","Conceptos conectados y qué leer primero","grafo + MMR","#a78bfa"],
+ ["Exportar","Te llevas tu lista",".md .bib .ris","#3ddc97"]
+];
+const T0=1500, PASO=3300, T_LINEA=T0+PASOS.length*PASO-1200, T_FRASE=T_LINEA+1500, DUR=T_FRASE+5500;
+window.ANIM_DURACION_MS=DUR;
+const caja=document.getElementById('pasos'), els=[];
+PASOS.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='p';d.style.left=(60+i*(275+30))+'px';d.style.setProperty('--c',p[3]);
+  d.innerHTML=`<div class="num">${i+1}</div><div class="n">${p[0]}</div><div class="d">${p[1]}</div><div class="m">${p[2]}</div>`;
+  caja.appendChild(d);els.push(d);
+});
+const esc=document.getElementById('esc'),rel=document.getElementById('relleno'),fr=document.getElementById('frase');
+function ajusta(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+  esc.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
+addEventListener('resize',ajusta);ajusta();
+const suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function dibuja(t){
+  // la línea llena avanza hasta el centro de cada círculo conforme aparece el paso
+  let ancho=0;
+  els.forEach((d,i)=>{
+    const a=suave((t-(T0+i*PASO))/700);
+    d.style.opacity=a;d.style.transform=`translateY(${(1-a)*30}px)`;
+    if(a>0) ancho=(i*(275+30)+137)*1+ (i<PASOS.length-1?(275+30)*suave((t-(T0+i*PASO+900))/(PASO-1000)):0);
+  });
+  rel.style.width=Math.min(ancho+(ancho>0?0:0),1800)+'px';
+  if(t>=T0+(PASOS.length-1)*PASO) rel.style.width=(5*305+137)+'px';
+  const f=suave((t-T_FRASE)/1200);fr.style.opacity=f;fr.style.transform=`translateY(${(1-f)*24}px)`;
+}
+const pausa=new URLSearchParams(location.search).get('pausa')==='1';
+const tq=new URLSearchParams(location.search).get('t');
+if(pausa){dibuja(DUR);window.ANIM_LISTA=true;}
+else if(tq!==null){dibuja(+tq);window.ANIM_LISTA=true;}
+else{const t0=performance.now();(function f(){const t=performance.now()-t0;dibuja(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(f);else window.ANIM_LISTA=true;})();}
+</script></body></html>

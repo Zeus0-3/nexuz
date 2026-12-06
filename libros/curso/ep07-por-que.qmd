@@ -1,0 +1,181 @@
+# ¿Por qué apareció este artículo? {#sec-ep07}
+
+¡Hola de nuevo! En el episodio anterior el K-means repartió los artículos en grupos, como quien acomoda libros por tema. Hoy respondemos una pregunta que cualquiera se haría frente a una lista de resultados: «¿y por qué me sale *este*?».
+
+NexuZ no se queda en «porque sí». Te muestra, palabra por palabra, cuánto aportó cada una al parecido entre tu pregunta y el artículo. No necesitas saber programar. Vamos a leer juntos un archivo de 25 líneas, y yo te explico cada una.
+
+::: {.callout-note title="Video del episodio"}
+Próximamente en YouTube
+<!-- VIDEO: ep07 -->
+:::
+
+## ¿Qué es la similitud coseno?
+
+Imagina que cada texto es una flecha. Cada palabra del vocabulario es una dirección. El peso de TF-IDF (lo vimos en el episodio 05: es un número que dice qué tan importante es una palabra en un texto) dice cuánto se estira la flecha hacia esa dirección.
+
+Dos textos que hablan de lo mismo apuntan hacia el mismo lado. Dos que hablan de cosas distintas apuntan a lados distintos. La **similitud coseno** mide el ángulo entre las dos flechas. Vale 1 si apuntan igual y 0 si no tienen nada en común [@salton1988]. En la computadora, a cada flecha de estas se le llama **vector**: nada más es una lista de números, uno por palabra.
+
+Una analogía cotidiana: dos playlists. Cada canción es una «palabra» y tú le pones una calificación. Para saber qué tan parecidas son las playlists, multiplicas las calificaciones de las canciones que *las dos* tienen y sumas. Una canción que está en una sola playlist no aporta nada.
+
+Aquí viene lo bonito. Si cada flecha mide exactamente 1 de largo (decimos que está **normalizada**, o sea, que la ajustamos a un largo de 1 para comparar con justicia), el coseno es simplemente «multiplicar palabra por palabra y sumar». A esa operación se le llama *producto punto*, aunque el nombre es lo de menos. Cada multiplicación es el **aporte** de esa palabra.
+
+Entonces la similitud es una suma, y una suma se puede desarmar en sus sumandos. Mostrar esos sumandos es explicar.
+
+## ¿Para qué lo usamos en NexuZ?
+
+Entra en el paso 4 del flujo, después de limpiar el texto y agrupar. Cuando NexuZ muestra una tarjeta, la acompaña de dos datos. Uno son las palabras de tu pregunta que el artículo comparte. El otro es el puesto que tiene dentro de su grupo, donde 1 es el más típico del grupo.
+
+Esa información sale de la función `explicar` del archivo `pasos/paso4_explicar.py`. Una **función** es una receta con nombre: se escribe una vez y se usa cada vez que hace falta.
+
+Recuerda: **NexuZ filtra y acerca, no juzga.** Que un artículo tenga mucha similitud solo significa que comparte palabras con tu pregunta; no dice que sea mejor o más confiable.
+
+## El código, línea por línea
+
+El archivo completo tiene 25 líneas. Los números `<1>`, `<2>`… del código señalan la explicación que aparece debajo. Cada explicación dice qué hace la línea, para qué sirve y qué resultado da. Las líneas en blanco no se explican.
+
+Si algún término te suena raro, no te frenes: léelo como una palabra nueva en otro idioma. Con verla en acción un par de veces, se te va a quedar. Y fíjate en las palabras «centroide» y «diccionario», que usamos más abajo. El **centroide** es el centro de un grupo, como el punto medio de una bolita de artículos. Un **diccionario** de Python es una lista de parejas, igual que uno de papel: cada palabra va con su valor, en este caso, la palabra con su aporte.
+
+```python
+"""Paso 4. Por qué apareció cada artículo: similitud coseno con la consulta, palabra por palabra."""  # <1>
+import numpy as np  # <2>
+import pandas as pd  # <3>
+
+
+def explicar(X, Xg, vec, terminos, km):  # <4>
+    """La consulta se vuelve un vector con el idf de sus palabras y se normaliza.  # <5>
+    Como los renglones de X también miden 1, el coseno es el producto punto, y cada  # <6>
+    sumando (peso en el artículo × peso en la consulta) es el aporte de una palabra."""  # <7>
+    columnas = [vec.vocabulary_[t] for t in terminos]  # <8>
+    q = np.zeros(X.shape[1])  # <9>
+    q[columnas] = vec.idf_[columnas]  # <10>
+    q = q / np.linalg.norm(q)  # <11>
+
+    aportes = X.multiply(q).tocsr()  # <12>
+    aportes.eliminate_zeros()   # quedan solo las palabras que el artículo comparte con la consulta  # <13>
+    similitud = np.asarray(aportes.sum(axis=1)).ravel()  # <14>
+    nombres = vec.get_feature_names_out()  # <15>
+    por_que = [{str(nombres[j]): round(float(v), 3) for j, v in zip(fila.indices, fila.data)}  # <16>
+               for fila in aportes]  # <17>
+
+    # Puesto dentro de su grupo: 1 = el más cercano al centroide (el más típico).  # <18>
+    distancia = km.transform(Xg).min(axis=1)  # <19>
+    puesto_grupo = pd.Series(distancia).groupby(km.labels_).rank(method="first").astype(int)  # <20>
+    return similitud, por_que, list(puesto_grupo)  # <21>
+```
+1. **Línea 1.** Es el texto de presentación del archivo (una cadena entre comillas triples). Python no lo ejecuta: es para que las personas sepan qué hace el archivo. Sirve de etiqueta: dice que este es el paso 4 y que explica, palabra por palabra, por qué apareció cada artículo. Resultado: No produce nada en pantalla; queda como documentación del archivo.
+2. **Línea 2.** Importa numpy y le pone el apodo np. numpy es la biblioteca para trabajar con listas de números en bloque (vectores y matrices). Aquí hace el vector de la consulta y calcula su longitud. Resultado: Desde aquí podemos escribir np.zeros, np.linalg.norm y np.asarray.
+3. **Línea 3.** Importa pandas y le pone el apodo pd. pandas es la biblioteca de tablas y series de datos. Aquí sirve para ordenar a los artículos dentro de su grupo. Resultado: Desde aquí podemos escribir pd.Series.
+4. **Línea 6.** Define una función llamada explicar que recibe cinco cosas: X, Xg, vec, terminos y km. X es la tabla TF-IDF (un renglón por artículo), Xg es la misma tabla con las columnas de la consulta en cero (y los renglones vueltos a normalizar), vec es el vectorizador, terminos son las palabras de la consulta que están en el vocabulario (también en singular o plural, y en pares de palabras como «heat exchanger») y km es el K-means ya entrenado. Resultado: Todavía no corre nada: solo queda definida. Corre cuando alguien la llama.
+5. **Línea 7.** Primera línea del texto explicativo de la función (docstring): dice que la consulta se vuelve un vector con el idf de sus palabras y se normaliza. Recuerda la receta: qué se hace con la pregunta del usuario antes de compararla con los artículos. Resultado: No se ejecuta; es documentación.
+6. **Línea 8.** Segunda línea del docstring: como los renglones de X también miden 1, el coseno es el producto punto. Explica el truco matemático: si dos vectores miden 1, comparar su ángulo es lo mismo que multiplicar y sumar. Resultado: No se ejecuta; es documentación.
+7. **Línea 9.** Tercera línea del docstring: cada sumando (peso en el artículo × peso en la consulta) es el aporte de una palabra. Es la idea central del episodio: la similitud es una suma, y cada palabra pone su parte. Resultado: No se ejecuta; cierra el docstring con las comillas triples.
+8. **Línea 10.** Crea una lista llamada columnas con el número de columna que tiene cada palabra de la consulta en la tabla X. vec.vocabulary_ es un diccionario que dice en qué columna vive cada término. Así sabemos dónde poner el peso de cada palabra de la consulta. Resultado: Una lista de números, por ejemplo uno por cada palabra de terminos.
+9. **Línea 11.** Crea q, un vector lleno de ceros, con tantos lugares como columnas tiene X. q es la consulta convertida en números. X.shape[1] es el número de columnas (de términos). Resultado: Un vector de ceros del mismo ancho que el vocabulario.
+10. **Línea 12.** En los lugares de las palabras de la consulta, pone su idf. El idf mide qué tan rara es una palabra en la colección; las palabras raras pesan más. La consulta no tiene frecuencia propia, por eso usamos solo el idf. Resultado: q ya no es todo ceros: tiene números positivos en las columnas de la consulta.
+11. **Línea 13.** Divide q entre su longitud (norma) para que mida 1. Los renglones de X miden 1; si q también mide 1, el producto punto es el coseno. Resultado: q queda normalizado: su longitud es exactamente 1.
+12. **Línea 15.** Multiplica cada renglón de X por q, posición por posición, y se asegura de que quede en formato disperso eficiente (csr). Cada celda resultante es peso en el artículo × peso en la consulta: el aporte de una palabra. Solo las columnas de la consulta pueden ser distintas de cero. Resultado: Una tabla con un renglón por artículo y casi todo ceros.
+13. **Línea 16.** Borra de la tabla los ceros que quedaron guardados de forma explícita. Así cada renglón solo recuerda las palabras que el artículo comparte con la consulta (lo dice el comentario de la misma línea). Resultado: La tabla de aportes queda limpia: solo lo que importa.
+14. **Línea 17.** Suma los aportes de cada renglón y lo convierte en una lista plana de números. La suma de los aportes de un artículo es su similitud coseno con la consulta. Resultado: similitud: un número por artículo, de 0 (nada en común) hacia 1.
+15. **Línea 18.** Guarda los nombres de las columnas, es decir, las palabras del vocabulario. Hace falta para traducir el número de columna a la palabra real. Resultado: nombres: lista de términos en el mismo orden que las columnas.
+16. **Línea 19.** Empieza una lista por comprensión: para cada artículo (fila) arma un diccionario palabra → aporte redondeado a 3 decimales. Es la respuesta a «¿por qué apareció?»: la lista de palabras con lo que cada una aportó. fila.indices son las columnas con aporte y fila.data sus valores. Resultado: Para cada artículo, algo como {"heat exchanger": 0.012, ...}.
+17. **Línea 20.** Segunda línea de la misma instrucción: recorre cada fila de la tabla de aportes. Completa la lista por comprensión que empezó arriba, una entrada por artículo. Resultado: por_que: lista con un diccionario por artículo; vacío si no comparte palabras.
+18. **Línea 22.** Comentario: avisa que ahora calcularemos el puesto del artículo dentro de su grupo. Aclara que 1 significa el más cercano al centroide (el centro del grupo), el más típico. Resultado: No se ejecuta; es una nota para quien lee.
+19. **Línea 23.** Calcula la distancia de cada artículo a cada centroide y se queda con la menor. La menor distancia es la del centroide de su propio grupo. Xg es la tabla con la que se entrenó el K-means. Resultado: distancia: un número por artículo; más pequeño = más típico de su grupo.
+20. **Línea 24.** Ordena a los artículos dentro de su grupo por distancia y les da puesto 1, 2, 3…, como enteros. groupby(km.labels_) separa por grupo; rank(method="first") numera sin empates. Resultado: puesto_grupo: el puesto de cada artículo dentro de su grupo.
+21. **Línea 25.** Devuelve tres cosas: la similitud, el por qué y el puesto. Es lo que usa la página de resultados para mostrar la explicación de cada tarjeta. Resultado: Una tupla de tres listas, cada una con un elemento por artículo.
+
+## Pruébalo tú
+
+Ahora te toca a ti. La **terminal** es la ventana negra donde escribes órdenes con el teclado. Ábrela en la carpeta de NexuZ y corre el demo con este comando. Usa solo la caché (copia guardada) de la consulta de geotermia, así que no gasta saldo ni necesita internet:
+
+```powershell
+.venv\Scripts\python.exe produccion\tutorial\ep07\demo.py
+```
+
+Esto es lo que salió de verdad en nuestra máquina [probado]:
+
+```text
+== 1. Las palabras de la consulta que están en el vocabulario ==
+['earth', 'air', 'heat', 'exchanger', 'exchangers', 'earth air', 'air heat', 'heat exchanger', 'heat exchangers', 'exchanger earth']
+
+== 2. Cuántos artículos comparten alguna palabra con la consulta ==
+99 de 100
+
+== 3. Los 3 artículos más parecidos y por qué ==
+
+ Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photovoltaic Sy
+  similitud: 0.239
+   exchangers           0.068
+   heat exchangers      0.068
+   heat                 0.017
+   air                  0.016
+   air heat             0.016
+   earth                0.015
+   earth air            0.015
+   heat exchanger       0.012
+   exchanger            0.011
+  suma de aportes: 0.238
+
+ Numerical Assessment of Earth to Air Heat Exchanger with Variable Humidity Condi
+  similitud: 0.189
+   exchangers           0.045
+   heat exchangers      0.045
+   air                  0.017
+   heat                 0.015
+   air heat             0.013
+   earth                0.013
+   earth air            0.013
+   exchanger            0.013
+   heat exchanger       0.013
+  suma de aportes: 0.187
+
+ A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+  similitud: 0.189
+   exchanger earth      0.091
+   heat                 0.018
+   earth                0.016
+   exchanger            0.014
+   heat exchanger       0.014
+   air                  0.013
+   air heat             0.013
+   earth air            0.013
+  suma de aportes: 0.192
+
+== 4. Un artículo sin ninguna palabra de la consulta ==
+Binaların Isıtılması ve Soğutulması için Kullanılan Toprak Hava Isı Değiştiricil | similitud: 0.0 | por_que: {}
+
+== 5. Puesto dentro del grupo (1 = el más típico) ==
+grupo 0: 11 artículos | el más típico: Design of earth–air heat exchanger system
+grupo 1: 20 artículos | el más típico: Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+grupo 2: 13 artículos | el más típico: Solutions for Energy Conservation and Pollution Reduction: E
+grupo 3: 40 artículos | el más típico: Earth-to-air Heat Exchanger for Cooling Applications in a Ho
+grupo 4: 10 artículos | el más típico: Performance Analysis of Galvanized Structures for an Earth-A
+grupo 5: 6 artículos | el más típico: PREHEATING OF SUPPLY AIR THROUGH AN EARTH TO AIR HEAT EXCHAN
+```
+
+Fíjate en tres cosas:
+
+- El primer artículo tiene similitud 0.239, pero sus aportes suman 0.238. No es un error. Cada aporte se redondea a tres decimales antes de mostrarse, y esos redondeos dejan una diferencia mínima.
+- 99 de 100 artículos comparten alguna palabra con la consulta. El que no (el texto en turco) tiene similitud 0.0 y su diccionario `por_que` está vacío. NexuZ no inventa una razón donde no la hay.
+- El grupo 3 tiene 40 artículos y el grupo 5 solo 6. El K-means no hace grupos del mismo tamaño, y eso está bien.
+
+## Resumen
+
+- La similitud coseno mide el ángulo entre dos vectores (las «flechas» de cada texto): 1 si apuntan igual, 0 si no comparten nada.
+- Con vectores que miden 1, el coseno es la suma de (peso en el artículo × peso en la consulta) de cada palabra.
+- Cada sumando es el aporte de una palabra: así NexuZ dice por qué apareció un artículo.
+- La consulta se vuelve un vector con el idf de sus palabras y se normaliza.
+- El puesto dentro del grupo se calcula con la distancia al centroide: 1 es el más típico.
+- NexuZ filtra y acerca, no juzga: la similitud no mide calidad.
+
+## Ejercicio
+
+Abre `produccion/tutorial/ep07/demo.py`, cambia el `3` de `orden[:3]` por `5` y corre el demo otra vez. Mira los cinco artículos más parecidos y busca cuál palabra aporta más en cada uno.
+
+*Pista:* solo cambia ese número. Guarda el archivo y vuelve a correr el mismo comando de la sección «Pruébalo tú». Compara tu salida con la de arriba: los tres primeros deben ser los mismos. Si algo sale raro, no pasa nada: vuelve a poner el `3` y empieza de nuevo.
+
+## Archivos de este episodio
+
+- [`pasos/paso4_explicar.py`](https://github.com/zeus0-3/nexuz/blob/main/pasos/paso4_explicar.py)
+
+*Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.*

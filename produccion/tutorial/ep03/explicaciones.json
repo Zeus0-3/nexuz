@@ -1,0 +1,827 @@
+{
+  "episodio": "03",
+  "titulo": "Primera búsqueda en OpenAlex",
+  "archivo": "pasos/paso1_buscar.py",
+  "archivo_complementario": "v3/fuentes/openalex.py",
+  "intro_tecnologia": "httpx es una biblioteca de Python para hacer peticiones por internet, y OpenAlex es un catálogo abierto de obras académicas al que se le pregunta por una dirección web. Aquí aprendemos a preguntarle, a leer su respuesta en formato JSON y a reconstruir el resumen de cada artículo.",
+  "bloques": [
+    {
+      "titulo": "Importar las herramientas",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 1,
+      "hasta": 5,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"Paso 1. Buscar artículos en OpenAlex y guardar una copia local (caché) para no pagar dos veces.\"\"\"",
+          "que_hace": "Es un comentario largo (docstring) que describe el archivo.",
+          "para_que": "Para que cualquiera sepa de un vistazo qué hace.",
+          "resultado": "Python no ejecuta nada aquí; es solo una nota."
+        },
+        {
+          "linea": 2,
+          "codigo": "import hashlib",
+          "que_hace": "Trae la herramienta hashlib, que convierte texto en una huella de letras y números.",
+          "para_que": "La usaremos para ponerle nombre a cada búsqueda guardada.",
+          "resultado": "Queda disponible el nombre hashlib."
+        },
+        {
+          "linea": 3,
+          "codigo": "import json",
+          "que_hace": "Trae la herramienta json, que lee y escribe el formato JSON.",
+          "para_que": "OpenAlex responde en JSON y nosotros guardamos en JSON.",
+          "resultado": "Queda disponible el nombre json."
+        },
+        {
+          "linea": 4,
+          "codigo": "import os",
+          "que_hace": "Trae os, que habla con el sistema operativo.",
+          "para_que": "Para leer variables de entorno, como nuestra clave.",
+          "resultado": "Queda disponible el nombre os."
+        },
+        {
+          "linea": 5,
+          "codigo": "from datetime import date",
+          "que_hace": "De la biblioteca datetime trae solo date (fecha).",
+          "para_que": "Para anotar el día en que se hizo la búsqueda.",
+          "resultado": "Queda disponible date."
+        }
+      ]
+    },
+    {
+      "titulo": "Traer ayudantes y leer la clave",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 7,
+      "hasta": 10,
+      "pasos": [
+        {
+          "linea": 7,
+          "codigo": "import httpx",
+          "que_hace": "Trae httpx, la biblioteca que hace peticiones por internet.",
+          "para_que": "Es la que le «toca la puerta» a OpenAlex.",
+          "resultado": "Queda disponible httpx."
+        },
+        {
+          "linea": 8,
+          "codigo": "from dotenv import load_dotenv",
+          "que_hace": "De python-dotenv trae load_dotenv, que lee un archivo llamado .env.",
+          "para_que": "Para guardar la clave fuera del código.",
+          "resultado": "Queda disponible load_dotenv."
+        },
+        {
+          "linea": 10,
+          "codigo": "from pasos import RAIZ",
+          "que_hace": "Trae RAIZ, la ruta de la carpeta principal de NexuZ, desde pasos/__init__.py.",
+          "para_que": "Para armar rutas sin escribirlas a mano.",
+          "resultado": "Queda disponible RAIZ."
+        }
+      ]
+    },
+    {
+      "titulo": "Configuración: clave, caché y dirección",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 12,
+      "hasta": 16,
+      "pasos": [
+        {
+          "linea": 12,
+          "codigo": "load_dotenv(RAIZ / \".env\")",
+          "que_hace": "Ejecuta load_dotenv sobre el archivo .env de la raíz.",
+          "para_que": "Para que Python conozca las claves guardadas ahí.",
+          "resultado": "Las variables del .env quedan disponibles; si no existe el archivo, no pasa nada."
+        },
+        {
+          "linea": 13,
+          "codigo": "CLAVE = os.getenv(\"OPENALEX_API_KEY\", \"\")   # opcional; sin clave hay 0.10 USD diarios por red",
+          "que_hace": "Lee la variable OPENALEX_API_KEY; si no existe, usa texto vacío.",
+          "para_que": "La clave es opcional; según el comentario del código, sin ella hay 0.10 USD diarios por red.",
+          "resultado": "CLAVE vale tu clave o una cadena vacía."
+        },
+        {
+          "linea": 14,
+          "codigo": "CACHE = RAIZ / \"datos\" / \"cache\"",
+          "que_hace": "Define la carpeta datos/cache dentro de la raíz (el / une rutas).",
+          "para_que": "Ahí guardaremos cada búsqueda para no repetirla.",
+          "resultado": "CACHE es una ruta."
+        },
+        {
+          "linea": 15,
+          "codigo": "URL = \"https://api.openalex.org/works\"",
+          "que_hace": "Guarda la dirección web de OpenAlex para obras (works).",
+          "para_que": "Es el único lugar al que preguntamos.",
+          "resultado": "URL vale https://api.openalex.org/works."
+        },
+        {
+          "linea": 16,
+          "codigo": "CAMPOS = \"id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index\"",
+          "que_hace": "Guarda en un texto los campos que queremos recibir, separados por comas.",
+          "para_que": "Pedir solo lo necesario hace la respuesta más ligera.",
+          "resultado": "CAMPOS es un texto con ocho nombres de campo."
+        }
+      ]
+    },
+    {
+      "titulo": "Reconstruir el resumen",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 19,
+      "hasta": 24,
+      "pasos": [
+        {
+          "linea": 19,
+          "codigo": "def reconstruir_resumen(indice):",
+          "que_hace": "Define la función reconstruir_resumen, que recibe un índice.",
+          "para_que": "Agrupa los pasos para rearmar un resumen.",
+          "resultado": "Todavía no corre; queda lista para usarse."
+        },
+        {
+          "linea": 20,
+          "codigo": "    \"\"\"OpenAlex manda el resumen como {palabra: [posiciones]}. Se ordena por posición y se une.\"\"\"",
+          "que_hace": "Docstring: explica que OpenAlex manda cada palabra con sus posiciones.",
+          "para_que": "Para entender por qué hace falta reconstruir.",
+          "resultado": "Es solo una nota."
+        },
+        {
+          "linea": 21,
+          "codigo": "    if not indice:",
+          "que_hace": "Si el índice está vacío o no existe, regresa un texto vacío.",
+          "para_que": "Hay obras sin resumen; así no truena el programa.",
+          "resultado": "Devuelve \"\" y la función termina."
+        },
+        {
+          "linea": 22,
+          "codigo": "        return \"\"",
+          "que_hace": "Regresa una cadena vacía.",
+          "para_que": "Es la respuesta para el caso sin resumen.",
+          "resultado": "El resultado es \"\"."
+        },
+        {
+          "linea": 23,
+          "codigo": "    pares = [(pos, palabra) for palabra, posiciones in indice.items() for pos in posiciones]",
+          "que_hace": "Recorre cada palabra y cada una de sus posiciones y arma pares (posición, palabra).",
+          "para_que": "Así cada palabra queda con su lugar en el texto.",
+          "resultado": "Una lista de pares, uno por cada aparición de cada palabra."
+        },
+        {
+          "linea": 24,
+          "codigo": "    return \" \".join(palabra for pos, palabra in sorted(pares))",
+          "que_hace": "Ordena los pares por posición y une las palabras con espacios.",
+          "para_que": "Con las palabras en orden, el texto vuelve a leerse normal.",
+          "resultado": "Devuelve el resumen completo como una sola frase."
+        }
+      ]
+    },
+    {
+      "titulo": "Convertir una obra a nuestro formato",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 27,
+      "hasta": 43,
+      "pasos": [
+        {
+          "linea": 27,
+          "codigo": "def convertir(obra, posicion):",
+          "que_hace": "Define la función convertir, que recibe una obra y su posición.",
+          "para_que": "Para quedarnos solo con lo que NexuZ usa.",
+          "resultado": "Queda lista para usarse."
+        },
+        {
+          "linea": 28,
+          "codigo": "    \"\"\"Deja solo los campos que usa NexuZ.\"\"\"",
+          "que_hace": "Docstring: dice que deja solo los campos que usa NexuZ.",
+          "para_que": "Documentar la intención de la función.",
+          "resultado": "Es solo una nota."
+        },
+        {
+          "linea": 29,
+          "codigo": "    lugar = obra.get(\"primary_location\") or {}",
+          "que_hace": "Toma primary_location de la obra; si falta, usa un diccionario vacío.",
+          "para_que": "Ahí viene la revista y el enlace; no siempre existe.",
+          "resultado": "lugar es un diccionario (quizá vacío)."
+        },
+        {
+          "linea": 30,
+          "codigo": "    revista = lugar.get(\"source\") or {}",
+          "que_hace": "De lugar toma source (la revista); si falta, usa uno vacío.",
+          "para_que": "Para después pedir el nombre de la revista sin errores.",
+          "resultado": "revista es un diccionario (quizá vacío)."
+        },
+        {
+          "linea": 31,
+          "codigo": "    doi = (obra.get(\"doi\") or \"\").replace(\"https://doi.org/\", \"\").lower()",
+          "que_hace": "Toma el DOI, le quita el prefijo https://doi.org/ y lo pasa a minúsculas.",
+          "para_que": "Un mismo DOI debe verse igual siempre.",
+          "resultado": "doi queda como 10.xxxx/… o vacío."
+        },
+        {
+          "linea": 32,
+          "codigo": "    return {",
+          "que_hace": "Empieza a construir el diccionario que devolvemos.",
+          "para_que": "Es el registro limpio del artículo.",
+          "resultado": "Se abre el diccionario."
+        },
+        {
+          "linea": 33,
+          "codigo": "        \"openalex_id\": obra[\"id\"],",
+          "que_hace": "Guarda el identificador de OpenAlex.",
+          "para_que": "Es la identidad única del artículo.",
+          "resultado": "Llave openalex_id."
+        },
+        {
+          "linea": 34,
+          "codigo": "        \"doi\": doi,",
+          "que_hace": "Guarda el DOI limpio.",
+          "para_que": "Sirve para citar y para detectar repetidos.",
+          "resultado": "Llave doi."
+        },
+        {
+          "linea": 35,
+          "codigo": "        \"titulo\": obra.get(\"display_name\") or \"\",",
+          "que_hace": "Guarda el título (o vacío si falta).",
+          "para_que": "Es lo que verá la persona en la tarjeta.",
+          "resultado": "Llave titulo."
+        },
+        {
+          "linea": 36,
+          "codigo": "        \"autores\": [a[\"author\"][\"display_name\"] for a in obra.get(\"authorships\", [])[:10]],",
+          "que_hace": "Toma el nombre de los primeros 10 autores.",
+          "para_que": "Limita la lista para no cargar de más.",
+          "resultado": "Llave autores: una lista de nombres."
+        },
+        {
+          "linea": 37,
+          "codigo": "        \"anio\": obra.get(\"publication_year\"),",
+          "que_hace": "Guarda el año de publicación.",
+          "para_que": "Sirve para filtrar y ordenar por fecha.",
+          "resultado": "Llave anio."
+        },
+        {
+          "linea": 38,
+          "codigo": "        \"fuente\": revista.get(\"display_name\"),",
+          "que_hace": "Guarda el nombre de la revista.",
+          "para_que": "Dice dónde se publicó.",
+          "resultado": "Llave fuente (puede ser None)."
+        },
+        {
+          "linea": 39,
+          "codigo": "        \"idioma\": obra.get(\"language\"),",
+          "que_hace": "Guarda el idioma.",
+          "para_que": "Para filtrar por idioma más adelante.",
+          "resultado": "Llave idioma, por ejemplo en."
+        },
+        {
+          "linea": 40,
+          "codigo": "        \"enlace\": lugar.get(\"landing_page_url\") or (f\"https://doi.org/{doi}\" if doi else obra[\"id\"]),",
+          "que_hace": "Elige la página del artículo; si no hay, usa el DOI; y si tampoco, el id de OpenAlex.",
+          "para_que": "Siempre debe haber un enlace para abrir.",
+          "resultado": "Llave enlace."
+        },
+        {
+          "linea": 41,
+          "codigo": "        \"resumen\": reconstruir_resumen(obra.get(\"abstract_inverted_index\")),",
+          "que_hace": "Llama a reconstruir_resumen con el índice invertido.",
+          "para_que": "Convierte el formato raro en texto legible.",
+          "resultado": "Llave resumen con el texto."
+        },
+        {
+          "linea": 42,
+          "codigo": "        \"posicion_openalex\": posicion,   # 1 = el primero que dio OpenAlex",
+          "que_hace": "Guarda en qué lugar llegó el artículo.",
+          "para_que": "Servirá para comparar con el orden de OpenAlex.",
+          "resultado": "Llave posicion_openalex (1 es el primero)."
+        },
+        {
+          "linea": 43,
+          "codigo": "    }",
+          "que_hace": "Cierra el diccionario.",
+          "para_que": "Termina el registro.",
+          "resultado": "La función devuelve el registro limpio."
+        }
+      ]
+    },
+    {
+      "titulo": "buscar: primero la caché",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 46,
+      "hasta": 51,
+      "pasos": [
+        {
+          "linea": 46,
+          "codigo": "def buscar(consulta, n=300):",
+          "que_hace": "Define buscar, con consulta y n (por defecto 300).",
+          "para_que": "Es la función principal del archivo.",
+          "resultado": "Queda lista para usarse."
+        },
+        {
+          "linea": 47,
+          "codigo": "    \"\"\"Trae hasta n artículos con resumen, en páginas de 100. Si ya se buscó, lee la caché.\"\"\"",
+          "que_hace": "Docstring: trae hasta n artículos con resumen, de 100 en 100, o lee la caché.",
+          "para_que": "Documentar qué promete la función.",
+          "resultado": "Es solo una nota."
+        },
+        {
+          "linea": 48,
+          "codigo": "    nombre = hashlib.sha1(f\"{consulta}|{n}\".encode(\"utf-8\")).hexdigest()",
+          "que_hace": "Mezcla consulta y n en un texto y saca su huella SHA-1.",
+          "para_que": "Dos búsquedas iguales dan el mismo nombre de archivo.",
+          "resultado": "nombre es una cadena de 40 caracteres."
+        },
+        {
+          "linea": 49,
+          "codigo": "    ruta = CACHE / f\"{nombre}.json\"",
+          "que_hace": "Arma la ruta del archivo en la caché con ese nombre.",
+          "para_que": "Para saber dónde buscar y dónde guardar.",
+          "resultado": "ruta apunta a un archivo .json."
+        },
+        {
+          "linea": 50,
+          "codigo": "    if ruta.exists():",
+          "que_hace": "Pregunta si ese archivo ya existe.",
+          "para_que": "Si existe, ya hicimos esta búsqueda.",
+          "resultado": "Verdadero o falso."
+        },
+        {
+          "linea": 51,
+          "codigo": "        return json.loads(ruta.read_text(encoding=\"utf-8\"))[\"registros\"]",
+          "que_hace": "Lee el archivo, lo convierte de JSON a datos de Python y devuelve los registros.",
+          "para_que": "Evita volver a pagar la misma búsqueda.",
+          "resultado": "Regresa la lista guardada y termina la función."
+        }
+      ]
+    },
+    {
+      "titulo": "buscar: pedir a OpenAlex página por página",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 53,
+      "hasta": 67,
+      "pasos": [
+        {
+          "linea": 53,
+          "codigo": "    registros = []",
+          "que_hace": "Crea una lista vacía.",
+          "para_que": "Aquí iremos juntando artículos.",
+          "resultado": "registros es []."
+        },
+        {
+          "linea": 54,
+          "codigo": "    for pagina in range(1, n // 100 + 1):",
+          "que_hace": "Repite una vez por página: n // 100 páginas, contando desde 1.",
+          "para_que": "El código pide las páginas de 100 en 100.",
+          "resultado": "Con n=300, pagina vale 1, 2 y 3."
+        },
+        {
+          "linea": 55,
+          "codigo": "        parametros = {\"search.title_and_abstract\": consulta, \"filter\": \"has_abstract:true\",",
+          "que_hace": "Empieza el diccionario de parámetros: consulta y filtro has_abstract:true.",
+          "para_que": "Pedimos solo obras que tengan resumen.",
+          "resultado": "Se abre el diccionario."
+        },
+        {
+          "linea": 56,
+          "codigo": "                      \"per_page\": 100, \"page\": pagina, \"select\": CAMPOS}",
+          "que_hace": "Agrega artículos por página, número de página y campos a recibir.",
+          "para_que": "Dice qué porción queremos y qué datos.",
+          "resultado": "Se completa parametros."
+        },
+        {
+          "linea": 57,
+          "codigo": "        if CLAVE:",
+          "que_hace": "Si hay clave, entra al siguiente paso.",
+          "para_que": "La clave es opcional.",
+          "resultado": "Verdadero solo si CLAVE no está vacía."
+        },
+        {
+          "linea": 58,
+          "codigo": "            parametros[\"api_key\"] = CLAVE",
+          "que_hace": "Agrega la clave a los parámetros.",
+          "para_que": "Para que OpenAlex nos identifique.",
+          "resultado": "parametros incluye api_key."
+        },
+        {
+          "linea": 59,
+          "codigo": "        respuesta = httpx.get(URL, params=parametros, timeout=30)",
+          "que_hace": "Hace la petición GET a la URL con los parámetros, esperando 30 segundos como máximo.",
+          "para_que": "Es la pregunta real a OpenAlex.",
+          "resultado": "respuesta contiene el código de estado y el cuerpo."
+        },
+        {
+          "linea": 60,
+          "codigo": "        if respuesta.status_code != 200:",
+          "que_hace": "Revisa si el código de estado es distinto de 200 (200 significa «todo bien»).",
+          "para_que": "Detectar fallas a tiempo.",
+          "resultado": "Verdadero si algo salió mal."
+        },
+        {
+          "linea": 61,
+          "codigo": "            raise SystemExit(f\"OpenAlex respondió con el código {respuesta.status_code}. \"",
+          "que_hace": "Detiene el programa con un mensaje que incluye el código recibido.",
+          "para_que": "Para no seguir con datos incompletos.",
+          "resultado": "El programa termina mostrando el mensaje."
+        },
+        {
+          "linea": 62,
+          "codigo": "                             \"Si es 429, se acabó el saldo del día.\")",
+          "que_hace": "Completa el mensaje: si es 429, se acabó el saldo del día.",
+          "para_que": "Explica la causa más probable.",
+          "resultado": "Parte del texto de error."
+        },
+        {
+          "linea": 63,
+          "codigo": "        obras = respuesta.json()[\"results\"]",
+          "que_hace": "Convierte la respuesta de JSON a Python y toma la lista results.",
+          "para_que": "Ahí vienen los artículos.",
+          "resultado": "obras es una lista de hasta 100."
+        },
+        {
+          "linea": 64,
+          "codigo": "        inicio = len(registros)",
+          "que_hace": "Guarda cuántos registros llevamos.",
+          "para_que": "Para numerar bien la posición en la página siguiente.",
+          "resultado": "inicio es un número."
+        },
+        {
+          "linea": 65,
+          "codigo": "        registros += [convertir(obra, inicio + i + 1) for i, obra in enumerate(obras)]",
+          "que_hace": "Convierte cada obra con convertir y las suma a registros, numerando desde inicio + 1.",
+          "para_que": "Mantiene la posición global de OpenAlex.",
+          "resultado": "registros crece con los artículos limpios."
+        },
+        {
+          "linea": 66,
+          "codigo": "        if len(obras) < 100:   # ya no hay más páginas",
+          "que_hace": "Si llegaron menos de 100 obras, ya no hay más páginas.",
+          "para_que": "Evitar peticiones inútiles.",
+          "resultado": "Verdadero en la última página."
+        },
+        {
+          "linea": 67,
+          "codigo": "            break",
+          "que_hace": "Sale del ciclo for.",
+          "para_que": "Cortar cuando se acabaron los resultados.",
+          "resultado": "El programa pasa a guardar."
+        }
+      ]
+    },
+    {
+      "titulo": "buscar: guardar y devolver",
+      "archivo": "pasos/paso1_buscar.py",
+      "desde": 69,
+      "hasta": 72,
+      "pasos": [
+        {
+          "linea": 69,
+          "codigo": "    CACHE.mkdir(parents=True, exist_ok=True)",
+          "que_hace": "Crea la carpeta de caché si no existe.",
+          "para_que": "Para poder guardar el archivo.",
+          "resultado": "La carpeta existe."
+        },
+        {
+          "linea": 70,
+          "codigo": "    guardado = {\"consulta\": consulta, \"fecha\": date.today().isoformat(), \"registros\": registros}",
+          "que_hace": "Arma un diccionario con consulta, fecha de hoy y registros.",
+          "para_que": "Guardar también cuándo y qué se buscó.",
+          "resultado": "guardado listo para escribirse."
+        },
+        {
+          "linea": 71,
+          "codigo": "    ruta.write_text(json.dumps(guardado, ensure_ascii=False), encoding=\"utf-8\")",
+          "que_hace": "Convierte guardado a JSON con acentos y lo escribe en el archivo.",
+          "para_que": "La próxima vez se leerá de aquí.",
+          "resultado": "Se crea el archivo en datos/cache."
+        },
+        {
+          "linea": 72,
+          "codigo": "    return registros",
+          "que_hace": "Devuelve la lista de registros.",
+          "para_que": "Es la respuesta de la función.",
+          "resultado": "Quien llamó recibe los artículos."
+        }
+      ]
+    },
+    {
+      "titulo": "Importar y configurar",
+      "archivo": "v3/fuentes/openalex.py",
+      "desde": 1,
+      "hasta": 7,
+      "pasos": [
+        {
+          "linea": 1,
+          "codigo": "\"\"\"OpenAlex: fuente principal (abierta y de pago, la marca la da open_access.is_oa).\"\"\"",
+          "que_hace": "Docstring: dice que OpenAlex es la fuente principal.",
+          "para_que": "Documentar el archivo.",
+          "resultado": "Solo una nota."
+        },
+        {
+          "linea": 2,
+          "codigo": "from pasos.paso1_buscar import CLAVE, URL, reconstruir_resumen",
+          "que_hace": "Importa CLAVE, URL y reconstruir_resumen del paso 1.",
+          "para_que": "Reusar, no copiar código.",
+          "resultado": "Quedan disponibles esos tres nombres."
+        },
+        {
+          "linea": 4,
+          "codigo": "from . import pedir",
+          "que_hace": "Importa pedir del módulo vecino (v3/fuentes/__init__.py).",
+          "para_que": "pedir hace la petición con caché y registro.",
+          "resultado": "Queda disponible pedir."
+        },
+        {
+          "linea": 6,
+          "codigo": "CAMPOS = \"id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index,type,open_access\"",
+          "que_hace": "Define los campos que pedimos, ahora con type y open_access.",
+          "para_que": "Saber el tipo de obra y si es de acceso abierto.",
+          "resultado": "CAMPOS es un texto."
+        },
+        {
+          "linea": 7,
+          "codigo": "TIPOS = {\"articulo\": \"article|review\", \"libro\": \"book|book-chapter\", \"tesis\": \"dissertation\"}",
+          "que_hace": "Diccionario que traduce palabras de la interfaz a tipos de OpenAlex.",
+          "para_que": "La persona elige «artículo»; OpenAlex entiende article|review.",
+          "resultado": "TIPOS['articulo'] vale article|review."
+        }
+      ]
+    },
+    {
+      "titulo": "armar_filtro: los filtros",
+      "archivo": "v3/fuentes/openalex.py",
+      "desde": 10,
+      "hasta": 26,
+      "pasos": [
+        {
+          "linea": 10,
+          "codigo": "def armar_filtro(f):",
+          "que_hace": "Define armar_filtro, que recibe un diccionario f.",
+          "para_que": "Convierte lo elegido en el texto de filtro.",
+          "resultado": "Queda lista para usarse."
+        },
+        {
+          "linea": 11,
+          "codigo": "    \"\"\"Filtro de OpenAlex. A los libros no se les exige resumen (muchos no lo traen).\"\"\"",
+          "que_hace": "Docstring: a los libros no se les exige resumen.",
+          "para_que": "Muchos libros no lo traen.",
+          "resultado": "Solo una nota."
+        },
+        {
+          "linea": 12,
+          "codigo": "    partes = [] if f.get(\"tipo\") == \"libro\" else [\"has_abstract:true\"]",
+          "que_hace": "Empieza la lista de partes: vacía para libros, con has_abstract:true para lo demás.",
+          "para_que": "Pedir resumen salvo en libros.",
+          "resultado": "partes es una lista."
+        },
+        {
+          "linea": 13,
+          "codigo": "    if f.get(\"desde\"):",
+          "que_hace": "Si se indicó año inicial, entra.",
+          "para_que": "Filtro opcional por fecha.",
+          "resultado": "Verdadero si existe desde."
+        },
+        {
+          "linea": 14,
+          "codigo": "        partes.append(f\"from_publication_date:{f['desde']}-01-01\")",
+          "que_hace": "Agrega from_publication_date con el 1 de enero de ese año.",
+          "para_que": "Fecha de inicio.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 15,
+          "codigo": "    if f.get(\"hasta\"):",
+          "que_hace": "Si se indicó año final, entra.",
+          "para_que": "Filtro opcional.",
+          "resultado": "Verdadero si existe hasta."
+        },
+        {
+          "linea": 16,
+          "codigo": "        partes.append(f\"to_publication_date:{f['hasta']}-12-31\")",
+          "que_hace": "Agrega to_publication_date con el 31 de diciembre de ese año.",
+          "para_que": "Fecha de fin.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 17,
+          "codigo": "    if f.get(\"idioma\"):",
+          "que_hace": "Si se indicó idioma, entra.",
+          "para_que": "Filtro opcional.",
+          "resultado": "Verdadero si existe idioma."
+        },
+        {
+          "linea": 18,
+          "codigo": "        partes.append(f\"language:{f['idioma']}\")",
+          "que_hace": "Agrega language:<idioma>.",
+          "para_que": "Limitar al idioma elegido.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 19,
+          "codigo": "    if f.get(\"pais\"):",
+          "que_hace": "Si se indicó país, entra.",
+          "para_que": "Filtro opcional.",
+          "resultado": "Verdadero si existe pais."
+        },
+        {
+          "linea": 20,
+          "codigo": "        partes.append(f\"authorships.institutions.country_code:{f['pais']}\")",
+          "que_hace": "Agrega el filtro por país de las instituciones de los autores.",
+          "para_que": "Limitar por país.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 21,
+          "codigo": "    if f.get(\"abierto\"):",
+          "que_hace": "Si se pidió solo acceso abierto, entra.",
+          "para_que": "Filtro opcional.",
+          "resultado": "Verdadero si abierto está activo."
+        },
+        {
+          "linea": 22,
+          "codigo": "        partes.append(\"open_access.is_oa:true\")",
+          "que_hace": "Agrega open_access.is_oa:true.",
+          "para_que": "Solo obras de acceso abierto.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 23,
+          "codigo": "    tipo = TIPOS.get(f.get(\"tipo\")) or f.get(\"tipo_intencion\")   # manda el tipo elegido por el usuario",
+          "que_hace": "Busca el tipo en TIPOS; si no hay, usa tipo_intencion.",
+          "para_que": "Manda el tipo elegido por la persona.",
+          "resultado": "tipo es un texto o None."
+        },
+        {
+          "linea": 24,
+          "codigo": "    if tipo:",
+          "que_hace": "Si hay tipo, entra.",
+          "para_que": "Solo filtrar si hay algo.",
+          "resultado": "Verdadero con tipo."
+        },
+        {
+          "linea": 25,
+          "codigo": "        partes.append(f\"type:{tipo}\")",
+          "que_hace": "Agrega type:<tipo>.",
+          "para_que": "Limitar al tipo de obra.",
+          "resultado": "partes crece una pieza."
+        },
+        {
+          "linea": 26,
+          "codigo": "    return \",\".join(partes)",
+          "que_hace": "Une todas las partes con comas.",
+          "para_que": "Así lo espera OpenAlex.",
+          "resultado": "Devuelve, por ejemplo, has_abstract:true,type:article|review."
+        }
+      ]
+    },
+    {
+      "titulo": "convertir con más campos",
+      "archivo": "v3/fuentes/openalex.py",
+      "desde": 29,
+      "hasta": 41,
+      "pasos": [
+        {
+          "linea": 29,
+          "codigo": "def convertir(obra, posicion):",
+          "que_hace": "Define convertir, igual que en el paso 1 pero con más campos.",
+          "para_que": "Dejar registros con las mismas llaves.",
+          "resultado": "Queda lista."
+        },
+        {
+          "linea": 30,
+          "codigo": "    lugar = obra.get(\"primary_location\") or {}",
+          "que_hace": "Toma primary_location, o un diccionario vacío.",
+          "para_que": "Evitar errores si falta.",
+          "resultado": "lugar es un diccionario."
+        },
+        {
+          "linea": 31,
+          "codigo": "    doi = (obra.get(\"doi\") or \"\").replace(\"https://doi.org/\", \"\").lower()",
+          "que_hace": "Limpia el DOI: sin prefijo y en minúsculas.",
+          "para_que": "DOI uniforme.",
+          "resultado": "doi es texto."
+        },
+        {
+          "linea": 32,
+          "codigo": "    return {",
+          "que_hace": "Abre el diccionario que se devuelve.",
+          "para_que": "Registro limpio.",
+          "resultado": "Se abre."
+        },
+        {
+          "linea": 33,
+          "codigo": "        \"openalex_id\": obra[\"id\"], \"doi\": doi, \"titulo\": obra.get(\"display_name\") or \"\",",
+          "que_hace": "Guarda id, DOI y título en una línea.",
+          "para_que": "Datos básicos.",
+          "resultado": "Llaves openalex_id, doi y titulo."
+        },
+        {
+          "linea": 34,
+          "codigo": "        \"autores\": [a[\"author\"][\"display_name\"] for a in obra.get(\"authorships\", [])[:10]],",
+          "que_hace": "Guarda hasta 10 autores.",
+          "para_que": "Limitar la lista.",
+          "resultado": "Llave autores."
+        },
+        {
+          "linea": 35,
+          "codigo": "        \"anio\": obra.get(\"publication_year\"), \"fuente\": (lugar.get(\"source\") or {}).get(\"display_name\"),",
+          "que_hace": "Guarda el año y el nombre de la revista.",
+          "para_que": "Contexto de publicación.",
+          "resultado": "Llaves anio y fuente."
+        },
+        {
+          "linea": 36,
+          "codigo": "        \"idioma\": obra.get(\"language\"),",
+          "que_hace": "Guarda el idioma.",
+          "para_que": "Filtrar por idioma.",
+          "resultado": "Llave idioma."
+        },
+        {
+          "linea": 37,
+          "codigo": "        \"enlace\": lugar.get(\"landing_page_url\") or (f\"https://doi.org/{doi}\" if doi else obra[\"id\"]),",
+          "que_hace": "Elige el enlace: página, DOI o id.",
+          "para_que": "Siempre tener enlace.",
+          "resultado": "Llave enlace."
+        },
+        {
+          "linea": 38,
+          "codigo": "        \"resumen\": reconstruir_resumen(obra.get(\"abstract_inverted_index\")),",
+          "que_hace": "Reconstruye el resumen.",
+          "para_que": "Texto legible.",
+          "resultado": "Llave resumen."
+        },
+        {
+          "linea": 39,
+          "codigo": "        \"tipo\": obra.get(\"type\"), \"acceso_abierto\": bool((obra.get(\"open_access\") or {}).get(\"is_oa\")),",
+          "que_hace": "Guarda el tipo y si es de acceso abierto (True/False).",
+          "para_que": "Marcar acceso abierto.",
+          "resultado": "Llaves tipo y acceso_abierto."
+        },
+        {
+          "linea": 40,
+          "codigo": "        \"posicion_openalex\": posicion, \"procedencia\": \"openalex\",",
+          "que_hace": "Guarda la posición en OpenAlex y la procedencia «openalex».",
+          "para_que": "Saber de qué fuente vino.",
+          "resultado": "Llaves posicion_openalex y procedencia."
+        },
+        {
+          "linea": 41,
+          "codigo": "    }",
+          "que_hace": "Cierra el diccionario.",
+          "para_que": "Fin del registro.",
+          "resultado": "Devuelve el registro."
+        }
+      ]
+    },
+    {
+      "titulo": "buscar: preguntar con caché",
+      "archivo": "v3/fuentes/openalex.py",
+      "desde": 44,
+      "hasta": 50,
+      "pasos": [
+        {
+          "linea": 44,
+          "codigo": "def buscar(consulta, filtros, n=100):",
+          "que_hace": "Define buscar con consulta, filtros y n (100 por defecto).",
+          "para_que": "Función que usa el resto de NexuZ.",
+          "resultado": "Queda lista."
+        },
+        {
+          "linea": 45,
+          "codigo": "    parametros = {\"search.title_and_abstract\": consulta, \"filter\": armar_filtro(filtros),",
+          "que_hace": "Empieza los parámetros: consulta y filtro armado.",
+          "para_que": "Lo que preguntamos.",
+          "resultado": "Se abre parametros."
+        },
+        {
+          "linea": 46,
+          "codigo": "                  \"per_page\": n, \"select\": CAMPOS}",
+          "que_hace": "Agrega cuántos resultados por página y los campos.",
+          "para_que": "Pedir lo justo.",
+          "resultado": "parametros completo."
+        },
+        {
+          "linea": 47,
+          "codigo": "    if filtros.get(\"sort\"):",
+          "que_hace": "Si hay orden pedido, entra.",
+          "para_que": "Orden opcional.",
+          "resultado": "Verdadero si filtros trae sort."
+        },
+        {
+          "linea": 48,
+          "codigo": "        parametros[\"sort\"] = filtros[\"sort\"]",
+          "que_hace": "Agrega sort a los parámetros.",
+          "para_que": "OpenAlex ordena por ese criterio.",
+          "resultado": "parametros incluye sort."
+        },
+        {
+          "linea": 49,
+          "codigo": "    datos = pedir(\"openalex\", URL, parametros, {\"api_key\": CLAVE} if CLAVE else None)",
+          "que_hace": "Llama a pedir: petición con caché; la clave va aparte.",
+          "para_que": "La clave no debe entrar en la huella de la caché.",
+          "resultado": "datos es la respuesta ya en Python."
+        },
+        {
+          "linea": 50,
+          "codigo": "    return [convertir(o, i + 1) for i, o in enumerate(datos.get(\"results\", []))]",
+          "que_hace": "Convierte cada obra con convertir, numerando desde 1.",
+          "para_que": "Lista limpia.",
+          "resultado": "Devuelve la lista de registros (vacía si no hubo)."
+        }
+      ]
+    }
+  ],
+  "salida": "salida.txt"
+}

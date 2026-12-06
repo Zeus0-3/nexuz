@@ -1,0 +1,370 @@
+{
+ "episodio": "02",
+ "titulo": "Conseguir las APIs: OpenAlex y Ollama",
+ "archivo": ".env.example",
+ "archivos": [
+  ".env.example",
+  ".gitignore"
+ ],
+ "intro_tecnologia": "Una API es una puerta con reglas por la que un programa le pide cosas a otro: NexuZ le pide artículos a OpenAlex por internet y le pide una pregunta a Ollama, que corre el modelo de lenguaje (LLM) dentro de tu propia computadora. Para usar OpenAlex conviene tener una clave gratuita; esa clave va en el archivo .env, y el archivo .gitignore se encarga de que nunca se suba a GitHub.",
+ "bloques": [
+  {
+   "titulo": "La clave de OpenAlex",
+   "archivo": ".env.example",
+   "desde": 1,
+   "hasta": 3,
+   "pasos": [
+    {
+     "linea": 1,
+     "codigo": "# Copia este archivo como .env y pon tu clave gratuita de OpenAlex (https://openalex.org/settings/api).",
+     "que_hace": "Es un comentario (empieza con `#`): Python y la app lo ignoran, es una nota para ti. Dice que copies este archivo como `.env` y pongas tu clave gratuita.",
+     "para_que": "Te indica el paso humano que el código no puede hacer por ti: sacar la clave en la página de OpenAlex.",
+     "resultado": "Ninguno en pantalla; solo orienta a quien lee el archivo."
+    },
+    {
+     "linea": 2,
+     "codigo": "# Sin clave la app funciona, pero comparte un saldo diario pequeño con toda tu red.",
+     "que_hace": "Otro comentario: explica que sin clave la app funciona, pero comparte un saldo diario pequeño con toda tu red.",
+     "para_que": "Te dice que la clave es opcional, aunque conviene tenerla [doc: OpenAlex da 0.10 USD diarios sin clave y 1 USD con clave].",
+     "resultado": "Ninguno en pantalla; si no pones clave, NexuZ igual busca."
+    },
+    {
+     "linea": 3,
+     "codigo": "OPENALEX_API_KEY=",
+     "que_hace": "Declara una variable de entorno: el nombre `OPENALEX_API_KEY`, el signo `=` y, a la derecha, el valor. Aquí el valor va vacío.",
+     "para_que": "Cuando pegues tu clave después del `=` en tu `.env`, `python-dotenv` la leerá y NexuZ se la mandará a OpenAlex con cada búsqueda.",
+     "resultado": "En la plantilla queda vacía a propósito; en tu `.env` la clave quedaría pegada justo después del `=`, sin comillas ni espacios."
+    }
+   ]
+  },
+  {
+   "titulo": "Fuentes de pago (apagadas)",
+   "archivo": ".env.example",
+   "desde": 5,
+   "hasta": 14,
+   "pasos": [
+    {
+     "linea": 5,
+     "codigo": "# --- Fuentes de pago (apagadas si la clave está vacía). Usa SOLO tu clave propia. Detalle: docs/FUENTES_DE_PAGO.md",
+     "que_hace": "Título de sección en comentario: las fuentes de pago están apagadas mientras su clave esté vacía y debes usar solo tu clave propia.",
+     "para_que": "Protege de usar claves ajenas y remite al detalle en `docs/FUENTES_DE_PAGO.md`.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 6,
+     "codigo": "# ScienceDirect (Elsevier): requiere suscripción de tu institución. Términos: https://dev.elsevier.com/policy.html",
+     "que_hace": "Comentario sobre ScienceDirect (Elsevier): exige una suscripción de tu institución y trae el enlace a sus términos.",
+     "para_que": "Recuerda que no basta tener la clave: hay que tener el permiso de la institución.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 7,
+     "codigo": "# ELSEVIER_API_KEY=",
+     "que_hace": "Variable `ELSEVIER_API_KEY` con un `#` delante: está comentada, así que NexuZ no la ve.",
+     "para_que": "Si algún día tienes la clave de tu institución, quita el `#` y pégala; mientras tanto la fuente queda apagada.",
+     "resultado": "Con el `#`, la fuente de Elsevier no se usa."
+    },
+    {
+     "linea": 8,
+     "codigo": "# ELSEVIER_INSTTOKEN=",
+     "que_hace": "Igual que la anterior: `ELSEVIER_INSTTOKEN` comentada. Es un segundo dato que a veces pide Elsevier.",
+     "para_que": "Se usa junto con la clave anterior solo si tu institución te lo da.",
+     "resultado": "Con el `#`, no se usa."
+    },
+    {
+     "linea": 9,
+     "codigo": "# Springer Nature: uso personal y no comercial, sin multiplicar claves. Términos: https://datasolutions.springernature.com/terms-conditions/",
+     "que_hace": "Comentario sobre Springer Nature: uso personal y no comercial, sin multiplicar claves.",
+     "para_que": "Te avisa la regla de uso antes de pedir la clave.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 10,
+     "codigo": "# SPRINGER_API_KEY=",
+     "que_hace": "Variable `SPRINGER_API_KEY` comentada: lugar para tu clave de Springer.",
+     "para_que": "Quita el `#` solo si ya sacaste tu propia clave.",
+     "resultado": "Con el `#`, la fuente de Springer queda apagada."
+    },
+    {
+     "linea": 11,
+     "codigo": "# IEEE Xplore: solo clientes IEEE, sin caché ni uso en IA. Términos: https://developer.ieee.org/API_Terms_of_Use2",
+     "que_hace": "Comentario sobre IEEE Xplore: solo para clientes IEEE, sin guardar caché ni usarla en IA.",
+     "para_que": "Avisa una restricción de licencia importante para un proyecto con LLM.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 12,
+     "codigo": "# IEEE_API_KEY=",
+     "que_hace": "Variable `IEEE_API_KEY` comentada.",
+     "para_que": "Lugar para la clave de IEEE, si eres cliente.",
+     "resultado": "Con el `#`, queda apagada."
+    },
+    {
+     "linea": 13,
+     "codigo": "# Web of Science Starter: Trial 50 llamadas/día. Términos: https://clarivate.com/download/web-of-science-apis/",
+     "que_hace": "Comentario sobre Web of Science Starter: prueba de 50 llamadas por día, con enlace a sus términos.",
+     "para_que": "Te dice el límite antes de que lo gastes.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 14,
+     "codigo": "# WOS_API_KEY=",
+     "que_hace": "Variable `WOS_API_KEY` comentada.",
+     "para_que": "Lugar para la clave de Web of Science.",
+     "resultado": "Con el `#`, queda apagada."
+    }
+   ]
+  },
+  {
+   "titulo": "Fuentes gratuitas opcionales",
+   "archivo": ".env.example",
+   "desde": 16,
+   "hasta": 21,
+   "pasos": [
+    {
+     "linea": 16,
+     "codigo": "# --- Fuentes gratuitas opcionales ---",
+     "que_hace": "Título de sección en comentario: fuentes gratuitas que puedes activar si quieres.",
+     "para_que": "Separa lo gratuito de lo de pago.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 17,
+     "codigo": "# Semantic Scholar: funciona sin clave; con clave tiene su propio límite. Uso no comercial y atribución obligatoria.",
+     "que_hace": "Comentario sobre Semantic Scholar: funciona sin clave; con clave tiene su propio límite; uso no comercial y atribución obligatoria.",
+     "para_que": "Te recuerda la condición de uso (citar la fuente).",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 18,
+     "codigo": "# Términos: https://api.semanticscholar.org/license/",
+     "que_hace": "Segunda línea del comentario anterior con el enlace a la licencia de Semantic Scholar.",
+     "para_que": "Para que puedas leer los términos completos.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 19,
+     "codigo": "# SEMANTIC_SCHOLAR_API_KEY=",
+     "que_hace": "Variable `SEMANTIC_SCHOLAR_API_KEY` comentada.",
+     "para_que": "Opcional: con clave, esa fuente tiene su propio límite.",
+     "resultado": "Semantic Scholar es una fuente extra apagada por defecto; si algún día la activas, funciona aunque esta línea siga comentada."
+    },
+    {
+     "linea": 20,
+     "codigo": "# Unpaywall: corrige el color verde/morado por DOI. Pide TU correo en cada consulta; solo se usa si lo pones aquí.",
+     "que_hace": "Comentario sobre Unpaywall: corrige el color verde o morado de acceso abierto por DOI y pide TU correo en cada consulta.",
+     "para_que": "Explica por qué esta variable es tu correo y no una clave, y que solo se usa si tú lo pones.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 21,
+     "codigo": "# UNPAYWALL_EMAIL=",
+     "que_hace": "Variable `UNPAYWALL_EMAIL` comentada: lugar para tu correo.",
+     "para_que": "Si lo activas, NexuZ manda tu correo a Unpaywall en cada consulta; por eso nunca se manda sin tu permiso.",
+     "resultado": "Con el `#`, no se manda nada."
+    }
+   ]
+  },
+  {
+   "titulo": "Lo que nunca se sube: claves y entorno",
+   "archivo": ".gitignore",
+   "desde": 1,
+   "hasta": 4,
+   "pasos": [
+    {
+     "linea": 1,
+     "codigo": ".venv/",
+     "que_hace": "Ignora la carpeta `.venv/` (la barra final indica carpeta): tu caja de herramientas de Python del episodio 1.",
+     "para_que": "Pesa mucho y cada quien puede recrearla con `pip install -r requirements.txt`.",
+     "resultado": "Git no la sube a GitHub."
+    },
+    {
+     "linea": 2,
+     "codigo": ".env",
+     "que_hace": "Ignora el archivo `.env`, justo donde pegaste tu clave. Es la línea más importante de este episodio.",
+     "para_que": "Evita que tu clave se publique por accidente: cualquiera que la vea podría gastar tu saldo.",
+     "resultado": "Aunque hagas `git add .`, el `.env` no entra; `.env.example` sí, porque está vacío."
+    },
+    {
+     "linea": 3,
+     "codigo": "__pycache__/",
+     "que_hace": "Ignora las carpetas `__pycache__/`, donde Python guarda copias ya traducidas de tus archivos.",
+     "para_que": "Son archivos automáticos, sin valor para quien descarga el proyecto.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 4,
+     "codigo": "*.pyc",
+     "que_hace": "Ignora todo archivo que termine en `.pyc` (el `*` significa «cualquier nombre»).",
+     "para_que": "Son esas mismas copias traducidas de Python.",
+     "resultado": "No se suben."
+    }
+   ]
+  },
+  {
+   "titulo": "Datos locales y resultados",
+   "archivo": ".gitignore",
+   "desde": 5,
+   "hasta": 12,
+   "pasos": [
+    {
+     "linea": 5,
+     "codigo": "datos/cache/",
+     "que_hace": "Ignora `datos/cache/`: las respuestas de OpenAlex guardadas en tu compu.",
+     "para_que": "Es la caché que evita gastar saldo dos veces; se regenera sola.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 6,
+     "codigo": "datos/sesiones/",
+     "que_hace": "Ignora `datos/sesiones/`: tus sesiones de uso de la app.",
+     "para_que": "Son datos de tu uso personal, no del proyecto.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 7,
+     "codigo": "datos/etiquetas/",
+     "que_hace": "Ignora `datos/etiquetas/`: archivos CSV con las etiquetas de tus sesiones de uso.",
+     "para_que": "Son datos de tu uso personal, no del proyecto.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 8,
+     "codigo": "datos/nltk_data/",
+     "que_hace": "Ignora `datos/nltk_data/`: listas de palabras que descarga la biblioteca nltk.",
+     "para_que": "Se vuelven a descargar solas.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 9,
+     "codigo": "datos/modelo.joblib",
+     "que_hace": "Ignora el archivo `datos/modelo.joblib`, el clasificador ya entrenado.",
+     "para_que": "Lo genera el paso del clasificador (`pasos/paso7_clasificador.py`), así que se puede volver a crear.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 10,
+     "codigo": "resultados/*",
+     "que_hace": "Ignora todo lo que haya dentro de `resultados/`.",
+     "para_que": "Los resultados generados se ignoran por defecto.",
+     "resultado": "Nada de `resultados/` se sube, salvo la excepción de la línea siguiente."
+    },
+    {
+     "linea": 11,
+     "codigo": "!resultados/evaluacion/",
+     "que_hace": "Excepción: el signo `!` al inicio significa «esta sí». Se conserva `resultados/evaluacion/`.",
+     "para_que": "La evaluación sí debe quedar publicada para que se pueda revisar.",
+     "resultado": "Esa subcarpeta sí se sube."
+    },
+    {
+     "linea": 12,
+     "codigo": "respaldo_v1/",
+     "que_hace": "Ignora `respaldo_v1/`: la copia de la primera versión del proyecto.",
+     "para_que": "Es un respaldo histórico que no hace falta publicar.",
+     "resultado": "No se sube."
+    }
+   ]
+  },
+  {
+   "titulo": "Producción pesada",
+   "archivo": ".gitignore",
+   "desde": 13,
+   "hasta": 18,
+   "pasos": [
+    {
+     "linea": 13,
+     "codigo": "# producción pesada (videos y grabaciones se regeneran con los scripts)",
+     "que_hace": "Comentario: explica que lo siguiente es producción pesada (videos y grabaciones) que se regenera con los scripts.",
+     "para_que": "Aclara por qué esos archivos no se suben.",
+     "resultado": "Ninguno en pantalla."
+    },
+    {
+     "linea": 14,
+     "codigo": "produccion/**/salida/",
+     "que_hace": "Ignora cualquier carpeta `salida/` dentro de `produccion/` (`**` significa «a cualquier profundidad»).",
+     "para_que": "Ahí caen los archivos pesados que generan los scripts de video.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 15,
+     "codigo": "*.mp4",
+     "que_hace": "Ignora todos los archivos `.mp4`.",
+     "para_que": "Los videos pesan demasiado para Git; se regeneran.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 16,
+     "codigo": "*.webm",
+     "que_hace": "Ignora todos los archivos `.webm`.",
+     "para_que": "Mismo motivo: grabaciones pesadas.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 17,
+     "codigo": "*.wav",
+     "que_hace": "Ignora todos los archivos `.wav`.",
+     "para_que": "Audios sin comprimir: muy pesados.",
+     "resultado": "No se suben."
+    },
+    {
+     "linea": 18,
+     "codigo": "*.m4a",
+     "que_hace": "Ignora todos los archivos `.m4a`.",
+     "para_que": "Audios de narración que se regeneran.",
+     "resultado": "No se suben."
+    }
+   ]
+  },
+  {
+   "titulo": "Libros y otros",
+   "archivo": ".gitignore",
+   "desde": 19,
+   "hasta": 24,
+   "pasos": [
+    {
+     "linea": 19,
+     "codigo": "node_modules/",
+     "que_hace": "Ignora `node_modules/`, la carpeta de bibliotecas de Node.js.",
+     "para_que": "Se recrea al instalar; pesa mucho.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 20,
+     "codigo": "_book/",
+     "que_hace": "Ignora `_book/`, donde Quarto escribe el libro ya armado.",
+     "para_que": "El libro se reconstruye desde los `.qmd`.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 21,
+     "codigo": "_site/",
+     "que_hace": "Ignora `_site/`, la salida de sitios web de Quarto.",
+     "para_que": "Mismo motivo: es producto, no fuente.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 22,
+     "codigo": ".quarto/",
+     "que_hace": "Ignora `.quarto/`, la carpeta de trabajo interna de Quarto.",
+     "para_que": "Son archivos temporales.",
+     "resultado": "No se sube."
+    },
+    {
+     "linea": 23,
+     "codigo": "!evaluacion/pozos/",
+     "que_hace": "Excepción con `!`: sí se conserva `evaluacion/pozos/`.",
+     "para_que": "Los pozos de evaluación son parte de lo que se puede revisar.",
+     "resultado": "Esa carpeta sí se sube."
+    },
+    {
+     "linea": 24,
+     "codigo": "pruebas/salida/",
+     "que_hace": "Ignora `pruebas/salida/`: lo que producen las pruebas en navegador.",
+     "para_que": "Son archivos generados al correr pruebas.",
+     "resultado": "No se sube."
+    }
+   ]
+  }
+ ],
+ "salida": "salida.txt"
+}

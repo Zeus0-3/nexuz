@@ -1,0 +1,17 @@
+{
+  "id": "ep18",
+  "salida": "salida/ep18.mp4",
+  "voz": "voz/ep18.m4a",
+  "subtitulos": "subtitulos/ep18.srt",
+  "guion": "produccion/tutorial/ep18/guion.md",
+  "piezas": [
+    {
+      "tipo": "cortinilla",
+      "id": "ep18"
+    },
+    {
+      "tipo": "recorrido",
+      "ep": "18"
+    }
+  ]
+}

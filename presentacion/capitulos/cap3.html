@@ -1,0 +1,65 @@
+<!-- Capítulo 3: Cómo piensa (2:30-5:00). Guion en ../guion/cap3.md -->
+<section class="slide" data-comando="nexuz --capitulo 3" data-titulo="Cómo <em>piensa</em>" data-notes="Cortinilla. 2:30. Ahora abrimos la caja: cuatro técnicas sencillas y una sola llamada al modelo.">
+</section>
+<section class="slide" data-title="TF-IDF" data-notes="2:35. TF-IDF: contamos cuántas veces aparece cada palabra en un artículo (TF) y la hacemos valer más si casi nadie más la usa (IDF). Así «the» pesa poco y «earth-air» pesa mucho. Fórmula de IDF suavizada de scikit-learn [doc]. El ejemplo de la animación usa 4 títulos reales de la consulta de geotermia con conteo crudo [probado]; la app usa además bigramas y sublinear_tf [supuesto: simplificación].">
+  <div class="eyebrow a">Técnica 1</div>
+  <h2 class="a" style="--d:1">Palabras que <em>importan</em></h2>
+  <div class="cols" style="align-items:center;gap:50px">
+    <div style="flex:1;min-width:0">
+      <p class="a" style="--d:2">Una palabra pesa más si aparece mucho aquí y poco en el resto.</p>
+      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">peso = TF × IDF</pre>
+    </div>
+    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/tfidf.html" title="tfidf" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
+  </div>
+</section>
+<section class="slide" data-title="K-means" data-notes="3:10. K-means: ponemos k centros, cada artículo se une al más cercano, movemos los centros y repetimos hasta que nada cambia. Elegimos k de 3 a 6 con la silhouette [doc: v3/pasos]. La animación usa k = 3 solo para ilustrar; la sesión real eligió 6 [probado].">
+  <div class="eyebrow a">Técnica 2</div>
+  <h2 class="a" style="--d:1">Grupos por <em>cercanía</em></h2>
+  <div class="cols" style="align-items:center;gap:50px">
+    <div style="flex:1;min-width:0">
+      <p class="a" style="--d:2">Agrupa los artículos que hablan de lo mismo.</p>
+      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">k = número de grupos</pre>
+    </div>
+    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/kmeans.html" title="kmeans" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
+  </div>
+</section>
+<section class="slide" data-title="Silhouette honesta" data-notes="3:40. Honestidad: la silhouette mide qué tan separados quedan los grupos, de −1 a 1. En texto sale muy baja: en una consulta de prueba (agrivoltaic) salió entre 0.003 y 0.006 [probado: resultados/agrivoltaic_silhouette.csv]. La reportamos tal cual. Los temas se traslapan, así que los grupos son una guía para explorar, no fronteras. Por eso el mapa filtra y acerca, no juzga.">
+  <div class="eyebrow a">Sin maquillaje</div>
+  <h2 class="a" style="--d:1">La silhouette en texto sale <em>baja</em></h2>
+  <ul>
+    <li class="a" style="--d:2">Cerca de 0.006 en una consulta de prueba</li>
+    <li class="a" style="--d:3">Los temas se traslapan: lo decimos tal cual</li>
+    <li class="a" style="--d:4">Los grupos guían, no sentencian</li>
+  </ul>
+</section>
+<section class="slide" data-title="Rocchio" data-notes="4:00. Rocchio: tu consulta es una flecha; lo que marcas «me lo quedo» la jala hacia ese grupo y lo que tiras la empuja lejos. Valores α=1, β=0.75, γ=0.15 [probado: v3/aprender.py]. La consulta q ya incluye 0.5×centro del grupo elegido y 0.3×pistas de intención [probado: v3/flujo.py:65-67]. Las rondas 2 y 3 usan lo dejado y lo tirado.">
+  <div class="eyebrow a">Técnica 3</div>
+  <h2 class="a" style="--d:1">Aprende de <em>tus decisiones</em></h2>
+  <div class="cols" style="align-items:center;gap:50px">
+    <div style="flex:1;min-width:0">
+      <p class="a" style="--d:2">Lo que te quedas acerca la búsqueda; lo que tiras la aleja.</p>
+      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">q' = α·q + β·media(sí) − γ·media(no)</pre>
+    </div>
+    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/rocchio.html" title="rocchio" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
+  </div>
+</section>
+<section class="slide" data-title="MMR" data-notes="4:30. MMR: de la lista de lectura elige uno por uno el que más aporta y castiga al que se parece mucho a los ya elegidos. λ = 0.7 [probado: v3/aprender.py]. Los números de la animación son inventados a propósito y así lo dice el letrero.">
+  <div class="eyebrow a">Técnica 4</div>
+  <h2 class="a" style="--d:1">Lista corta <em>sin repetir</em></h2>
+  <div class="cols" style="align-items:center;gap:50px">
+    <div style="flex:1;min-width:0">
+      <p class="a" style="--d:2">Elige lo relevante y baja lo que se parece a lo ya elegido.</p>
+      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">puntaje = λ·relevancia − (1−λ)·parecido</pre>
+    </div>
+    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/mmr.html" title="mmr" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
+  </div>
+</section>
+<section class="slide" data-title="Una llamada al LLM" data-notes="4:50. Una sola llamada al modelo local (Ollama) por sesión, para redactar la pregunta de enfoque. Si Ollama está apagado, lento o responde algo roto, entra un respaldo sin modelo y la app sigue [probado: v3/llm.py]. Siguiente capítulo: qué se obtuvo. 5:00.">
+  <div class="eyebrow a">Y el modelo</div>
+  <h2 class="a" style="--d:1">Una sola llamada al <em>LLM</em></h2>
+  <ul>
+    <li class="a" style="--d:2">Solo escribe la pregunta de enfoque</li>
+    <li class="a" style="--d:3">Local, con Ollama</li>
+    <li class="a" style="--d:4">Si falla, entra el respaldo y todo sigue</li>
+  </ul>
+</section>
