@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>MMR (animación)</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13}
+canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="esc"><canvas id="c" width="1920" height="1080"></canvas></div>
+<script>
+// Ejemplo ilustrativo: relevancias y parecidos inventados solo para mostrar la idea (no son datos medidos)
+const LAMBDA=0.7;                       // mismo valor que lambda_ en v3/aprender.py
+const N=["A","B","C","D","E","F"], REL=[0.90,0.88,0.80,0.78,0.70,0.65];
+const S=[[1,.90,.20,.25,.15,.10],[.90,1,.20,.22,.18,.10],[.20,.20,1,.85,.20,.15],[.25,.22,.85,1,.20,.12],[.15,.18,.20,.20,1,.30],[.10,.10,.15,.12,.30,1]];
+const RONDAS=4;
+// MMR real: en cada ronda guarda puntajes y penalizaciones
+const rondas=[]; let elegidos=[];
+for(let r=0;r<RONDAS;r++){
+  const f=[]; for(let i=0;i<6;i++){ if(elegidos.includes(i))continue;
+    let pm=0,vs=-1; elegidos.forEach(j=>{if(S[i][j]>pm){pm=S[i][j];vs=j;}});
+    f.push({i,base:LAMBDA*REL[i],pen:(1-LAMBDA)*pm,vs,sc:LAMBDA*REL[i]-(1-LAMBDA)*pm});}
+  const gana=f.reduce((a,b)=>b.sc>a.sc?b:a).i;
+  rondas.push({prev:elegidos.slice(),f,gana}); elegidos=elegidos.concat(gana);
+}
+// Línea de tiempo (ms)
+const T_INI=3000, T_R=6200, T_FIN=4000, DUR=T_INI+RONDAS*T_R+T_FIN;
+window.ANIM_DURACION_MS=DUR;
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const cl=t=>Math.max(0,Math.min(1,t)), ease=t=>{t=cl(t);return t*t*(3-2*t)};
+const AZ="#4fc1ff",VE="#3ddc97",RO="#ff6b6b",MO="#a78bfa",TX="#e8e8ee",GR="#9a9aab";
+const ATK="Atkinson, sans-serif", MONO="JBMono, monospace";
+const BX=400, BW=520, Y0=255, DY=128, BH=56;
+function txt(s,x,y,sz,col,fam,w,al){g.font=(w||400)+" "+sz+"px "+fam;g.fillStyle=col;g.textAlign=al||"left";g.textBaseline="middle";g.fillText(s,x,y);}
+function dibuja(t){
+  g.clearRect(0,0,1920,1080); g.fillStyle="#0e0f13"; g.fillRect(0,0,1920,1080);
+  txt("MMR: relevante pero distinto",80,95,64,MO,ATK,700);
+  txt("Ejemplo ilustrativo, los números son inventados",80,160,32,GR,ATK);
+  // ronda actual y fase
+  const tr=t-T_INI, fin=tr>=RONDAS*T_R;
+  const r=fin?RONDAS-1:Math.max(0,Math.floor(tr/T_R)), loc=fin?T_R:Math.max(0,tr-r*T_R);
+  const R=rondas[r];
+  const fA=ease(loc/900), fB=ease((loc-1500)/1800), fC=ease((loc-3700)/700);
+  const intro=t<T_INI;
+  const mostrado=intro?0:1;
+  // filas
+  for(let i=0;i<6;i++){
+    const y=Y0+i*DY, fila=R.f.find(o=>o.i===i), ord=elegidos.indexOf(i);
+    const ya=R.prev.includes(i)||(fin&&elegidos.includes(i)), esGana=i===R.gana&&!fin;
+    const pick=ya||(esGana&&fC>0);
+    const aparece=intro?ease((t-i*250)/700):1;
+    g.globalAlpha=aparece;
+    if(pick){g.strokeStyle=VE;g.lineWidth=4;g.fillStyle="rgba(61,220,151,"+(ya?0.10:0.10*fC)+")";g.beginPath();g.roundRect(60,y-52,1120,104,16);g.fill();
+      g.globalAlpha=aparece*(ya?1:fC);g.stroke();g.globalAlpha=aparece;}
+    txt("Candidato "+N[i],90,y,40,pick?VE:TX,ATK,700);
+    g.fillStyle="#1b1d25";g.fillRect(BX,y-BH/2,BW,BH);
+    const esc=BW/LAMBDA;               // 1.0 de relevancia ocupa BW/0.7
+    if(ya){
+      g.fillStyle=VE;g.fillRect(BX,y-BH/2,LAMBDA*REL[i]*esc,BH);
+      txt("elegido "+(ord+1),BX+BW+25,y,36,VE,ATK,700);
+      txt("",0,0,1,VE,ATK);
+    }else if(fila){
+      const b=fila.base*esc, pen=fila.pen*esc*ease(fB>0?fB:0), sc=b-pen;
+      g.fillStyle="rgba(79,193,255,0.28)";g.fillRect(BX,y-BH/2,b,BH);   // relevancia sin penalizar
+      g.fillStyle=AZ;g.fillRect(BX,y-BH/2,fA*sc+(1-fA)*0,BH);
+      if(fA<1){g.fillStyle=AZ;g.fillRect(BX,y-BH/2,fA*b-(fA*pen),BH);}
+      if(pen>0.5){g.fillStyle=RO;g.fillRect(BX+sc,y-BH/2,pen,BH);}
+      const num=(fila.base-fila.pen*ease(fB)).toFixed(2);
+      txt(num,BX+BW+25,y,36,esGana&&fC>0?VE:TX,MONO,600);
+      if(fila.pen>0&&fB>0.3){g.globalAlpha=aparece*cl((fB-0.3)/0.4);
+        txt("se parece a "+N[fila.vs]+" ("+S[i][fila.vs].toFixed(2)+")",BX,y+46,32,RO,ATK);g.globalAlpha=aparece;}
+    }
+    g.globalAlpha=1;
+  }
+  // panel derecho
+  const X=1290;
+  txt("puntaje = λ·relevancia",X,260,36,AZ,MONO,600);
+  txt("− (1−λ)·parecido_máx",X,310,36,RO,MONO,600);
+  txt("λ = 0.7",X,385,48,MO,MONO,600);
+  g.strokeStyle="#2a2c37";g.lineWidth=2;g.beginPath();g.moveTo(X,440);g.lineTo(1850,440);g.stroke();
+  if(intro){
+    wrap("Cada candidato trae su relevancia: la barra azul.",X,500,560,40,TX);
+  }else if(fin){
+    wrap("Lista final: A, C, E, F. B y D quedaron fuera porque se parecen mucho a A y a C.",X,500,560,40,TX);
+    txt("Relevante y variada.",X,800,44,VE,ATK,700);
+  }else{
+    txt("Ronda "+(r+1)+" de "+RONDAS,X,490,44,MO,ATK,700);
+    const pe=R.f.filter(o=>o.pen>0).reduce((a,b)=>(!a||b.pen>a.pen)?b:a,null);
+    const win=R.f.find(o=>o.i===R.gana);
+    if(loc<1500) wrap("Se calcula el puntaje de cada candidato que falta.",X,550,560,40,TX);
+    else if(loc<3700){
+      if(!pe) wrap("Todavía no hay elegidos, así que no hay penalización.",X,550,560,40,TX);
+      else{ wrap("El Candidato "+N[pe.i]+" se parece mucho a "+N[pe.vs]+", que ya está elegido: su puntaje baja.",X,550,560,40,TX);
+        txt("0.7×"+REL[pe.i].toFixed(2)+" − 0.3×"+S[pe.i][pe.vs].toFixed(2),X,780,36,RO,MONO,600);
+        txt("= "+pe.sc.toFixed(2),X,830,36,RO,MONO,600);}
+    }else{
+      wrap("Gana el Candidato "+N[R.gana]+" con "+win.sc.toFixed(2)+". Entra a la lista.",X,550,560,40,VE);
+      if(R.prev.length>0&&R.f.some(o=>o.pen>0)){const salto=rondas[r].f.reduce((a,b)=>b.sc>a.sc?b:a);}
+    }
+  }
+  // título de progreso
+  g.globalAlpha=1;
+}
+function wrap(s,x,y,w,sz,col){
+  g.font="400 "+sz+"px "+ATK;const pal=s.split(" ");let l="",yy=y;
+  for(const p of pal){const t=l?l+" "+p:p; if(g.measureText(t).width>w&&l){txt(l,x,yy,sz,col,ATK);yy+=sz*1.35;l=p;}else l=t;}
+  txt(l,x,yy,sz,col,ATK);
+}
+// Escala el lienzo 1920x1080 a la ventana
+function ajusta(){const e=Math.min(innerWidth/1920,innerHeight/1080);const d=document.getElementById('esc').style;d.transform="scale("+e+")";d.left=(innerWidth-1920*e)/2+"px";d.top=(innerHeight-1080*e)/2+"px";}
+addEventListener("resize",ajusta);ajusta();
+const q=new URLSearchParams(location.search);
+Promise.all([document.fonts.load("700 40px Atkinson"),document.fonts.load("400 40px Atkinson"),document.fonts.load("600 36px JBMono")]).catch(()=>{}).then(()=>{
+  if(q.get("pausa")){dibuja(DUR);}
+  else if(q.get("t")){dibuja(+q.get("t"));}
+  else{const t0=performance.now();(function f(){const t=Math.min(DUR,performance.now()-t0);dibuja(t);if(t<DUR)requestAnimationFrame(f);})();}
+});
+</script></body></html>

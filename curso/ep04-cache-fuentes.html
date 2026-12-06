@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Caché, saldo agotado (429) y varias fuentes – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ep05-tfidf.html" rel="next">
+<link href="./ep03-openalex.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep03-openalex.html">II. Datos</a></li><li class="breadcrumb-item"><a href="./ep04-cache-fuentes.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-una-caché" id="toc-qué-es-una-caché" class="nav-link active" data-scroll-target="#qué-es-una-caché"><span class="header-section-number">7.1</span> ¿Qué es una caché?</a></li>
+  <li><a href="#para-qué-lo-usamos-en-nexuz" id="toc-para-qué-lo-usamos-en-nexuz" class="nav-link" data-scroll-target="#para-qué-lo-usamos-en-nexuz"><span class="header-section-number">7.2</span> ¿Para qué lo usamos en NexuZ?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">7.3</span> El código, línea por línea</a>
+  <ul class="collapse">
+  <li><a href="#archivo-v3fuentes__init__.py" id="toc-archivo-v3fuentes__init__.py" class="nav-link" data-scroll-target="#archivo-v3fuentes__init__.py"><span class="header-section-number">7.3.1</span> Archivo <code>v3/fuentes/__init__.py</code></a></li>
+  <li><a href="#archivo-v3sesion.py" id="toc-archivo-v3sesion.py" class="nav-link" data-scroll-target="#archivo-v3sesion.py"><span class="header-section-number">7.3.2</span> Archivo <code>v3/sesion.py</code></a></li>
+  </ul></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">7.4</span> Pruébalo tú</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">7.5</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">7.6</span> Ejercicio</a></li>
+  <li><a href="#código-en-github" id="toc-código-en-github" class="nav-link" data-scroll-target="#código-en-github"><span class="header-section-number">7.7</span> Código en GitHub</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep03-openalex.html">II. Datos</a></li><li class="breadcrumb-item"><a href="./ep04-cache-fuentes.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Hola de nuevo! En el episodio anterior aprendimos a preguntarle a OpenAlex y a recibir una lista de trabajos científicos. (OpenAlex es un catálogo gratuito en internet con millones de artículos científicos.) Funcionó muy bien, pero hay un detalle práctico. Cada pregunta gasta un poquito de «saldo», que es la cantidad de preguntas que OpenAlex nos deja hacer por día. Es como los datos de un plan de celular: si te los acabas, tienes que esperar.</p>
+<p>Hoy vamos a aprender a no desperdiciar ese saldo. Guardaremos cada respuesta para no pedirla dos veces. Anotaremos todo en una bitácora. Reaccionaremos con calma cuando el saldo se acabe. Y veremos cómo sumar más fuentes de datos. Vamos despacio y yo voy contigo; no necesitas saber programar.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep04 --></p>
+</div>
+</div>
+<section id="qué-es-una-caché" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="qué-es-una-caché"><span class="header-section-number">7.1</span> ¿Qué es una caché?</h2>
+<p>Imagina que cada vez que quieres saber cuántas tortillas lleva un kilo tuvieras que ir a la tortillería a preguntar. Qué flojera, ¿no? Mejor lo anotas en un papelito pegado al refri: la próxima vez solo lo lees. Ese papelito es una <strong>caché</strong>: un lugar donde guardas lo que ya fuiste a buscar para no volver a buscarlo.</p>
+<p>Antes de seguir, dos palabras que vas a escuchar mucho:</p>
+<ul>
+<li><strong>Servidor.</strong> Es una computadora lejana que contesta cuando le preguntas algo por internet. OpenAlex es un servidor: la «tortillería» a la que vamos a preguntar.</li>
+<li><strong>Petición.</strong> Es cada pregunta que le mandamos a un servidor. Cada petición gasta un poquito de saldo.</li>
+</ul>
+<p>Ahora sí, cuatro ideas nuevas, todas con la misma cara de «papelito en el refri»:</p>
+<ul>
+<li><strong>Caché.</strong> Una carpeta (<code>datos/cache</code>) con un archivo por cada pregunta que ya hicimos.</li>
+<li><strong>Hash SHA-1.</strong> Una «huella digital» de un texto. Siempre da 40 letras y números. El mismo texto da siempre la misma huella, y si cambias una sola coma, la huella es otra. La usamos como nombre del archivo, así encontramos la respuesta justa sin confundirla con otra.</li>
+<li><strong>Error 429.</strong> Los servidores avisan cómo les fue con un número. El 200 significa «todo bien». El 429 significa «demasiadas peticiones: ya se acabó tu cuota». Nuestro código lo reconoce, te avisa y no insiste.</li>
+<li><strong>Bitácora.</strong> Un cuaderno (<code>datos/registro.csv</code>) donde se anota la fecha, la fuente, la consulta, cuántos resultados hubo y si salió bien. Es una idea que tomamos de Polaris <span class="citation" data-cites="prado2026">(<a href="referencias.html#ref-prado2026" role="doc-biblioref">Prado et&nbsp;al. 2026</a>)</span>, un trabajo que ya había hecho algo parecido. Sirve para que una búsqueda se pueda repetir y revisar después.</li>
+</ul>
+</section>
+<section id="para-qué-lo-usamos-en-nexuz" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="para-qué-lo-usamos-en-nexuz"><span class="header-section-number">7.2</span> ¿Para qué lo usamos en NexuZ?</h2>
+<p>Entra en el <strong>primer paso del flujo</strong>, la búsqueda: pregunta → <strong>búsqueda en OpenAlex</strong> → limpieza y TF-IDF → K-means → … (los pasos que siguen los veremos en los próximos episodios). Todo lo que NexuZ hace después parte de esa lista de unos 100 trabajos.</p>
+<p>Si la búsqueda se hiciera desde cero cada vez, el saldo se acabaría rápido. Y la app dejaría de funcionar justo cuando más la necesitas. Por eso hacemos tres cosas:</p>
+<ul>
+<li>Con la caché, repetir una pregunta es instantáneo y gratis.</li>
+<li>Con el aviso <code>SinSaldo</code>, la app te explica qué pasó en lugar de romperse.</li>
+<li>Con las fuentes extra (DOAB, DOAJ y otras; son otros catálogos de libros y revistas) puedes ampliar la búsqueda. Vienen <strong>apagadas por defecto</strong>: NexuZ filtra y acerca, y no te carga con fuentes que no pediste.</li>
+</ul>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">7.3</span> El código, línea por línea</h2>
+<p>Leeremos dos archivos reales de NexuZ, en su versión congelada (es decir, una copia que ya no vamos a cambiar). Primero <code>v3/fuentes/__init__.py</code>, que tiene la caché, la bitácora y el 429. Luego la función <code>buscar</code> de <code>v3/sesion.py</code>, que une las fuentes.</p>
+<p>Cómo leer esta parte: el código está en una caja, y cada línea trae un número pegado, como <code># &lt;3&gt;</code>. Ese número te manda a la explicación que está justo debajo de la caja. Una <strong>función</strong> es una receta con nombre: la defines una vez y la usas cuando quieras. Una <strong>variable</strong> es una etiqueta con nombre pegada a un dato, como <code>REGISTRO</code>. Si te pierdes, no pasa nada: vuelve a la analogía del papelito en el refri.</p>
+<section id="archivo-v3fuentes__init__.py" class="level3" data-number="7.3.1">
+<h3 data-number="7.3.1" class="anchored" data-anchor-id="archivo-v3fuentes__init__.py"><span class="header-section-number">7.3.1</span> Archivo <code>v3/fuentes/__init__.py</code></h3>
+<section id="importar-las-herramientas" class="level4" data-number="7.3.1.1">
+<h4 data-number="7.3.1.1" class="anchored" data-anchor-id="importar-las-herramientas"><span class="header-section-number">7.3.1.1</span> Importar las herramientas</h4>
+<p>Antes de cocinar, sacamos los utensilios del cajón. Cada <code>import</code> trae una herramienta que otra persona ya construyó.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="co">"""Fuentes de búsqueda. Cada una tiene buscar(consulta, filtros, n) y devuelve registros con las mismas llaves."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="im">import</span> csv</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-label="3"></a><span class="im">import</span> hashlib</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-label="4"></a><span class="im">import</span> json</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-1-5" class="code-annotation-target"><a href="#annotated-cell-1-5" aria-label="5"></a><span class="im">from</span> datetime <span class="im">import</span> datetime</span>
+<span id="annotated-cell-1-6"><a href="#annotated-cell-1-6" aria-label="6"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-1-7" class="code-annotation-target"><a href="#annotated-cell-1-7" aria-label="7"></a><span class="im">import</span> httpx</span>
+<span id="annotated-cell-1-8"><a href="#annotated-cell-1-8" aria-label="8"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-1-9" class="code-annotation-target"><a href="#annotated-cell-1-9" aria-label="9"></a><span class="im">from</span> pasos <span class="im">import</span> RAIZ</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-1-10" class="code-annotation-target"><a href="#annotated-cell-1-10" aria-label="10"></a><span class="im">from</span> pasos.paso1_buscar <span class="im">import</span> CACHE</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1"><strong>Es la descripción del archivo, escrita entre comillas triples (un «docstring»).</strong> Sirve para que quien lea el archivo sepa de qué trata sin leer el código. Resultado: Python no la ejecuta; solo es una nota que se queda pegada al archivo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2"><strong>Trae la herramienta <code>csv</code>, que sabe leer y escribir tablas en formato CSV (texto separado por comas).</strong> Sirve para: la bitácora de búsquedas es un archivo CSV; esta herramienta lo escribe sin que tengamos que cuidar las comas a mano. Resultado: desde aquí podemos escribir <code>csv.writer(...)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="3"><strong>Trae <code>hashlib</code>, la herramienta que calcula «huellas digitales» de un texto.</strong> Sirve para: con ella le daremos nombre único a cada archivo de la caché. Resultado: desde aquí podemos escribir <code>hashlib.sha1(...)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="4"><strong>Trae <code>json</code>, que convierte datos de Python a texto y de texto a datos de Python.</strong> Sirve para: las respuestas de OpenAlex viajan en formato JSON y así también las guardamos en la caché. Resultado: desde aquí existen <code>json.dumps</code> (a texto) y <code>json.loads</code> (a datos).</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="5" data-code-annotation="5"><strong>Trae solo una pieza de <code>datetime</code>: <code>datetime</code>, que nos dice la fecha y la hora de ahora.</strong> Sirve para poner la hora a cada renglón de la bitácora. Resultado: desde aquí podemos escribir <code>datetime.now()</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="7" data-code-annotation="6"><strong>Trae <code>httpx</code>, una biblioteca para hacer peticiones a internet (visitar una dirección web desde el código).</strong> Sirve para: es la herramienta que de verdad «sale» a pedirle datos a OpenAlex. Resultado: desde aquí podemos escribir <code>httpx.get(...)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="9" data-code-annotation="7"><strong>Trae <code>RAIZ</code> del paquete <code>pasos</code>: la ruta de la carpeta principal de NexuZ.</strong> Sirve para armar rutas de archivos que funcionen sin importar desde dónde corras el programa. Resultado: <code>RAIZ</code> vale la carpeta <code>NexuZ/</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="10" data-code-annotation="8"><strong>Trae <code>CACHE</code> del paso 1: la ruta de la carpeta <code>datos/cache</code>.</strong> Sirve para usar la misma carpeta de caché que ya usaba el paso 1. Resultado: <code>CACHE</code> vale la ruta <code>NexuZ/datos/cache</code>.</span>
+</dd>
+</dl>
+</section>
+<section id="dónde-vive-la-bitácora" class="level4" data-number="7.3.1.2">
+<h4 data-number="7.3.1.2" class="anchored" data-anchor-id="dónde-vive-la-bitácora"><span class="header-section-number">7.3.1.2</span> Dónde vive la bitácora</h4>
+<p>Una sola línea: decimos en qué archivo anotaremos cada búsqueda.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-label="1"></a>REGISTRO <span class="op">=</span> RAIZ <span class="op">/</span> <span class="st">"datos"</span> <span class="op">/</span> <span class="st">"registro.csv"</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1" data-code-annotation="1"><strong>Crea la variable <code>REGISTRO</code> y le pone la ruta <code>datos/registro.csv</code>.</strong> Aquí el signo <code>/</code> no divide números: pega nombres de carpetas para formar una ruta (así funcionan las rutas de <code>pathlib</code>, la herramienta de Python para eso). Sirve para que todas las funciones apunten al mismo cuaderno de anotaciones. Resultado: <code>REGISTRO</code> vale <code>NexuZ/datos/registro.csv</code>. El archivo todavía no se crea; eso pasa al anotar.</span>
+</dd>
+</dl>
+</section>
+<section id="el-aviso-especial-sinsaldo" class="level4" data-number="7.3.1.3">
+<h4 data-number="7.3.1.3" class="anchored" data-anchor-id="el-aviso-especial-sinsaldo"><span class="header-section-number">7.3.1.3</span> El aviso especial «SinSaldo»</h4>
+<p>Inventamos nuestro propio tipo de error para poder reconocerlo y tratarlo distinto.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-label="1"></a><span class="kw">class</span> SinSaldo(<span class="pp">RuntimeError</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a>    <span class="co">"""La fuente respondió 429: se acabó la cuota. No se reintenta."""</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1"><strong>Define una clase nueva, <code>SinSaldo</code>, que es un tipo de error.</strong> Una clase es un molde para crear cosas; este molde crea avisos de error, y «hereda de <code>RuntimeError</code>» quiere decir que parte de un error genérico que Python ya trae. Sirve para poder atrapar este problema por su nombre y no confundirlo con otros fallos. Resultado: existe un error llamado <code>SinSaldo</code> que podremos lanzar con <code>raise</code> («lanzar» un error es levantar la mano y gritar «¡algo salió mal!»).</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="2"><strong>Docstring: explica que <code>SinSaldo</code> significa que la fuente respondió 429 y que no se reintenta.</strong> Sirve para recordarnos la regla: si se acabó el saldo, insistir no sirve de nada. Resultado: solo es documentación; no cambia el comportamiento.</span>
+</dd>
+</dl>
+</section>
+<section id="la-bitácora-anotar-cada-búsqueda" class="level4" data-number="7.3.1.4">
+<h4 data-number="7.3.1.4" class="anchored" data-anchor-id="la-bitácora-anotar-cada-búsqueda"><span class="header-section-number">7.3.1.4</span> La bitácora: anotar cada búsqueda</h4>
+<p>Idea tomada de Polaris <span class="citation" data-cites="prado2026">(<a href="referencias.html#ref-prado2026" role="doc-biblioref">Prado et&nbsp;al. 2026</a>)</span>: dejar un renglón por cada consulta, con su fecha, para que la revisión se pueda repetir.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-label="1"></a><span class="kw">def</span> anotar(nombre, parametros, total, estado):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-4-2" class="code-annotation-target"><a href="#annotated-cell-4-2" aria-label="2"></a>    <span class="co">"""Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-label="3"></a>    nueva <span class="op">=</span> <span class="kw">not</span> REGISTRO.exists()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-4-4" class="code-annotation-target"><a href="#annotated-cell-4-4" aria-label="4"></a>    REGISTRO.parent.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-4-5" class="code-annotation-target"><a href="#annotated-cell-4-5" aria-label="5"></a>    <span class="cf">with</span> REGISTRO.<span class="bu">open</span>(<span class="st">"a"</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>, newline<span class="op">=</span><span class="st">""</span>) <span class="im">as</span> f:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-4-6" class="code-annotation-target"><a href="#annotated-cell-4-6" aria-label="6"></a>        <span class="cf">if</span> nueva:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-4-7" class="code-annotation-target"><a href="#annotated-cell-4-7" aria-label="7"></a>            csv.writer(f).writerow([<span class="st">"fecha"</span>, <span class="st">"fuente"</span>, <span class="st">"consulta"</span>, <span class="st">"total"</span>, <span class="st">"estado"</span>])</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-4-8" class="code-annotation-target"><a href="#annotated-cell-4-8" aria-label="8"></a>        consulta <span class="op">=</span> json.dumps(parametros, ensure_ascii<span class="op">=</span><span class="va">False</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-4-9" class="code-annotation-target"><a href="#annotated-cell-4-9" aria-label="9"></a>        csv.writer(f).writerow([datetime.now().isoformat(timespec<span class="op">=</span><span class="st">"seconds"</span>), nombre, consulta, total, estado])</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="1" data-code-annotation="1"><strong>Define la función <code>anotar</code>, que recibe cuatro datos: nombre de la fuente, parámetros de la consulta, total de resultados y estado.</strong> Sirve para guardar una línea de la bitácora cada vez que salimos a internet. Resultado: existe <code>anotar(...)</code>, que aún no hace nada hasta que alguien la llama.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="2" data-code-annotation="2"><strong>Docstring: resume qué guarda la bitácora (fecha, fuente, consulta, total y estado).</strong> Sirve para que quien lea sepa qué columnas tendrá el CSV. Resultado: documentación, sin efecto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="3" data-code-annotation="3"><strong>Revisa si el archivo <code>registro.csv</code> todavía no existe y guarda la respuesta (<code>True</code> o <code>False</code>) en <code>nueva</code>.</strong> Sirve para saber si hay que escribir primero la fila de encabezados. Resultado: <code>nueva</code> es <code>True</code> solo la primera vez que se anota algo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="4" data-code-annotation="4"><strong>Crea la carpeta <code>datos/</code> si no existe (<code>parents=True</code> crea las de arriba; <code>exist_ok=True</code> evita el error si ya estaba).</strong> Sirve para que escribir el archivo no falle en una instalación recién descargada. Resultado: la carpeta <code>datos/</code> existe seguro.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="5"><strong>Abre el archivo en modo «agregar» (<code>"a"</code>, de append), con acentos bien guardados (<code>utf-8</code>) y sin renglones en blanco extra (<code>newline=""</code>). El <code>with</code> lo cierra solo al terminar.</strong> Sirve para añadir renglones al final sin borrar los anteriores. Resultado: <code>f</code> es el archivo abierto, listo para escribir al final.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="6" data-code-annotation="6"><strong>Pregunta: ¿es un archivo nuevo?</strong> Sirve para: solo en ese caso se escribe el encabezado. Resultado: si <code>nueva</code> es <code>False</code>, se salta la línea siguiente.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="7" data-code-annotation="7"><strong>Escribe la fila de títulos: fecha, fuente, consulta, total y estado.</strong> Sirve para que el CSV se entienda al abrirlo en Excel. Resultado: la primera línea del archivo queda con los cinco encabezados.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="8" data-code-annotation="8"><strong>Convierte los parámetros de la consulta en un texto JSON (<code>ensure_ascii=False</code> deja los acentos como son).</strong> Sirve para meter toda la consulta en una sola celda del CSV. Resultado: <code>consulta</code> es un texto como <code>{"filter": "has_abstract:true", ...}</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="9" data-code-annotation="9"><strong>Escribe un renglón con la hora de ahora (hasta los segundos), la fuente, la consulta, el total y el estado.</strong> Sirve para: es la anotación en sí: queda constancia de qué se buscó y cuándo. Resultado: una línea nueva al final de <code>registro.csv</code>.</span>
+</dd>
+</dl>
+</section>
+<section id="pedir-con-caché" class="level4" data-number="7.3.1.5">
+<h4 data-number="7.3.1.5" class="anchored" data-anchor-id="pedir-con-caché"><span class="header-section-number">7.3.1.5</span> Pedir con caché</h4>
+<p>La función principal del episodio. Primero mira en el cajón; solo si no está ahí, sale a internet.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-label="1"></a><span class="kw">def</span> pedir(nombre, url, parametros, secreto<span class="op">=</span><span class="va">None</span>, cabeceras<span class="op">=</span><span class="va">None</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-5-2" class="code-annotation-target"><a href="#annotated-cell-5-2" aria-label="2"></a>    <span class="co">"""GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-5-3" class="code-annotation-target"><a href="#annotated-cell-5-3" aria-label="3"></a>    hash_ <span class="op">=</span> hashlib.sha1(json.dumps([nombre, url, parametros], sort_keys<span class="op">=</span><span class="va">True</span>).encode()).hexdigest()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-5-4" class="code-annotation-target"><a href="#annotated-cell-5-4" aria-label="4"></a>    ruta <span class="op">=</span> CACHE <span class="op">/</span> <span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>hash_<span class="sc">}</span><span class="ss">.json"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-5-5" class="code-annotation-target"><a href="#annotated-cell-5-5" aria-label="5"></a>    <span class="cf">if</span> ruta.exists():</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-5-6" class="code-annotation-target"><a href="#annotated-cell-5-6" aria-label="6"></a>        <span class="cf">return</span> json.loads(ruta.read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-5-7" class="code-annotation-target"><a href="#annotated-cell-5-7" aria-label="7"></a>    r <span class="op">=</span> httpx.get(url, params<span class="op">=</span>{<span class="op">**</span>parametros, <span class="op">**</span>(secreto <span class="kw">or</span> {})}, headers<span class="op">=</span>cabeceras, timeout<span class="op">=</span><span class="dv">30</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-5-8" class="code-annotation-target"><a href="#annotated-cell-5-8" aria-label="8"></a>    <span class="cf">if</span> r.status_code <span class="op">==</span> <span class="dv">429</span>:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-5-9" class="code-annotation-target"><a href="#annotated-cell-5-9" aria-label="9"></a>        anotar(nombre, parametros, <span class="st">""</span>, <span class="st">"sin_saldo"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-5-10" class="code-annotation-target"><a href="#annotated-cell-5-10" aria-label="10"></a>        <span class="cf">raise</span> SinSaldo(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché."</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-5-11" class="code-annotation-target"><a href="#annotated-cell-5-11" aria-label="11"></a>    r.raise_for_status()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-5-12" class="code-annotation-target"><a href="#annotated-cell-5-12" aria-label="12"></a>    datos <span class="op">=</span> r.json()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-5-13" class="code-annotation-target"><a href="#annotated-cell-5-13" aria-label="13"></a>    total <span class="op">=</span> datos.get(<span class="st">"meta"</span>, {}).get(<span class="st">"count"</span>, <span class="st">""</span>) <span class="cf">if</span> <span class="bu">isinstance</span>(datos, <span class="bu">dict</span>) <span class="cf">else</span> <span class="bu">len</span>(datos)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-5-14" class="code-annotation-target"><a href="#annotated-cell-5-14" aria-label="14"></a>    anotar(nombre, parametros, total, <span class="st">"ok"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-5-15" class="code-annotation-target"><a href="#annotated-cell-5-15" aria-label="15"></a>    <span class="cf">if</span> datos:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-5-16" class="code-annotation-target"><a href="#annotated-cell-5-16" aria-label="16"></a>        CACHE.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="17" onclick="event.preventDefault();">17</a><span id="annotated-cell-5-17" class="code-annotation-target"><a href="#annotated-cell-5-17" aria-label="17"></a>        ruta.write_text(json.dumps(datos, ensure_ascii<span class="op">=</span><span class="va">False</span>), encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="18" onclick="event.preventDefault();">18</a><span id="annotated-cell-5-18" class="code-annotation-target"><a href="#annotated-cell-5-18" aria-label="18"></a>    <span class="cf">return</span> datos</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="1" data-code-annotation="1"><strong>Define <code>pedir</code>, que recibe el nombre de la fuente, la dirección web, los parámetros y, opcionalmente, una clave secreta y cabeceras.</strong> Sirve para: es la única puerta por la que todas las fuentes salen a internet. Resultado: existe <code>pedir(...)</code>; devuelve los datos de la fuente.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="2" data-code-annotation="2"><strong>Docstring: dice que hay caché, que la clave secreta no entra al hash y que las respuestas vacías no se guardan.</strong> Sirve para recordar tres reglas importantes de un vistazo. Resultado: documentación, sin efecto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="3" data-code-annotation="3"><strong>Esta línea tiene varios pasos encadenados; léelos de adentro hacia afuera.</strong> Primero mete nombre, dirección y parámetros en una lista y la convierte a texto (con <code>sort_keys=True</code> para que el orden de los datos no cambie el resultado). Luego pasa ese texto a bytes con <code>.encode()</code> (la forma en que la computadora guarda las letras por dentro). Al final calcula su huella SHA-1, escrita con 40 caracteres hexadecimales (los números del 0 al 9 y las letras de la a a la f). Sirve para que las mismas preguntas den siempre la misma huella y las preguntas distintas, huellas distintas. Es el nombre del archivo de caché. La clave secreta se deja fuera a propósito. Resultado: <code>hash_</code> es algo como <code>f111664e…bdfe</code> (40 caracteres).</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="4" data-code-annotation="4"><strong>Arma la ruta del archivo de caché: carpeta <code>CACHE</code>, nombre de la fuente, guion bajo y la huella.</strong> Sirve para saber dónde buscar (o dónde guardar) esta respuesta. Resultado: <code>ruta</code> es algo como <code>datos/cache/openalex_f111…json</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="5" data-code-annotation="5"><strong>Pregunta si ese archivo ya existe.</strong> Sirve para: si existe, ya hicimos esta misma pregunta antes. Resultado: si es <code>True</code>, entra a la línea siguiente.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="6" data-code-annotation="6"><strong>Lee el archivo guardado y lo convierte otra vez en datos de Python, y termina la función ahí (<code>return</code>).</strong> Sirve para: es el ahorro: no hay internet, no se gasta saldo y es instantáneo. Resultado: devuelve las mismas respuestas de la primera vez.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="7" data-code-annotation="7"><strong>Sale a internet con <code>httpx.get</code>, que es hacer una petición.</strong> Junta los parámetros (los datos de la pregunta) con la clave secreta, si hay una. Manda las cabeceras (datos extra de presentación, como una tarjeta que dice quién eres) y espera como máximo 30 segundos. Sirve para: es la única línea que realmente gasta cuota de la fuente. Resultado: <code>r</code> es la respuesta del servidor, con un código de estado (200 = bien, 429 = demasiadas peticiones).</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="8" data-code-annotation="8"><strong>Pregunta si el servidor contestó con el código 429.</strong> Sirve para: el 429 significa «demasiadas peticiones»; aquí el código lo trata como «se acabó tu cuota». Resultado: si es así, entra a las dos líneas siguientes.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="9" data-code-annotation="9"><strong>Anota en la bitácora el intento con total vacío y estado <code>sin_saldo</code>.</strong> Sirve para que quede registrado cuándo y con qué consulta se acabó el saldo. Resultado: un renglón nuevo en <code>registro.csv</code> con <code>sin_saldo</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="10" data-code-annotation="10"><strong>Lanza (<code>raise</code>) el error <code>SinSaldo</code> con un mensaje amable: se acabó la cuota, intenta más tarde o usa la caché.</strong> Sirve para detener el programa en ese punto con un mensaje claro y sin reintentar. Resultado: quien llamó a <code>pedir</code> recibe una excepción <code>SinSaldo</code> en lugar de datos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="11" data-code-annotation="11"><strong>Si el servidor contestó con cualquier otro error (404, 500…), lanza una excepción de <code>httpx</code>.</strong> Sirve para no seguir como si todo hubiera salido bien. Resultado: con una respuesta buena, no pasa nada y el programa sigue.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="12" data-code-annotation="12"><strong>Convierte el cuerpo de la respuesta (texto JSON) en datos de Python.</strong> Sirve para poder contar y recorrer lo que llegó. Resultado: <code>datos</code> es un diccionario (una lista de datos con nombre, como una ficha con campos) o una lista (datos en fila) con los resultados.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="13" data-code-annotation="13"><strong>Calcula <code>total</code>: si <code>datos</code> es un diccionario, toma <code>meta.count</code> (cuántos resultados hay en total en OpenAlex); si es lista, cuenta sus elementos.</strong> Sirve para anotar en la bitácora cuántos resultados existen. Resultado: <code>total</code> es un número; por ejemplo, 421 en la respuesta guardada en la caché para la consulta de geotermia [probado].</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="14" data-code-annotation="14"><strong>Anota en la bitácora la búsqueda con su total y el estado <code>ok</code>.</strong> Sirve para: dejar constancia de cada consulta exitosa. Resultado: otro renglón en <code>registro.csv</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="15" data-code-annotation="15"><strong>Pregunta si <code>datos</code> trae algo: un diccionario o una lista vacíos cuentan como <code>False</code>.</strong> Sirve para no guardar en la caché respuestas vacías, porque taparían resultados futuros: si hoy llega vacía por un tropiezo, mañana seguiríamos leyendo ese vacío en lugar de pedir de nuevo. Resultado: solo si hay algo, se ejecutan los dos puntos siguientes (16 y 17). Ojo: una respuesta de OpenAlex con <code>meta</code> y <code>results</code> vacío sigue siendo un diccionario con contenido, así que sí se guardaría.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="16" data-code-annotation="16"><strong>Crea la carpeta de caché si no existe.</strong> Sirve para que guardar no falle la primera vez. Resultado: la carpeta <code>datos/cache/</code> existe.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="17">17</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="17" data-code-annotation="17"><strong>Guarda los datos como texto JSON en el archivo de la caché, con acentos bien escritos.</strong> Sirve para que la próxima vez el punto 5 diga <code>True</code> y no se gaste saldo. Resultado: aparece un archivo nuevo en <code>datos/cache/</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="18">18</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="18" data-code-annotation="18"><strong>Devuelve los datos recién descargados a quien llamó a <code>pedir</code>.</strong> Sirve para que el resto del programa los use. Resultado: el llamador recibe los resultados.</span>
+</dd>
+</dl>
+</section>
+</section>
+<section id="archivo-v3sesion.py" class="level3" data-number="7.3.2">
+<h3 data-number="7.3.2" class="anchored" data-anchor-id="archivo-v3sesion.py"><span class="header-section-number">7.3.2</span> Archivo <code>v3/sesion.py</code></h3>
+<section id="importar-y-preparar-sesion.py" class="level4" data-number="7.3.2.1">
+<h4 data-number="7.3.2.1" class="anchored" data-anchor-id="importar-y-preparar-sesion.py"><span class="header-section-number">7.3.2.1</span> Importar y preparar sesion.py</h4>
+<p>Ahora pasamos al archivo <code>v3/sesion.py</code>, donde se usa todo lo anterior. Solo veremos la parte que importa hoy: la función <code>buscar</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-6-1" class="code-annotation-target"><a href="#annotated-cell-6-1" aria-label="1"></a><span class="co">"""v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-6-2" class="code-annotation-target"><a href="#annotated-cell-6-2" aria-label="2"></a><span class="im">import</span> json</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-6-3" class="code-annotation-target"><a href="#annotated-cell-6-3" aria-label="3"></a><span class="im">from</span> datetime <span class="im">import</span> datetime</span>
+<span id="annotated-cell-6-4"><a href="#annotated-cell-6-4" aria-label="4"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-6-5" class="code-annotation-target"><a href="#annotated-cell-6-5" aria-label="5"></a><span class="im">from</span> pasos <span class="im">import</span> RAIZ</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-6-6" class="code-annotation-target"><a href="#annotated-cell-6-6" aria-label="6"></a><span class="im">from</span> v3 <span class="im">import</span> fuentes</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-6-7" class="code-annotation-target"><a href="#annotated-cell-6-7" aria-label="7"></a><span class="im">from</span> v3.fuentes <span class="im">import</span> doab, doaj, openalex, pago, semanticscholar, unpaywall  <span class="co"># noqa: F401  (se cargan para getattr)</span></span>
+<span id="annotated-cell-6-8"><a href="#annotated-cell-6-8" aria-label="8"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-6-9" class="code-annotation-target"><a href="#annotated-cell-6-9" aria-label="9"></a>SESIONES <span class="op">=</span> RAIZ <span class="op">/</span> <span class="st">"datos"</span> <span class="op">/</span> <span class="st">"sesiones"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-6-10" class="code-annotation-target"><a href="#annotated-cell-6-10" aria-label="10"></a><span class="co"># Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-6-11" class="code-annotation-target"><a href="#annotated-cell-6-11" aria-label="11"></a>INTENCIONES <span class="op">=</span> {<span class="st">"ya_lo_hizo"</span>: {<span class="st">"sort"</span>: <span class="st">"cited_by_count:desc"</span>}, <span class="st">"como_lo_hicieron"</span>: {<span class="st">"tipo"</span>: <span class="st">"article|review"</span>}}</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="1" data-code-annotation="1"><strong>Docstring: «v3, parte 1. Busca en OpenAlex con los filtros del paso 1 y guarda la sesión».</strong> Sirve para: dice de qué trata este archivo. Resultado: solo documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="2" data-code-annotation="2"><strong>Trae <code>json</code>.</strong> Sirve para guardar y leer sesiones como texto JSON (más adelante en el archivo). Resultado: desde aquí podemos usar <code>json</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="3" data-code-annotation="3"><strong>Trae <code>datetime</code> para la fecha y la hora.</strong> Sirve para: se usa en <code>nueva</code> para ponerle fecha e identificador a la sesión. Resultado: desde aquí podemos usar <code>datetime.now()</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="5" data-code-annotation="4"><strong>Trae <code>RAIZ</code>, la carpeta principal de NexuZ.</strong> Sirve para ubicar la carpeta <code>datos/sesiones</code>. Resultado: <code>RAIZ</code> vale <code>NexuZ/</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="6" data-code-annotation="5"><strong>Trae el paquete <code>fuentes</code> (el archivo que acabamos de leer).</strong> Sirve para usar <code>fuentes.openalex</code> y las demás fuentes. Resultado: existe el nombre <code>fuentes</code> dentro de este archivo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="7" data-code-annotation="6"><strong>Trae cada fuente por separado: DOAB, DOAJ, OpenAlex, la de pago (un paquete con varios conectores), Semantic Scholar y Unpaywall.</strong> El comentario <code>noqa</code> le dice al revisor automático de código que no se queje por las que no se usan directamente por su nombre. Sirve para que <code>getattr</code> (punto 8 de la función <code>buscar</code>, más abajo) pueda encontrar cualquier fuente por su nombre: al importar cada una, queda colgada del paquete <code>fuentes</code>. Resultado: todas las fuentes quedan cargadas; <code>fuentes.doab</code>, <code>fuentes.doaj</code>, etc. ya existen.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="9" data-code-annotation="7"><strong>Define <code>SESIONES</code>: la carpeta <code>datos/sesiones</code>.</strong> Sirve para: ahí se guardará cada búsqueda para el historial. Resultado: <code>SESIONES</code> vale <code>NexuZ/datos/sesiones</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="10" data-code-annotation="8"><strong>Comentario: dice que las intenciones solo cambian la búsqueda en estos casos y que las demás solo reordenan después.</strong> Sirve para que quien lea entienda por qué el diccionario siguiente es tan corto. Resultado: solo documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="11" data-code-annotation="9"><strong>Define un diccionario con las dos intenciones que cambian lo que se pide a OpenAlex: «ya lo hizo» pide ordenar por citas y «cómo lo hicieron» pide solo artículos y revisiones.</strong> Sirve para traducir lo que el usuario quiere hacer en filtros de búsqueda. Resultado: <code>INTENCIONES</code> tiene dos entradas con su filtro.</span>
+</dd>
+</dl>
+</section>
+<section id="la-función-buscar" class="level4" data-number="7.3.2.2">
+<h4 data-number="7.3.2.2" class="anchored" data-anchor-id="la-función-buscar"><span class="header-section-number">7.3.2.2</span> La función buscar</h4>
+<p>Esta función une todo: busca en OpenAlex y, si tú lo pides, también en otras fuentes.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-7"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-7-1" class="code-annotation-target"><a href="#annotated-cell-7-1" aria-label="1"></a><span class="kw">def</span> buscar(s, n<span class="op">=</span><span class="dv">100</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a>    <span class="co">"""Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-7-3" class="code-annotation-target"><a href="#annotated-cell-7-3" aria-label="3"></a>    intencion <span class="op">=</span> INTENCIONES.get(s.get(<span class="st">"intencion"</span>), {})</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-7-4" class="code-annotation-target"><a href="#annotated-cell-7-4" aria-label="4"></a>    f <span class="op">=</span> {<span class="op">**</span>s, <span class="st">"tipo_intencion"</span>: intencion.get(<span class="st">"tipo"</span>), <span class="st">"sort"</span>: intencion.get(<span class="st">"sort"</span>)}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-7-5" class="code-annotation-target"><a href="#annotated-cell-7-5" aria-label="5"></a>    registros <span class="op">=</span> fuentes.openalex.buscar(s[<span class="st">"pregunta"</span>], f, n)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-7-6" class="code-annotation-target"><a href="#annotated-cell-7-6" aria-label="6"></a>    <span class="cf">for</span> nombre <span class="kw">in</span> s.get(<span class="st">"fuentes_extra"</span>, []):   <span class="co"># apagadas por defecto</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-7-7" class="code-annotation-target"><a href="#annotated-cell-7-7" aria-label="7"></a>        <span class="cf">try</span>:   <span class="co"># si una fuente falla, las demás siguen</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-7-8" class="code-annotation-target"><a href="#annotated-cell-7-8" aria-label="8"></a>            registros <span class="op">+=</span> <span class="bu">getattr</span>(fuentes, nombre).buscar(s[<span class="st">"pregunta"</span>], f, n)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-7-9" class="code-annotation-target"><a href="#annotated-cell-7-9" aria-label="9"></a>        <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> error:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-7-10" class="code-annotation-target"><a href="#annotated-cell-7-10" aria-label="10"></a>            s.setdefault(<span class="st">"avisos_fuentes"</span>, []).append(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> no respondió: </span><span class="sc">{</span><span class="bu">type</span>(error)<span class="sc">.</span><span class="va">__name__</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-7-11" class="code-annotation-target"><a href="#annotated-cell-7-11" aria-label="11"></a>    <span class="cf">return</span> unpaywall.corregir_acceso(registros)   <span class="co"># solo actúa si hay UNPAYWALL_EMAIL en .env</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="1" data-code-annotation="1"><strong>Define <code>buscar</code>, que recibe la sesión <code>s</code> y cuántos resultados traer (<code>n</code>, 100 si no dices otra cosa).</strong> Sirve para: es el paso 1 del flujo: de la pregunta a una lista de registros. Resultado: existe <code>buscar(s, n=100)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="2" data-code-annotation="2"><strong>Docstring: dice que busca en OpenAlex y, si las encendieron, en DOAB y DOAJ, usando la caché.</strong> Sirve para recordar que las fuentes extra son opcionales. Resultado: solo documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="3" data-code-annotation="3"><strong>Mira la intención guardada en la sesión y busca su filtro en <code>INTENCIONES</code>; si no hay intención conocida, usa un diccionario vacío.</strong> Sirve para saber si hay que ordenar o filtrar por tipo. Resultado: <code>intencion</code> es un diccionario como <code>{"tipo": "article|review"}</code> o <code>{}</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="4" data-code-annotation="4"><strong>Arma el diccionario de filtros <code>f</code>: copia todo lo de la sesión y agrega el tipo y el orden de la intención.</strong> Sirve para: es lo que recibirán las fuentes para construir su consulta. Resultado: <code>f</code> trae los filtros del usuario más <code>tipo_intencion</code> y <code>sort</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="5" data-code-annotation="5"><strong>Busca en OpenAlex la pregunta de la sesión y guarda los resultados en <code>registros</code>. Aquí es donde entra la caché de <code>pedir</code>.</strong> Sirve para: OpenAlex es la fuente principal: siempre se consulta. Esta línea no está dentro del <code>try</code>: si OpenAlex falla (por ejemplo, con <code>SinSaldo</code>), la búsqueda completa falla. Resultado: <code>registros</code> es una lista de hasta 100 trabajos científicos; en nuestra demo, 100.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="6" data-code-annotation="6"><strong>Recorre la lista <code>fuentes_extra</code> de la sesión, nombre por nombre (eso es un ciclo <code>for</code>: repetir lo mismo para cada elemento); si la sesión no la trae, usa una lista vacía.</strong> Sirve para: las demás fuentes están apagadas por defecto: solo corren si el usuario las enciende. Resultado: sin fuentes extra, el ciclo no da ninguna vuelta.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="7" data-code-annotation="7"><strong>Inicia un bloque <code>try</code>: «intenta esto; si algo sale mal, ve al <code>except</code>».</strong> Sirve para que una fuente caída no tumbe toda la búsqueda. Resultado: lo que está debajo se ejecuta protegido.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="8" data-code-annotation="8"><strong>Con <code>getattr</code> busca dentro de <code>fuentes</code> la fuente que se llama como <code>nombre</code> (por ejemplo <code>doab</code>), le pide sus resultados y los suma a <code>registros</code>.</strong> <code>getattr</code> es como decir «tráeme del cajón <code>fuentes</code> lo que tenga esta etiqueta». Sirve para: así se agregan fuentes nuevas sin escribir un <code>if</code> por cada una. Resultado: <code>registros</code> crece con los resultados de esa fuente.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="9" data-code-annotation="9"><strong>Si hubo un error de cualquier tipo, atrapa el error y lo llama <code>error</code>.</strong> Sirve para: es el «plan B» del <code>try</code>. Resultado: el programa no se detiene.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="10" data-code-annotation="10"><strong>Agrega a la lista de avisos de la sesión un mensaje: «<fuente> no respondió: <tipo de="" error="">». <code>setdefault</code> crea la lista si todavía no existía.</tipo></fuente></strong> Sirve para que el usuario sepa qué fuente falló, sin ver un error feo. Resultado: en la demo: <code>'doab no respondió: SinSaldo'</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="11" data-code-annotation="11"><strong>Pasa los registros por Unpaywall y devuelve el resultado.</strong> Unpaywall es un servicio que avisa si un artículo marcado como «de pago» tiene en realidad una copia gratuita. Solo revisa (hasta 20) los que son de pago y tienen DOI (el «número de serie» de un artículo), y solo actúa si hay un correo en <code>.env</code> (un archivo privado donde se guardan los datos personales y las claves). Sirve para: es lo que <code>buscar</code> entrega al resto del flujo. Resultado: la lista de registros; si había correo en <code>.env</code>, algunos de pago pueden quedar marcados como de acceso abierto.</span>
+</dd>
+</dl>
+</section>
+</section>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">7.4</span> Pruébalo tú</h2>
+<p>Desde la carpeta principal de NexuZ (<code>NexuZ/</code>), en una terminal:</p>
+<pre><code>.venv\Scripts\python.exe produccion\tutorial\ep04\demo.py</code></pre>
+<p>Una <strong>terminal</strong> es una ventana donde le escribes órdenes a la computadora con texto. Si no has usado una, no te preocupes: basta con copiar y pegar la línea de arriba.</p>
+<p>El demo <strong>no sale a internet</strong>. Cambia la función que llama a internet por una falsa que siempre responde 429, así que no gastas saldo, y tampoco toca tu bitácora real. Esto fue lo que mostró en nuestra computadora. La hora de la bitácora temporal será otra cuando lo corras en la tuya. La salida real:</p>
+<pre><code>== 1. El nombre de la caché es un hash SHA-1 ==
+hash: f111664ed9a625fed0b86d4aec0632f0fc81bdfe
+¿existe el archivo en la caché? True - openalex_f111664ed9a625fed0b86d4aec0632f0fc81bdfe.json
+
+== 2. Buscar con caché: cero llamadas a internet ==
+registros devueltos: 100
+primer título: Design of earth–air heat exchanger system
+llamadas a internet: 0
+
+== 3. Una consulta que no está en caché: la fuente responde 429 ==
+SinSaldo: openalex: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.
+llamadas a internet: 1
+bitácora temporal:
+2026-12-05T22:03:32,openalex,"{""search.title_and_abstract"": ""consulta de prueba sin caché""}",,sin_saldo
+(la bitácora real, datos/registro.csv, no se tocó: True )
+
+== 4. Fuentes extra: si una falla, las demás siguen ==
+registros que sí llegaron (OpenAlex): 100
+avisos: ['doab no respondió: SinSaldo']
+sin fuentes_extra, ¿hay avisos? False</code></pre>
+<p>Fíjate en tres cosas: en la sección 2 hubo <strong>cero llamadas a internet</strong> porque la respuesta ya estaba en la caché; en la sección 3 una consulta nueva recibió el 429 y se anotó <code>sin_saldo</code>; y en la sección 4 una fuente extra falló pero los 100 registros de OpenAlex llegaron igual, con un aviso.</p>
+</section>
+<section id="resumen" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="resumen"><span class="header-section-number">7.5</span> Resumen</h2>
+<ul>
+<li>Una <strong>caché</strong> guarda las respuestas ya pedidas para no gastar saldo dos veces.</li>
+<li>El <strong>hash SHA-1</strong> de la pregunta (sin la clave secreta) es el nombre del archivo de la caché.</li>
+<li>Las respuestas totalmente vacías (<code>{}</code> o <code>[]</code>) no se guardan, para no tapar resultados futuros.</li>
+<li>Cada salida a internet se anota en <code>datos/registro.csv</code> (idea de Polaris).</li>
+<li>El error <strong>429</strong> significa «cuota agotada»: NexuZ lo anota, lanza <code>SinSaldo</code> y no reintenta.</li>
+<li>Las <strong>fuentes extra</strong> están apagadas por defecto y, si una falla, las demás siguen.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">7.6</span> Ejercicio</h2>
+<p>En <code>demo.py</code>, cambia la consulta <code>CONSULTA</code> por <code>'"wind energy" AND Mexico'</code> (otra de las cinco consultas con caché) y corre el demo otra vez. ¿Qué pasa con el hash y con los registros devueltos?</p>
+<p><em>Pista:</em> es la línea que empieza con <code>CONSULTA =</code>. Si la comilla te confunde, usa comillas simples por fuera y dobles por dentro, como ya está en el archivo. Compara el primer título que sale con el de geotermia: son temas distintos, y aun así no se gastó saldo (cero llamadas a internet), porque esa consulta también está en la caché. El hash es otro porque la pregunta cambió.</p>
+</section>
+<section id="código-en-github" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="código-en-github"><span class="header-section-number">7.7</span> Código en GitHub</h2>
+<p>Archivos de este episodio: <a href="https://github.com/zeus0-3/nexuz/blob/main/v3/fuentes/__init__.py"><code>v3/fuentes/__init__.py</code></a> y <a href="https://github.com/zeus0-3/nexuz/blob/main/v3/sesion.py"><code>v3/sesion.py</code></a>.</p>
+<hr>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-prado2026" class="csl-entry" role="listitem">
+Prado, Leonardo Brandão do, Jennifer Vanos, y Jose-Benito Rosales Chavez. 2026. <span>«Polaris – an automated literature retrieval system»</span>. <em>SoftwareX</em> 36: 103024. <a href="https://doi.org/10.1016/j.softx.2026.103024">https://doi.org/10.1016/j.softx.2026.103024</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep03-openalex.html" class="pagination-link" aria-label="Primera búsqueda en OpenAlex">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ep05-tfidf.html" class="pagination-link" aria-label="Limpiar texto y TF-IDF">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

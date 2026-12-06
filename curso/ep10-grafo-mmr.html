@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>13&nbsp; El mapa de conceptos y la lista MMR – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ep11-flujo.html" rel="next">
+<link href="./ep09-rocchio.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep05-tfidf.html">III. La inteligencia</a></li><li class="breadcrumb-item"><a href="./ep10-grafo-mmr.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-un-grafo-y-qué-es-mmr" id="toc-qué-es-un-grafo-y-qué-es-mmr" class="nav-link active" data-scroll-target="#qué-es-un-grafo-y-qué-es-mmr"><span class="header-section-number">13.1</span> ¿Qué es un grafo y qué es MMR?</a></li>
+  <li><a href="#para-qué-lo-usamos-en-nexuz" id="toc-para-qué-lo-usamos-en-nexuz" class="nav-link" data-scroll-target="#para-qué-lo-usamos-en-nexuz"><span class="header-section-number">13.2</span> ¿Para qué lo usamos en NexuZ?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">13.3</span> El código, línea por línea</a>
+  <ul class="collapse">
+  <li><a href="#archivo-v3conceptos.py" id="toc-archivo-v3conceptos.py" class="nav-link" data-scroll-target="#archivo-v3conceptos.py"><span class="header-section-number">13.3.1</span> Archivo <code>v3/conceptos.py</code></a></li>
+  <li><a href="#archivo-v3aprender.py" id="toc-archivo-v3aprender.py" class="nav-link" data-scroll-target="#archivo-v3aprender.py"><span class="header-section-number">13.3.2</span> Archivo <code>v3/aprender.py</code></a></li>
+  </ul></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">13.4</span> Pruébalo tú</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">13.5</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">13.6</span> Ejercicio</a></li>
+  <li><a href="#código-en-github" id="toc-código-en-github" class="nav-link" data-scroll-target="#código-en-github"><span class="header-section-number">13.7</span> Código en GitHub</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep05-tfidf.html">III. La inteligencia</a></li><li class="breadcrumb-item"><a href="./ep10-grafo-mmr.html"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Hola de nuevo! En el episodio anterior vimos cómo NexuZ te explica <em>por qué</em> le apareció cada artículo: qué palabras lo acercan a tu pregunta. Hoy damos el último paso del flujo: con los artículos que dejaste armamos un <strong>mapa de conceptos</strong> (bolitas unidas por rayitas) y una <strong>lista de lectura corta</strong> que sea relevante pero que no repita lo mismo diez veces. Vamos despacio; no necesitas saber programar.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep10 --></p>
+</div>
+</div>
+<section id="qué-es-un-grafo-y-qué-es-mmr" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="qué-es-un-grafo-y-qué-es-mmr"><span class="header-section-number">13.1</span> ¿Qué es un grafo y qué es MMR?</h2>
+<p>Imagina el mapa del metro. Cada estación es una bolita y cada tramo de vía es una rayita que une dos estaciones. A eso las matemáticas le llaman <strong>grafo</strong>. En NexuZ usamos los nombres <strong>nodo</strong> (la bolita) y <strong>nexo</strong> (la rayita).</p>
+<ul>
+<li><strong>Nodo.</strong> Un concepto: una palabra o un par de palabras que aparece en tus artículos, como <code>earth air</code>. Hay un nodo especial, el 0, que es tu pregunta.</li>
+<li><strong>Nexo.</strong> Una rayita entre dos conceptos que salen juntos en los mismos artículos.</li>
+<li><strong>Co-ocurrencia.</strong> Que dos cosas «ocurran juntas». Son dos amigos que siempre llegan a la misma fiesta: si cada vez que aparece uno aparece el otro, su rayita es fuerte. Para saber cuántos artículos comparten, armamos una tabla de unos y ceros (un 1 significa «este artículo menciona el concepto») y la multiplicamos por sí misma. Esa multiplicación cuenta, de un solo golpe, los artículos que comparte cada pareja de conceptos <span class="citation" data-cites="salton1988">(<a href="referencias.html#ref-salton1988" role="doc-biblioref">Salton y Buckley 1988</a>)</span>. No te preocupes por la multiplicación: más abajo la vemos con calma.</li>
+<li><strong>Los 3 compañeros más fuertes.</strong> Si uniéramos cada concepto con todos los demás saldría una maraña de rayas. Por eso cada concepto se une solo con sus 3 compañeros que más coinciden con él.</li>
+<li><strong>MMR</strong> (<em>Maximal Marginal Relevance</em>, relevancia marginal máxima) <span class="citation" data-cites="carbonell1998">(<a href="referencias.html#ref-carbonell1998" role="doc-biblioref">Carbonell y Goldstein 1998</a>)</span>. Piensa en armar el menú de una fiesta: no sirves cinco tipos de pastel de chocolate aunque el chocolate sea lo más rico; escoges uno de chocolate, uno de fresa, uno de limón. MMR hace eso con los artículos: elige primero el más relevante y, en cada turno siguiente, prefiere uno que <strong>sea relevante pero distinto</strong> de los que ya escogió.</li>
+<li><strong>λ (lambda).</strong> Es una letra griega que aquí funciona como una perilla entre 0 y 1: decide qué pesa más. En el código se escribe <code>lambda_</code> (con guion bajo al final, porque <code>lambda</code> ya es una palabra reservada de Python). Con <code>lambda_=1</code> solo importa lo relevante; con 0 solo importa lo distinto. NexuZ usa <strong>0.7</strong>: 70 % relevancia y 30 % novedad.</li>
+<li><strong>Relevante.</strong> Aquí quiere decir «se parece mucho a tu pregunta». Ya lo medimos en episodios anteriores con TF-IDF (una forma de dar más peso a las palabras que distinguen un artículo) y con la similitud del coseno (un número entre 0 y 1: mientras más cerca de 1, más se parecen dos textos).</li>
+</ul>
+</section>
+<section id="para-qué-lo-usamos-en-nexuz" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="para-qué-lo-usamos-en-nexuz"><span class="header-section-number">13.2</span> ¿Para qué lo usamos en NexuZ?</h2>
+<p>Entra en el <strong>último paso del flujo</strong>, justo antes de exportar: pregunta → búsqueda en OpenAlex → limpieza y TF-IDF → K-means y mapa 2D → pregunta de enfoque → tarjetas en 3 rondas → <strong>grafo de conceptos y lista de lectura MMR</strong> → exportar <code>.md</code>, <code>.bib</code> y <code>.ris</code>.</p>
+<ul>
+<li>El <strong>mapa de conceptos</strong> se dibuja solo con los artículos que <em>dejaste</em> en las tarjetas. Te muestra de qué hablan juntos y qué temas se tocan entre sí.</li>
+<li>La <strong>lista de lectura</strong> (<code>v3/flujo.py</code>, función <code>resultado</code>) llama a <code>mmr</code> con 10 como valor normal. Así tus primeras lecturas cubren varias ideas y no son diez versiones del mismo trabajo.</li>
+</ul>
+<p>Recuerda la frase central: <strong>NexuZ filtra y acerca, no juzga.</strong> El mapa y la lista no dicen qué artículo es mejor; solo te ayudan a decidir por dónde empezar a leer.</p>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">13.3</span> El código, línea por línea</h2>
+<p>Leeremos dos archivos reales de NexuZ, en su versión congelada (es decir, que ya no cambia): <code>v3/conceptos.py</code> (el mapa) y la función <code>mmr</code> de <code>v3/aprender.py</code> (la lista). Cada número del código tiene su explicación abajo. Si te pierdes, vuelve a la analogía del metro y del menú de fiesta.</p>
+<p>Antes de empezar, cuatro palabras que verás seguido. No hay que memorizarlas; aquí las tienes a la mano:</p>
+<ul>
+<li><strong>Lista.</strong> Una fila de cosas en orden, como una lista del súper: <code>[3, 5, 8]</code>.</li>
+<li><strong>Diccionario.</strong> Una libreta donde cada dato tiene su etiqueta: <code>{"id": 0, "label": "geotermia"}</code>. Buscas por la etiqueta y te da el dato.</li>
+<li><strong>Ciclo</strong> (<code>for</code>, <code>while</code>). Una instrucción que repite lo mismo varias veces, como «para cada plato de la mesa, lávalo».</li>
+<li><strong>Matriz o tabla de números.</strong> Filas y columnas de números, como una hoja de Excel. Aquí cada fila es un artículo y cada columna es una palabra.</li>
+</ul>
+<section id="archivo-v3conceptos.py" class="level3" data-number="13.3.1">
+<h3 data-number="13.3.1" class="anchored" data-anchor-id="archivo-v3conceptos.py"><span class="header-section-number">13.3.1</span> Archivo <code>v3/conceptos.py</code></h3>
+<section id="importar-la-herramienta-de-números" class="level4" data-number="13.3.1.1">
+<h4 data-number="13.3.1.1" class="anchored" data-anchor-id="importar-la-herramienta-de-números"><span class="header-section-number">13.3.1.1</span> Importar la herramienta de números</h4>
+<p>Empezamos sacando del cajón la herramienta que nos ayuda con las cuentas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="co">"""Mapa de conceptos: nodos = terminos TF-IDF, nexos = documentos que comparten."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1"><strong>Es la descripción del archivo, escrita entre comillas triples (un «docstring»).</strong> Sirve para que cualquiera que abra el archivo sepa de qué trata: los nodos son términos (las palabras o pares de palabras) y los nexos son documentos que comparten. Resultado: Python no la ejecuta; es una nota pegada al archivo. (Un «documento» aquí es un artículo de tu búsqueda.)</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2"><strong>Trae <code>numpy</code>, una biblioteca para hacer cuentas con tablas de números, y le pone el apodo <code>np</code>.</strong> Sirve para que numpy haga la matemática de este archivo (sumar, ordenar, contar). Resultado: desde aquí podemos escribir <code>np.algo(...)</code>.</span>
+</dd>
+</dl>
+</section>
+<section id="la-función-grafo-y-lo-que-recibe" class="level4" data-number="13.3.1.2">
+<h4 data-number="13.3.1.2" class="anchored" data-anchor-id="la-función-grafo-y-lo-que-recibe"><span class="header-section-number">13.3.1.2</span> La función grafo y lo que recibe</h4>
+<p>Una función es una receta con nombre: recibe ingredientes y devuelve un platillo.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-label="1"></a><span class="kw">def</span> grafo(X, vec, dejados, grupos, consulta, n_max<span class="op">=</span><span class="dv">40</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-2-2" class="code-annotation-target"><a href="#annotated-cell-2-2" aria-label="2"></a>    <span class="co">"""X: matriz TF-IDF; dejados: indices de documentos que quedan; grupos: grupo de cada dejado.</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-2-3" class="code-annotation-target"><a href="#annotated-cell-2-3" aria-label="3"></a><span class="co">    Devuelve {nodos, nexos} para vis-network. Nodo 0 = la consulta."""</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1" data-code-annotation="1"><strong>Define la función <code>grafo</code>. Recibe seis ingredientes.</strong> La matriz TF-IDF <code>X</code> (la tabla de pesos de cada palabra en cada artículo), el vectorizador <code>vec</code> (la herramienta que sabe qué palabra le toca a cada columna), los documentos <code>dejados</code>, el grupo de cada uno (<code>grupos</code>, el que encontró K-means en un episodio anterior), la <code>consulta</code> (tu pregunta) y el máximo de conceptos <code>n_max</code>, que vale 40 si no dices otra cosa. Sirve para agrupar en un solo lugar todo lo necesario para dibujar el mapa. Resultado: todavía no corre nada; Python solo aprende la receta.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="2" data-code-annotation="2"><strong>Primera línea de la explicación de la función: dice qué es cada ingrediente.</strong> Sirve para que quien lea sepa qué mandarle a la función. Resultado: es solo texto de ayuda.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="3" data-code-annotation="3"><strong>Segunda línea de la explicación: dice qué devuelve y que el nodo 0 es la consulta.</strong> Sirve para recordar el formato de la respuesta, pensado para la biblioteca vis-network que dibuja el mapa. Resultado: es solo texto de ayuda; cierra el docstring con las comillas triples.</span>
+</dd>
+</dl>
+</section>
+<section id="contar-en-cuántos-documentos-sale-cada-término" class="level4" data-number="13.3.1.3">
+<h4 data-number="13.3.1.3" class="anchored" data-anchor-id="contar-en-cuántos-documentos-sale-cada-término"><span class="header-section-number">13.3.1.3</span> Contar en cuántos documentos sale cada término</h4>
+<p>Aquí nace la lista de conceptos: nos quedamos con los términos que más se repiten entre los documentos que dejaste.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-label="1"></a>    sub <span class="op">=</span> (X[dejados] <span class="op">&gt;</span> <span class="dv">0</span>).astype(<span class="bu">int</span>).tocsc()          <span class="co"># 1 si el documento tiene el termino</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a>    cuenta <span class="op">=</span> np.asarray(sub.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)).ravel()           <span class="co"># en cuantos documentos sale</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-3-3" class="code-annotation-target"><a href="#annotated-cell-3-3" aria-label="3"></a>    mejores <span class="op">=</span> [j <span class="cf">for</span> j <span class="kw">in</span> np.argsort(<span class="op">-</span>cuenta)[:n_max] <span class="cf">if</span> cuenta[j] <span class="op">&gt;</span> <span class="dv">0</span>]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-3-4" class="code-annotation-target"><a href="#annotated-cell-3-4" aria-label="4"></a>    nombres <span class="op">=</span> vec.get_feature_names_out()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-3-5" class="code-annotation-target"><a href="#annotated-cell-3-5" aria-label="5"></a>    grupos <span class="op">=</span> np.asarray(grupos)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1"><strong>Toma solo las filas de los documentos que dejaste (<code>X[dejados]</code>), pregunta si cada número es mayor que cero (¿el documento tiene ese término?) y lo convierte en unos y ceros.</strong> Sirve para olvidar «cuánto pesa» cada término y quedarnos solo con «aparece» o «no aparece». Resultado: <code>sub</code> es una tabla de unos y ceros: una fila por documento, una columna por término.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="2"><strong>Suma cada columna de <code>sub</code> (<code>sum(axis=0)</code>) y lo acomoda como una lista plana con <code>ravel()</code>.</strong> Sirve para saber en cuántos de tus documentos sale cada término. Resultado: <code>cuenta</code> es una lista con un número por término, por ejemplo 10 si sale en los 10 documentos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="3" data-code-annotation="3"><strong>Ordena los términos del que más aparece al que menos (<code>np.argsort(-cuenta)</code>), se queda con los primeros <code>n_max</code> y descarta los que aparecen cero veces.</strong> Sirve para elegir los conceptos más presentes sin llenar el mapa de palabras. Resultado: <code>mejores</code> es la lista de posiciones de los conceptos que serán nodos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="4" data-code-annotation="4"><strong>Pide al vectorizador los nombres de todos los términos.</strong> Sirve para poder convertir una posición en una palabra legible. Resultado: <code>nombres</code> es una lista de palabras en el mismo orden que las columnas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="5" data-code-annotation="5"><strong>Convierte la lista <code>grupos</code> en un arreglo de numpy.</strong> Sirve para poder usar <code>grupos[filas]</code> para escoger varios grupos de una sola vez más abajo. Resultado: <code>grupos</code> queda lista para consultarse con una lista de posiciones.</span>
+</dd>
+</dl>
+</section>
+<section id="crear-los-nodos" class="level4" data-number="13.3.1.4">
+<h4 data-number="13.3.1.4" class="anchored" data-anchor-id="crear-los-nodos"><span class="header-section-number">13.3.1.4</span> Crear los nodos</h4>
+<p>Un nodo es una bolita del mapa. Primero ponemos la bolita central (tu pregunta) y luego una por cada concepto.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-label="1"></a>    nodos <span class="op">=</span> [{<span class="st">"id"</span>: <span class="dv">0</span>, <span class="st">"label"</span>: consulta, <span class="st">"tamano"</span>: <span class="bu">len</span>(dejados), <span class="st">"grupo"</span>: <span class="op">-</span><span class="dv">1</span>}]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-4-2" class="code-annotation-target"><a href="#annotated-cell-4-2" aria-label="2"></a>    <span class="cf">for</span> i, j <span class="kw">in</span> <span class="bu">enumerate</span>(mejores, <span class="dv">1</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-label="3"></a>        filas <span class="op">=</span> sub[:, j].nonzero()[<span class="dv">0</span>]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-4-4" class="code-annotation-target"><a href="#annotated-cell-4-4" aria-label="4"></a>        grupo <span class="op">=</span> <span class="bu">int</span>(np.bincount(grupos[filas]).argmax())   <span class="co"># grupo donde mas aparece</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-4-5" class="code-annotation-target"><a href="#annotated-cell-4-5" aria-label="5"></a>        nodos.append({<span class="st">"id"</span>: i, <span class="st">"label"</span>: nombres[j], <span class="st">"tamano"</span>: <span class="bu">int</span>(cuenta[j]), <span class="st">"grupo"</span>: grupo})</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="1" data-code-annotation="1"><strong>Crea la lista <code>nodos</code> con un primer nodo: el 0, que lleva como etiqueta tu consulta, tamaño igual al número de documentos y grupo -1.</strong> Sirve para tener en el centro del mapa la pregunta que hiciste. Resultado: <code>nodos</code> tiene un elemento; el grupo -1 significa «no pertenece a ningún grupo».</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="2" data-code-annotation="2"><strong>Recorre los conceptos elegidos. <code>enumerate(mejores, 1)</code> entrega dos cosas a la vez: <code>i</code> (1, 2, 3…, el número del nodo) y <code>j</code> (la posición del término).</strong> Sirve para repetir el mismo trabajo para cada concepto y darle un número de nodo. Resultado: las tres líneas siguientes se ejecutan una vez por cada concepto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="3" data-code-annotation="3"><strong>Busca en qué filas (documentos) el término <code>j</code> vale 1 (<code>nonzero()[0]</code>).</strong> Sirve para saber cuáles de tus documentos contienen este concepto. Resultado: <code>filas</code> es la lista de documentos que tienen el término.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="4" data-code-annotation="4"><strong>Cuenta cuántos de esos documentos hay en cada grupo (<code>np.bincount</code>) y toma el grupo con más (<code>argmax</code>).</strong> Sirve para pintar cada concepto del color del grupo donde más aparece. Resultado: <code>grupo</code> es un número entero, por ejemplo 3.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="5"><strong>Agrega a <code>nodos</code> un nodo nuevo con su número, la palabra, su tamaño (en cuántos documentos sale) y su grupo.</strong> Sirve para que cada bolita sepa cómo llamarse, qué tan grande dibujarse y de qué color. Resultado: al terminar el ciclo, <code>nodos</code> tiene la consulta más un nodo por concepto.</span>
+</dd>
+</dl>
+</section>
+<section id="nexos-entre-la-consulta-y-cada-concepto" class="level4" data-number="13.3.1.5">
+<h4 data-number="13.3.1.5" class="anchored" data-anchor-id="nexos-entre-la-consulta-y-cada-concepto"><span class="header-section-number">13.3.1.5</span> Nexos entre la consulta y cada concepto</h4>
+<p>Un nexo es la rayita que une dos bolitas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-label="1"></a>    <span class="co"># Nexo a la consulta: mas corto cuanto mas frecuente el termino.</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-5-2" class="code-annotation-target"><a href="#annotated-cell-5-2" aria-label="2"></a>    nexos <span class="op">=</span> [{<span class="st">"desde"</span>: <span class="dv">0</span>, <span class="st">"hasta"</span>: n[<span class="st">"id"</span>], <span class="st">"juntos"</span>: n[<span class="st">"tamano"</span>]} <span class="cf">for</span> n <span class="kw">in</span> nodos[<span class="dv">1</span>:]]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="1" data-code-annotation="1"><strong>Comentario que explica la regla: mientras más frecuente el término, más corto el nexo.</strong> Sirve para que quien lea entienda la intención de las rayitas. Resultado: Python lo ignora.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="2" data-code-annotation="2"><strong>Crea la lista <code>nexos</code>: una rayita desde el nodo 0 hasta cada concepto, y guarda en <code>juntos</code> el tamaño del concepto.</strong> Sirve para unir la consulta con todos sus conceptos. Resultado: <code>nexos</code> tiene un elemento por cada concepto.</span>
+</dd>
+</dl>
+</section>
+<section id="co-ocurrencia-los-3-compañeros-más-fuertes" class="level4" data-number="13.3.1.6">
+<h4 data-number="13.3.1.6" class="anchored" data-anchor-id="co-ocurrencia-los-3-compañeros-más-fuertes"><span class="header-section-number">13.3.1.6</span> Co-ocurrencia: los 3 compañeros más fuertes</h4>
+<p>Dos conceptos «co-ocurren» cuando salen juntos en los mismos documentos, como dos amigos que siempre llegan a la misma fiesta.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-6-1" class="code-annotation-target"><a href="#annotated-cell-6-1" aria-label="1"></a>    juntos <span class="op">=</span> (sub[:, mejores].T <span class="op">@</span> sub[:, mejores]).toarray()  <span class="co"># documentos en comun</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-6-2" class="code-annotation-target"><a href="#annotated-cell-6-2" aria-label="2"></a>    np.fill_diagonal(juntos, <span class="dv">0</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-6-3" class="code-annotation-target"><a href="#annotated-cell-6-3" aria-label="3"></a>    pares <span class="op">=</span> <span class="bu">set</span>()</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-6-4" class="code-annotation-target"><a href="#annotated-cell-6-4" aria-label="4"></a>    <span class="cf">for</span> a <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(mejores)):   <span class="co"># cada concepto se une solo con sus 3 companeros mas fuertes (si no, sale una maraña)</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-6-5" class="code-annotation-target"><a href="#annotated-cell-6-5" aria-label="5"></a>        <span class="cf">for</span> b <span class="kw">in</span> np.argsort(<span class="op">-</span>juntos[a])[:<span class="dv">3</span>]:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-6-6" class="code-annotation-target"><a href="#annotated-cell-6-6" aria-label="6"></a>            <span class="cf">if</span> juntos[a, b] <span class="op">&gt;=</span> <span class="dv">2</span>:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-6-7" class="code-annotation-target"><a href="#annotated-cell-6-7" aria-label="7"></a>                pares.add((<span class="bu">min</span>(a, <span class="bu">int</span>(b)), <span class="bu">max</span>(a, <span class="bu">int</span>(b))))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-6-8" class="code-annotation-target"><a href="#annotated-cell-6-8" aria-label="8"></a>    nexos <span class="op">+=</span> [{<span class="st">"desde"</span>: a <span class="op">+</span> <span class="dv">1</span>, <span class="st">"hasta"</span>: b <span class="op">+</span> <span class="dv">1</span>, <span class="st">"juntos"</span>: <span class="bu">int</span>(juntos[a, b])} <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">sorted</span>(pares)]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-6-9" class="code-annotation-target"><a href="#annotated-cell-6-9" aria-label="9"></a>    <span class="cf">return</span> {<span class="st">"nodos"</span>: nodos, <span class="st">"nexos"</span>: nexos}</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="1" data-code-annotation="1"><strong>Multiplica la tabla de unos y ceros por su propia transpuesta (<code>.T @</code>).</strong> La transpuesta es la misma tabla «acostada»: las filas pasan a ser columnas. El símbolo <code>@</code> es la multiplicación de tablas. Cada casilla (a, b) del resultado cuenta cuántos documentos tienen a la vez el concepto a y el concepto b. Por último, <code>toarray()</code> la vuelve una tabla común. Sirve para medir qué tan seguido salen juntos dos conceptos (la co-ocurrencia). Resultado: <code>juntos</code> es una tabla cuadrada de conceptos por conceptos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="2" data-code-annotation="2"><strong>Pone ceros en la diagonal de <code>juntos</code>.</strong> Sirve para que un concepto no se elija a sí mismo como su mejor compañero. Resultado: la diagonal queda en 0.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="3" data-code-annotation="3"><strong>Crea un conjunto vacío <code>pares</code>, una bolsa que no guarda repetidos.</strong> Sirve para juntar las parejas sin que ninguna salga dos veces. Resultado: <code>pares</code> empieza vacío.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="4" data-code-annotation="4"><strong>Recorre cada concepto <code>a</code>; el comentario explica que cada uno se une solo con sus 3 compañeros más fuertes porque, si no, saldría una maraña.</strong> Sirve para evitar un mapa lleno de rayas. Resultado: las tres líneas de abajo se repiten por cada concepto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="5" data-code-annotation="5"><strong>Ordena a los demás conceptos de mayor a menor co-ocurrencia con <code>a</code> y recorre solo los 3 primeros (<code>[:3]</code>).</strong> Sirve para quedarnos con los tres compañeros más fuertes de <code>a</code>. Resultado: <code>b</code> toma, uno por uno, el número de cada compañero.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="6" data-code-annotation="6"><strong>Pregunta si <code>a</code> y <code>b</code> comparten al menos 2 documentos.</strong> Sirve para pedir que la coincidencia no sea de un solo documento. Resultado: solo si es verdad se ejecuta la línea siguiente.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="7" data-code-annotation="7"><strong>Agrega la pareja a <code>pares</code>, siempre con el número menor primero (<code>min</code>, <code>max</code>).</strong> Sirve para que la pareja (2, 5) y la (5, 2) sean la misma y no se dupliquen. Resultado: <code>pares</code> crece con parejas únicas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="8" data-code-annotation="8"><strong>Convierte cada pareja en un nexo con su número de nodo (se suma 1 porque el nodo 0 es la consulta) y el número de documentos que comparten. <code>sorted</code> las ordena.</strong> Sirve para agregar esas rayitas a la lista <code>nexos</code>. Resultado: <code>nexos</code> ahora tiene las rayitas de la consulta y las de los conceptos entre sí.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="9" data-code-annotation="9"><strong>Devuelve un diccionario con los nodos y los nexos.</strong> Sirve para entregar el mapa terminado a quien llamó a la función. Resultado: <code>{"nodos": [...], "nexos": [...]}</code>, listo para vis-network.</span>
+</dd>
+</dl>
+</section>
+</section>
+<section id="archivo-v3aprender.py" class="level3" data-number="13.3.2">
+<h3 data-number="13.3.2" class="anchored" data-anchor-id="archivo-v3aprender.py"><span class="header-section-number">13.3.2</span> Archivo <code>v3/aprender.py</code></h3>
+<section id="importar-las-herramientas-de-aprender.py" class="level4" data-number="13.3.2.1">
+<h4 data-number="13.3.2.1" class="anchored" data-anchor-id="importar-las-herramientas-de-aprender.py"><span class="header-section-number">13.3.2.1</span> Importar las herramientas de aprender.py</h4>
+<p>Recordamos las primeras líneas del archivo antes de ir a la función que nos interesa.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-7"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-7-1" class="code-annotation-target"><a href="#annotated-cell-7-1" aria-label="1"></a><span class="co">"""Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="annotated-cell-7-3"><a href="#annotated-cell-7-3" aria-label="3"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-7-4" class="code-annotation-target"><a href="#annotated-cell-7-4" aria-label="4"></a><span class="im">from</span> pasos.paso6_metricas <span class="im">import</span> guardar_pozo, ordenes</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="1" data-code-annotation="1"><strong>Es la descripción del archivo: aprender de las tarjetas que dejas o tiras con Rocchio, MMR y el pozo para medir.</strong> Sirve para ubicar a MMR dentro del archivo. Resultado: Python no la ejecuta.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="2" data-code-annotation="2"><strong>Trae <code>numpy</code> con el apodo <code>np</code>.</strong> Sirve para que MMR haga sus cuentas con tablas de números. Resultado: desde aquí existe <code>np</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="4" data-code-annotation="3"><strong>Trae dos funciones del paso 6 (<code>guardar_pozo</code>, <code>ordenes</code>) que usan otras partes del archivo.</strong> Sirve para la parte del «pozo» para medir; MMR no las necesita. Resultado: quedan disponibles; en este episodio no las usamos.</span>
+</dd>
+</dl>
+</section>
+<section id="mmr-preparar-la-tabla-de-parecidos" class="level4" data-number="13.3.2.2">
+<h4 data-number="13.3.2.2" class="anchored" data-anchor-id="mmr-preparar-la-tabla-de-parecidos"><span class="header-section-number">13.3.2.2</span> MMR: preparar la tabla de parecidos</h4>
+<p>MMR significa «relevancia marginal máxima». Para escoger documentos distintos entre sí, primero necesitamos saber qué tanto se parece cada documento a cada otro. Lo medimos con el coseno, que ya conoces: 1 es idéntico y 0 es «no tienen nada en común».</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-8"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-8-1" class="code-annotation-target"><a href="#annotated-cell-8-1" aria-label="1"></a><span class="kw">def</span> mmr(similitud, X, n, lambda_<span class="op">=</span><span class="fl">0.7</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-8-2" class="code-annotation-target"><a href="#annotated-cell-8-2" aria-label="2"></a>    <span class="co">"""Elige n indices: parecidos a la consulta pero distintos entre si (coseno)."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-8-3" class="code-annotation-target"><a href="#annotated-cell-8-3" aria-label="3"></a>    X <span class="op">=</span> np.asarray(X.todense() <span class="cf">if</span> <span class="bu">hasattr</span>(X, <span class="st">"todense"</span>) <span class="cf">else</span> X, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-8-4" class="code-annotation-target"><a href="#annotated-cell-8-4" aria-label="4"></a>    normas <span class="op">=</span> np.linalg.norm(X, axis<span class="op">=</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-8-5" class="code-annotation-target"><a href="#annotated-cell-8-5" aria-label="5"></a>    U <span class="op">=</span> X <span class="op">/</span> np.where(normas <span class="op">==</span> <span class="dv">0</span>, <span class="dv">1</span>, normas)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-8-6" class="code-annotation-target"><a href="#annotated-cell-8-6" aria-label="6"></a>    entre <span class="op">=</span> U <span class="op">@</span> U.T   <span class="co"># similitud coseno entre documentos</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-8" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="1" data-code-annotation="1"><strong>Define <code>mmr</code> con cuatro entradas: la <code>similitud</code> de cada documento con tu consulta, la matriz <code>X</code>, cuántos quieres (<code>n</code>) y <code>lambda_</code>, que vale 0.7 si no dices otra cosa.</strong> Sirve para pedir la lista de lectura de tamaño <code>n</code>; <code>lambda_</code> decide qué pesa más: lo relevante o lo distinto. Resultado: todavía no corre; solo define la receta.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="2" data-code-annotation="2"><strong>Descripción: elige <code>n</code> índices parecidos a la consulta pero distintos entre sí (coseno).</strong> Sirve para recordar el objetivo: relevante pero distinto. Resultado: solo texto de ayuda.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="3" data-code-annotation="3"><strong>Si <code>X</code> viene en formato ralo (una tabla con casi todo ceros, que Python guarda comprimida para ahorrar espacio) la vuelve tabla completa (<code>todense</code>) y la convierte en números decimales.</strong> Sirve para poder hacer cuentas simples con ella. Resultado: <code>X</code> es ahora una tabla común de numpy.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="4" data-code-annotation="4"><strong>Calcula la «longitud» de cada fila (<code>np.linalg.norm</code>).</strong> Imagina cada documento como una flecha: la longitud es qué tan larga es. Sirve para poder comparar solo hacia dónde apunta cada flecha (de qué habla el documento) y no su tamaño (qué tan largo es el texto). Resultado: <code>normas</code> tiene un número por documento.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="5" data-code-annotation="5"><strong>Divide cada fila entre su longitud; si una longitud es 0, divide entre 1 para no romper nada (en matemáticas no se puede dividir entre 0).</strong> Sirve para dejar cada documento con longitud 1. Resultado: <code>U</code> es la tabla normalizada, es decir, con todas las flechas del mismo largo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="6" data-code-annotation="6"><strong>Multiplica <code>U</code> por su transpuesta (la tabla «acostada») y así obtiene el coseno entre cada par de documentos.</strong> Sirve para tener a la mano qué tan parecido es cada documento a cualquier otro. Resultado: <code>entre[i][j]</code> vale 1 si son idénticos y 0 si no comparten nada.</span>
+</dd>
+</dl>
+</section>
+<section id="mmr-elegir-uno-por-uno" class="level4" data-number="13.3.2.3">
+<h4 data-number="13.3.2.3" class="anchored" data-anchor-id="mmr-elegir-uno-por-uno"><span class="header-section-number">13.3.2.3</span> MMR: elegir uno por uno</h4>
+<p>Ahora el ciclo: en cada vuelta escogemos al mejor candidato, descontando a los que se parecen a lo ya elegido.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-9"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-9-1" class="code-annotation-target"><a href="#annotated-cell-9-1" aria-label="1"></a>    elegidos, resto <span class="op">=</span> [], <span class="bu">list</span>(<span class="bu">range</span>(<span class="bu">len</span>(similitud)))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-label="2"></a>    <span class="cf">while</span> resto <span class="kw">and</span> <span class="bu">len</span>(elegidos) <span class="op">&lt;</span> n:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-9-3" class="code-annotation-target"><a href="#annotated-cell-9-3" aria-label="3"></a>        puntaje <span class="op">=</span> [lambda_ <span class="op">*</span> similitud[i] <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> lambda_) <span class="op">*</span> <span class="bu">max</span>((entre[i][j] <span class="cf">for</span> j <span class="kw">in</span> elegidos), default<span class="op">=</span><span class="dv">0</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-9-4" class="code-annotation-target"><a href="#annotated-cell-9-4" aria-label="4"></a>                   <span class="cf">for</span> i <span class="kw">in</span> resto]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-9-5" class="code-annotation-target"><a href="#annotated-cell-9-5" aria-label="5"></a>        elegidos.append(resto.pop(<span class="bu">int</span>(np.argmax(puntaje))))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-9-6" class="code-annotation-target"><a href="#annotated-cell-9-6" aria-label="6"></a>    <span class="cf">return</span> elegidos</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="1" data-code-annotation="1"><strong>Crea dos listas: <code>elegidos</code> (vacía) y <code>resto</code> (todos los números de documento, de 0 hasta el último).</strong> Sirve para llevar la cuenta de a quién ya escogimos y a quién falta. Resultado: <code>elegidos = []</code> y <code>resto = [0, 1, 2, …]</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="2" data-code-annotation="2"><strong>Repite mientras queden candidatos y todavía no tengamos <code>n</code> elegidos.</strong> Sirve para parar en cuanto la lista de lectura esté completa. Resultado: las líneas siguientes corren una vez por cada documento elegido.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="3" data-code-annotation="3"><strong>Para cada candidato <code>i</code>, calcula un puntaje: <code>lambda_ × similitud con la consulta − (1 − lambda_) × su mayor parecido con alguno de los ya elegidos</code>.</strong> En palabras: un premio por parecerse a tu pregunta, menos un castigo por parecerse a algo que ya escogimos. Si todavía no hay elegidos, el castigo es 0 (<code>default=0</code>). Sirve para premiar lo relevante (0.7) y castigar lo repetido (0.3). Resultado: un puntaje alto significa «relevante y distinto de lo que ya tengo».</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="4" data-code-annotation="4"><strong>Continúa la línea anterior: hace ese cálculo para cada <code>i</code> de <code>resto</code>.</strong> Sirve para producir un puntaje por cada candidato que falta. Resultado: <code>puntaje</code> es una lista con un número por candidato.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="5" data-code-annotation="5"><strong>Busca la posición del puntaje más alto (<code>argmax</code>), saca a ese documento de <code>resto</code> (<code>pop</code>) y lo agrega a <code>elegidos</code>.</strong> Sirve para escoger al mejor de esta vuelta. Resultado: <code>elegidos</code> crece de uno en uno.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="6" data-code-annotation="6"><strong>Devuelve la lista de documentos elegidos, en el orden en que se eligieron.</strong> Sirve para entregar la lista de lectura. Resultado: una lista de números de documento, por ejemplo <code>[18, 40, 7, …]</code>.</span>
+</dd>
+</dl>
+</section>
+</section>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">13.4</span> Pruébalo tú</h2>
+<p>Desde la carpeta principal de NexuZ, en una terminal, corre el demo. No usa internet: lee la caché de la consulta de geotermia.</p>
+<pre><code>.venv\Scripts\python.exe produccion\tutorial\ep10\demo.py</code></pre>
+<p>Esto fue lo que salió cuando lo corrimos (copiado de <code>salida.txt</code>):</p>
+<pre><code>== 1. El mapa de conceptos (8 nodos) ==
+  nodo 0: geotermia EAHE         tamaño 10 grupo -1
+  nodo 1: air                    tamaño 10 grupo  3
+  nodo 2: earth                  tamaño 10 grupo  3
+  nodo 3: air heat               tamaño 10 grupo  3
+  nodo 4: earth air              tamaño 10 grupo  3
+  nodo 5: heat                   tamaño 10 grupo  3
+  nodo 6: exchangers             tamaño  9 grupo  3
+  nodo 7: heat exchanger         tamaño  9 grupo  3
+  nodo 8: exchanger              tamaño  9 grupo  3
+  nexos con la consulta: 8
+  nexos entre conceptos: 18
+    air &lt;-&gt; earth | documentos juntos: 10
+    air &lt;-&gt; air heat | documentos juntos: 10
+    air &lt;-&gt; earth air | documentos juntos: 10
+    air &lt;-&gt; heat | documentos juntos: 10
+    air &lt;-&gt; exchangers | documentos juntos: 9
+
+== 2. Un ejemplo chiquito de MMR (3 documentos) ==
+  similitud a la consulta: [1.0, 0.9, 0.6] (el 0 y el 1 son casi iguales)
+  lambda=1.0 (solo relevancia): [0, 1]
+  lambda=0.7 (la de NexuZ)    : [0, 2]
+
+== 3. Lista de lectura real: top 10 por similitud contra MMR ==
+  Top 10 por similitud -&gt; parecido promedio entre sí: 0.088
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+     11  0.153  Analysis of the Energy Efficiency of the Earth-To-Air Heat Exchanger
+  Lista MMR (lambda 0.7) -&gt; parecido promedio entre sí: 0.087
+     18  0.239  Experimental Study of a Earth-to-Air Heat Exchanger Coupled to a Photo
+     40  0.189  A REVIEW ON PERFOMANCE ENHANCEMENT OF EARTH AIR HEAT EXCHANGER
+      7  0.189  Numerical Assessment of Earth to Air Heat Exchanger with Variable Humi
+     72  0.149  Machine Learning-Based Forecasting of Outlet Air Temperature in an Ear
+     42  0.167  Performance Evaluation of a Mixed Earth-Air Heat Exchanger
+  En ambas listas: 9 de 10</code></pre>
+<p>Fíjate en tres cosas, todas reales:</p>
+<ul>
+<li><strong>Sección 1.</strong> En este ejemplo simulamos que «dejaste» los 10 documentos más parecidos a la consulta. Como comparten casi todas las palabras de la búsqueda, los conceptos salen con tamaño 9 o 10 (en cuántos de los 10 documentos aparecen) y todos quedan en el grupo 3 (el grupo de K-means donde más salen). Con tarjetas que dejaste tú, el mapa sería más variado. Cada concepto se une con un máximo de 3 compañeros y por eso hay 18 nexos entre conceptos, y no los 28 que saldrían si todos se unieran con todos (8 × 7 ÷ 2 = 28).</li>
+<li><strong>Sección 2.</strong> Con tres documentos de juguete se ve la idea: el 0 y el 1 son casi iguales. Con <code>lambda_=1.0</code> MMR elige <code>[0, 1]</code>, puro parecido a la consulta. Con <code>lambda_=0.7</code> prefiere <code>[0, 2]</code>: cambia el 1 por un documento un poco menos relevante pero distinto.</li>
+<li><strong>Sección 3.</strong> Con los artículos reales, la lista MMR y el top 10 por similitud comparten 9 de 10 documentos, y su parecido promedio entre sí es casi igual (0.088 contra 0.087). Es decir, en esta consulta, que es muy específica, MMR cambia poco. Y está bien decirlo: es información honesta. Mi idea, que todavía no probé, es que MMR ayuda más cuando los documentos relevantes se repiten mucho entre sí [supuesto]. [RESULTADOS PENDIENTES] sobre si mejora la evaluación con expertos.</li>
+</ul>
+</section>
+<section id="resumen" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="resumen"><span class="header-section-number">13.5</span> Resumen</h2>
+<ul>
+<li>Un <strong>grafo</strong> es un conjunto de <strong>nodos</strong> (conceptos) unidos por <strong>nexos</strong> (rayitas).</li>
+<li>Dos conceptos están unidos cuando <strong>co-ocurren</strong>: comparten al menos 2 de tus documentos.</li>
+<li>Cada concepto se une solo con sus <strong>3 compañeros más fuertes</strong> para que el mapa no sea una maraña.</li>
+<li>El color de cada nodo es el grupo (de K-means) donde más aparece; su tamaño es en cuántos documentos sale.</li>
+<li><strong>MMR</strong> arma la lista de lectura: en cada turno puntúa <code>λ × relevancia − (1 − λ) × parecido con lo ya elegido</code>.</li>
+<li>NexuZ usa <strong>λ = 0.7</strong>: relevante, pero distinto. Y recuerda: NexuZ filtra y acerca, no juzga.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">13.6</span> Ejercicio</h2>
+<p>En <code>demo.py</code>, cambia <code>lambda_=0.7</code> por <code>lambda_=0.9</code> en la sección 2 (el ejemplo de tres documentos) y corre el demo otra vez. ¿Qué lista sale? No tengas miedo: es papel, lápiz y un poco de aritmética.</p>
+<p><em>Pista:</em> haz la cuenta a mano para el documento 1 y para el 2, después de elegir el 0. Con λ = 0.9 el castigo por parecerse al 0 vale solo <code>0.1 × 0.995</code>, y el premio por relevancia, <code>0.9 × 0.9</code>. ¿Cuál puntaje queda más alto?</p>
+</section>
+<section id="código-en-github" class="level2" data-number="13.7">
+<h2 data-number="13.7" class="anchored" data-anchor-id="código-en-github"><span class="header-section-number">13.7</span> Código en GitHub</h2>
+<p>Archivos de este episodio: <a href="https://github.com/zeus0-3/nexuz/blob/main/v3/conceptos.py"><code>v3/conceptos.py</code></a> y <a href="https://github.com/zeus0-3/nexuz/blob/main/v3/aprender.py"><code>v3/aprender.py</code></a>.</p>
+<hr>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-carbonell1998" class="csl-entry" role="listitem">
+Carbonell, Jaime, y Jade Goldstein. 1998. <span>«The use of <span>MMR</span>, diversity-based reranking for reordering documents and producing summaries»</span>. <em>Proceedings of the 21st Annual International ACM SIGIR Conference</em>, 335-36. <a href="https://doi.org/10.1145/290941.291025">https://doi.org/10.1145/290941.291025</a>.
+</div>
+<div id="ref-salton1988" class="csl-entry" role="listitem">
+Salton, Gerard, y Chris Buckley. 1988. <span>«Term-weighting approaches in automatic text retrieval»</span>. <em>Information Processing &amp; Management</em> 24 (5): 513-23. <a href="https://doi.org/10.1016/0306-4573(88)90021-0">https://doi.org/10.1016/0306-4573(88)90021-0</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep09-rocchio.html" class="pagination-link" aria-label="Tarjetas y Rocchio: aprender de lo que eliges">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ep11-flujo.html" class="pagination-link" aria-label="Sesiones y el flujo completo">
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

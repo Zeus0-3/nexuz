@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>16&nbsp; Frontend I: HTML, el esqueleto de la página – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ep14-css.html" rel="next">
+<link href="./ep12-backend.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep12-backend.html">IV. La interfaz</a></li><li class="breadcrumb-item"><a href="./ep13-html.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-html" id="toc-qué-es-html" class="nav-link active" data-scroll-target="#qué-es-html"><span class="header-section-number">16.1</span> ¿Qué es HTML?</a></li>
+  <li><a href="#para-qué-lo-usamos-en-nexuz" id="toc-para-qué-lo-usamos-en-nexuz" class="nav-link" data-scroll-target="#para-qué-lo-usamos-en-nexuz"><span class="header-section-number">16.2</span> ¿Para qué lo usamos en NexuZ?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">16.3</span> El código, línea por línea</a>
+  <ul class="collapse">
+  <li><a href="#la-cabecera-del-documento" id="toc-la-cabecera-del-documento" class="nav-link" data-scroll-target="#la-cabecera-del-documento"><span class="header-section-number">16.3.1</span> 1. La cabecera del documento</a></li>
+  <li><a href="#el-encabezado-fijo-y-la-barra-de-progreso" id="toc-el-encabezado-fijo-y-la-barra-de-progreso" class="nav-link" data-scroll-target="#el-encabezado-fijo-y-la-barra-de-progreso"><span class="header-section-number">16.3.2</span> 2. El encabezado fijo y la barra de progreso</a></li>
+  <li><a href="#pantalla-de-inicio" id="toc-pantalla-de-inicio" class="nav-link" data-scroll-target="#pantalla-de-inicio"><span class="header-section-number">16.3.3</span> 3. Pantalla de inicio</a></li>
+  <li><a href="#pantalla-1-la-pregunta-el-formulario" id="toc-pantalla-1-la-pregunta-el-formulario" class="nav-link" data-scroll-target="#pantalla-1-la-pregunta-el-formulario"><span class="header-section-number">16.3.4</span> 4. Pantalla 1: la pregunta (el formulario)</a></li>
+  <li><a href="#pantallas-2-y-3-espera-y-enfoque" id="toc-pantallas-2-y-3-espera-y-enfoque" class="nav-link" data-scroll-target="#pantallas-2-y-3-espera-y-enfoque"><span class="header-section-number">16.3.5</span> 5. Pantallas 2 y 3: espera y enfoque</a></li>
+  <li><a href="#pantallas-4-y-5-tarjetas-y-resultado" id="toc-pantallas-4-y-5-tarjetas-y-resultado" class="nav-link" data-scroll-target="#pantallas-4-y-5-tarjetas-y-resultado"><span class="header-section-number">16.3.6</span> 6. Pantallas 4 y 5: tarjetas y resultado</a></li>
+  <li><a href="#pie-de-página-y-scripts" id="toc-pie-de-página-y-scripts" class="nav-link" data-scroll-target="#pie-de-página-y-scripts"><span class="header-section-number">16.3.7</span> 7. Pie de página y scripts</a></li>
+  </ul></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">16.4</span> Pruébalo tú</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">16.5</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">16.6</span> Ejercicio</a></li>
+  <li><a href="#el-archivo-en-github" id="toc-el-archivo-en-github" class="nav-link" data-scroll-target="#el-archivo-en-github"><span class="header-section-number">16.7</span> El archivo en GitHub</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep12-backend.html">IV. La interfaz</a></li><li class="breadcrumb-item"><a href="./ep13-html.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ep13" class="quarto-section-identifier"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Bienvenida, bienvenido! En el episodio anterior armamos el backend: el servidor que recibe tu pregunta, guarda las sesiones y corre todo el flujo. Pero un servidor sin cara no sirve de mucho: alguien tiene que ver los botones y escribir la pregunta. Piensa en un restaurante: el backend es la cocina, donde se prepara todo, y el <em>frontend</em> es el comedor, lo que el cliente ve y toca. Hoy empezamos con ese comedor, y lo primero es su esqueleto: un archivo de HTML. Vamos con calma, línea por línea. No necesitas haber programado nunca, y si algo no queda claro, vuelve a leerlo sin prisa.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep13 --></p>
+</div>
+</div>
+<section id="qué-es-html" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="qué-es-html"><span class="header-section-number">16.1</span> ¿Qué es HTML?</h2>
+<p><strong>HTML</strong> (<em>HyperText Markup Language</em>, «lenguaje de marcas de hipertexto») es el lenguaje con el que se escribe la estructura de una página web. No es un lenguaje de programación: no calcula ni decide nada. Solo <strong>marca</strong> qué es cada cosa: «esto es un título», «esto es un botón», «esto es una lista».</p>
+<p>Una analogía: los planos de una casa. Dicen dónde va la cocina, cuántos cuartos hay y dónde están las puertas, pero no el color de las paredes (eso lo hace el CSS, el siguiente episodio) ni la instalación eléctrica que hace que algo funcione (eso lo hace JavaScript, en el episodio 15).</p>
+<p>Antes, un par de palabras que vas a oír seguido. El <strong>navegador</strong> es el programa con el que abres páginas (Chrome, Edge, Firefox). Un archivo HTML es el texto que el navegador lee para saber qué dibujar en pantalla.</p>
+<p>Para leer el código necesitas cinco ideas:</p>
+<ul>
+<li><strong>Etiqueta</strong>: una marca entre signos de menor y mayor, como <code>&lt;h1&gt;</code>. Casi siempre viene en pareja: se abre con <code>&lt;h1&gt;</code> y se cierra con <code>&lt;/h1&gt;</code>; lo que queda en medio es el contenido.</li>
+<li><strong>Atributo</strong>: un dato extra dentro de la etiqueta de apertura, con la forma <code>nombre="valor"</code>. Por ejemplo <code>&lt;input id="pregunta"&gt;</code>.</li>
+<li><strong><code>id</code></strong>: un atributo especial, un nombre único para un elemento. Con él, otros archivos (CSS y JavaScript) pueden encontrar justo ese elemento.</li>
+<li><strong>Anidar</strong>: poner unas etiquetas dentro de otras, como cajas dentro de cajas. Por eso hay que cerrar en orden inverso: la última caja que abriste es la primera que cierras.</li>
+<li><strong>Clase</strong> (<code>class</code>): otro atributo, pero a diferencia del <code>id</code>, varios elementos pueden compartirla. Es como una etiqueta de color en una carpeta: todas las carpetas con la misma etiqueta se tratan igual. El CSS y JavaScript usan las clases para encontrar grupos de elementos.</li>
+</ul>
+<p>Un detalle más. Las etiquetas <code>&lt;section&gt;</code>, <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code> y <code>&lt;footer&gt;</code> no dibujan nada especial; solo dicen qué papel juega cada zona. Las etiquetas <code>&lt;div&gt;</code> y <code>&lt;span&gt;</code> son cajas «sin significado» que sirven para agrupar. Y cuando veas <code>onclick="inicio()"</code>, léelo así: «cuando alguien haga clic aquí, ejecuta la <strong>función</strong> <code>inicio</code>». Una función es una receta con nombre que vive en JavaScript; aquí solo la llamamos, y cómo está escrita lo veremos más adelante.</p>
+</section>
+<section id="para-qué-lo-usamos-en-nexuz" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="para-qué-lo-usamos-en-nexuz"><span class="header-section-number">16.2</span> ¿Para qué lo usamos en NexuZ?</h2>
+<p>HTML es la piel de toda la app. El archivo <code>web/index.html</code> define <strong>las seis pantallas</strong>: inicio, pregunta, espera, enfoque, tarjetas y resultado. Cada pantalla es una <code>&lt;section&gt;</code>, y el JavaScript (<code>app.js</code>, el archivo que le da vida a la página) muestra una a la vez [doc: lo dice el comentario de la línea 11 del archivo]. Así, el flujo de NexuZ (pregunta, búsqueda, enfoque, tarjetas, mapa) se vuelve algo que ves y tocas.</p>
+<p>El formulario de la pantalla 1 es donde empieza todo: ahí escribes tu pregunta y eliges nivel, tipo de documento, años, idioma, país y fuentes extra. Recuerda la frase de NexuZ: <em>filtra y acerca, no juzga</em>. Estos filtros sirven para acercar los resultados a lo que buscas, no para calificarlos.</p>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="16.3">
+<h2 data-number="16.3" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">16.3</span> El código, línea por línea</h2>
+<p>Abre <code>web/index.html</code> (111 líneas). Lo recorremos en bloques, uno por zona de la página. Cuando una explicación dice «línea 15», se refiere al número de línea del archivo completo. Cada bloque trae números que corresponden a las explicaciones que van justo debajo. Cuando varias líneas seguidas hacen lo mismo (por ejemplo, tres casillas casi idénticas), las agrupamos en una sola explicación y el número queda en la <strong>última</strong> línea del grupo. Las líneas en blanco no se anotan. Cada explicación tiene tres partes: qué hace la línea, <em>para qué</em> sirve y qué <em>resultado</em> ves.</p>
+<section id="la-cabecera-del-documento" class="level3" data-number="16.3.1">
+<h3 data-number="16.3.1" class="anchored" data-anchor-id="la-cabecera-del-documento"><span class="header-section-number">16.3.1</span> 1. La cabecera del documento</h3>
+<p>Todo archivo HTML empieza con unas líneas de presentación. Son como la portada de un cuaderno: no se ven en la página, pero le dicen al navegador cómo leerla.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="dt">&lt;!doctype</span> html<span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="dt">&lt;</span><span class="kw">html</span><span class="ot"> lang</span><span class="op">=</span><span class="st">"es"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-label="3"></a><span class="dt">&lt;</span><span class="kw">head</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-label="4"></a><span class="dt">&lt;</span><span class="kw">meta</span><span class="ot"> charset</span><span class="op">=</span><span class="st">"utf-8"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-1-5" class="code-annotation-target"><a href="#annotated-cell-1-5" aria-label="5"></a><span class="dt">&lt;</span><span class="kw">meta</span><span class="ot"> name</span><span class="op">=</span><span class="st">"viewport"</span><span class="ot"> content</span><span class="op">=</span><span class="st">"width=device-width, initial-scale=1"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-1-6" class="code-annotation-target"><a href="#annotated-cell-1-6" aria-label="6"></a><span class="dt">&lt;</span><span class="kw">title</span><span class="dt">&gt;</span>NexuZ · de una pregunta vaga a un mapa de estudio<span class="dt">&lt;/</span><span class="kw">title</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-1-7" class="code-annotation-target"><a href="#annotated-cell-1-7" aria-label="7"></a><span class="dt">&lt;</span><span class="kw">link</span><span class="ot"> rel</span><span class="op">=</span><span class="st">"icon"</span><span class="ot"> href</span><span class="op">=</span><span class="st">"data:image/svg+xml,</span><span class="er">&lt;</span><span class="st">svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;</span><span class="er">&lt;</span><span class="st">text y='.9em' font-size='90'&gt;✦</span><span class="er">&lt;</span><span class="st">/text&gt;</span><span class="er">&lt;</span><span class="st">/svg&gt;"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-1-8" class="code-annotation-target"><a href="#annotated-cell-1-8" aria-label="8"></a><span class="dt">&lt;</span><span class="kw">link</span><span class="ot"> rel</span><span class="op">=</span><span class="st">"stylesheet"</span><span class="ot"> href</span><span class="op">=</span><span class="st">"estilo.css"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-1-9" class="code-annotation-target"><a href="#annotated-cell-1-9" aria-label="9"></a><span class="dt">&lt;/</span><span class="kw">head</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1">Declara que el archivo es HTML moderno (la quinta versión, HTML5). <em>Para qué:</em> El navegador necesita saber qué versión de HTML va a leer, igual que tú necesitas saber en qué idioma está un libro antes de abrirlo. <em>Resultado:</em> El navegador interpreta el archivo en modo estándar, sin rarezas antiguas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2">Abre la etiqueta <code>&lt;html&gt;</code>, que envuelve toda la página. El atributo <code>lang="es"</code> dice que el contenido está en español. <em>Para qué:</em> Para que los lectores de pantalla (programas que leen en voz alta para personas con discapacidad visual) pronuncien bien y el navegador ofrezca el corrector correcto. <em>Resultado:</em> Todo lo que sigue, hasta <code>&lt;/html&gt;</code> (línea 111), queda dentro de esta caja.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="3">Abre <code>&lt;head&gt;</code> (la «cabeza»): información sobre la página que no se muestra como contenido, como la ficha técnica de un libro. <em>Para qué:</em> Aquí van el título, el icono y los estilos. <em>Resultado:</em> Se abre una zona que se cierra en la línea 9.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="4">Dice que el texto usa la codificación UTF-8 (la «tabla» que traduce los números de la computadora a letras). <em>Para qué:</em> Para que los acentos, la «ñ» y símbolos como ✦ se vean bien. <em>Resultado:</em> «Búsqueda» aparece con su tilde y no como signos raros.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="5" data-code-annotation="5">Una etiqueta <code>&lt;meta&gt;</code> llamada <code>viewport</code>: pide que el ancho de la página siga el ancho de la pantalla. <em>Para qué:</em> Para que la página se vea bien también en un celular o pantalla chica. <em>Resultado:</em> La página no se encoge como si fuera una hoja de escritorio.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="6" data-code-annotation="6"><code>&lt;title&gt;</code> es el título de la pestaña del navegador. <em>Para qué:</em> Es lo que lees en la pestaña y lo que se guarda en favoritos. <em>Resultado:</em> La pestaña dice «NexuZ · de una pregunta vaga a un mapa de estudio».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="7" data-code-annotation="7">Con <code>&lt;link rel="icon"&gt;</code> define el iconito de la pestaña. En lugar de apuntar a un archivo, incrusta un dibujo corto en formato SVG (un dibujo hecho con texto) que contiene el símbolo ✦. <em>Para qué:</em> Para tener icono sin necesidad de un archivo de imagen aparte. (Esa línea larga se ve rara, pero no hace falta entenderla toda: solo es el dibujo escrito como texto). <em>Resultado:</em> La pestaña muestra un ✦.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="8" data-code-annotation="8">Otra <code>&lt;link&gt;</code>, ahora de tipo <code>stylesheet</code>: enlaza la hoja de estilos <code>estilo.css</code>. <em>Para qué:</em> HTML solo pone el contenido; los colores y las formas vienen de ese archivo, escrito en CSS (el siguiente episodio). <em>Resultado:</em> El navegador descarga <code>estilo.css</code> y lo aplica a la página.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="9" data-code-annotation="9">Cierra la cabeza con <code>&lt;/head&gt;</code>. Fíjate: cerrar es repetir el nombre con una diagonal. <em>Para qué:</em> Cada etiqueta que se abre debe cerrarse. <em>Resultado:</em> Termina la información de presentación; sigue el cuerpo visible.</span>
+</dd>
+</dl>
+</section>
+<section id="el-encabezado-fijo-y-la-barra-de-progreso" class="level3" data-number="16.3.2">
+<h3 data-number="16.3.2" class="anchored" data-anchor-id="el-encabezado-fijo-y-la-barra-de-progreso"><span class="header-section-number">16.3.2</span> 2. El encabezado fijo y la barra de progreso</h3>
+<p>Ahora empieza el cuerpo, <code>&lt;body&gt;</code>: todo lo que se ve. Primero lo que aparece en todas las pantallas: el logo, los pasos y la barra de avance.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">body</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-2-2" class="code-annotation-target"><a href="#annotated-cell-2-2" aria-label="2"></a><span class="co">&lt;!-- Cada pantalla es una &lt;section class="paso"&gt;. app.js muestra una a la vez. Guía: web/COMO_FUNCIONA.md --&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-2-3" class="code-annotation-target"><a href="#annotated-cell-2-3" aria-label="3"></a><span class="dt">&lt;</span><span class="kw">header</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-2-4" class="code-annotation-target"><a href="#annotated-cell-2-4" aria-label="4"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"marca"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"inicio()"</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"logo"</span><span class="dt">&gt;</span>✦<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span> Nexu<span class="dt">&lt;</span><span class="kw">b</span><span class="dt">&gt;</span>Z<span class="dt">&lt;/</span><span class="kw">b</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-label="5"></a>  <span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> id</span><span class="op">=</span><span class="st">"pasos"</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-2-6"><a href="#annotated-cell-2-6" aria-label="6"></a>    <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> data-paso</span><span class="op">=</span><span class="st">"paso1"</span><span class="dt">&gt;</span>Pregunta<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> data-paso</span><span class="op">=</span><span class="st">"espera"</span><span class="dt">&gt;</span>Búsqueda<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> data-paso</span><span class="op">=</span><span class="st">"enfoque"</span><span class="dt">&gt;</span>Enfoque<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-2-7" class="code-annotation-target"><a href="#annotated-cell-2-7" aria-label="7"></a>    <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> data-paso</span><span class="op">=</span><span class="st">"tarjetas"</span><span class="dt">&gt;</span>Tarjetas<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> data-paso</span><span class="op">=</span><span class="st">"resultado"</span><span class="dt">&gt;</span>Mapa<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-2-8"><a href="#annotated-cell-2-8" aria-label="8"></a>  <span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-2-9" class="code-annotation-target"><a href="#annotated-cell-2-9" aria-label="9"></a><span class="dt">&lt;/</span><span class="kw">header</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-2-10" class="code-annotation-target"><a href="#annotated-cell-2-10" aria-label="10"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"barra"</span><span class="dt">&gt;&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"progreso"</span><span class="ot"> style</span><span class="op">=</span><span class="st">"width:0%"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-2-11"><a href="#annotated-cell-2-11" aria-label="11"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"demo"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-2-12" class="code-annotation-target"><a href="#annotated-cell-2-12" aria-label="12"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"aviso"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1" data-code-annotation="1">Abre <code>&lt;body&gt;</code> (el «cuerpo»). <em>Para qué:</em> Todo lo visible de la página vive aquí dentro. <em>Resultado:</em> Se abre la zona que termina en la línea 110.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="2" data-code-annotation="2">Un comentario HTML: texto entre <code>&lt;!--</code> y <code>--&gt;</code> que el navegador ignora. <em>Para qué:</em> Explica que cada pantalla es una <code>&lt;section class="paso"&gt;</code> y que <code>app.js</code> muestra una a la vez. <em>Resultado:</em> No se ve nada; solo ayuda a quien lee el código.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="3" data-code-annotation="3">Abre <code>&lt;header&gt;</code>, el encabezado de la página. <em>Para qué:</em> Es una etiqueta «con significado»: dice qué es esta zona, no solo que es una caja. <em>Resultado:</em> Se agrupa el logo y los pasos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="4" data-code-annotation="4">Un <code>&lt;div&gt;</code> (caja genérica) con clase <code>marca</code>. Dentro, un <code>&lt;span&gt;</code> con el símbolo ✦ y el nombre, con la «Z» en <code>&lt;b&gt;</code> (negritas). El atributo <code>onclick="inicio()"</code> significa «al hacer clic, ejecuta la función <code>inicio</code>». <em>Para qué:</em> Para que el logo funcione como botón de «volver al inicio». <em>Resultado:</em> Se ve «✦ NexuZ», y al hacerle clic se regresa a la primera pantalla.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="5">Abre <code>&lt;nav&gt;</code>, una zona de navegación, y le pone el identificador (<code>id</code>) <code>pasos</code>. <em>Para qué:</em> El <code>id</code> es un nombre único; así el código de JavaScript puede encontrar este elemento. <em>Resultado:</em> Queda marcado el menú de pasos como <code>#pasos</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="6">Líneas 15–16. Cinco <code>&lt;span&gt;</code> (pequeños trozos de texto en línea): Pregunta, Búsqueda, Enfoque, Tarjetas y Mapa. Cada uno trae <code>data-paso</code>, un atributo propio que guarda el nombre de la pantalla que le toca. <em>Para qué:</em> Para mostrar en qué paso del flujo vas. Las dos líneas hacen lo mismo: solo cambian el texto y el valor de <code>data-paso</code>. <em>Resultado:</em> Arriba se lee «Pregunta, Búsqueda, Enfoque, Tarjetas, Mapa».</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="9" data-code-annotation="7">Líneas 17–18. Cierran <code>&lt;/nav&gt;</code> y <code>&lt;/header&gt;</code>. <em>Para qué:</em> Cada caja abierta se cierra, en orden inverso al que se abrió. <em>Resultado:</em> Termina el encabezado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="10" data-code-annotation="8">Una caja <code>barra</code> que contiene otra con <code>id="progreso"</code> y un estilo escrito en la misma línea (<code>style="width:0%"</code>, que significa «ancho: cero por ciento»). <em>Para qué:</em> Es la barra de avance, como la de una descarga; su ancho irá creciendo. <em>Resultado:</em> Empieza vacía (0 %).</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="12" data-code-annotation="9">Líneas 20–21. Dos cajas vacías con <code>id</code>: <code>demo</code> (clase <code>nota</code>) y <code>aviso</code>. Hacen lo mismo: reservar un lugar. <em>Para qué:</em> Reservan espacio para mensajes que el código de JavaScript llenará: la nota del modo demo y los avisos. <em>Resultado:</em> De momento no muestran nada.</span>
+</dd>
+</dl>
+</section>
+<section id="pantalla-de-inicio" class="level3" data-number="16.3.3">
+<h3 data-number="16.3.3" class="anchored" data-anchor-id="pantalla-de-inicio"><span class="header-section-number">16.3.3</span> 3. Pantalla de inicio</h3>
+<p>Aquí empieza la idea central: cada pantalla es una <code>&lt;section&gt;</code>. El archivo trae las seis, una detrás de otra.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">main</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso activo"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"inicio"</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-3-3"><a href="#annotated-cell-3-3" aria-label="3"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"heroe"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-3-4" class="code-annotation-target"><a href="#annotated-cell-3-4" aria-label="4"></a>    <span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"terminal"</span><span class="dt">&gt;</span>$ nexuz --pregunta "…"<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-3-5" class="code-annotation-target"><a href="#annotated-cell-3-5" aria-label="5"></a>    <span class="dt">&lt;</span><span class="kw">h1</span><span class="dt">&gt;</span>De una pregunta vaga<span class="dt">&lt;</span><span class="kw">br</span><span class="dt">&gt;</span>a un <span class="dt">&lt;</span><span class="kw">em</span><span class="dt">&gt;</span>mapa de estudio<span class="dt">&lt;/</span><span class="kw">em</span><span class="dt">&gt;&lt;/</span><span class="kw">h1</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-3-6"><a href="#annotated-cell-3-6" aria-label="6"></a>    <span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"subtitulo"</span><span class="dt">&gt;</span>NexuZ busca, agrupa y aprende de lo que eliges. <span class="dt">&lt;</span><span class="kw">b</span><span class="dt">&gt;</span>Filtra y acerca: no juzga.<span class="dt">&lt;/</span><span class="kw">b</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-3-7" class="code-annotation-target"><a href="#annotated-cell-3-7" aria-label="7"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-3-8" class="code-annotation-target"><a href="#annotated-cell-3-8" aria-label="8"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"fila"</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-3-9"><a href="#annotated-cell-3-9" aria-label="9"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"caja clic modo"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"elegirModo('estudiante')"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-3-10" class="code-annotation-target"><a href="#annotated-cell-3-10" aria-label="10"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"icono"</span><span class="dt">&gt;</span>📘<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">h2</span><span class="dt">&gt;</span>Estudiante<span class="dt">&lt;/</span><span class="kw">h2</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>¿Qué estudiamos hoy?<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"flecha"</span><span class="dt">&gt;</span>→<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-3-11"><a href="#annotated-cell-3-11" aria-label="11"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"caja clic modo"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"elegirModo('cientifico')"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-3-12" class="code-annotation-target"><a href="#annotated-cell-3-12" aria-label="12"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"icono"</span><span class="dt">&gt;</span>🔬<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">h2</span><span class="dt">&gt;</span>Científico<span class="dt">&lt;/</span><span class="kw">h2</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="dt">&gt;</span>¿Qué investigamos hoy?<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"flecha"</span><span class="dt">&gt;</span>→<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-3-13" class="code-annotation-target"><a href="#annotated-cell-3-13" aria-label="13"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-3-14"><a href="#annotated-cell-3-14" aria-label="14"></a>  <span class="dt">&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Historial<span class="dt">&lt;/</span><span class="kw">h3</span><span class="dt">&gt;&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"historial"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="dt">&gt;</span>Sin sesiones todavía.<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-3-15" class="code-annotation-target"><a href="#annotated-cell-3-15" aria-label="15"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1">Abre <code>&lt;main&gt;</code>, el contenido principal de la página. <em>Para qué:</em> Separa lo principal del encabezado y del pie. <em>Resultado:</em> Aquí caben las seis pantallas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="2">Abre la primera <code>&lt;section&gt;</code>: clases <code>paso activo</code> e <code>id="inicio"</code>. <em>Para qué:</em> La clase <code>activo</code> marca la pantalla que se ve al cargar; las demás no la tienen. <em>Resultado:</em> Al abrir la app, esta es la pantalla visible.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="4" data-code-annotation="3">Líneas 25–26. Abre la caja <code>heroe</code> (la parte grande de arriba) y escribe un párrafo <code>&lt;p&gt;</code> con clase <code>terminal</code>. <em>Para qué:</em> Da un toque de «línea de comandos»: el texto imita lo que escribirías en una terminal, esa ventana negra donde se le dan órdenes a la computadora con texto. <em>Resultado:</em> Se lee «$ nexuz –pregunta “…”».</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="5" data-code-annotation="4"><code>&lt;h1&gt;</code> es el título principal. <code>&lt;br&gt;</code> salta de renglón y <code>&lt;em&gt;</code> pone énfasis (cursiva). <em>Para qué:</em> Lo recomendable es un solo <code>&lt;h1&gt;</code> por página, como el título de la portada de un libro: es la frase que resume todo. <em>Resultado:</em> «De una pregunta vaga / a un <em>mapa de estudio</em>».</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="7" data-code-annotation="5">Líneas 28–29. Un párrafo <code>subtitulo</code> con una parte en negritas <code>&lt;b&gt;</code>, y el cierre <code>&lt;/div&gt;</code> de la caja <code>heroe</code>. <em>Para qué:</em> Es la frase central: NexuZ filtra y acerca, no juzga. <em>Resultado:</em> Se lee «NexuZ busca, agrupa y aprende de lo que eliges. <strong>Filtra y acerca: no juzga.</strong>».</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="8" data-code-annotation="6">Abre una caja <code>fila</code>. <em>Para qué:</em> Agrupa las dos tarjetas de modo una junto a la otra. <em>Resultado:</em> La clase <code>fila</code> (en el CSS) las acomoda lado a lado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="10" data-code-annotation="7">Líneas 31–32. Una caja <code>caja clic modo</code> con <code>onclick="elegirModo('estudiante')"</code>. Dentro: un icono 📘, un <code>&lt;h2&gt;</code> «Estudiante», un párrafo y una flecha →. <em>Para qué:</em> Es la primera de dos opciones: al hacer clic se llama a <code>elegirModo</code> y se le pasa la palabra «estudiante». <em>Resultado:</em> Aparece la tarjeta «Estudiante · ¿Qué estudiamos hoy?».</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="12" data-code-annotation="8">Líneas 33–34. Lo mismo para el modo científico: icono 🔬, título «Científico» y <code>elegirModo('cientifico')</code>. <em>Para qué:</em> Es la segunda opción. Se repite la estructura y solo cambian los textos y la palabra enviada. <em>Resultado:</em> Aparece la tarjeta «Científico · ¿Qué investigamos hoy?».</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="13" data-code-annotation="9">Cierra la caja <code>fila</code>. <em>Para qué:</em> Termina el par de tarjetas. <em>Resultado:</em> Las dos opciones quedan juntas, en un solo grupo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="15" data-code-annotation="10">Líneas 36–37. Un <code>&lt;h3&gt;</code> «Historial», una caja <code>historial</code> con su <code>id</code> y texto inicial «Sin sesiones todavía.», y el cierre <code>&lt;/section&gt;</code> de la pantalla. <em>Para qué:</em> El código de JavaScript sustituirá ese texto con tus sesiones anteriores. <em>Resultado:</em> Termina la pantalla de inicio.</span>
+</dd>
+</dl>
+</section>
+<section id="pantalla-1-la-pregunta-el-formulario" class="level3" data-number="16.3.4">
+<h3 data-number="16.3.4" class="anchored" data-anchor-id="pantalla-1-la-pregunta-el-formulario"><span class="header-section-number">16.3.4</span> 4. Pantalla 1: la pregunta (el formulario)</h3>
+<p>Esta es la pantalla con más piezas. Un formulario es un conjunto de campos que la persona llena: cajas de texto, listas, casillas. Aquí vas a ver casi todos.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><span id="annotated-cell-4-1"><a href="#annotated-cell-4-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"paso1"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-2" class="code-annotation-target"><a href="#annotated-cell-4-2" aria-label="2"></a>  <span class="dt">&lt;</span><span class="kw">h2</span><span class="ot"> id</span><span class="op">=</span><span class="st">"titulo1"</span><span class="dt">&gt;&lt;/</span><span class="kw">h2</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-label="3"></a>  <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"pregunta"</span><span class="ot"> placeholder</span><span class="op">=</span><span class="st">"Escribe tu pregunta (en inglés salen más resultados)"</span><span class="ot"> onkeydown</span><span class="op">=</span><span class="st">"if(event.key==='Enter')buscar()"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-4-4" class="code-annotation-target"><a href="#annotated-cell-4-4" aria-label="4"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"rejilla"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-4-5" class="code-annotation-target"><a href="#annotated-cell-4-5" aria-label="5"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Intención<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;</span><span class="kw">select</span><span class="ot"> id</span><span class="op">=</span><span class="st">"intencion"</span><span class="dt">&gt;&lt;/</span><span class="kw">select</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-6"><a href="#annotated-cell-4-6" aria-label="6"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"cajaNivel"</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Nivel<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-4-7" class="code-annotation-target"><a href="#annotated-cell-4-7" aria-label="7"></a>      <span class="dt">&lt;</span><span class="kw">select</span><span class="ot"> id</span><span class="op">=</span><span class="st">"nivel"</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"cero"</span><span class="dt">&gt;</span>Empiezo de cero<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"basico"</span><span class="dt">&gt;</span>Sé lo básico<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"profundo"</span><span class="dt">&gt;</span>Quiero profundizar<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;/</span><span class="kw">select</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-8"><a href="#annotated-cell-4-8" aria-label="8"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Tipo de documento<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-4-9" class="code-annotation-target"><a href="#annotated-cell-4-9" aria-label="9"></a>      <span class="dt">&lt;</span><span class="kw">select</span><span class="ot"> id</span><span class="op">=</span><span class="st">"tipo"</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">""</span><span class="dt">&gt;</span>Cualquiera<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"articulo"</span><span class="dt">&gt;</span>Artículos<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"libro"</span><span class="dt">&gt;</span>Libros<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"tesis"</span><span class="dt">&gt;</span>Tesis<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;/</span><span class="kw">select</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-4-10" class="code-annotation-target"><a href="#annotated-cell-4-10" aria-label="10"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-4-11" class="code-annotation-target"><a href="#annotated-cell-4-11" aria-label="11"></a>  <span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Filtros (años, idioma, país, acceso abierto)<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-4-12" class="code-annotation-target"><a href="#annotated-cell-4-12" aria-label="12"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"rejilla"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-4-13" class="code-annotation-target"><a href="#annotated-cell-4-13" aria-label="13"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Años<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"desde"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"number"</span><span class="ot"> placeholder</span><span class="op">=</span><span class="st">"desde"</span><span class="dt">&gt;</span> <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"hasta"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"number"</span><span class="ot"> placeholder</span><span class="op">=</span><span class="st">"hasta"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-4-14" class="code-annotation-target"><a href="#annotated-cell-4-14" aria-label="14"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Idioma<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;</span><span class="kw">select</span><span class="ot"> id</span><span class="op">=</span><span class="st">"idioma"</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">""</span><span class="dt">&gt;</span>Cualquiera<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"en"</span><span class="dt">&gt;</span>Inglés<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> value</span><span class="op">=</span><span class="st">"es"</span><span class="dt">&gt;</span>Español<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;/</span><span class="kw">select</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-4-15" class="code-annotation-target"><a href="#annotated-cell-4-15" aria-label="15"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>País de los autores (código, ej. mx)<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"pais"</span><span class="ot"> maxlength</span><span class="op">=</span><span class="st">"2"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-4-16" class="code-annotation-target"><a href="#annotated-cell-4-16" aria-label="16"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">label</span><span class="ot"> class</span><span class="op">=</span><span class="st">"casilla"</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"abierto"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"checkbox"</span><span class="dt">&gt;</span> Solo acceso abierto<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-17"><a href="#annotated-cell-4-17" aria-label="17"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-4-18" class="code-annotation-target"><a href="#annotated-cell-4-18" aria-label="18"></a>  <span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-4-19" class="code-annotation-target"><a href="#annotated-cell-4-19" aria-label="19"></a>  <span class="dt">&lt;</span><span class="kw">details</span><span class="dt">&gt;&lt;</span><span class="kw">summary</span><span class="dt">&gt;</span>Fuentes extra (abiertas, gastan su propia consulta)<span class="dt">&lt;/</span><span class="kw">summary</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-20"><a href="#annotated-cell-4-20" aria-label="20"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> class</span><span class="op">=</span><span class="st">"casilla"</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"checkbox"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"extra"</span><span class="ot"> value</span><span class="op">=</span><span class="st">"doab"</span><span class="dt">&gt;</span> DOAB (libros)<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-21"><a href="#annotated-cell-4-21" aria-label="21"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> class</span><span class="op">=</span><span class="st">"casilla"</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"checkbox"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"extra"</span><span class="ot"> value</span><span class="op">=</span><span class="st">"doaj"</span><span class="dt">&gt;</span> DOAJ (revistas)<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-4-22" class="code-annotation-target"><a href="#annotated-cell-4-22" aria-label="22"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="ot"> class</span><span class="op">=</span><span class="st">"casilla"</span><span class="dt">&gt;&lt;</span><span class="kw">input</span><span class="ot"> type</span><span class="op">=</span><span class="st">"checkbox"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"extra"</span><span class="ot"> value</span><span class="op">=</span><span class="st">"semanticscholar"</span><span class="dt">&gt;</span> Semantic Scholar<span class="dt">&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="17" onclick="event.preventDefault();">17</a><span id="annotated-cell-4-23" class="code-annotation-target"><a href="#annotated-cell-4-23" aria-label="23"></a>  <span class="dt">&lt;/</span><span class="kw">details</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-4-24"><a href="#annotated-cell-4-24" aria-label="24"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"acciones"</span><span class="dt">&gt;&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"inicio()"</span><span class="dt">&gt;</span>← Atrás<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;&lt;</span><span class="kw">button</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"buscar()"</span><span class="dt">&gt;</span>Siguiente →<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="18" onclick="event.preventDefault();">18</a><span id="annotated-cell-4-25" class="code-annotation-target"><a href="#annotated-cell-4-25" aria-label="25"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="2" data-code-annotation="1">Líneas 39–40. Abre la segunda <code>&lt;section&gt;</code> (<code>id="paso1"</code>, sin <code>activo</code>, así que está oculta) y un <code>&lt;h2&gt;</code> vacío con <code>id="titulo1"</code>. <em>Para qué:</em> El título se escribe después con JavaScript, según el modo que elegiste. <em>Resultado:</em> Aún no se muestra; falta que elijas un modo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="3" data-code-annotation="2">Un <code>&lt;input&gt;</code> (caja de texto) con <code>id="pregunta"</code>, un <code>placeholder</code> (texto de ayuda gris) y <code>onkeydown</code>: si la tecla pulsada es Enter, llama a <code>buscar()</code>. <em>Para qué:</em> Aquí escribes tu pregunta. <code>Enter</code> funciona como botón de buscar. <em>Resultado:</em> Una caja con el texto de ayuda «Escribe tu pregunta (en inglés salen más resultados)».</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="4" data-code-annotation="3">Abre una caja <code>rejilla</code>. <em>Para qué:</em> Acomoda en una cuadrícula las listas desplegables. <em>Resultado:</em> Las tres listas quedan alineadas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="4">Una caja con una etiqueta <code>&lt;label&gt;</code> «Intención» y un <code>&lt;select id="intencion"&gt;</code> vacío. <em>Para qué:</em> <code>&lt;select&gt;</code> es una lista desplegable. Las opciones las pondrá JavaScript. <em>Resultado:</em> Una lista de intención sin opciones aún.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="7" data-code-annotation="5">Líneas 44–45. La caja <code>cajaNivel</code> con la lista <code>nivel</code>. Aquí sí hay <code>&lt;option&gt;</code>: cada una tiene un <code>value</code> (lo que se manda al programa) y un texto (lo que lees). <em>Para qué:</em> Pregunta cuánto sabes del tema: «Empiezo de cero», «Sé lo básico» o «Quiero profundizar». <em>Resultado:</em> Una lista con tres opciones; los valores son <code>cero</code>, <code>basico</code> y <code>profundo</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="9" data-code-annotation="6">Líneas 46–47. La lista <code>tipo</code> con cuatro opciones: Cualquiera (valor vacío), Artículos, Libros y Tesis. <em>Para qué:</em> Para filtrar el tipo de documento que buscas. <em>Resultado:</em> Una lista de cuatro opciones.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="10" data-code-annotation="7">Cierra la caja <code>rejilla</code>. <em>Para qué:</em> Termina la cuadrícula de listas. <em>Resultado:</em> Las tres listas quedan en su propio grupo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="11" data-code-annotation="8"><code>&lt;details&gt;</code> hace un bloque que se abre y se cierra; <code>&lt;summary&gt;</code> es el texto en que haces clic. <em>Para qué:</em> Para esconder los filtros avanzados y que la pantalla no se vea saturada. <em>Resultado:</em> Un renglón «Filtros (años, idioma, país, acceso abierto)» que se despliega.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="12" data-code-annotation="9">Abre otra <code>rejilla</code> dentro de <code>&lt;details&gt;</code>. <em>Para qué:</em> Acomoda los filtros. <em>Resultado:</em> Los filtros quedan ordenados en cuadrícula, dentro del bloque desplegable.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="13" data-code-annotation="10">Dos <code>&lt;input type="number"&gt;</code> (solo aceptan números): <code>desde</code> y <code>hasta</code>. <em>Para qué:</em> Para acotar el rango de años. <em>Resultado:</em> Dos cajas numéricas con ayuda «desde» y «hasta».</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="14" data-code-annotation="11">Una lista <code>idioma</code> con Cualquiera, Inglés (<code>en</code>) y Español (<code>es</code>). <em>Para qué:</em> Para pedir resultados en un idioma. <em>Resultado:</em> Lista de tres opciones.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="15" data-code-annotation="12">Un <code>&lt;input&gt;</code> de texto con <code>maxlength="2"</code>: no deja escribir más de dos letras. <em>Para qué:</em> El país va con código de dos letras, por ejemplo <code>mx</code>. <em>Resultado:</em> No puedes teclear más de dos caracteres.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="16" data-code-annotation="13">Un <code>&lt;input type="checkbox"&gt;</code> (casilla) dentro de un <code>&lt;label&gt;</code>: al hacer clic en el texto también se marca. <em>Para qué:</em> Para limitar la búsqueda a documentos de acceso abierto. <em>Resultado:</em> Una casilla «Solo acceso abierto».</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="18" data-code-annotation="14">Líneas 55–56. Cierran la <code>rejilla</code> y el bloque <code>&lt;/details&gt;</code>. <em>Para qué:</em> Terminan los filtros. <em>Resultado:</em> El bloque de filtros queda cerrado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="19" data-code-annotation="15">Otro <code>&lt;details&gt;</code> con el resumen «Fuentes extra (abiertas, gastan su propia consulta)». <em>Para qué:</em> Las fuentes extra son opcionales. <em>Resultado:</em> Un segundo bloque desplegable.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="22" data-code-annotation="16">Líneas 58–60. Tres casillas con la clase <code>extra</code>, que solo se diferencian en su <code>value</code> y su texto: <code>doab</code>, <code>doaj</code> y <code>semanticscholar</code>. <em>Para qué:</em> La clase compartida permite a JavaScript encontrar todas juntas y ver cuáles marcaste. <em>Resultado:</em> Tres casillas: DOAB (libros), DOAJ (revistas) y Semantic Scholar.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="17">17</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="23" data-code-annotation="17">Cierra el segundo <code>&lt;/details&gt;</code>. <em>Para qué:</em> Termina las fuentes extra. <em>Resultado:</em> El segundo bloque desplegable queda cerrado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="18">18</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="25" data-code-annotation="18">Líneas 62–63. Una caja <code>acciones</code> con dos <code>&lt;button&gt;</code>: «← Atrás» (clase <code>gris</code>, llama a <code>inicio()</code>) y «Siguiente →» (llama a <code>buscar()</code>). Luego se cierra la <code>&lt;section&gt;</code>. <em>Para qué:</em> Son los botones para avanzar o regresar. <em>Resultado:</em> Dos botones al pie del formulario.</span>
+</dd>
+</dl>
+</section>
+<section id="pantallas-2-y-3-espera-y-enfoque" class="level3" data-number="16.3.5">
+<h3 data-number="16.3.5" class="anchored" data-anchor-id="pantallas-2-y-3-espera-y-enfoque"><span class="header-section-number">16.3.5</span> 5. Pantallas 2 y 3: espera y enfoque</h3>
+<p>Las pantallas siguientes son más cortas, porque casi todo su contenido lo pone JavaScript. HTML solo deja los «huecos» con su <code>id</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><span id="annotated-cell-5-1"><a href="#annotated-cell-5-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso centrado"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"espera"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-5-2" class="code-annotation-target"><a href="#annotated-cell-5-2" aria-label="2"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"orbita"</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-5-3" class="code-annotation-target"><a href="#annotated-cell-5-3" aria-label="3"></a>  <span class="dt">&lt;</span><span class="kw">h2</span><span class="dt">&gt;</span>Pensando…<span class="dt">&lt;/</span><span class="kw">h2</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-5-4" class="code-annotation-target"><a href="#annotated-cell-5-4" aria-label="4"></a>  <span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"terminal"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"textoEspera"</span><span class="dt">&gt;</span>Agrupando documentos y pidiendo al LLM la pregunta de enfoque (puede tardar ~1 min).<span class="dt">&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-5-5"><a href="#annotated-cell-5-5" aria-label="5"></a>  <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"enfoque(true)"</span><span class="dt">&gt;</span>Seguir sin LLM<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-5-6" class="code-annotation-target"><a href="#annotated-cell-5-6" aria-label="6"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-5-7"><a href="#annotated-cell-5-7" aria-label="7"></a></span>
+<span id="annotated-cell-5-8"><a href="#annotated-cell-5-8" aria-label="8"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"enfoque"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-5-9" class="code-annotation-target"><a href="#annotated-cell-5-9" aria-label="9"></a>  <span class="dt">&lt;</span><span class="kw">h2</span><span class="ot"> id</span><span class="op">=</span><span class="st">"preguntaEnfoque"</span><span class="dt">&gt;&lt;/</span><span class="kw">h2</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"origenEnfoque"</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-5-10"><a href="#annotated-cell-5-10" aria-label="10"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"fila"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-5-11" class="code-annotation-target"><a href="#annotated-cell-5-11" aria-label="11"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"opciones"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-5-12" class="code-annotation-target"><a href="#annotated-cell-5-12" aria-label="12"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"panel"</span><span class="dt">&gt;&lt;</span><span class="kw">h3</span><span class="dt">&gt;</span>Mapa de los documentos <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="dt">&gt;</span>(color = grupo)<span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;&lt;/</span><span class="kw">h3</span><span class="dt">&gt;&lt;</span><span class="kw">svg</span><span class="ot"> id</span><span class="op">=</span><span class="st">"mapa"</span><span class="ot"> viewBox</span><span class="op">=</span><span class="st">"-5 -5 110 110"</span><span class="dt">&gt;&lt;/</span><span class="kw">svg</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-5-13"><a href="#annotated-cell-5-13" aria-label="13"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-5-14" class="code-annotation-target"><a href="#annotated-cell-5-14" aria-label="14"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="2" data-code-annotation="1">Líneas 65–66. Abre la sección <code>espera</code> (clases <code>paso centrado</code>) y una caja <code>orbita</code> con tres <code>&lt;span&gt;</code> vacíos. <em>Para qué:</em> Esos tres <code>&lt;span&gt;</code> vacíos no tienen texto: el CSS los convierte en anillos que giran (la animación de órbita). <em>Resultado:</em> Una animación mientras se espera.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="3" data-code-annotation="2">Un título <code>&lt;h2&gt;</code>: «Pensando…». <em>Para qué:</em> Avisa a la persona que el programa está trabajando. <em>Resultado:</em> Se lee «Pensando…».</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="4" data-code-annotation="3">Un párrafo <code>terminal</code> con <code>id="textoEspera"</code> que explica lo que pasa (agrupar y pedir al LLM; puede tardar cerca de un minuto). <em>Para qué:</em> Con el <code>id</code> JavaScript puede cambiar el texto. <em>Resultado:</em> Texto inicial con el aviso de la espera.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="6" data-code-annotation="4">Líneas 69–70. Un botón gris «Seguir sin LLM» que llama a <code>enfoque(true)</code>, y el cierre <code>&lt;/section&gt;</code>. <em>Para qué:</em> El LLM es el modelo de lenguaje (un programa de inteligencia artificial que corre en tu computadora). Si tarda, puedes seguir con el respaldo que no lo usa. <em>Resultado:</em> Un botón de escape.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="9" data-code-annotation="5">Líneas 72–73. La sección <code>enfoque</code>, un <code>&lt;h2&gt;</code> vacío (<code>preguntaEnfoque</code>) y un párrafo vacío (<code>origenEnfoque</code>). <em>Para qué:</em> JavaScript los llena con la pregunta de enfoque y con su origen (LLM o respaldo). <em>Resultado:</em> Se llenan al llegar a esta pantalla.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="11" data-code-annotation="6">Líneas 74–75. Una caja <code>fila</code> y dentro un <code>&lt;div id="opciones"&gt;</code> vacío. <em>Para qué:</em> Ahí aparecerán las opciones de enfoque. <em>Resultado:</em> Un hueco a la izquierda.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="12" data-code-annotation="7">Una caja <code>panel</code> con un <code>&lt;h3&gt;</code> y un <code>&lt;svg id="mapa" viewBox="-5 -5 110 110"&gt;</code>. SVG es un dibujo hecho con instrucciones escritas en texto; <code>viewBox</code> define el tamaño de su «hoja cuadriculada» para ubicar cada punto. <em>Para qué:</em> Aquí se dibuja el mapa de documentos en dos dimensiones, con un color por grupo (los documentos parecidos quedan cerca). <em>Resultado:</em> Un lienzo vacío, listo para dibujar.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="14" data-code-annotation="8">Líneas 77–78. Cierran la <code>fila</code> y la <code>&lt;section&gt;</code>. <em>Para qué:</em> Termina la pantalla. <em>Resultado:</em> La pantalla de enfoque queda completa.</span>
+</dd>
+</dl>
+</section>
+<section id="pantallas-4-y-5-tarjetas-y-resultado" class="level3" data-number="16.3.6">
+<h3 data-number="16.3.6" class="anchored" data-anchor-id="pantallas-4-y-5-tarjetas-y-resultado"><span class="header-section-number">16.3.6</span> 6. Pantallas 4 y 5: tarjetas y resultado</h3>
+<p>Las dos últimas pantallas siguen el mismo patrón: títulos y cajas con <code>id</code> que se llenan después, y botones que llaman funciones.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><span id="annotated-cell-6-1"><a href="#annotated-cell-6-1" aria-label="1"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"tarjetas"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-6-2" class="code-annotation-target"><a href="#annotated-cell-6-2" aria-label="2"></a>  <span class="dt">&lt;</span><span class="kw">h2</span><span class="ot"> id</span><span class="op">=</span><span class="st">"tituloRonda"</span><span class="dt">&gt;&lt;/</span><span class="kw">h2</span><span class="dt">&gt;&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"avisoRonda"</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-3"><a href="#annotated-cell-6-3" aria-label="3"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"caja"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"tarjeta"</span><span class="ot"> draggable</span><span class="op">=</span><span class="st">"true"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-6-4" class="code-annotation-target"><a href="#annotated-cell-6-4" aria-label="4"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"botones"</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-5"><a href="#annotated-cell-6-5" aria-label="5"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"no"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"mover('tirados')"</span><span class="dt">&gt;</span>← Basura<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-6"><a href="#annotated-cell-6-6" aria-label="6"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"mover('saltados')"</span><span class="dt">&gt;</span>↑ Saltar<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-7"><a href="#annotated-cell-6-7" aria-label="7"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"deshacer()"</span><span class="dt">&gt;</span>↓ Deshacer<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-6-8" class="code-annotation-target"><a href="#annotated-cell-6-8" aria-label="8"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"si"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"mover('dejados')"</span><span class="dt">&gt;</span>Me lo quedo →<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-9"><a href="#annotated-cell-6-9" aria-label="9"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-6-10" class="code-annotation-target"><a href="#annotated-cell-6-10" aria-label="10"></a>  <span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota centro"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"cuenta"</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-11"><a href="#annotated-cell-6-11" aria-label="11"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"botones"</span><span class="dt">&gt;&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"terminarRonda(true)"</span><span class="dt">&gt;</span>Ver resultado ya<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-6-12" class="code-annotation-target"><a href="#annotated-cell-6-12" aria-label="12"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-13"><a href="#annotated-cell-6-13" aria-label="13"></a></span>
+<span id="annotated-cell-6-14"><a href="#annotated-cell-6-14" aria-label="14"></a><span class="dt">&lt;</span><span class="kw">section</span><span class="ot"> class</span><span class="op">=</span><span class="st">"paso"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"resultado"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-6-15" class="code-annotation-target"><a href="#annotated-cell-6-15" aria-label="15"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"barra-herramientas"</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-6-16" class="code-annotation-target"><a href="#annotated-cell-6-16" aria-label="16"></a>    <span class="dt">&lt;</span><span class="kw">h2</span><span class="ot"> id</span><span class="op">=</span><span class="st">"tituloResultado"</span><span class="dt">&gt;&lt;/</span><span class="kw">h2</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-6-17" class="code-annotation-target"><a href="#annotated-cell-6-17" aria-label="17"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Conceptos: <span class="dt">&lt;</span><span class="kw">b</span><span class="ot"> id</span><span class="op">=</span><span class="st">"valorConceptos"</span><span class="dt">&gt;&lt;/</span><span class="kw">b</span><span class="dt">&gt;</span> <span class="dt">&lt;</span><span class="kw">input</span><span class="ot"> id</span><span class="op">=</span><span class="st">"conceptos"</span><span class="ot"> type</span><span class="op">=</span><span class="st">"range"</span><span class="ot"> min</span><span class="op">=</span><span class="st">"10"</span><span class="ot"> max</span><span class="op">=</span><span class="st">"40"</span><span class="ot"> onchange</span><span class="op">=</span><span class="st">"resultado()"</span><span class="dt">&gt;&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-18"><a href="#annotated-cell-6-18" aria-label="18"></a>    <span class="dt">&lt;</span><span class="kw">label</span><span class="dt">&gt;</span>Artículos en la lista <span class="dt">&lt;</span><span class="kw">select</span><span class="ot"> id</span><span class="op">=</span><span class="st">"n"</span><span class="ot"> onchange</span><span class="op">=</span><span class="st">"resultado()"</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="dt">&gt;</span>5<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="ot"> selected</span><span class="dt">&gt;</span>10<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="dt">&gt;</span>15<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;</span><span class="kw">option</span><span class="dt">&gt;</span>20<span class="dt">&lt;/</span><span class="kw">option</span><span class="dt">&gt;&lt;/</span><span class="kw">select</span><span class="dt">&gt;&lt;/</span><span class="kw">label</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-6-19" class="code-annotation-target"><a href="#annotated-cell-6-19" aria-label="19"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-6-20" class="code-annotation-target"><a href="#annotated-cell-6-20" aria-label="20"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"fila"</span><span class="dt">&gt;&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"red"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"lectura"</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-21"><a href="#annotated-cell-6-21" aria-label="21"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"acciones"</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-22"><a href="#annotated-cell-6-22" aria-label="22"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"exportar()"</span><span class="dt">&gt;</span>Exportar .md, .bib y .ris<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;&lt;</span><span class="kw">button</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"bajarPng()"</span><span class="dt">&gt;</span>Bajar grafo .png<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-6-23" class="code-annotation-target"><a href="#annotated-cell-6-23" aria-label="23"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"gris"</span><span class="ot"> onclick</span><span class="op">=</span><span class="st">"inicio()"</span><span class="dt">&gt;</span>Nueva sesión<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-24"><a href="#annotated-cell-6-24" aria-label="24"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-6-25"><a href="#annotated-cell-6-25" aria-label="25"></a>  <span class="dt">&lt;</span><span class="kw">p</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="ot"> id</span><span class="op">=</span><span class="st">"archivos"</span><span class="dt">&gt;&lt;/</span><span class="kw">p</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-6-26" class="code-annotation-target"><a href="#annotated-cell-6-26" aria-label="26"></a><span class="dt">&lt;/</span><span class="kw">section</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="2" data-code-annotation="1">Líneas 80–81. La sección <code>tarjetas</code>, un <code>&lt;h2&gt;</code> (<code>tituloRonda</code>) y un párrafo (<code>avisoRonda</code>) vacíos. <em>Para qué:</em> Dicen en qué ronda de tarjetas vas. <em>Resultado:</em> Se llenan con JavaScript.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="4" data-code-annotation="2">Líneas 82–83. Una caja <code>tarjeta</code> con <code>draggable="true"</code> (se puede arrastrar con el ratón) y la apertura de una caja <code>botones</code>. <em>Para qué:</em> La tarjeta con el artículo se arrastra a un lado u otro. <em>Resultado:</em> Una tarjeta arrastrable (su contenido llega después).</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="8" data-code-annotation="3">Líneas 84–87. Cuatro botones: «← Basura» (<code>mover('tirados')</code>), «↑ Saltar» (<code>mover('saltados')</code>), «↓ Deshacer» (<code>deshacer()</code>) y «Me lo quedo →» (<code>mover('dejados')</code>). Hacen lo mismo en esencia: llamar a una función; cambian el nombre de la función y el texto que se le manda. <em>Para qué:</em> Son las decisiones posibles sobre cada tarjeta, con una flecha que sugiere la dirección del gesto. <em>Resultado:</em> Cuatro botones con colores distintos según su clase (<code>no</code>, <code>gris</code>, <code>si</code>).</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="10" data-code-annotation="4">Líneas 88–89. Cierra <code>botones</code> y abre un párrafo <code>centro</code> con <code>id="cuenta"</code>. <em>Para qué:</em> Ahí se mostrará cuántas tarjetas llevas. <em>Resultado:</em> Texto vacío por ahora.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="12" data-code-annotation="5">Líneas 90–91. Otro botón «Ver resultado ya» que llama a <code>terminarRonda(true)</code>, y el cierre de la sección. <em>Para qué:</em> Permite terminar la ronda sin ver todas las tarjetas. <em>Resultado:</em> Un botón de salida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="15" data-code-annotation="6">Líneas 93–94. La sección <code>resultado</code> y una caja <code>barra-herramientas</code>. <em>Para qué:</em> Agrupa los controles de arriba. <em>Resultado:</em> Una franja con los controles del resultado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="16" data-code-annotation="7">Un <code>&lt;h2&gt;</code> vacío con <code>id="tituloResultado"</code>. <em>Para qué:</em> El título del resultado se escribe con JavaScript. <em>Resultado:</em> Un título vacío por ahora.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="17" data-code-annotation="8">Una etiqueta con una <code>&lt;b&gt;</code> para mostrar un valor y un <code>&lt;input type="range"&gt;</code> (una barra deslizable) con mínimo 10 y máximo 40. <code>onchange="resultado()"</code> vuelve a calcular al soltar. <em>Para qué:</em> Con esta barra eliges cuántos conceptos se dibujan en el grafo. <em>Resultado:</em> Un deslizador entre 10 y 40.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="19" data-code-annotation="9">Líneas 97–98. Una lista <code>n</code> con 5, 10 (<code>selected</code>: viene marcada), 15 y 20 artículos, y el cierre de la caja de herramientas. <em>Para qué:</em> Para elegir la longitud de la lista de lectura. El atributo <code>selected</code> pone el 10 como valor inicial. <em>Resultado:</em> Lista desplegable con 10 por defecto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="20" data-code-annotation="10">Una <code>fila</code> con dos cajas vacías: <code>red</code> y <code>lectura</code>. <em>Para qué:</em> Ahí se dibujarán el grafo de conceptos (un diagrama de puntos unidos por líneas) y la lista de lectura. <em>Resultado:</em> Dos huecos lado a lado.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="23" data-code-annotation="11">Líneas 100–102. Una caja <code>acciones</code> con tres botones: «Exportar .md, .bib y .ris» (<code>exportar()</code>), «Bajar grafo .png» (<code>bajarPng()</code>) y «Nueva sesión» (<code>inicio()</code>, gris). <em>Para qué:</em> Son los botones para llevarte el trabajo (archivos y la imagen del grafo) o empezar de nuevo. <em>Resultado:</em> Tres botones al pie.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="26" data-code-annotation="12">Líneas 103–105. Cierra la caja de acciones, un párrafo <code>archivos</code> vacío (donde se avisará qué archivos se guardaron) y cierra la <code>&lt;section&gt;</code>. <em>Para qué:</em> Termina la última pantalla. <em>Resultado:</em> Termina la lista de pantallas.</span>
+</dd>
+</dl>
+</section>
+<section id="pie-de-página-y-scripts" class="level3" data-number="16.3.7">
+<h3 data-number="16.3.7" class="anchored" data-anchor-id="pie-de-página-y-scripts"><span class="header-section-number">16.3.7</span> 7. Pie de página y scripts</h3>
+<p>Para cerrar: el pie con los créditos y las dos líneas que dan vida a la página.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-7"><pre class="sourceCode numberSource html code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode html"><a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-7-1" class="code-annotation-target"><a href="#annotated-cell-7-1" aria-label="1"></a><span class="dt">&lt;/</span><span class="kw">main</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a><span class="dt">&lt;</span><span class="kw">footer</span><span class="ot"> class</span><span class="op">=</span><span class="st">"nota"</span><span class="dt">&gt;</span>NexuZ · Z. N. López Flores · IER-UNAM 2026 · código GPL-3.0 · datos de OpenAlex (CC0)<span class="dt">&lt;/</span><span class="kw">footer</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-7-3"><a href="#annotated-cell-7-3" aria-label="3"></a><span class="dt">&lt;</span><span class="kw">script</span><span class="ot"> src</span><span class="op">=</span><span class="st">"lib/vis-network.min.js"</span><span class="dt">&gt;&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-7-4" class="code-annotation-target"><a href="#annotated-cell-7-4" aria-label="4"></a><span class="dt">&lt;</span><span class="kw">script</span><span class="ot"> src</span><span class="op">=</span><span class="st">"app.js"</span><span class="dt">&gt;&lt;/</span><span class="kw">script</span><span class="dt">&gt;</span></span>
+<span id="annotated-cell-7-5"><a href="#annotated-cell-7-5" aria-label="5"></a><span class="dt">&lt;/</span><span class="kw">body</span><span class="dt">&gt;</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-7-6" class="code-annotation-target"><a href="#annotated-cell-7-6" aria-label="6"></a><span class="dt">&lt;/</span><span class="kw">html</span><span class="dt">&gt;</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="1" data-code-annotation="1">Cierra <code>&lt;/main&gt;</code>. <em>Para qué:</em> Termina el contenido principal. <em>Resultado:</em> Ya no caben más pantallas; sigue el pie de página.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="2" data-code-annotation="2">Un <code>&lt;footer&gt;</code> (pie de página) con clase <code>nota</code>: créditos, licencia del código y origen de los datos. <em>Para qué:</em> Las licencias y la fuente de datos deben ser visibles. <em>Resultado:</em> Una línea al final de la página.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="4" data-code-annotation="3">Líneas 108–109. Dos etiquetas <code>&lt;script src=…&gt;</code>: cargan la biblioteca <code>vis-network.min.js</code> (para dibujar el grafo) y el archivo <code>app.js</code> (la lógica de la app). <em>Para qué:</em> Una <em>biblioteca</em> es código ya escrito por otras personas que reutilizamos. Los scripts se ponen al final para que el HTML ya exista cuando JavaScript lo busque por <code>id</code>. <em>Resultado:</em> El navegador ejecuta <code>app.js</code> y la página cobra vida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="6" data-code-annotation="4">Líneas 110–111. Cierran <code>&lt;/body&gt;</code> y <code>&lt;/html&gt;</code>. <em>Para qué:</em> Cada etiqueta que se abrió al principio se cierra aquí. <em>Resultado:</em> El documento queda completo.</span>
+</dd>
+</dl>
+</section>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="16.4">
+<h2 data-number="16.4" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">16.4</span> Pruébalo tú</h2>
+<p>Para comprobar que entendimos la estructura, escribimos un <em>script</em> (un archivo corto con instrucciones en Python que la computadora ejecuta) que <em>lee</em> el HTML y cuenta sus piezas, con <code>html.parser</code>, una herramienta que viene con Python. Se corre en la terminal, estando dentro de la carpeta principal del proyecto (la «raíz»):</p>
+<pre><code>.venv\Scripts\python.exe produccion\tutorial\ep13\demo.py</code></pre>
+<p>Esto es lo que salió de verdad al correrlo [probado]:</p>
+<pre><code>Archivo: web\index.html (111 líneas)
+
+Pantallas (&lt;section&gt;): 6
+  id=inicio     class=paso activo
+  id=paso1      class=paso
+  id=espera     class=paso centrado
+  id=enfoque    class=paso
+  id=tarjetas   class=paso
+  id=resultado  class=paso
+
+Elementos con id: 38
+  pasos, progreso, demo, aviso, inicio, historial, paso1, titulo1, pregunta, intencion, cajaNivel, nivel, tipo, desde, hasta, idioma, pais, abierto, espera, textoEspera, enfoque, preguntaEnfoque, origenEnfoque, opciones, mapa, tarjetas, tituloRonda, avisoRonda, tarjeta, cuenta, resultado, tituloResultado, valorConceptos, conceptos, n, red, lectura, archivos
+
+Controles de formulario:
+  &lt;button&gt;: 11
+  &lt;input&gt;: 9
+  &lt;select&gt;: 5
+
+Las 8 etiquetas más usadas:
+  &lt;div&gt;: 32
+  &lt;option&gt;: 14
+  &lt;span&gt;: 14
+  &lt;label&gt;: 12
+  &lt;button&gt;: 11
+  &lt;input&gt;: 9
+  &lt;p&gt;: 9
+  &lt;h2&gt;: 7</code></pre>
+<p>Fíjate: las 6 secciones son las 6 pantallas, y solo la de inicio tiene la clase <code>activo</code>. Hay 38 elementos con <code>id</code>: son los «huecos» que JavaScript va a encontrar y llenar. Y los formularios usan 9 <code>&lt;input&gt;</code>, 5 <code>&lt;select&gt;</code> y 11 <code>&lt;button&gt;</code>.</p>
+</section>
+<section id="resumen" class="level2" data-number="16.5">
+<h2 data-number="16.5" class="anchored" data-anchor-id="resumen"><span class="header-section-number">16.5</span> Resumen</h2>
+<ul>
+<li>HTML marca la <strong>estructura</strong> de la página con etiquetas; no calcula ni da estilo.</li>
+<li>Las etiquetas se abren y se cierran, y se anidan como cajas dentro de cajas.</li>
+<li>Los atributos (<code>id</code>, <code>class</code>, <code>onclick</code>, <code>value</code>…) dan datos extra; el <code>id</code> es un nombre único para encontrar un elemento.</li>
+<li>En NexuZ, cada pantalla es una <code>&lt;section&gt;</code>; solo la que lleva la clase <code>activo</code> se ve al inicio.</li>
+<li>Un formulario combina <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, casillas y botones.</li>
+<li>Muchos elementos están vacíos a propósito (<code>id="mapa"</code>, <code>id="tarjeta"</code>…): JavaScript los llenará más adelante.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="16.6">
+<h2 data-number="16.6" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">16.6</span> Ejercicio</h2>
+<p>Cuenta con tus propios ojos cuántas etiquetas <code>&lt;button&gt;</code> hay en la sección <code>espera</code> y en la sección <code>tarjetas</code> de <code>web/index.html</code>, y luego comprueba tu respuesta con el demo.</p>
+<p><em>Pista:</em> la sección <code>espera</code> está en las líneas 65–70 y <code>tarjetas</code> en las líneas 80–91. Busca la palabra <code>button</code>. Para comprobar, copia <code>demo.py</code> con otro nombre y pídele a un asistente o a tu curiosidad que imprima la cuenta de <code>&lt;button&gt;</code> por sección. Eso sí: no modifiques <code>web/index.html</code>, solo míralo. Si todavía no te animas a correr código, contar con los ojos ya es un gran ejercicio.</p>
+</section>
+<section id="el-archivo-en-github" class="level2" data-number="16.7">
+<h2 data-number="16.7" class="anchored" data-anchor-id="el-archivo-en-github"><span class="header-section-number">16.7</span> El archivo en GitHub</h2>
+<p><a href="https://github.com/zeus0-3/nexuz/blob/main/web/index.html"><code>web/index.html</code></a></p>
+<hr>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep12-backend.html" class="pagination-link" aria-label="El backend: un servidor local con la biblioteca estándar">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ep14-css.html" class="pagination-link" aria-label="Frontend II: CSS y la interfaz de lujo">
+        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

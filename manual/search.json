@@ -1,0 +1,502 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Manual de NexuZ",
+    "section": "",
+    "text": "Bienvenida\nEste manual te lleva de la mano para instalar y usar NexuZ, una aplicación que corre en tu propia computadora y convierte una pregunta vaga en un mapa de estudio y una lista de lectura corta.\nNo necesitas saber programar. Cada término nuevo se explica la primera vez que aparece, y todos los pasos se comprobaron contra los archivos reales del proyecto (README.md, docs/INSTALAR.md, NexuZ.bat, requirements.txt, .env.example y web/index.html).",
+    "crumbs": [
+      "Bienvenida"
+    ]
+  },
+  {
+    "objectID": "index.html#cómo-está-organizado",
+    "href": "index.html#cómo-está-organizado",
+    "title": "Manual de NexuZ",
+    "section": "Cómo está organizado",
+    "text": "Cómo está organizado\n\n1  Qué es NexuZ y para quién: qué hace NexuZ y para quién es.\n2  Instalar en Windows: instalación en Windows, paso a paso.\n3  Arrancar NexuZ: cómo abrirlo cada día.\n4  Recorrido pantalla por pantalla: pantalla por pantalla, con capturas reales.\n5  Exportar y usar tus resultados: llevar tus resultados a Obsidian y Zotero.\n6  Participar en la evaluación: cómo participar en la evaluación a ciegas.\n7  Limitaciones: lo que NexuZ no hace.\n8  Cómo citar y licencias: cómo citarlo y qué licencias tiene.",
+    "crumbs": [
+      "Bienvenida"
+    ]
+  },
+  {
+    "objectID": "index.html#demo-en-línea",
+    "href": "index.html#demo-en-línea",
+    "title": "Manual de NexuZ",
+    "section": "Demo en línea",
+    "text": "Demo en línea\nHabrá una demostración sin instalar nada en https://zeus0-3.github.io/nexuz/app/ [cuando se publique]. Esa versión repite una sesión ya grabada; para buscar con tus propias preguntas necesitas instalar NexuZ. [doc: web/app.js tiene un modo demo que lee web/demo/]",
+    "crumbs": [
+      "Bienvenida"
+    ]
+  },
+  {
+    "objectID": "index.html#marcas-de-origen",
+    "href": "index.html#marcas-de-origen",
+    "title": "Manual de NexuZ",
+    "section": "Marcas de origen",
+    "text": "Marcas de origen\nCuando afirmo un dato lo marco así: [doc] viene de documentación oficial o de un archivo del proyecto, [probado] se corrió de verdad, [supuesto] no se ha comprobado.\n\nCódigo bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.",
+    "crumbs": [
+      "Bienvenida"
+    ]
+  },
+  {
+    "objectID": "que-es.html",
+    "href": "que-es.html",
+    "title": "1  Qué es NexuZ y para quién",
+    "section": "",
+    "text": "1.1 El problema\nUna revisión bibliográfica empieza con una pregunta vaga («¿qué hay sobre intercambiadores de calor enterrados?») y termina, si no tienes cuidado, con cientos de títulos que leer. NexuZ nace de esa necesidad: Zeus hacía revisiones cada vez más largas y quiso un ayudante que las acortara sin esconderle nada.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Qué es NexuZ y para quién</span>"
+    ]
+  },
+  {
+    "objectID": "que-es.html#qué-hace",
+    "href": "que-es.html#qué-hace",
+    "title": "1  Qué es NexuZ y para quién",
+    "section": "1.2 Qué hace",
+    "text": "1.2 Qué hace\nNexuZ sigue este camino [doc: README.md]:\n\nPregunta. Escribes el tema.\nBúsqueda. Pide unos 100 registros a OpenAlex, un catálogo abierto de publicaciones científicas.\nEnfoque. Limpia los textos y los agrupa por parecido (TF-IDF y K-means: técnicas que cuentan palabras y juntan lo que se parece). Te propone preguntas más concretas y dibuja un mapa.\nTarjetas. Te muestra artículos de uno en uno, en tres rondas. Tú te quedas con unos y tiras otros, y NexuZ aprende de eso.\nMapa de estudio. Un grafo de conceptos y una lista corta de lectura, con una línea de «por qué leerlo».\nExportar. Archivos .md, .bib y .ris.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Qué es NexuZ y para quién</span>"
+    ]
+  },
+  {
+    "objectID": "que-es.html#para-quién-es",
+    "href": "que-es.html#para-quién-es",
+    "title": "1  Qué es NexuZ y para quién",
+    "section": "1.3 Para quién es",
+    "text": "1.3 Para quién es\n\nEstudiantes que empiezan un tema y no saben por dónde entrar.\nInvestigadoras e investigadores que quieren una primera lista de lectura rápida.\nCualquier persona que quiera ver, con código corto y legible, cómo se arma un sistema así.\n\nHay dos modos: Estudiante («¿Qué estudiamos hoy?») y Científico («¿Qué investigamos hoy?»).",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Qué es NexuZ y para quién</span>"
+    ]
+  },
+  {
+    "objectID": "que-es.html#qué-nexuz-no-es",
+    "href": "que-es.html#qué-nexuz-no-es",
+    "title": "1  Qué es NexuZ y para quién",
+    "section": "1.4 Qué NexuZ no es",
+    "text": "1.4 Qué NexuZ no es\nNo evalúa la calidad de un artículo ni reemplaza tu criterio. Lo más cercano en el estado del arte es Polaris (Prado et al. 2026), que recupera de varias bases y exporta RIS; su resumen no describe un paso de filtrado o priorización, y NexuZ trabaja en ese paso siguiente.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Qué es NexuZ y para quién</span>"
+    ]
+  },
+  {
+    "objectID": "que-es.html#qué-se-queda-en-tu-computadora",
+    "href": "que-es.html#qué-se-queda-en-tu-computadora",
+    "title": "1  Qué es NexuZ y para quién",
+    "section": "1.5 Qué se queda en tu computadora",
+    "text": "1.5 Qué se queda en tu computadora\nTodo corre local: el servidor, la caché y tus sesiones (datos/). Solo salen consultas a las fuentes de datos (OpenAlex por defecto). Tus claves viven en el archivo .env, que nunca debes compartir. [doc: docs/INSTALAR.md]\n\n\n\n\nPrado, Leonardo Brandão do, Jennifer Vanos, y Jose-Benito Rosales Chavez. 2026. «Polaris – an automated literature retrieval system». SoftwareX 36: 103024. https://doi.org/10.1016/j.softx.2026.103024.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Qué es NexuZ y para quién</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html",
+    "href": "instalar.html",
+    "title": "2  Instalar en Windows",
+    "section": "",
+    "text": "2.1 Qué necesitas\nVas a hacer esto una sola vez. Tarda unos 15 minutos sin contar descargas. [doc: docs/INSTALAR.md]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#qué-necesitas",
+    "href": "instalar.html#qué-necesitas",
+    "title": "2  Instalar en Windows",
+    "section": "",
+    "text": "Windows con conexión a internet.\nPython 3.12 o más nuevo. NexuZ se probó con 3.14. [probado]\nUnos cientos de MB para las bibliotecas. Si usas Ollama (opcional), varios GB más para el modelo.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#paso-1-instalar-python",
+    "href": "instalar.html#paso-1-instalar-python",
+    "title": "2  Instalar en Windows",
+    "section": "2.2 Paso 1: instalar Python",
+    "text": "2.2 Paso 1: instalar Python\n\nEntra a https://www.python.org y descarga Python para Windows.\nAl abrir el instalador marca «Add python.exe to PATH». Sin esto, la terminal no encuentra Python.\nComprueba la instalación: abre la terminal (tecla Windows, escribe cmd) y escribe:\n\npython --version\nDebe responder un número de versión, por ejemplo Python 3.14.x.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#paso-2-tener-la-carpeta-de-nexuz",
+    "href": "instalar.html#paso-2-tener-la-carpeta-de-nexuz",
+    "title": "2  Instalar en Windows",
+    "section": "2.3 Paso 2: tener la carpeta de NexuZ",
+    "text": "2.3 Paso 2: tener la carpeta de NexuZ\nDescarga o clona la carpeta NexuZ (el repositorio está en https://github.com/zeus0-3/nexuz) y abre una terminal dentro de ella. [doc: _quarto.yml de este libro y docs/INSTALAR.md]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#paso-3-crear-el-entorno-e-instalar-las-bibliotecas",
+    "href": "instalar.html#paso-3-crear-el-entorno-e-instalar-las-bibliotecas",
+    "title": "2  Instalar en Windows",
+    "section": "2.4 Paso 3: crear el entorno e instalar las bibliotecas",
+    "text": "2.4 Paso 3: crear el entorno e instalar las bibliotecas\nUn entorno virtual (.venv) es una carpeta aparte donde Python guarda las bibliotecas de este proyecto sin mezclarlas con las de otros.\npython -m venv .venv\n.venv\\Scripts\\python -m pip install -r requirements.txt\nLa segunda línea instala lo que lista requirements.txt: numpy, scipy, pandas, scikit-learn, nltk, httpx, python-dotenv, matplotlib, joblib y ollama. [doc]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#paso-4-las-palabras-vacías-de-nltk",
+    "href": "instalar.html#paso-4-las-palabras-vacías-de-nltk",
+    "title": "2  Instalar en Windows",
+    "section": "2.5 Paso 4: las palabras vacías de NLTK",
+    "text": "2.5 Paso 4: las palabras vacías de NLTK\nAl limpiar texto, NexuZ quita palabras como «el», «de» o «the». Esa lista se llama stopwords y pasos/paso2_limpiar.py la busca en datos/nltk_data/. Esa carpeta no viaja con el repositorio (está en .gitignore), así que si descargaste el proyecto desde GitHub probablemente no existe. En ese caso descárgala una vez; si ya existe datos/nltk_data, sáltate este paso [doc: .gitignore; supuesto: revisa la ruta en pasos/paso2_limpiar.py si falla]:\nimport nltk\nnltk.download(\"stopwords\", download_dir=\"datos/nltk_data\")",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#opcional-a-clave-gratuita-de-openalex",
+    "href": "instalar.html#opcional-a-clave-gratuita-de-openalex",
+    "title": "2  Instalar en Windows",
+    "section": "2.6 Opcional A: clave gratuita de OpenAlex",
+    "text": "2.6 Opcional A: clave gratuita de OpenAlex\nSin clave NexuZ funciona igual, pero comparte un saldo diario pequeño con toda tu red. Con tu propia clave tienes el tuyo.\n\nSaca una clave gratuita en https://openalex.org/settings/api.\nCopia el archivo .env.example y llámalo .env.\nAbre .env y escribe tu clave después del signo igual:\n\nOPENALEX_API_KEY=tu_clave\n\n\n\n\n\n\nAdvertencia\n\n\n\nNunca subas ni compartas .env. Ya está en .gitignore.\n\n\nSi el saldo se acaba, OpenAlex responde error 429 y NexuZ muestra un aviso grande; las búsquedas que ya hiciste salen de la caché (datos/cache/). [doc]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#opcional-b-llm-local-con-ollama",
+    "href": "instalar.html#opcional-b-llm-local-con-ollama",
+    "title": "2  Instalar en Windows",
+    "section": "2.7 Opcional B: LLM local con Ollama",
+    "text": "2.7 Opcional B: LLM local con Ollama\nUn LLM es un modelo de lenguaje, como el de los chats. Ollama permite correr uno en tu propia máquina. NexuZ lo usa una sola vez por sesión, para redactar la pregunta de enfoque.\n\nInstala Ollama desde https://ollama.com.\nEn la terminal descarga el modelo (son varios GB):\n\nollama pull qwen3.5:9b\n\nDeja Ollama prendido cuando uses NexuZ.\n\nSi Ollama no está prendido, NexuZ usa un respaldo sin LLM y no se rompe. [doc] Con el modelo qwen3.5:9b y varios grupos la respuesta puede tardar más de un minuto; el límite de espera en el código es de 180 segundos. [doc: v3/llm.py]",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#opcional-c-fuentes-de-pago",
+    "href": "instalar.html#opcional-c-fuentes-de-pago",
+    "title": "2  Instalar en Windows",
+    "section": "2.8 Opcional C: fuentes de pago",
+    "text": "2.8 Opcional C: fuentes de pago\nEstán apagadas por defecto y solo se activan con tu clave propia en .env. Lee docs/FUENTES_DE_PAGO.md antes de activarlas.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "instalar.html#algo-falló",
+    "href": "instalar.html#algo-falló",
+    "title": "2  Instalar en Windows",
+    "section": "2.9 ¿Algo falló?",
+    "text": "2.9 ¿Algo falló?\n\n\n\n\n\n\n\nSíntoma\nQué revisar\n\n\n\n\npython no se reconoce\nReinstala Python marcando «Add python.exe to PATH»\n\n\nError al importar una biblioteca\nRepite el Paso 3 en la carpeta correcta\n\n\nError con stopwords\nPaso 4\n\n\nAviso grande de OpenAlex\nSe acabó el saldo (429): pon tu clave o espera a mañana",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Instalar en Windows</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html",
+    "href": "arrancar.html",
+    "title": "3  Arrancar NexuZ",
+    "section": "",
+    "text": "3.1 Cada día\nEse archivo hace tres cosas: entra a la carpeta del proyecto, activa .venv y ejecuta python -m v3.servidor. [doc: NexuZ.bat]",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html#cada-día",
+    "href": "arrancar.html#cada-día",
+    "title": "3  Arrancar NexuZ",
+    "section": "",
+    "text": "Abre la carpeta NexuZ.\nDoble clic en NexuZ.bat.\n\n\n\nAparece una ventana negra con el mensaje NexuZ abierto en http://127.0.0.1:8000  (Ctrl+C para cerrar) y se abre tu navegador en esa dirección. [doc: v3/servidor.py]\n\n\n\n\n\n\n\nFigura 3.1: Pantalla de inicio de NexuZ\n\n\n\n\n\n\n\n\n\nTip\n\n\n\nLa dirección 127.0.0.1 significa «esta misma computadora»: nadie más puede entrar a tu NexuZ.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html#cerrar",
+    "href": "arrancar.html#cerrar",
+    "title": "3  Arrancar NexuZ",
+    "section": "3.2 Cerrar",
+    "text": "3.2 Cerrar\nEn la ventana negra, Ctrl+C. Mientras esa ventana esté abierta, la app funciona.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html#si-el-navegador-no-se-abre-solo",
+    "href": "arrancar.html#si-el-navegador-no-se-abre-solo",
+    "title": "3  Arrancar NexuZ",
+    "section": "3.3 Si el navegador no se abre solo",
+    "text": "3.3 Si el navegador no se abre solo\nEscribe a mano http://127.0.0.1:8000 en la barra de direcciones.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html#alternativa-sin-el-.bat",
+    "href": "arrancar.html#alternativa-sin-el-.bat",
+    "title": "3  Arrancar NexuZ",
+    "section": "3.4 Alternativa sin el .bat",
+    "text": "3.4 Alternativa sin el .bat\nDesde una terminal dentro de la carpeta:\n.venv\\Scripts\\activate\npython -m v3.servidor",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "arrancar.html#demo-en-línea",
+    "href": "arrancar.html#demo-en-línea",
+    "title": "3  Arrancar NexuZ",
+    "section": "3.5 Demo en línea",
+    "text": "3.5 Demo en línea\nSin instalar nada: https://zeus0-3.github.io/nexuz/app/ [cuando se publique].",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>Arrancar NexuZ</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html",
+    "href": "recorrido.html",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "",
+    "text": "4.1 1. Inicio: elige tu modo\nLas capturas son reales: salen de un recorrido automático de la app con la consulta de intercambiadores de calor tierra-aire. [probado: pruebas/salida/] Arriba verás siempre cinco etiquetas, Pregunta, Búsqueda, Enfoque, Tarjetas y Mapa, y una barra de progreso.\nElige Estudiante («¿Qué estudiamos hoy?») o Científico («¿Qué investigamos hoy?»). Abajo aparece el Historial con tus sesiones anteriores, que puedes retomar. [doc: web/index.html, README.md]",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#inicio-elige-tu-modo",
+    "href": "recorrido.html#inicio-elige-tu-modo",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "",
+    "text": "Inicio",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#pregunta",
+    "href": "recorrido.html#pregunta",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.2 2. Pregunta",
+    "text": "4.2 2. Pregunta\n\n\n\nPregunta y filtros\n\n\n\nTu pregunta. Escríbela libremente; en inglés salen más resultados. Enter equivale a «Siguiente».\nIntención. Para qué quieres leer. Cambia según el modo; con ciertas intenciones NexuZ ordena por citas o pide artículos de revisión. [doc: v3/sesion.py]\nNivel (modo Estudiante): empiezo de cero, sé lo básico o quiero profundizar.\nTipo de documento: cualquiera, artículos, libros o tesis.\nFiltros (desplegable): años, idioma (inglés o español), país de los autores con su código de dos letras (por ejemplo mx) y solo acceso abierto.\nFuentes extra: DOAB (libros), DOAJ (revistas) y Semantic Scholar. Cada una gasta su propia consulta.\n\nPulsa Siguiente →.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#búsqueda-pensando",
+    "href": "recorrido.html#búsqueda-pensando",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.3 3. Búsqueda («Pensando…»)",
+    "text": "4.3 3. Búsqueda («Pensando…»)\n\n\n\nEspera\n\n\nNexuZ pide unos 100 registros, los limpia y los agrupa. Si hay LLM, también pide la pregunta de enfoque y puede tardar cerca de un minuto. Si no quieres esperar, pulsa Seguir sin LLM. [doc]",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#enfoque",
+    "href": "recorrido.html#enfoque",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.4 4. Enfoque",
+    "text": "4.4 4. Enfoque\n\n\n\nEnfoque: temas y mapa\n\n\nNexuZ te hace una pregunta, «¿Cuál de estos temas se acerca más a lo que buscas?», y te da tarjetas de grupos con sus palabras clave y títulos de ejemplo. A la derecha, el mapa de los documentos: cada punto es un artículo y el color indica su grupo; los puntos cercanos se parecen. Debajo de la pregunta se indica si fue redactada por el LLM o si es una pregunta fija con las etiquetas de K-means. [doc: web/index.html] Elige el grupo que más se acerque a lo que buscas.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#tarjetas-ronda-1-de-3",
+    "href": "recorrido.html#tarjetas-ronda-1-de-3",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.5 5. Tarjetas, ronda 1 de 3",
+    "text": "4.5 5. Tarjetas, ronda 1 de 3\n\n\n\nRonda 1\n\n\nVerás un artículo a la vez. La ronda 1 es a ciegas: decide sin saber quién trajo cada documento (así se puede evaluar después). Decide con los botones o el teclado:\n\n\n\nTecla\nBotón\nQué hace\n\n\n\n\n→\nMe lo quedo\nLo guardas\n\n\n←\nBasura\nLo tiras\n\n\n↑\nSaltar\nLo dejas para después\n\n\n↓\nDeshacer\nRegresa a la tarjeta anterior\n\n\n\nTambién puedes pulsar Ver resultado ya si ya te basta.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#tarjetas-rondas-2-y-3",
+    "href": "recorrido.html#tarjetas-rondas-2-y-3",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.6 6. Tarjetas, rondas 2 y 3",
+    "text": "4.6 6. Tarjetas, rondas 2 y 3\n\n\n\nRonda 2\n\n\nAquí NexuZ reordena los artículos según lo que dejaste y lo que tiraste (técnica de Rocchio: acerca lo parecido a lo que te gustó). [doc: README.md]",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#mapa-de-estudio",
+    "href": "recorrido.html#mapa-de-estudio",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.7 7. Mapa de estudio",
+    "text": "4.7 7. Mapa de estudio\n\n\n\nMapa de estudio\n\n\n\nA la izquierda, un grafo de conceptos: los términos clave y cómo se conectan. Con el control Conceptos (de 10 a 40) muestras más o menos.\nA la derecha, tu lista de lectura. El selector Artículos en la lista permite 5, 10, 15 o 20. La lista se arma con MMR, que busca que los artículos sean relevantes pero distintos entre sí.\nCada artículo trae «por qué leerlo» con sus conceptos clave.\nLa insignia verde («acceso abierto») indica que puedes leerlo gratis; la morada indica de pago. [doc: README.md]\n\n\n\n\nMisma pantalla con la lista más abajo",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "recorrido.html#exportar-y-nueva-sesión",
+    "href": "recorrido.html#exportar-y-nueva-sesión",
+    "title": "4  Recorrido pantalla por pantalla",
+    "section": "4.8 8. Exportar y nueva sesión",
+    "text": "4.8 8. Exportar y nueva sesión\nCon Exportar .md, .bib y .ris se generan los archivos (siguiente capítulo). Bajar grafo .png guarda la imagen del grafo. Nueva sesión vuelve al inicio. Tu sesión queda en datos/sesiones/ y aparece en el Historial.\n\n\n\nDespués de exportar",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Recorrido pantalla por pantalla</span>"
+    ]
+  },
+  {
+    "objectID": "exportar.html",
+    "href": "exportar.html",
+    "title": "5  Exportar y usar tus resultados",
+    "section": "",
+    "text": "5.1 Abrir la nota en Obsidian\nEn la pantalla final pulsa Exportar .md, .bib y .ris. NexuZ escribe tres archivos en la carpeta resultados/ con el nombre sesion_&lt;id&gt;, donde &lt;id&gt; es la fecha y hora de la sesión. [doc: v3/exportar.py]\nEl grafo se baja aparte con Bajar grafo .png, porque la imagen sale del navegador y no del servidor. [doc: v3/exportar.py]",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Exportar y usar tus resultados</span>"
+    ]
+  },
+  {
+    "objectID": "exportar.html#abrir-la-nota-en-obsidian",
+    "href": "exportar.html#abrir-la-nota-en-obsidian",
+    "title": "5  Exportar y usar tus resultados",
+    "section": "",
+    "text": "Instala Obsidian (https://obsidian.md) y crea o abre una bóveda (vault, la carpeta de tus notas).\nCopia sesion_&lt;id&gt;.md dentro de la bóveda.\nÁbrelo. Tiene tu pregunta, los datos de la sesión, la sección Conceptos con cada concepto como enlace [[concepto]] (Obsidian los une en su grafo) y la sección Documentos con cada artículo, su año, su tipo y si es abierto (🟢), de pago (🟣) o sin dato (⚪).",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Exportar y usar tus resultados</span>"
+    ]
+  },
+  {
+    "objectID": "exportar.html#abrir-las-referencias-en-zotero",
+    "href": "exportar.html#abrir-las-referencias-en-zotero",
+    "title": "5  Exportar y usar tus resultados",
+    "section": "5.2 Abrir las referencias en Zotero",
+    "text": "5.2 Abrir las referencias en Zotero\n\nInstala Zotero (https://www.zotero.org).\nMenú Archivo → Importar… y elige sesion_&lt;id&gt;.ris (o el .bib).\nZotero crea una colección con los artículos. El RIS incluye autores, título, año, revista, DOI, enlace y resumen cuando existen. [doc: v3/exportar.py]\n\nEl mismo .ris sirve para Mendeley, EndNote o Rayyan.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Exportar y usar tus resultados</span>"
+    ]
+  },
+  {
+    "objectID": "exportar.html#usar-el-.bib-en-quarto-o-latex",
+    "href": "exportar.html#usar-el-.bib-en-quarto-o-latex",
+    "title": "5  Exportar y usar tus resultados",
+    "section": "5.3 Usar el .bib en Quarto o LaTeX",
+    "text": "5.3 Usar el .bib en Quarto o LaTeX\nPon el archivo junto a tu documento y cítalo en el encabezado (bibliography: sesion_&lt;id&gt;.bib). Las claves tienen la forma ApellidoAño_número, por ejemplo Smith2020_3. [doc]",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Exportar y usar tus resultados</span>"
+    ]
+  },
+  {
+    "objectID": "exportar.html#un-aviso-honesto",
+    "href": "exportar.html#un-aviso-honesto",
+    "title": "5  Exportar y usar tus resultados",
+    "section": "5.4 Un aviso honesto",
+    "text": "5.4 Un aviso honesto\nRevisa los metadatos antes de citar: vienen de OpenAlex tal cual y algunos registros pueden estar incompletos. [supuesto: no se midió qué tan completos son]",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Exportar y usar tus resultados</span>"
+    ]
+  },
+  {
+    "objectID": "evaluar.html",
+    "href": "evaluar.html",
+    "title": "6  Participar en la evaluación",
+    "section": "",
+    "text": "6.1 Qué verás\nNexuZ se evalúa con cinco temas reales, cada uno calificado a ciegas por una persona experta en ese tema. [doc: evaluacion/LEEME.md] Los temas son geotermia con intercambiadores tierra-aire (EAHE), energía eólica en México, disconfort térmico en oficinas, LLM para revisiones sistemáticas y secado solar de pigmentos.\nRecibirás un solo archivo, calificar_&lt;tema&gt;.html (por ejemplo calificar_geotermia.html). Los archivos están en evaluacion/.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Participar en la evaluación</span>"
+    ]
+  },
+  {
+    "objectID": "evaluar.html#qué-verás",
+    "href": "evaluar.html#qué-verás",
+    "title": "6  Participar en la evaluación",
+    "section": "",
+    "text": "Se abre con doble clic en el navegador.\nNo necesita internet ni instalar nada.\nGuarda tu avance aunque lo cierres.\nMuestra artículos revueltos: no dice qué sistema trajo cada uno. Compararon tres sistemas: palabras clave, orden de OpenAlex y NexuZ.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Participar en la evaluación</span>"
+    ]
+  },
+  {
+    "objectID": "evaluar.html#qué-hacer",
+    "href": "evaluar.html#qué-hacer",
+    "title": "6  Participar en la evaluación",
+    "section": "6.2 Qué hacer",
+    "text": "6.2 Qué hacer\n\nAbre tu archivo calificar_&lt;tema&gt;.html.\nCalifica cada artículo según qué tan relevante es para el tema (la propia página indica la escala).\nAl terminar, descarga el archivo respuestas_&lt;tema&gt;.csv.\nEnvíaselo a Zeus (WhatsApp o correo).\n\nTú no sabes qué sistema trajo cada artículo, y por eso tu calificación no se inclina a favor de ninguno.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Participar en la evaluación</span>"
+    ]
+  },
+  {
+    "objectID": "evaluar.html#qué-se-calcula-después",
+    "href": "evaluar.html#qué-se-calcula-después",
+    "title": "6  Participar en la evaluación",
+    "section": "6.3 Qué se calcula después",
+    "text": "6.3 Qué se calcula después\nCon los CSV, python -m evaluacion.metricas calcula P@10 (de los 10 primeros, qué proporción te sirvió) y nDCG@10 (qué tan arriba quedaron los mejores) (Järvelin y Kekäläinen 2002).\n\n\n\n\n\n\nImportante\n\n\n\nLos resultados todavía no existen. [RESULTADOS PENDIENTES]\n\n\n\n\n\n\nJärvelin, Kalervo, y Jaana Kekäläinen. 2002. «Cumulated gain-based evaluation of IR techniques». ACM Transactions on Information Systems 20 (4): 422-46. https://doi.org/10.1145/582415.582418.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Participar en la evaluación</span>"
+    ]
+  },
+  {
+    "objectID": "limitaciones.html",
+    "href": "limitaciones.html",
+    "title": "7  Limitaciones",
+    "section": "",
+    "text": "Mejor saberlas desde el principio.\n\nNo juzga calidad. NexuZ acerca artículos parecidos a lo que eliges; no sabe si un estudio es sólido. Léelos tú.\nDepende de OpenAlex. Si OpenAlex no tiene un artículo o sus datos vienen incompletos, NexuZ no lo ve. Pide unos 100 registros por búsqueda, no «toda» la literatura. [doc]\nEl saldo diario se puede acabar. Sin clave se comparte un saldo pequeño; al agotarse, OpenAlex responde 429 y solo funcionan las búsquedas ya guardadas en caché. [doc]\nFunciona mejor en inglés. La propia pantalla lo avisa: «en inglés salen más resultados».\nEl LLM local es opcional y lento. Con qwen3.5:9b puede tardar más de 120 segundos, y se hace una sola llamada por sesión. Sin LLM hay un respaldo que usa las etiquetas de K-means. [doc: v3/llm.py] El README anota que el respaldo sin LLM está probado y que la ruta con LLM desde el servidor aún no. [doc: README.md, al momento de escribir]\nLos grupos son automáticos. K-means elige k con silhouette; los nombres son palabras frecuentes del grupo y pueden no tener sentido humano claro.\nLos colores verde/morado son una estimación. Algunos registros pueden salir «sin dato» (⚪) en la nota exportada.\nSolo Windows está documentado. La instalación de este manual se escribió para Windows. [supuesto: en otros sistemas debería poder correr, no se probó]\nEs una app local. Necesita Python en tu computadora; GitHub Pages solo sirve una demo grabada. [doc: README.md]\nLos resultados de la evaluación aún no existen. [RESULTADOS PENDIENTES]\nFuentes de pago: solo con tu clave y bajo los términos de cada proveedor (docs/FUENTES_DE_PAGO.md).",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>Limitaciones</span>"
+    ]
+  },
+  {
+    "objectID": "citar.html",
+    "href": "citar.html",
+    "title": "8  Cómo citar y licencias",
+    "section": "",
+    "text": "8.1 Cómo citar NexuZ\nSegún NOTICE.md:\nSi usas la evaluación o el método, cita también los trabajos en los que se apoya (ver el último capítulo, «Referencias»).",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Cómo citar y licencias</span>"
+    ]
+  },
+  {
+    "objectID": "citar.html#cómo-citar-nexuz",
+    "href": "citar.html#cómo-citar-nexuz",
+    "title": "8  Cómo citar y licencias",
+    "section": "",
+    "text": "López Flores, Z. N. (2026). NexuZ: de una pregunta vaga a un mapa de estudio [software]. IER-UNAM.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Cómo citar y licencias</span>"
+    ]
+  },
+  {
+    "objectID": "citar.html#licencias",
+    "href": "citar.html#licencias",
+    "title": "8  Cómo citar y licencias",
+    "section": "8.2 Licencias",
+    "text": "8.2 Licencias\n\n\n\n\n\n\n\nQué\nLicencia\n\n\n\n\nCódigo (v3/, pasos/, web/, evaluacion/, produccion/ y scripts)\nGNU GPL-3.0\n\n\nLibros, informe, guiones, videos y figuras (incluye este manual)\nCC BY-SA 4.0\n\n\nMetadatos de OpenAlex\nCC0\n\n\nvis-network (el dibujo de grafos)\nApache-2.0 / MIT\n\n\n\nEn palabras sencillas [doc: NOTICE.md]:\n\nCódigo (GPL-3.0). Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada debes dar crédito al autor original y publicarla con la misma licencia y su código abierto.\nContenidos (CC BY-SA 4.0). Puedes copiar y adaptar con atribución y compartiendo igual. https://creativecommons.org/licenses/by-sa/4.0/deed.es\n\n\n\n\n\n\n\nAdvertenciaAviso de inconsistencia\n\n\n\nREADME.md del repositorio dice «licencia MIT», pero NOTICE.md y el pie de la app dicen GPL-3.0. Este manual sigue NOTICE.md. Hay que corregir el README.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Cómo citar y licencias</span>"
+    ]
+  },
+  {
+    "objectID": "citar.html#terceros",
+    "href": "citar.html#terceros",
+    "title": "8  Cómo citar y licencias",
+    "section": "8.3 Terceros",
+    "text": "8.3 Terceros\nscikit-learn, numpy, pandas, httpx, nltk, matplotlib y ollama tienen sus propias licencias (BSD, MIT o Apache). Las fuentes de pago se usan solo con la clave del usuario y bajo sus términos.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Cómo citar y licencias</span>"
+    ]
+  },
+  {
+    "objectID": "citar.html#inspiración",
+    "href": "citar.html#inspiración",
+    "title": "8  Cómo citar y licencias",
+    "section": "8.4 Inspiración",
+    "text": "8.4 Inspiración\nEl diseño del flujo se inspira en Polaris (Prado et al. 2026). No se copió su código. [doc: NOTICE.md]\n© 2026 Zeus Neory López Flores.\n\n\n\n\nPrado, Leonardo Brandão do, Jennifer Vanos, y Jose-Benito Rosales Chavez. 2026. «Polaris – an automated literature retrieval system». SoftwareX 36: 103024. https://doi.org/10.1016/j.softx.2026.103024.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Cómo citar y licencias</span>"
+    ]
+  },
+  {
+    "objectID": "referencias.html",
+    "href": "referencias.html",
+    "title": "Referencias",
+    "section": "",
+    "text": "Las claves de este manual vienen de _compartido/referencias.bib. Solo se listan las que se citan arriba.\n\n\nJärvelin, Kalervo, and Jaana Kekäläinen. 2002. “Cumulated\nGain-Based Evaluation of IR Techniques.” ACM\nTransactions on Information Systems 20 (4): 422–46. https://doi.org/10.1145/582415.582418.\n\n\nPrado, Leonardo Brandão do, Jennifer Vanos, and Jose-Benito Rosales\nChavez. 2026. “Polaris – an Automated Literature Retrieval\nSystem.” SoftwareX 36: 103024. https://doi.org/10.1016/j.softx.2026.103024.",
+    "crumbs": [
+      "Referencias"
+    ]
+  }
+]

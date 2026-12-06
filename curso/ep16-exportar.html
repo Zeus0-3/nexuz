@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>19&nbsp; Exportar a Obsidian, BibTeX y RIS – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ep17-evaluar.html" rel="next">
+<link href="./ep15-javascript.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep16-exportar.html">V. Cierre</a></li><li class="breadcrumb-item"><a href="./ep16-exportar.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-exportar" id="toc-qué-es-exportar" class="nav-link active" data-scroll-target="#qué-es-exportar"><span class="header-section-number">19.1</span> ¿Qué es exportar?</a></li>
+  <li><a href="#palabras-que-vamos-a-usar" id="toc-palabras-que-vamos-a-usar" class="nav-link" data-scroll-target="#palabras-que-vamos-a-usar"><span class="header-section-number">19.2</span> Palabras que vamos a usar</a></li>
+  <li><a href="#para-qué-lo-usamos-en-nexuz" id="toc-para-qué-lo-usamos-en-nexuz" class="nav-link" data-scroll-target="#para-qué-lo-usamos-en-nexuz"><span class="header-section-number">19.3</span> ¿Para qué lo usamos en NexuZ?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">19.4</span> El código, línea por línea</a></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">19.5</span> Pruébalo tú</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">19.6</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">19.7</span> Ejercicio</a></li>
+  <li><a href="#el-archivo-en-github" id="toc-el-archivo-en-github" class="nav-link" data-scroll-target="#el-archivo-en-github"><span class="header-section-number">19.8</span> El archivo en GitHub</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep16-exportar.html">V. Cierre</a></li><li class="breadcrumb-item"><a href="./ep16-exportar.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ep16" class="quarto-section-identifier"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Hola de nuevo! En el episodio anterior vimos cómo la página conversa con el servidor (el programa que trabaja detrás de la página); uno de sus botones pide exportar.</p>
+<p>Hoy damos el último paso del flujo: sacar todo eso de la aplicación para que lo uses donde ya trabajas. Vamos a leer un archivo de unas 80 líneas. Ese archivo convierte tu sesión en una nota para Obsidian y en dos listas de referencias para Zotero o Mendeley (programas donde guardas tus artículos).</p>
+<p>No necesitas saber programación. Vamos juntos, línea por línea, y cada palabra rara la explico la primera vez que aparece.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep16 --></p>
+</div>
+</div>
+<section id="qué-es-exportar" class="level2" data-number="19.1">
+<h2 data-number="19.1" class="anchored" data-anchor-id="qué-es-exportar"><span class="header-section-number">19.1</span> ¿Qué es exportar?</h2>
+<p>Exportar es guardar tu trabajo en un formato que otro programa sabe abrir. Es como escribir una receta en una hoja estándar: tu cuaderno y el de tu amiga son distintos, pero si ambos entienden la misma hoja, la receta viaja sin perderse.</p>
+<p>Aquí usamos tres «hojas estándar»:</p>
+<ul>
+<li><strong>Markdown (.md)</strong>: texto sencillo donde <code>#</code> hace un título y <code>[[concepto]]</code> hace un enlace. <strong>Obsidian</strong> es un programa de notas que lee esos enlaces y dibuja con ellos su propio mapa de ideas.</li>
+<li><strong>BibTeX (.bib)</strong>: una lista de referencias bibliográficas, muy usada con LaTeX (un programa para escribir documentos científicos) y con gestores de referencias.</li>
+<li><strong>RIS (.ris)</strong>: otra lista de referencias; <strong>Zotero</strong>, <strong>Mendeley</strong>, EndNote y Rayyan pueden importarla.</li>
+</ul>
+<p>Un <strong>gestor de referencias</strong> es un programa que guarda los artículos que lees y arma la bibliografía de tus trabajos.</p>
+</section>
+<section id="palabras-que-vamos-a-usar" class="level2" data-number="19.2">
+<h2 data-number="19.2" class="anchored" data-anchor-id="palabras-que-vamos-a-usar"><span class="header-section-number">19.2</span> Palabras que vamos a usar</h2>
+<p>Antes del código, un mini diccionario. No hace falta memorizarlo: vuelve aquí cuando una palabra te suene rara.</p>
+<ul>
+<li><strong>Sesión</strong>: una vuelta completa de trabajo en NexuZ. Incluye tu pregunta, los documentos que se encontraron, los conceptos y tu lista de lectura. NexuZ la guarda en un archivo <code>.json</code>, que es un archivo de texto con datos bien ordenados.</li>
+<li><strong>Variable</strong>: una cajita con nombre donde guardamos un dato. Si escribes <code>edad = 20</code>, la cajita <code>edad</code> guarda el 20.</li>
+<li><strong>Texto</strong>: letras entre comillas, como <code>"hola"</code>. En programación a veces lo llaman «cadena».</li>
+<li><strong>Lista</strong>: varios datos en fila, entre corchetes: <code>["rojo", "azul"]</code>.</li>
+<li><strong>Diccionario</strong>: datos guardados con nombre, como una agenda telefónica. Buscas por el nombre («Ana») y te da el dato (su teléfono). Una agenda así sirve para guardar los datos de un artículo: título, año, autores…</li>
+<li><strong>Función</strong>: una receta con nombre. La escribimos una vez y la usamos cuantas veces queramos.</li>
+<li><strong>Terminal</strong>: una ventana donde le das órdenes a la computadora escribiéndolas, en lugar de hacer clic.</li>
+<li><strong>Caché</strong>: una copia guardada para no tener que volver a pedir los datos a internet.</li>
+<li><strong>DOI</strong>: el identificador permanente de un artículo, como su número de cédula.</li>
+</ul>
+</section>
+<section id="para-qué-lo-usamos-en-nexuz" class="level2" data-number="19.3">
+<h2 data-number="19.3" class="anchored" data-anchor-id="para-qué-lo-usamos-en-nexuz"><span class="header-section-number">19.3</span> ¿Para qué lo usamos en NexuZ?</h2>
+<p>Entra al final del flujo (pregunta → búsqueda → TF-IDF y K-means → tarjetas → grafo y lista de lectura → <strong>exportar</strong>). Cuando pulsas el botón de exportar, NexuZ guarda en la carpeta <code>resultados/</code> tres archivos con el mismo nombre: <code>sesion_&lt;id&gt;.md</code>, <code>.bib</code> y <code>.ris</code>. El <code>&lt;id&gt;</code> es el número que identifica tu sesión; en realidad es la fecha y la hora en que la creaste.</p>
+<p>Dentro de la aplicación, a este archivo le llega tu lista de lectura, no los cien documentos de la búsqueda. Esa lista la arma otro archivo, <code>v3/flujo.py</code>, justo antes de llamar a este. Así tu revisión sigue en tus herramientas, sin copiar y pegar.</p>
+<p>Recuerda: <strong>NexuZ filtra y acerca, no juzga.</strong> Exportar no dice que un artículo sea bueno; solo te lo entrega ordenado y en un formato cómodo. La imagen del grafo no sale de este archivo: se baja desde el navegador.</p>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="19.4">
+<h2 data-number="19.4" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">19.4</span> El código, línea por línea</h2>
+<p>El archivo completo tiene 79 líneas. Los números <code>&lt;1&gt;</code>, <code>&lt;2&gt;</code>… del código señalan la explicación que aparece debajo. Cada explicación dice qué hace la línea, para qué sirve y qué resultado da.</p>
+<p>Una cosa para que no te confundas: las líneas en blanco no se explican, pero sí se cuentan. Por eso el «número de línea» de cada explicación a veces va más adelante que el número de la lista. No te preocupes, es normal. Ve con calma y lee de a un pedacito.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="co">"""Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="co">La imagen del grafo NO sale de aqui: se baja desde el navegador con</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-label="3"></a><span class="co">red.canvas.frame.canvas.toDataURL("image/png") (vis-network)."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-label="4"></a><span class="im">import</span> json</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-1-5" class="code-annotation-target"><a href="#annotated-cell-1-5" aria-label="5"></a><span class="im">import</span> re</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-1-6" class="code-annotation-target"><a href="#annotated-cell-1-6" aria-label="6"></a><span class="im">import</span> sys</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-1-7" class="code-annotation-target"><a href="#annotated-cell-1-7" aria-label="7"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="annotated-cell-1-8"><a href="#annotated-cell-1-8" aria-label="8"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-1-9" class="code-annotation-target"><a href="#annotated-cell-1-9" aria-label="9"></a>RAIZ <span class="op">=</span> Path(<span class="va">__file__</span>).resolve().parent.parent</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-1-10" class="code-annotation-target"><a href="#annotated-cell-1-10" aria-label="10"></a>RESULTADOS <span class="op">=</span> RAIZ <span class="op">/</span> <span class="st">"resultados"</span></span>
+<span id="annotated-cell-1-11"><a href="#annotated-cell-1-11" aria-label="11"></a></span>
+<span id="annotated-cell-1-12"><a href="#annotated-cell-1-12" aria-label="12"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-1-13" class="code-annotation-target"><a href="#annotated-cell-1-13" aria-label="13"></a><span class="kw">def</span> marca(r):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-1-14" class="code-annotation-target"><a href="#annotated-cell-1-14" aria-label="14"></a>    <span class="co"># verde = abierto, morado = de pago; None = no se sabe (cache vieja)</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-1-15" class="code-annotation-target"><a href="#annotated-cell-1-15" aria-label="15"></a>    abierto <span class="op">=</span> r.get(<span class="st">"abierto"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-1-16" class="code-annotation-target"><a href="#annotated-cell-1-16" aria-label="16"></a>    <span class="cf">return</span> <span class="st">"🟢 abierto"</span> <span class="cf">if</span> abierto <span class="cf">else</span> (<span class="st">"🟣 de pago"</span> <span class="cf">if</span> abierto <span class="kw">is</span> <span class="va">False</span> <span class="cf">else</span> <span class="st">"⚪ sin dato"</span>)</span>
+<span id="annotated-cell-1-17"><a href="#annotated-cell-1-17" aria-label="17"></a></span>
+<span id="annotated-cell-1-18"><a href="#annotated-cell-1-18" aria-label="18"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-1-19" class="code-annotation-target"><a href="#annotated-cell-1-19" aria-label="19"></a><span class="kw">def</span> a_markdown(s):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-1-20" class="code-annotation-target"><a href="#annotated-cell-1-20" aria-label="20"></a>    lineas <span class="op">=</span> [<span class="ss">f"# </span><span class="sc">{</span>s<span class="sc">.</span>get(<span class="st">'pregunta'</span>, <span class="st">''</span>)<span class="sc">}</span><span class="ss">"</span>, <span class="st">""</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-1-21" class="code-annotation-target"><a href="#annotated-cell-1-21" aria-label="21"></a>              <span class="ss">f"- Sesion: </span><span class="sc">{</span>s<span class="sc">.</span>get(<span class="st">'id'</span>)<span class="sc">}</span><span class="ss"> · modo: </span><span class="sc">{</span>s<span class="sc">.</span>get(<span class="st">'modo'</span>)<span class="sc">}</span><span class="ss"> · intencion: </span><span class="sc">{</span>s<span class="sc">.</span>get(<span class="st">'intencion'</span>)<span class="sc">}</span><span class="ss">"</span>, <span class="st">""</span>]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="17" onclick="event.preventDefault();">17</a><span id="annotated-cell-1-22" class="code-annotation-target"><a href="#annotated-cell-1-22" aria-label="22"></a>    conceptos <span class="op">=</span> s.get(<span class="st">"conceptos"</span>) <span class="kw">or</span> []</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="18" onclick="event.preventDefault();">18</a><span id="annotated-cell-1-23" class="code-annotation-target"><a href="#annotated-cell-1-23" aria-label="23"></a>    <span class="cf">if</span> conceptos:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="19" onclick="event.preventDefault();">19</a><span id="annotated-cell-1-24" class="code-annotation-target"><a href="#annotated-cell-1-24" aria-label="24"></a>        lineas <span class="op">+=</span> [<span class="st">"## Conceptos"</span>, <span class="st">""</span>] <span class="op">+</span> [<span class="ss">f"- [[</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">]]"</span> <span class="cf">for</span> c <span class="kw">in</span> conceptos] <span class="op">+</span> [<span class="st">""</span>]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="20" onclick="event.preventDefault();">20</a><span id="annotated-cell-1-25" class="code-annotation-target"><a href="#annotated-cell-1-25" aria-label="25"></a>    lineas <span class="op">+=</span> [<span class="st">"## Documentos"</span>, <span class="st">""</span>]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="21" onclick="event.preventDefault();">21</a><span id="annotated-cell-1-26" class="code-annotation-target"><a href="#annotated-cell-1-26" aria-label="26"></a>    <span class="cf">for</span> r <span class="kw">in</span> s.get(<span class="st">"registros"</span>, []):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="22" onclick="event.preventDefault();">22</a><span id="annotated-cell-1-27" class="code-annotation-target"><a href="#annotated-cell-1-27" aria-label="27"></a>        titulo <span class="op">=</span> r.get(<span class="st">"titulo"</span>) <span class="kw">or</span> <span class="st">"(sin titulo)"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="23" onclick="event.preventDefault();">23</a><span id="annotated-cell-1-28" class="code-annotation-target"><a href="#annotated-cell-1-28" aria-label="28"></a>        enlace <span class="op">=</span> r.get(<span class="st">"enlace"</span>) <span class="kw">or</span> r.get(<span class="st">"doi"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="24" onclick="event.preventDefault();">24</a><span id="annotated-cell-1-29" class="code-annotation-target"><a href="#annotated-cell-1-29" aria-label="29"></a>        texto <span class="op">=</span> <span class="ss">f"[</span><span class="sc">{</span>titulo<span class="sc">}</span><span class="ss">](</span><span class="sc">{</span>enlace<span class="sc">}</span><span class="ss">)"</span> <span class="cf">if</span> enlace <span class="cf">else</span> titulo</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="25" onclick="event.preventDefault();">25</a><span id="annotated-cell-1-30" class="code-annotation-target"><a href="#annotated-cell-1-30" aria-label="30"></a>        lineas.append(<span class="ss">f"- </span><span class="sc">{</span>texto<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>r<span class="sc">.</span>get(<span class="st">'anio'</span>)<span class="sc">}</span><span class="ss">) · </span><span class="sc">{</span>r<span class="sc">.</span>get(<span class="st">'tipo'</span>) <span class="kw">or</span> <span class="st">'tipo ?'</span><span class="sc">}</span><span class="ss"> · </span><span class="sc">{</span>marca(r)<span class="sc">}</span><span class="ss">"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="26" onclick="event.preventDefault();">26</a><span id="annotated-cell-1-31" class="code-annotation-target"><a href="#annotated-cell-1-31" aria-label="31"></a>    <span class="cf">return</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(lineas) <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="annotated-cell-1-32"><a href="#annotated-cell-1-32" aria-label="32"></a></span>
+<span id="annotated-cell-1-33"><a href="#annotated-cell-1-33" aria-label="33"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="27" onclick="event.preventDefault();">27</a><span id="annotated-cell-1-34" class="code-annotation-target"><a href="#annotated-cell-1-34" aria-label="34"></a><span class="kw">def</span> clave_bib(r, i):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="28" onclick="event.preventDefault();">28</a><span id="annotated-cell-1-35" class="code-annotation-target"><a href="#annotated-cell-1-35" aria-label="35"></a>    autor <span class="op">=</span> (r.get(<span class="st">"autores"</span>) <span class="kw">or</span> [<span class="st">"anonimo"</span>])[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">isinstance</span>(r.get(<span class="st">"autores"</span>), <span class="bu">list</span>) <span class="cf">else</span> <span class="bu">str</span>(r.get(<span class="st">"autores"</span>) <span class="kw">or</span> <span class="st">"anonimo"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="29" onclick="event.preventDefault();">29</a><span id="annotated-cell-1-36" class="code-annotation-target"><a href="#annotated-cell-1-36" aria-label="36"></a>    apellido <span class="op">=</span> re.sub(<span class="vs">r"</span><span class="dv">\W</span><span class="vs">"</span>, <span class="st">""</span>, autor.split()[<span class="op">-</span><span class="dv">1</span>] <span class="cf">if</span> autor.split() <span class="cf">else</span> <span class="st">"anonimo"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="30" onclick="event.preventDefault();">30</a><span id="annotated-cell-1-37" class="code-annotation-target"><a href="#annotated-cell-1-37" aria-label="37"></a>    <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>apellido<span class="sc">}{</span>r<span class="sc">.</span>get(<span class="st">'anio'</span>) <span class="kw">or</span> <span class="st">''</span><span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">"</span></span>
+<span id="annotated-cell-1-38"><a href="#annotated-cell-1-38" aria-label="38"></a></span>
+<span id="annotated-cell-1-39"><a href="#annotated-cell-1-39" aria-label="39"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="31" onclick="event.preventDefault();">31</a><span id="annotated-cell-1-40" class="code-annotation-target"><a href="#annotated-cell-1-40" aria-label="40"></a><span class="kw">def</span> a_bibtex(registros):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="32" onclick="event.preventDefault();">32</a><span id="annotated-cell-1-41" class="code-annotation-target"><a href="#annotated-cell-1-41" aria-label="41"></a>    entradas <span class="op">=</span> []</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="33" onclick="event.preventDefault();">33</a><span id="annotated-cell-1-42" class="code-annotation-target"><a href="#annotated-cell-1-42" aria-label="42"></a>    <span class="cf">for</span> i, r <span class="kw">in</span> <span class="bu">enumerate</span>(registros, <span class="dv">1</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="34" onclick="event.preventDefault();">34</a><span id="annotated-cell-1-43" class="code-annotation-target"><a href="#annotated-cell-1-43" aria-label="43"></a>        tipo <span class="op">=</span> <span class="st">"book"</span> <span class="cf">if</span> r.get(<span class="st">"tipo"</span>) <span class="kw">in</span> (<span class="st">"book"</span>, <span class="st">"book-chapter"</span>) <span class="cf">else</span> <span class="st">"article"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="35" onclick="event.preventDefault();">35</a><span id="annotated-cell-1-44" class="code-annotation-target"><a href="#annotated-cell-1-44" aria-label="44"></a>        autores <span class="op">=</span> r.get(<span class="st">"autores"</span>) <span class="kw">or</span> []</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="36" onclick="event.preventDefault();">36</a><span id="annotated-cell-1-45" class="code-annotation-target"><a href="#annotated-cell-1-45" aria-label="45"></a>        autores <span class="op">=</span> <span class="st">" and "</span>.join(autores) <span class="cf">if</span> <span class="bu">isinstance</span>(autores, <span class="bu">list</span>) <span class="cf">else</span> <span class="bu">str</span>(autores)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="37" onclick="event.preventDefault();">37</a><span id="annotated-cell-1-46" class="code-annotation-target"><a href="#annotated-cell-1-46" aria-label="46"></a>        campos <span class="op">=</span> {<span class="st">"title"</span>: r.get(<span class="st">"titulo"</span>), <span class="st">"author"</span>: autores, <span class="st">"year"</span>: r.get(<span class="st">"anio"</span>),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="38" onclick="event.preventDefault();">38</a><span id="annotated-cell-1-47" class="code-annotation-target"><a href="#annotated-cell-1-47" aria-label="47"></a>                  <span class="st">"journal"</span> <span class="cf">if</span> tipo <span class="op">==</span> <span class="st">"article"</span> <span class="cf">else</span> <span class="st">"publisher"</span>: r.get(<span class="st">"fuente"</span>),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="39" onclick="event.preventDefault();">39</a><span id="annotated-cell-1-48" class="code-annotation-target"><a href="#annotated-cell-1-48" aria-label="48"></a>                  <span class="st">"doi"</span>: (r.get(<span class="st">"doi"</span>) <span class="kw">or</span> <span class="st">""</span>).replace(<span class="st">"https://doi.org/"</span>, <span class="st">""</span>), <span class="st">"url"</span>: r.get(<span class="st">"enlace"</span>)}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="40" onclick="event.preventDefault();">40</a><span id="annotated-cell-1-49" class="code-annotation-target"><a href="#annotated-cell-1-49" aria-label="49"></a>        cuerpo <span class="op">=</span> <span class="st">",</span><span class="ch">\n</span><span class="st">"</span>.join(<span class="ss">f"  </span><span class="sc">{</span>k<span class="sc">}</span><span class="ss"> = </span><span class="ch">{{</span><span class="sc">{</span>v<span class="sc">}</span><span class="ch">}}</span><span class="ss">"</span> <span class="cf">for</span> k, v <span class="kw">in</span> campos.items() <span class="cf">if</span> v)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="41" onclick="event.preventDefault();">41</a><span id="annotated-cell-1-50" class="code-annotation-target"><a href="#annotated-cell-1-50" aria-label="50"></a>        entradas.append(<span class="ss">f"@</span><span class="sc">{</span>tipo<span class="sc">}</span><span class="ch">{{</span><span class="sc">{</span>clave_bib(r, i)<span class="sc">}</span><span class="ss">,</span><span class="ch">\n</span><span class="sc">{</span>cuerpo<span class="sc">}</span><span class="ch">\n}}</span><span class="ss">"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="42" onclick="event.preventDefault();">42</a><span id="annotated-cell-1-51" class="code-annotation-target"><a href="#annotated-cell-1-51" aria-label="51"></a>    <span class="cf">return</span> <span class="st">"</span><span class="ch">\n\n</span><span class="st">"</span>.join(entradas) <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="annotated-cell-1-52"><a href="#annotated-cell-1-52" aria-label="52"></a></span>
+<span id="annotated-cell-1-53"><a href="#annotated-cell-1-53" aria-label="53"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="43" onclick="event.preventDefault();">43</a><span id="annotated-cell-1-54" class="code-annotation-target"><a href="#annotated-cell-1-54" aria-label="54"></a><span class="kw">def</span> a_ris(registros):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="44" onclick="event.preventDefault();">44</a><span id="annotated-cell-1-55" class="code-annotation-target"><a href="#annotated-cell-1-55" aria-label="55"></a>    <span class="co">"""Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="45" onclick="event.preventDefault();">45</a><span id="annotated-cell-1-56" class="code-annotation-target"><a href="#annotated-cell-1-56" aria-label="56"></a>    bloques <span class="op">=</span> []</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="46" onclick="event.preventDefault();">46</a><span id="annotated-cell-1-57" class="code-annotation-target"><a href="#annotated-cell-1-57" aria-label="57"></a>    <span class="cf">for</span> r <span class="kw">in</span> registros:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="47" onclick="event.preventDefault();">47</a><span id="annotated-cell-1-58" class="code-annotation-target"><a href="#annotated-cell-1-58" aria-label="58"></a>        lineas <span class="op">=</span> [<span class="st">"TY  - "</span> <span class="op">+</span> (<span class="st">"BOOK"</span> <span class="cf">if</span> r.get(<span class="st">"tipo"</span>) <span class="kw">in</span> (<span class="st">"book"</span>, <span class="st">"book-chapter"</span>) <span class="cf">else</span> <span class="st">"JOUR"</span>)]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="48" onclick="event.preventDefault();">48</a><span id="annotated-cell-1-59" class="code-annotation-target"><a href="#annotated-cell-1-59" aria-label="59"></a>        lineas <span class="op">+=</span> [<span class="ss">f"AU  - </span><span class="sc">{</span>a<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> a <span class="kw">in</span> r.get(<span class="st">"autores"</span>) <span class="kw">or</span> [] <span class="cf">if</span> <span class="bu">isinstance</span>(r.get(<span class="st">"autores"</span>), <span class="bu">list</span>)]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="49" onclick="event.preventDefault();">49</a><span id="annotated-cell-1-60" class="code-annotation-target"><a href="#annotated-cell-1-60" aria-label="60"></a>        <span class="cf">for</span> etiqueta, valor <span class="kw">in</span> [(<span class="st">"TI"</span>, r.get(<span class="st">"titulo"</span>)), (<span class="st">"PY"</span>, r.get(<span class="st">"anio"</span>)), (<span class="st">"JO"</span>, r.get(<span class="st">"fuente"</span>)),</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="50" onclick="event.preventDefault();">50</a><span id="annotated-cell-1-61" class="code-annotation-target"><a href="#annotated-cell-1-61" aria-label="61"></a>                                (<span class="st">"DO"</span>, r.get(<span class="st">"doi"</span>)), (<span class="st">"UR"</span>, r.get(<span class="st">"enlace"</span>)), (<span class="st">"AB"</span>, r.get(<span class="st">"resumen"</span>))]:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="51" onclick="event.preventDefault();">51</a><span id="annotated-cell-1-62" class="code-annotation-target"><a href="#annotated-cell-1-62" aria-label="62"></a>            <span class="cf">if</span> valor:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="52" onclick="event.preventDefault();">52</a><span id="annotated-cell-1-63" class="code-annotation-target"><a href="#annotated-cell-1-63" aria-label="63"></a>                lineas.append(<span class="ss">f"</span><span class="sc">{</span>etiqueta<span class="sc">}</span><span class="ss">  - </span><span class="sc">{</span>valor<span class="sc">}</span><span class="ss">"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="53" onclick="event.preventDefault();">53</a><span id="annotated-cell-1-64" class="code-annotation-target"><a href="#annotated-cell-1-64" aria-label="64"></a>        bloques.append(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(lineas <span class="op">+</span> [<span class="st">"ER  - "</span>]))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="54" onclick="event.preventDefault();">54</a><span id="annotated-cell-1-65" class="code-annotation-target"><a href="#annotated-cell-1-65" aria-label="65"></a>    <span class="cf">return</span> <span class="st">"</span><span class="ch">\n\n</span><span class="st">"</span>.join(bloques) <span class="op">+</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span></span>
+<span id="annotated-cell-1-66"><a href="#annotated-cell-1-66" aria-label="66"></a></span>
+<span id="annotated-cell-1-67"><a href="#annotated-cell-1-67" aria-label="67"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="55" onclick="event.preventDefault();">55</a><span id="annotated-cell-1-68" class="code-annotation-target"><a href="#annotated-cell-1-68" aria-label="68"></a><span class="kw">def</span> guardar(s):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="56" onclick="event.preventDefault();">56</a><span id="annotated-cell-1-69" class="code-annotation-target"><a href="#annotated-cell-1-69" aria-label="69"></a>    RESULTADOS.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="57" onclick="event.preventDefault();">57</a><span id="annotated-cell-1-70" class="code-annotation-target"><a href="#annotated-cell-1-70" aria-label="70"></a>    base <span class="op">=</span> RESULTADOS <span class="op">/</span> <span class="ss">f"sesion_</span><span class="sc">{</span>s<span class="sc">.</span>get(<span class="st">'id'</span>)<span class="sc">}</span><span class="ss">"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="58" onclick="event.preventDefault();">58</a><span id="annotated-cell-1-71" class="code-annotation-target"><a href="#annotated-cell-1-71" aria-label="71"></a>    base.with_suffix(<span class="st">".md"</span>).write_text(a_markdown(s), encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="59" onclick="event.preventDefault();">59</a><span id="annotated-cell-1-72" class="code-annotation-target"><a href="#annotated-cell-1-72" aria-label="72"></a>    base.with_suffix(<span class="st">".bib"</span>).write_text(a_bibtex(s.get(<span class="st">"registros"</span>, [])), encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="60" onclick="event.preventDefault();">60</a><span id="annotated-cell-1-73" class="code-annotation-target"><a href="#annotated-cell-1-73" aria-label="73"></a>    base.with_suffix(<span class="st">".ris"</span>).write_text(a_ris(s.get(<span class="st">"registros"</span>, [])), encoding<span class="op">=</span><span class="st">"utf-8"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="61" onclick="event.preventDefault();">61</a><span id="annotated-cell-1-74" class="code-annotation-target"><a href="#annotated-cell-1-74" aria-label="74"></a>    <span class="cf">return</span> [<span class="bu">str</span>(base.with_suffix(e)) <span class="cf">for</span> e <span class="kw">in</span> (<span class="st">".md"</span>, <span class="st">".bib"</span>, <span class="st">".ris"</span>)]</span>
+<span id="annotated-cell-1-75"><a href="#annotated-cell-1-75" aria-label="75"></a></span>
+<span id="annotated-cell-1-76"><a href="#annotated-cell-1-76" aria-label="76"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="62" onclick="event.preventDefault();">62</a><span id="annotated-cell-1-77" class="code-annotation-target"><a href="#annotated-cell-1-77" aria-label="77"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="63" onclick="event.preventDefault();">63</a><span id="annotated-cell-1-78" class="code-annotation-target"><a href="#annotated-cell-1-78" aria-label="78"></a>    <span class="co"># uso: python v3/exportar.py datos/sesiones/&lt;id&gt;.json</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="64" onclick="event.preventDefault();">64</a><span id="annotated-cell-1-79" class="code-annotation-target"><a href="#annotated-cell-1-79" aria-label="79"></a>    <span class="bu">print</span>(guardar(json.loads(Path(sys.argv[<span class="dv">1</span>]).read_text(encoding<span class="op">=</span><span class="st">"utf-8"</span>))))</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1"><strong>Línea 1.</strong> Es el texto de presentación del archivo (un texto entre comillas triples). Python no lo ejecuta: es para las personas, como la portada de un libro. Dice que este archivo exporta una sesión a tres formatos y que los guarda en la carpeta resultados. Resultado: No muestra nada en pantalla; queda como documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2"><strong>Línea 2.</strong> Segunda línea de la presentación: aclara que la imagen del grafo no se genera aquí. Evita confusiones: el dibujo del grafo se baja desde el navegador, no desde Python. Resultado: No se ejecuta; es documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="3"><strong>Línea 3.</strong> Tercera línea de la presentación: da la instrucción del navegador (red.canvas.frame.canvas.toDataURL) que descarga el grafo como imagen PNG, y cierra con las comillas triples. Deja anotado dónde sí se hace la imagen: la librería vis-network, que dibuja el grafo en la página. Resultado: No se ejecuta; es documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="4"><strong>Línea 4.</strong> Importa json, la herramienta de Python para leer y escribir archivos .json. Las sesiones están guardadas en .json y aquí las vamos a leer. Resultado: Desde aquí podemos escribir json.loads.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="5" data-code-annotation="5"><strong>Línea 5.</strong> Importa re, la herramienta de expresiones regulares (patrones para buscar o quitar letras en un texto). La usaremos para quitar los símbolos raros de un apellido al armar la clave del BibTeX. Resultado: Desde aquí podemos escribir re.sub.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="6" data-code-annotation="6"><strong>Línea 6.</strong> Importa sys, que da acceso a lo que se escribe al correr el programa desde la terminal. Sirve para leer el nombre del archivo de sesión que tú le pasas. Resultado: Desde aquí podemos escribir sys.argv.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="7" data-code-annotation="7"><strong>Línea 7.</strong> Importa Path de la herramienta pathlib, que trabaja con rutas de archivos y carpetas. Con Path armamos rutas que funcionan igual en Windows, Mac y Linux. Resultado: Desde aquí podemos escribir Path(…).</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="9" data-code-annotation="8"><strong>Línea 9.</strong> Crea la variable RAIZ: la carpeta principal del proyecto. <strong>file</strong> es este archivo; resolve() da su ruta completa; parent.parent sube dos carpetas (de v3/exportar.py a NexuZ). Así el programa sabe dónde está el proyecto sin importar desde dónde lo corras. Resultado: RAIZ vale la ruta de la carpeta NexuZ.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="10" data-code-annotation="9"><strong>Línea 10.</strong> Crea la variable RESULTADOS: la carpeta resultados dentro de RAIZ (la barra / une partes de una ruta). Ahí se guardarán los tres archivos exportados. Resultado: RESULTADOS vale la ruta NexuZ/resultados.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="13" data-code-annotation="10"><strong>Línea 13.</strong> Define una función llamada marca. Recibe un documento, al que llamamos r: es un diccionario, o sea, una agenda con los datos de ese artículo (título, año, autores…). Recuerda que una función es una receta con nombre. Esta receta devuelve una etiqueta que dice si el artículo es de acceso abierto. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="14" data-code-annotation="11"><strong>Línea 14.</strong> Comentario para personas (todo lo que sigue a #): explica los tres casos. Verde es abierto, morado es de pago y None es «no se sabe». Hay tres casos y no dos porque una caché vieja (una copia guardada de hace tiempo) puede no traer el dato. Resultado: No se ejecuta.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="15" data-code-annotation="12"><strong>Línea 15.</strong> Busca en el documento la clave «abierto» y guarda lo que encuentre en la variable abierto. Si no existe, .get devuelve None («nada», «no hay dato») en lugar de fallar. Prepara la pregunta «¿es de acceso abierto?» con tres respuestas posibles: True (sí), False (no) o None (no sé). Resultado: abierto vale True, False o None.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="16" data-code-annotation="13"><strong>Línea 16.</strong> Devuelve un texto según el caso. Si abierto es verdadero, «🟢 abierto». Si es exactamente False, «🟣 de pago». En cualquier otro caso (None), «⚪ sin dato». Es la marca de color que verás junto a cada documento en la nota de Obsidian. Resultado: Devuelve uno de tres textos: «🟢 abierto», «🟣 de pago» o «⚪ sin dato».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="19" data-code-annotation="14"><strong>Línea 19.</strong> Define la función a_markdown, que recibe la sesión completa s (un diccionario). Es la receta que convierte la sesión en una nota de Markdown, el formato de texto que lee Obsidian. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="20" data-code-annotation="15"><strong>Línea 20.</strong> Empieza la lista de líneas de la nota; piensa en ella como una hoja donde iremos anotando renglón por renglón. La primera es un título: # seguido de la pregunta (s.get(‘pregunta’, ’’) da la pregunta, o vacío si falta). Después una línea en blanco ““. La f antes de las comillas permite meter variables entre llaves. En Markdown, un # al inicio de una línea hace un título. Así la nota se llama igual que tu pregunta. Resultado: lineas empieza con el título y una línea vacía.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="21" data-code-annotation="16"><strong>Línea 21.</strong> Agrega a la lista una línea con el id de la sesión, el modo y la intención, y otra línea vacía; el corchete ] cierra la lista. Deja constancia de qué sesión produjo la nota. Resultado: lineas tiene ya cuatro elementos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="17">17</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="22" data-code-annotation="17"><strong>Línea 22.</strong> Guarda en conceptos la lista de conceptos de la sesión. El «or []» significa: si no hay, usa una lista vacía. Evita errores cuando una sesión no tiene conceptos. Resultado: conceptos es una lista (puede estar vacía).</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="18">18</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="23" data-code-annotation="18"><strong>Línea 23.</strong> Pregunta si la lista conceptos tiene algo. Lo que sigue, con sangría (un pequeño margen a la izquierda), solo corre en ese caso. Si no hay conceptos, no tiene sentido escribir una sección vacía. Resultado: Entra al bloque solo si hay conceptos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="19">19</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="24" data-code-annotation="19"><strong>Línea 24.</strong> Agrega a lineas el encabezado «## Conceptos», una línea vacía y una viñeta por concepto con la forma - [[concepto]]; al final otra línea vacía. El += significa «agrega al final». Los dobles corchetes [[ ]] son la marca de Obsidian para un enlace a otra nota. Así cada concepto se vuelve un nodo en el grafo de Obsidian. Resultado: Se añaden líneas como «- [[earth]]».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="20">20</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="25" data-code-annotation="20"><strong>Línea 25.</strong> Agrega el encabezado «## Documentos» y una línea vacía. Abre la sección que enlista los artículos. Resultado: lineas queda listo para recibir un renglón por documento.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="21">21</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="26" data-code-annotation="21"><strong>Línea 26.</strong> Empieza un ciclo for: recorre uno por uno los documentos de la sesión (s.get(‘registros’, []), o nada si no hay). En cada vuelta, r es el documento actual. Un ciclo repite las mismas instrucciones para cada elemento; así escribimos el código una vez y sirve para los cien artículos. Resultado: Las líneas con sangría siguientes corren una vez por documento.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="22">22</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="27" data-code-annotation="22"><strong>Línea 27.</strong> Toma el título del documento; si no tiene, usa «(sin titulo)». El or elige la segunda opción cuando la primera está vacía. Garantiza que siempre haya algo que mostrar. Resultado: titulo vale el título o «(sin titulo)».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="23">23</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="28" data-code-annotation="23"><strong>Línea 28.</strong> Toma el enlace del documento; si no hay, usa el DOI. Un DOI es el identificador permanente de un artículo; sirve de enlace de respaldo. Resultado: enlace vale una dirección web, un DOI o vacío.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="24">24</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="29" data-code-annotation="24"><strong>Línea 29.</strong> Si hay enlace, arma el texto <a href="enlace">título</a>, que en Markdown es un enlace clicable. Si no hay, deja solo el título. Así en Obsidian puedes pulsar el título y abrir el artículo. Resultado: texto vale un enlace en Markdown o el título solo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="25">25</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="30" data-code-annotation="25"><strong>Línea 30.</strong> Agrega una viñeta a lineas con el texto, el año entre paréntesis, el tipo de documento (o «tipo ?» si falta) y la marca de acceso que calcula la función marca. Resume cada artículo en una sola línea fácil de leer. Resultado: Se añade algo como «- <a href="enlace">Título</a> (2015) · article · ⚪ sin dato».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="26">26</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="31" data-code-annotation="26"><strong>Línea 31.</strong> Junta todas las líneas con saltos de línea (<code>"\n".join</code>) y agrega un salto final. return devuelve ese texto. Entrega la nota completa como un solo texto, lista para guardarse. Resultado: Devuelve el texto de la nota Markdown.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="27">27</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="34" data-code-annotation="27"><strong>Línea 34.</strong> Define la función clave_bib, que recibe un documento r y su número i. BibTeX necesita una clave única por entrada, y esta receta la inventa a partir del autor, el año y el número. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="28">28</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="35" data-code-annotation="28"><strong>Línea 35.</strong> Obtiene el primer autor. Si autores es una lista, toma el primero (el [0]); si falta, usa «anonimo». Si autores no es una lista, lo convierte en texto con str. El apellido del primer autor es la parte más reconocible de una cita. Resultado: autor vale un nombre completo, como «Trilok Singh Bisoniya», o «anonimo».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="29">29</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="36" data-code-annotation="29"><strong>Línea 36.</strong> Quita los símbolos raros (re.sub con borra todo lo que no sea letra, número o guion bajo) del último nombre (el [-1] de autor.split()). Si no hay nombre, usa «anonimo». Las claves de BibTeX no deben llevar espacios ni símbolos. Resultado: apellido vale, por ejemplo, «Bisoniya».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="30">30</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="37" data-code-annotation="30"><strong>Línea 37.</strong> Devuelve el apellido, el año (o nada si falta), un guion bajo y el número i. El número evita que dos artículos del mismo autor y año tengan la misma clave. Resultado: Devuelve una clave como «Bisoniya2015_1».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="31">31</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="40" data-code-annotation="31"><strong>Línea 40.</strong> Define la función a_bibtex, que recibe la lista de documentos. BibTeX es el formato de referencias que usan LaTeX y muchos gestores bibliográficos. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="32">32</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="41" data-code-annotation="32"><strong>Línea 41.</strong> Crea una lista vacía llamada entradas. Aquí iremos guardando una entrada BibTeX por documento. Resultado: entradas vale [].</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="33">33</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="42" data-code-annotation="33"><strong>Línea 42.</strong> Ciclo for sobre los documentos. enumerate(registros, 1) entrega cada documento junto con un contador que empieza en 1. Necesitamos el contador i para la clave. Resultado: En cada vuelta r es un documento e i su número (1, 2, 3…).</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="34">34</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="43" data-code-annotation="34"><strong>Línea 43.</strong> Decide el tipo: «book» si el documento es un libro o un capítulo; en cualquier otro caso, «article». BibTeX distingue libros de artículos y usa campos distintos. Resultado: tipo vale «book» o «article».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="35">35</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="44" data-code-annotation="35"><strong>Línea 44.</strong> Toma la lista de autores del documento (o una lista vacía si falta). Prepara los nombres para unirlos. Resultado: autores es una lista de nombres.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="36">36</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="45" data-code-annotation="36"><strong>Línea 45.</strong> Si autores es una lista, une los nombres con « and » (la forma en que BibTeX separa autores); si no, lo convierte en texto. BibTeX exige que los autores vayan separados por «and». Resultado: autores vale algo como «Ana Pérez and Luis Gómez».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="37">37</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="46" data-code-annotation="37"><strong>Línea 46.</strong> Empieza un diccionario llamado campos (pares nombre = valor) con el título, los autores y el año. Son los datos que irán en la entrada. Resultado: campos tiene title, author y year.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="38">38</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="47" data-code-annotation="38"><strong>Línea 47.</strong> Agrega el campo de la fuente: se llama «journal» (revista) si es artículo o «publisher» (editorial) si es libro. Así la misma línea sirve para los dos tipos. Resultado: campos incluye journal o publisher.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="39">39</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="48" data-code-annotation="39"><strong>Línea 48.</strong> Agrega el DOI sin el prefijo https://doi.org/ (replace lo borra) y la dirección web (url). El corchete } cierra el diccionario. BibTeX guarda el DOI limpio, sin la dirección que lo precede. Resultado: campos queda completo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="40">40</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="49" data-code-annotation="40"><strong>Línea 49.</strong> Arma el cuerpo de la entrada: una línea « campo = {valor}» por cada pareja con valor (el if v descarta los vacíos), separadas por coma y salto de línea. Así no aparecen campos vacíos en el .bib. Resultado: cuerpo es el texto de los campos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="41">41</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="50" data-code-annotation="41"><strong>Línea 50.</strong> Escribe la entrada completa: «@tipo{clave,», el cuerpo y la llave de cierre, y la agrega a la lista entradas. Es la forma que BibTeX reconoce. Resultado: entradas crece en uno.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="42">42</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="51" data-code-annotation="42"><strong>Línea 51.</strong> Une todas las entradas con una línea vacía entre ellas, agrega un salto final y lo devuelve. Entrega el contenido completo del archivo .bib. Resultado: Devuelve el texto BibTeX.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="43">43</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="54" data-code-annotation="43"><strong>Línea 54.</strong> Define la función a_ris, que recibe la lista de documentos. RIS es otro formato de referencias; lo leen Zotero, Mendeley, EndNote y Rayyan. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="44">44</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="55" data-code-annotation="44"><strong>Línea 55.</strong> Texto explicativo de la función (docstring): dice qué es RIS y que cada dato va en una línea con una etiqueta de dos letras. Recuerda el formato: una etiqueta, dos espacios, un guion y el valor. Resultado: No se ejecuta; es documentación.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="45">45</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="56" data-code-annotation="45"><strong>Línea 56.</strong> Crea una lista vacía llamada bloques. Aquí guardaremos un bloque de texto por documento. Resultado: bloques vale [].</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="46">46</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="57" data-code-annotation="46"><strong>Línea 57.</strong> Ciclo for: recorre los documentos uno por uno. Cada documento produce un registro RIS. Resultado: En cada vuelta r es un documento.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="47">47</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="58" data-code-annotation="47"><strong>Línea 58.</strong> Empieza la lista de líneas del registro con la etiqueta TY (tipo): BOOK si es libro o capítulo, JOUR (artículo de revista) si no. TY es siempre la primera etiqueta de un registro RIS. Resultado: lineas vale algo como [“TY - JOUR”].</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="48">48</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="59" data-code-annotation="48"><strong>Línea 59.</strong> Agrega una línea AU por cada autor, solo si autores es una lista. RIS pone un autor por línea, a diferencia de BibTeX que los une. Resultado: Se añaden líneas como «AU - Trilok Singh Bisoniya».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="49">49</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="60" data-code-annotation="49"><strong>Línea 60.</strong> Empieza un ciclo for sobre parejas (etiqueta, valor): TI título, PY año, JO fuente. El corchete [ abre la lista de parejas, que sigue en la línea siguiente. Una sola tabla de parejas evita repetir el mismo código seis veces. Resultado: En cada vuelta tenemos una etiqueta y su valor.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="50">50</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="61" data-code-annotation="50"><strong>Línea 61.</strong> Termina la lista de parejas con DO (DOI), UR (enlace) y AB (resumen); el corchete ] y los dos puntos cierran la lista y el encabezado del for. Son el resto de los datos que RIS acepta. Resultado: La lista tiene seis parejas en total.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="51">51</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="62" data-code-annotation="51"><strong>Línea 62.</strong> Pregunta si el valor existe (no está vacío). Evita escribir etiquetas sin contenido. Resultado: Solo sigue si hay valor.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="52">52</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="63" data-code-annotation="52"><strong>Línea 63.</strong> Agrega la línea «ETIQUETA - valor» al registro. Es el formato RIS: etiqueta, dos espacios, guion y valor. Resultado: lineas crece con líneas como «TI - Design of earth–air heat exchanger system».</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="53">53</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="64" data-code-annotation="53"><strong>Línea 64.</strong> Cierra el registro con la etiqueta ER (fin) y lo agrega a bloques, unidos con saltos de línea. ER marca dónde termina cada documento. Resultado: bloques crece en uno.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="54">54</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="65" data-code-annotation="54"><strong>Línea 65.</strong> Une los registros con una línea vacía entre ellos, agrega un salto final y lo devuelve. Entrega el contenido completo del archivo .ris. Resultado: Devuelve el texto RIS.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="55">55</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="68" data-code-annotation="55"><strong>Línea 68.</strong> Define la función guardar, que recibe la sesión s. Es la que junta todo: crea los tres formatos y los escribe en disco. Resultado: Todavía no corre: solo queda definida.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="56">56</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="69" data-code-annotation="56"><strong>Línea 69.</strong> Crea la carpeta resultados si no existe (exist_ok=True evita error si ya existe). Asegura que haya un lugar donde guardar. Resultado: La carpeta resultados existe.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="57">57</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="70" data-code-annotation="57"><strong>Línea 70.</strong> Arma la ruta base: la carpeta resultados con el nombre «sesion_» y el id de la sesión, sin extensión. Los tres archivos compartirán nombre y solo cambiará la extensión. Resultado: base vale algo como resultados/sesion_20261205-213411.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="58">58</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="71" data-code-annotation="58"><strong>Línea 71.</strong> Cambia la extensión de base a .md y escribe ahí la nota que devuelve a_markdown, con codificación UTF-8 (para que se vean acentos y emojis). Es el archivo para Obsidian. Resultado: Se crea el archivo .md.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="59">59</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="72" data-code-annotation="59"><strong>Línea 72.</strong> Hace lo mismo con la extensión .bib y el texto de a_bibtex. Es el archivo para BibTeX. Resultado: Se crea el archivo .bib.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="60">60</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="73" data-code-annotation="60"><strong>Línea 73.</strong> Hace lo mismo con la extensión .ris y el texto de a_ris. Es el archivo para Zotero y Mendeley. Resultado: Se crea el archivo .ris.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="61">61</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="74" data-code-annotation="61"><strong>Línea 74.</strong> Devuelve una lista con las tres rutas completas (una por cada extensión), convertidas a texto. Así quien llama sabe dónde quedaron los archivos. Resultado: Devuelve tres rutas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="62">62</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="77" data-code-annotation="62"><strong>Línea 77.</strong> Pregunta si el archivo se corrió directamente desde la terminal (y no lo llamó otro archivo). Lo que sigue solo corre en ese caso. Permite que el mismo archivo sirva como módulo y como programa. Resultado: El bloque corre solo si lo ejecutas tú.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="63">63</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="78" data-code-annotation="63"><strong>Línea 78.</strong> Comentario con el uso: python v3/exportar.py datos/sesiones/<id>.json. Recuerda cómo se llama el programa desde la terminal. Resultado: No se ejecuta.</id></span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="64">64</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="79" data-code-annotation="64"><strong>Línea 79.</strong> Lee el archivo de sesión que escribiste en la terminal (sys.argv[1]), lo convierte en diccionario con json.loads, llama a guardar e imprime las rutas. Es el botón de «exportar» en versión terminal. Resultado: Imprime una lista con las tres rutas creadas.</span>
+</dd>
+</dl>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="19.5">
+<h2 data-number="19.5" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">19.5</span> Pruébalo tú</h2>
+<p>Ahora lo vemos funcionar. Abre una terminal dentro de la carpeta <code>NexuZ</code> y escribe esta orden (le dice a Python, el lenguaje en que está escrito todo, que corra el archivo <code>demo.py</code>):</p>
+<pre><code>.venv\Scripts\python.exe produccion\tutorial\ep16\demo.py</code></pre>
+<p>El demo es un programa corto de prueba. Usa la sesión de geotermia que ya está guardada en <code>datos/sesiones</code>, así que no necesita internet. Escribe los tres archivos en una carpeta temporal (que se borra sola), para no ensuciar <code>resultados/</code>. Esta es la salida real [probado]:</p>
+<pre><code>== 1. La sesión ==
+pregunta: "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+documentos: 100 | conceptos: 40
+
+== 2. La marca de acceso (tres casos) ==
+🟢 abierto
+🟣 de pago
+⚪ sin dato
+
+== 3. Nota Markdown para Obsidian (primeras 12 líneas) ==
+# "earth-to-air heat exchanger" OR "earth-air heat exchanger"
+
+- Sesion: 20261205-213411 · modo: cientifico · intencion: ya_lo_hizo
+
+## Conceptos
+
+- [[air heat]]
+- [[earth]]
+- [[earth air]]
+- [[heat]]
+- [[air]]
+- [[heat exchanger]]
+...
+## Documentos
+
+- [Design of earth–air heat exchanger system](https://doi.org/10.1186/s40517-015-0036-2) (2015) · article · ⚪ sin dato
+- [Review of passive heating/cooling systems of buildings](https://doi.org/10.1002/ese3.129) (2016) · article · ⚪ sin dato
+
+== 4. Clave y primera entrada BibTeX ==
+clave del primer documento: Bisoniya2015_1
+@article{Bisoniya2015_1,
+  title = {Design of earth–air heat exchanger system},
+  author = {Trilok Singh Bisoniya},
+  year = {2015},
+  journal = {Geothermal Energy},
+  doi = {10.1186/s40517-015-0036-2},
+  url = {https://doi.org/10.1186/s40517-015-0036-2}
+}
+
+== 5. Primer registro RIS ==
+TY  - JOUR
+AU  - Trilok Singh Bisoniya
+TI  - Design of earth–air heat exchanger system
+PY  - 2015
+JO  - Geothermal Energy
+DO  - 10.1186/s40517-015-0036-2
+UR  - https://doi.org/10.1186/s40517-015-0036-2
+AB  - The earth–air heat exchanger (EAHE) is a promising technique which can effectively be used to reduce the heating/cooling load of a building by preheating the air in winter and vice versa in summer. In the last two decades, a lot of research has been done to develop analytical and numerical models for the analysis of EAHE systems. Many researchers have developed sophisticated equations and procedures but they cannot be easily recast into design equations and must be used by trial-and-error. In this paper, the author has developed a one-dimensional model of the EAHE systems using a set of simplified design equations. The method to calculate the earth’s undisturbed temperature (EUT) and more recently developed correlations for friction factor and Nusselt number are used to ensure higher accuracy in the calculation of heat transfer. The developed equations enable designers to calculate heat transfer, convective heat transfer coefficient, pressure drop, and length of pipe of the EAHE system. A longer pipe of smaller diameter buried at a greater depth and having lower air flow velocity results in increase in performance of the EAHE system.
+ER  - 
+
+== 6. Guardar los tres archivos (en una carpeta temporal) ==
+sesion_20261205-213411.md -&gt; 20004 bytes
+sesion_20261205-213411.bib -&gt; 40250 bytes
+sesion_20261205-213411.ris -&gt; 171505 bytes</code></pre>
+<p>Fíjate en tres cosas.</p>
+<ol type="1">
+<li>La nota tiene 40 conceptos, cada uno entre dobles corchetes.</li>
+<li>La clave BibTeX del primer artículo es <code>Bisoniya2015_1</code>: apellido, año y número.</li>
+<li>Todos los documentos salen con «⚪ sin dato».</li>
+</ol>
+<p>Te explico por qué sale ese «sin dato». El demo le pasa a <code>exportar</code> la sesión tal cual. En esa sesión el dato de acceso se llama <code>acceso_abierto</code>, pero la función <code>marca</code> busca uno llamado <code>abierto</code>. Como no lo encuentra, responde «no sé». Es como buscar a «Ana» en la agenda cuando la anotaron como «Anita».</p>
+<p>En la aplicación real no pasa: la función <code>exportar_sesion</code> (en <code>v3/flujo.py</code>) copia ese dato a <code>abierto</code> antes de llamar a <code>guardar</code>, y ahí sí salen las marcas verde y morada. Además, esto no afecta a las referencias.</p>
+</section>
+<section id="resumen" class="level2" data-number="19.6">
+<h2 data-number="19.6" class="anchored" data-anchor-id="resumen"><span class="header-section-number">19.6</span> Resumen</h2>
+<ul>
+<li>Exportar es entregar tu sesión en formatos que otros programas entienden.</li>
+<li><code>a_markdown</code> crea una nota con los conceptos como enlaces <code>[[ ]]</code> para Obsidian.</li>
+<li><code>a_bibtex</code> crea entradas <code>@article</code> o <code>@book</code> con una clave única como <code>Bisoniya2015_1</code>.</li>
+<li><code>a_ris</code> crea registros con etiquetas de dos letras (<code>TY</code>, <code>AU</code>, <code>TI</code>…) que Zotero y Mendeley importan.</li>
+<li><code>guardar</code> escribe los tres archivos en <code>resultados/</code> con el mismo nombre y distinta extensión.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="19.7">
+<h2 data-number="19.7" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">19.7</span> Ejercicio</h2>
+<p>Ahora te toca a ti, y es sencillo. Agrega al demo una línea que cuente cuántas entradas <code>@article</code> tiene el BibTeX de toda la sesión (los 100 documentos). Antes de correrlo, piensa: ¿esperas exactamente 100?</p>
+<p><em>Pista:</em> un texto de Python tiene el método <code>.count("@article")</code>, que cuenta cuántas veces aparece una frase dentro del texto. Guarda el BibTeX en una variable, <code>bib = exportar.a_bibtex(regs)</code>, e imprime <code>bib.count("@article")</code>. Si no sale cien, cuenta también <code>bib.count("@book")</code>: los libros y capítulos llevan otra etiqueta (revisa la línea 43 del código).</p>
+<p>Si te equivocas, no pasa nada: así se aprende a programar.</p>
+</section>
+<section id="el-archivo-en-github" class="level2" data-number="19.8">
+<h2 data-number="19.8" class="anchored" data-anchor-id="el-archivo-en-github"><span class="header-section-number">19.8</span> El archivo en GitHub</h2>
+<p><a href="https://github.com/zeus0-3/nexuz/blob/main/v3/exportar.py"><code>v3/exportar.py</code></a></p>
+<hr>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep15-javascript.html" class="pagination-link" aria-label="Frontend III: JavaScript, la página que conversa">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ep17-evaluar.html" class="pagination-link" aria-label="Evaluar con honestidad: P@10, nDCG@10 y el clasificador">
+        <span class="nav-page-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

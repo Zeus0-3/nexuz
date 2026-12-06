@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>11&nbsp; El LLM local: una sola llamada con respaldo – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ep09-rocchio.html" rel="next">
+<link href="./ep07-por-que.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep05-tfidf.html">III. La inteligencia</a></li><li class="breadcrumb-item"><a href="./ep08-llm.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-un-llm-y-qué-es-ollama" id="toc-qué-es-un-llm-y-qué-es-ollama" class="nav-link active" data-scroll-target="#qué-es-un-llm-y-qué-es-ollama"><span class="header-section-number">11.1</span> ¿Qué es un LLM y qué es Ollama?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">11.2</span> El código, línea por línea</a></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">11.3</span> Pruébalo tú</a></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">11.4</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">11.5</span> Ejercicio</a></li>
+  <li><a href="#archivos-de-este-episodio" id="toc-archivos-de-este-episodio" class="nav-link" data-scroll-target="#archivos-de-este-episodio"><span class="header-section-number">11.6</span> Archivos de este episodio</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep05-tfidf.html">III. La inteligencia</a></li><li class="breadcrumb-item"><a href="./ep08-llm.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ep08" class="quarto-section-identifier"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Bienvenida, bienvenido! En el episodio anterior vimos por qué agrupamos los artículos como lo hacemos y qué nos dicen esos grupos. Hoy damos el siguiente paso: usar un LLM (en un momento te cuento qué es), pero con mucho cuidado. Vamos a ver un archivo corto, <code>v3/llm.py</code>. Ese archivo le hace una sola pregunta al modelo. Y pase lo que pase, siempre devuelve una respuesta útil. No necesitas saber programar: iré explicando cada palabra la primera vez que aparezca. Si algo te suena raro, sigue leyendo; casi siempre la explicación viene en la siguiente línea.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep08 --></p>
+</div>
+</div>
+<section id="qué-es-un-llm-y-qué-es-ollama" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="qué-es-un-llm-y-qué-es-ollama"><span class="header-section-number">11.1</span> ¿Qué es un LLM y qué es Ollama?</h2>
+<p>Un <strong>LLM</strong> (del inglés <em>large language model</em>, «modelo grande de lenguaje») es un programa que leyó muchísimo texto y aprendió a predecir qué palabra sigue después de las anteriores. Gracias a eso puede redactar respuestas, resumir o proponer ideas. Piénsalo como un colega muy leído y muy rápido, pero que a veces se equivoca con total seguridad: sirve para sugerir, no para dar sentencias.</p>
+<p><strong>Ollama</strong> es una aplicación que descarga y corre esos modelos en tu propia computadora [doc]. Es como tener al colega sentado en tu escritorio en lugar de llamarlo por teléfono a otra ciudad: tus textos no salen de tu máquina. Eso sí, tu computadora no es un centro de datos, así que a veces tarda.</p>
+<p>Hay tres ideas más que aparecen en el código. No te asustes con los nombres: todas tienen una analogía de la vida diaria.</p>
+<ul>
+<li><strong>JSON</strong> es una forma de escribir datos con nombres y valores, por ejemplo <code>{"pregunta": "..."}</code>. Es como un formulario con campos. Un <strong>esquema JSON</strong> describe qué campos debe tener ese formulario.</li>
+<li>Un <strong>hilo</strong> es un «ayudante» que trabaja aparte mientras el programa principal sigue. Lo usamos para poder dejar de esperar al modelo si tarda demasiado.</li>
+<li>Un <strong>respaldo</strong> es un plan B: una respuesta que se arma sin el modelo, con reglas fijas. Es como tener una linterna en el cajón por si se va la luz.</li>
+</ul>
+<p>Y algunas palabras de Python que verás una y otra vez. Python es el lenguaje en el que está escrito el código:</p>
+<ul>
+<li>Una <strong>variable</strong> es una cajita con nombre donde guardamos un dato, por ejemplo <code>LIMITE = 180</code>.</li>
+<li>Una <strong>lista</strong> es una fila de cosas en orden. Un <strong>diccionario</strong> es una libreta de pares «nombre y valor», como una agenda: buscas el nombre y encuentras el dato.</li>
+<li>Una <strong>función</strong> es una receta con nombre. Le das ingredientes (los datos de entrada) y te devuelve un platillo (el resultado).</li>
+<li><strong>Importar</strong> es traer una herramienta que alguien más ya construyó, en vez de hacerla desde cero. ## ¿Para qué lo usamos en NexuZ?</li>
+</ul>
+<p>Entra justo después de agrupar. NexuZ ya tiene los grupos de artículos, cada uno con su etiqueta de tres palabras y tres títulos de ejemplo. Le pasa eso al LLM y le pide dos cosas. La primera, una pregunta corta para que la persona elija enfoque. La segunda, una opción por grupo, cada una con una consulta en inglés para buscar en OpenAlex.</p>
+<p><strong>OpenAlex</strong> es un catálogo gratuito en internet con millones de artículos científicos; de ahí saca NexuZ los artículos. Una <strong>consulta</strong> son las palabras que escribirías en un buscador. Y una <strong>sesión</strong> es una visita completa a la app, desde que escribes tu pregunta hasta que terminas.</p>
+<p>Hay dos decisiones de diseño importantes:</p>
+<ol type="1">
+<li><strong>Una sola llamada por sesión.</strong> Las esperas se sienten feas. Si el modelo se llamara en cada paso, la app parecería trabada. Por eso hacemos una llamada, en un solo momento, y con límite de tiempo.</li>
+<li><strong>El LLM no juzga.</strong> Solo ayuda a redactar la pregunta y las consultas. No decide qué artículo es bueno ni cuál leer. Recuerda: <strong>NexuZ filtra y acerca, no juzga.</strong> Incluso se lo pedimos en el texto que le mandamos.</li>
+</ol>
+<p>El modelo puede estar apagado, tardar o contestar mal. Por eso todo el archivo está construido alrededor del respaldo. Si algo falla, NexuZ sigue sin LLM y la persona ni se entera de un error.</p>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">11.2</span> El código, línea por línea</h2>
+<p>El archivo se llama <code>v3/llm.py</code> y tiene 62 líneas. Lo recorremos en cinco bloques. Cada bloque trae su código y, debajo, una lista numerada. Los números <code>&lt;1&gt;</code>, <code>&lt;2&gt;</code>… del código te dicen qué explicación le toca a cada línea. En cada bloque la numeración empieza de nuevo. Ve con calma: no hay prisa y no tienes que memorizar nada.</p>
+<p><strong>Bloque: Importar herramientas y fijar modelos y límite</strong> (líneas 1 a 7 de <code>v3/llm.py</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="co">"""Una sola llamada al LLM por sesion: propone como acotar la busqueda."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="im">import</span> concurrent.futures <span class="im">as</span> cf</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-label="3"></a><span class="im">import</span> json</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-label="4"></a><span class="im">import</span> ollama</span>
+<span id="annotated-cell-1-5"><a href="#annotated-cell-1-5" aria-label="5"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-1-6" class="code-annotation-target"><a href="#annotated-cell-1-6" aria-label="6"></a>MODELOS <span class="op">=</span> {<span class="st">"rapido"</span>: <span class="st">"gemma3:4b"</span>, <span class="st">"cuidadoso"</span>: <span class="st">"qwen3.5:9b"</span>}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-1-7" class="code-annotation-target"><a href="#annotated-cell-1-7" aria-label="7"></a>LIMITE <span class="op">=</span> <span class="dv">180</span>  <span class="co"># segundos maximos de espera (qwen con 6 grupos tarda &gt;120 s)</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1">Es una descripción (docstring) entre comillas triples: dice en una frase qué hace el archivo. Las comillas triples le avisan a Python que ese texto es una nota, no una orden. <em>Para qué:</em> Que quien abra el archivo entienda de inmediato su objetivo: una sola llamada al LLM por sesión. <em>Resultado:</em> No ejecuta nada; Python la guarda como documentación del módulo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2">Trae la herramienta <code>concurrent.futures</code> (una caja de herramientas que ya viene con Python) y le pone el apodo <code>cf</code>. <em>Para qué:</em> Nos da la forma de mandar un trabajo a un hilo aparte y esperarlo con límite de tiempo [doc]. <em>Resultado:</em> Desde aquí podemos escribir <code>cf.ThreadPoolExecutor</code> en vez del nombre largo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="3">Trae la biblioteca <code>json</code>, que convierte texto en datos de Python. <em>Para qué:</em> El LLM contesta con texto; con <code>json</code> lo volvemos listas y diccionarios. <em>Resultado:</em> Queda disponible <code>json.loads(...)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="4">Trae la biblioteca <code>ollama</code>, el cliente de Python para hablar con Ollama. <em>Para qué:</em> Es el puente entre nuestro programa y el LLM que corre en tu computadora. <em>Resultado:</em> Queda disponible <code>ollama.list()</code> y <code>ollama.chat(...)</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="6" data-code-annotation="5">Crea el diccionario <code>MODELOS</code> con dos apodos: <code>rapido</code> y <code>cuidadoso</code>, cada uno con el nombre real de un modelo. <em>Para qué:</em> Así el resto del código habla de «cuidadoso» y solo aquí se decide qué modelo es. <em>Resultado:</em> <code>MODELOS['cuidadoso']</code> vale <code>'qwen3.5:9b'</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="7" data-code-annotation="6">Define <code>LIMITE = 180</code>, los segundos máximos que esperaremos al LLM (3 minutos). El comentario explica por qué tanto. Se escribe en mayúsculas porque es un valor fijo que no cambiará mientras corre el programa. <em>Para qué:</em> Un LLM local puede tardar minutos. Sin tope, la persona se quedaría esperando para siempre. <em>Resultado:</em> Una constante de 180 que se usa más abajo en <code>tarea.result(timeout=LIMITE)</code>.</span>
+</dd>
+</dl>
+<p><strong>Bloque: El esquema JSON: la forma de la respuesta</strong> (líneas 9 a 21 de <code>v3/llm.py</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-1" class="code-annotation-target"><a href="#annotated-cell-2-1" aria-label="1"></a><span class="co"># Forma que debe tener la respuesta del LLM</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-2-2" class="code-annotation-target"><a href="#annotated-cell-2-2" aria-label="2"></a>ESQUEMA <span class="op">=</span> {</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-2-3" class="code-annotation-target"><a href="#annotated-cell-2-3" aria-label="3"></a>    <span class="st">"type"</span>: <span class="st">"object"</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-2-4" class="code-annotation-target"><a href="#annotated-cell-2-4" aria-label="4"></a>    <span class="st">"properties"</span>: {</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-label="5"></a>        <span class="st">"pregunta"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>},</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-2-6" class="code-annotation-target"><a href="#annotated-cell-2-6" aria-label="6"></a>        <span class="st">"opciones"</span>: {<span class="st">"type"</span>: <span class="st">"array"</span>, <span class="st">"items"</span>: {</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-2-7" class="code-annotation-target"><a href="#annotated-cell-2-7" aria-label="7"></a>            <span class="st">"type"</span>: <span class="st">"object"</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-2-8" class="code-annotation-target"><a href="#annotated-cell-2-8" aria-label="8"></a>            <span class="st">"properties"</span>: {<span class="st">"texto"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>},</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-2-9" class="code-annotation-target"><a href="#annotated-cell-2-9" aria-label="9"></a>                           <span class="st">"consulta_acotada"</span>: {<span class="st">"type"</span>: <span class="st">"string"</span>}},</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-2-10" class="code-annotation-target"><a href="#annotated-cell-2-10" aria-label="10"></a>            <span class="st">"required"</span>: [<span class="st">"texto"</span>, <span class="st">"consulta_acotada"</span>]}},</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-2-11" class="code-annotation-target"><a href="#annotated-cell-2-11" aria-label="11"></a>    },</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-2-12" class="code-annotation-target"><a href="#annotated-cell-2-12" aria-label="12"></a>    <span class="st">"required"</span>: [<span class="st">"pregunta"</span>, <span class="st">"opciones"</span>],</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-2-13" class="code-annotation-target"><a href="#annotated-cell-2-13" aria-label="13"></a>}</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="1" data-code-annotation="1">Es un comentario (empieza con <code>#</code>): Python lo ignora y nosotros lo leemos. <em>Para qué:</em> Avisa que lo que sigue es la forma exacta que exigimos a la respuesta del LLM. <em>Resultado:</em> No ejecuta nada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="2" data-code-annotation="2">Abre el diccionario <code>ESQUEMA</code>: la descripción, en formato JSON Schema, de la respuesta que queremos. <em>Para qué:</em> Ollama puede obligar al modelo a responder con esta forma [doc: parámetro <code>format</code>]. <em>Resultado:</em> Una variable <code>ESQUEMA</code> lista para pasarla a <code>ollama.chat</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="3" data-code-annotation="3">Dice que la respuesta completa es un objeto (<code>object</code>): algo con nombres y valores. <em>Para qué:</em> Pedimos un «formulario» con campos, no un párrafo libre. <em>Resultado:</em> El LLM no podrá contestar solo con texto suelto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="4" data-code-annotation="4">Abre <code>properties</code>: la lista de campos que tendrá ese objeto. <em>Para qué:</em> Aquí enumeramos cada campo y de qué tipo es. <em>Resultado:</em> Se declaran los campos <code>pregunta</code> y <code>opciones</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="5">Declara el campo <code>pregunta</code> como texto (<code>string</code>). <em>Para qué:</em> Es la pregunta corta que verá la persona para elegir enfoque. <em>Resultado:</em> Un campo de texto obligatorio (se exige en la línea 20).</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="6" data-code-annotation="6">Declara el campo <code>opciones</code> como lista (<code>array</code>) y empieza a describir qué tiene cada elemento. <em>Para qué:</em> Queremos varias opciones, una por grupo de artículos. <em>Resultado:</em> Una lista cuyos elementos se describen en las líneas siguientes.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="7">Dice que cada elemento de la lista es a su vez un objeto con campos. <em>Para qué:</em> Cada opción lleva más de un dato. <em>Resultado:</em> Cada opción será un pequeño «formulario».</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="8" data-code-annotation="8">Declara el campo <code>texto</code> (lo que se lee en el botón) como texto. <em>Para qué:</em> Es la frase que verá la persona en cada opción. <em>Resultado:</em> Cada opción tendrá un <code>texto</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="9" data-code-annotation="9">Declara el campo <code>consulta_acotada</code> como texto; es la segunda línea de la misma propiedad. <em>Para qué:</em> Es la consulta en inglés que NexuZ mandará a OpenAlex si la persona elige esa opción. <em>Resultado:</em> Cada opción tendrá también una <code>consulta_acotada</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="10" data-code-annotation="10">Exige (<code>required</code>) que cada opción traiga <code>texto</code> y <code>consulta_acotada</code>, y cierra con las llaves que acaban esta parte. <em>Para qué:</em> Evita opciones a medias. <em>Resultado:</em> Si falta alguno de los dos campos, la respuesta no cumple el esquema.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="11" data-code-annotation="11">Cierra con <code>}</code> el bloque de <code>properties</code> del objeto principal. <em>Para qué:</em> Termina la lista de campos. <em>Resultado:</em> Solo cierra la estructura.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="12" data-code-annotation="12">Exige que la respuesta traiga <code>pregunta</code> y <code>opciones</code>. <em>Para qué:</em> Sin esos dos campos no hay nada que mostrar. <em>Resultado:</em> Una respuesta sin alguno de ellos no cumple el esquema.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="13" data-code-annotation="13">Cierra con <code>}</code> el diccionario <code>ESQUEMA</code>. <em>Para qué:</em> Termina la definición. <em>Resultado:</em> <code>ESQUEMA</code> queda completo.</span>
+</dd>
+</dl>
+<p><strong>Bloque: El respaldo y la validación</strong> (líneas 24 a 35 de <code>v3/llm.py</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-label="1"></a><span class="kw">def</span> respaldo(grupos, consulta):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a>    <span class="co">"""Respuesta fija sin LLM: una opcion por grupo con su etiqueta."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-3-3" class="code-annotation-target"><a href="#annotated-cell-3-3" aria-label="3"></a>    opciones <span class="op">=</span> [{<span class="st">"texto"</span>: g[<span class="st">"etiqueta"</span>], <span class="st">"consulta_acotada"</span>: <span class="ss">f"</span><span class="sc">{</span>consulta<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>g[<span class="st">'etiqueta'</span>]<span class="sc">}</span><span class="ss">"</span>}</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-3-4" class="code-annotation-target"><a href="#annotated-cell-3-4" aria-label="4"></a>                <span class="cf">for</span> g <span class="kw">in</span> grupos]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-3-5" class="code-annotation-target"><a href="#annotated-cell-3-5" aria-label="5"></a>    <span class="cf">return</span> {<span class="st">"pregunta"</span>: <span class="st">"¿Cuál de estos temas se acerca más a lo que buscas?"</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-3-6" class="code-annotation-target"><a href="#annotated-cell-3-6" aria-label="6"></a>            <span class="st">"opciones"</span>: opciones, <span class="st">"generado_por_llm"</span>: <span class="va">False</span>}</span>
+<span id="annotated-cell-3-7"><a href="#annotated-cell-3-7" aria-label="7"></a></span>
+<span id="annotated-cell-3-8"><a href="#annotated-cell-3-8" aria-label="8"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-3-9" class="code-annotation-target"><a href="#annotated-cell-3-9" aria-label="9"></a><span class="kw">def</span> valido(r, grupos):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-3-10" class="code-annotation-target"><a href="#annotated-cell-3-10" aria-label="10"></a>    <span class="co">"""Revisa que haya una opcion por grupo y ninguna consulta vacia."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-3-11" class="code-annotation-target"><a href="#annotated-cell-3-11" aria-label="11"></a>    ops <span class="op">=</span> r.get(<span class="st">"opciones"</span>, [])</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-3-12" class="code-annotation-target"><a href="#annotated-cell-3-12" aria-label="12"></a>    <span class="cf">return</span> <span class="bu">len</span>(ops) <span class="op">==</span> <span class="bu">len</span>(grupos) <span class="kw">and</span> <span class="bu">all</span>(o.get(<span class="st">"consulta_acotada"</span>, <span class="st">""</span>).strip() <span class="cf">for</span> o <span class="kw">in</span> ops)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1">Define la función <code>respaldo</code>, que recibe los <code>grupos</code> de artículos y la <code>consulta</code>. <em>Para qué:</em> Es el plan B: una respuesta que se arma sin LLM. <em>Resultado:</em> Cuando la llamas, devuelve una pregunta con opciones.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="2">Docstring: explica que da una respuesta fija, una opción por grupo. <em>Para qué:</em> Documentar qué hace la función. <em>Resultado:</em> No ejecuta nada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="3" data-code-annotation="3">Arma la lista <code>opciones</code> con una compresión de lista (una forma corta de decir «haz esto por cada elemento»): por cada grupo <code>g</code> crea un diccionario con <code>texto</code> (su etiqueta) y <code>consulta_acotada</code> (tu consulta más la etiqueta). <em>Para qué:</em> Cada grupo se vuelve una opción clicable sin que ningún modelo intervenga. <em>Resultado:</em> Una lista de diccionarios; con 6 grupos, 6 opciones.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="4" data-code-annotation="4">Segunda mitad de la compresión: dice sobre qué grupos se repite (<code>for g in grupos</code>). <em>Para qué:</em> Cierra la lista: una opción por cada grupo, en el mismo orden. <em>Resultado:</em> La lista <code>opciones</code> queda terminada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="5" data-code-annotation="5">Empieza a devolver (<code>return</code>) un diccionario con la pregunta fija «¿Cuál de estos temas se acerca más a lo que buscas?». <em>Para qué:</em> Una pregunta neutral que sirve para cualquier tema. <em>Resultado:</em> Esa frase aparecerá en pantalla cuando no hay LLM.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="6" data-code-annotation="6">Agrega <code>opciones</code> y la marca <code>generado_por_llm: False</code>, y cierra el diccionario. <em>Para qué:</em> Esa marca le dice a la app (y a quien lea) que esto vino del respaldo, no del modelo. Nada se hace pasar por LLM. <em>Resultado:</em> El diccionario completo sale de la función.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="9" data-code-annotation="7">Define <code>valido</code>, que recibe la respuesta <code>r</code> y los <code>grupos</code>. <em>Para qué:</em> El LLM puede equivocarse; antes de creerle, lo revisamos. <em>Resultado:</em> Devuelve <code>True</code> si la respuesta sirve, <code>False</code> si no.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="10" data-code-annotation="8">Docstring: dice qué revisa (una opción por grupo, ninguna consulta vacía). <em>Para qué:</em> Dejar claras las dos reglas. <em>Resultado:</em> No ejecuta nada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="11" data-code-annotation="9">Saca la lista <code>opciones</code> de la respuesta; si no existe, usa una lista vacía (<code>[]</code>). <em>Para qué:</em> Con <code>get</code> no se rompe aunque falte el campo. <em>Resultado:</em> <code>ops</code> es una lista, quizá vacía.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="12" data-code-annotation="10">Revisa dos cosas con <code>and</code>: que haya tantas opciones como grupos y que todas tengan <code>consulta_acotada</code> con algo más que espacios (<code>strip()</code>). <em>Para qué:</em> Si el modelo inventa 4 opciones para 6 grupos o deja una consulta vacía, habría opciones sin consulta que buscar. <em>Resultado:</em> <code>True</code> o <code>False</code>. [probado] En el demo, quitar una opción o dejar una consulta con espacios da <code>False</code>.</span>
+</dd>
+</dl>
+<p><strong>Bloque: Armar la pregunta para el LLM</strong> (líneas 38 a 46 de <code>v3/llm.py</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-label="1"></a><span class="kw">def</span> preguntar_enfoque(grupos, consulta, modo, modelo<span class="op">=</span><span class="st">"cuidadoso"</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-4-2" class="code-annotation-target"><a href="#annotated-cell-4-2" aria-label="2"></a>    <span class="co">"""grupos: [{'etiqueta': str, 'titulos': [str]}]. Devuelve {pregunta, opciones, generado_por_llm}."""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-label="3"></a>    nombre <span class="op">=</span> MODELOS.get(modelo, modelo)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-4-4" class="code-annotation-target"><a href="#annotated-cell-4-4" aria-label="4"></a>    lista <span class="op">=</span> <span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(<span class="ss">f"</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">. </span><span class="sc">{</span>g[<span class="st">'etiqueta'</span>]<span class="sc">}</span><span class="ss">: "</span> <span class="op">+</span> <span class="st">"; "</span>.join(g.get(<span class="st">"titulos"</span>, [])[:<span class="dv">3</span>])</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-4-5" class="code-annotation-target"><a href="#annotated-cell-4-5" aria-label="5"></a>                      <span class="cf">for</span> i, g <span class="kw">in</span> <span class="bu">enumerate</span>(grupos))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-4-6" class="code-annotation-target"><a href="#annotated-cell-4-6" aria-label="6"></a>    texto <span class="op">=</span> (<span class="ss">f"Un </span><span class="sc">{</span>modo<span class="sc">}</span><span class="ss"> busco: '</span><span class="sc">{</span>consulta<span class="sc">}</span><span class="ss">'. Los articulos se agruparon asi:</span><span class="ch">\n</span><span class="sc">{</span>lista<span class="sc">}</span><span class="ch">\n</span><span class="ss">"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-4-7" class="code-annotation-target"><a href="#annotated-cell-4-7" aria-label="7"></a>             <span class="ss">f"Escribe en espanol una pregunta corta para que elija enfoque y exactamente "</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-4-8" class="code-annotation-target"><a href="#annotated-cell-4-8" aria-label="8"></a>             <span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(grupos)<span class="sc">}</span><span class="ss"> opciones, una por grupo y en el mismo orden, cada una con una "</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-4-9" class="code-annotation-target"><a href="#annotated-cell-4-9" aria-label="9"></a>             <span class="st">"consulta_acotada en ingles para OpenAlex. No juzgues la calidad de los articulos."</span>)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="1" data-code-annotation="1">Define <code>preguntar_enfoque</code>, la función principal; <code>modelo="cuidadoso"</code> es el valor por defecto. <em>Para qué:</em> Es el único punto donde NexuZ le habla al LLM. <em>Resultado:</em> Cuando la llamas, devuelve un diccionario con pregunta, opciones y la marca <code>generado_por_llm</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="2" data-code-annotation="2">Docstring: describe qué entra y qué sale. <em>Para qué:</em> Que se sepa la forma de <code>grupos</code>. <em>Resultado:</em> No ejecuta nada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="3" data-code-annotation="3">Busca el apodo en <code>MODELOS</code>; si no es un apodo, usa el texto tal cual como nombre de modelo. <em>Para qué:</em> Podemos pasar <code>"cuidadoso"</code> o directamente <code>"gemma3:4b"</code>. <em>Resultado:</em> <code>nombre</code> vale <code>'qwen3.5:9b'</code> con el valor por defecto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="4" data-code-annotation="4">Empieza a armar <code>lista</code>: un renglón por grupo con número, etiqueta y los primeros 3 títulos (<code>[:3]</code>); <code>enumerate</code> da el número. <em>Para qué:</em> El LLM necesita ver de qué trata cada grupo para redactar opciones. <em>Resultado:</em> Un texto de varias líneas, p.&nbsp;ej. «1. etiqueta: título; título; título».</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="5">Termina la compresión (<code>for i, g in enumerate(grupos)</code>) y cierra el <code>join</code> que une los renglones con saltos de línea. <em>Para qué:</em> Une todo en un solo bloque de texto. <em>Resultado:</em> <code>lista</code> queda como texto multilínea.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="6" data-code-annotation="6">Empieza <code>texto</code>, la instrucción al LLM (el <em>prompt</em>, o sea, el mensaje que le escribimos); dice el modo, la consulta y cómo se agruparon los artículos. <em>Para qué:</em> Le da contexto: qué buscas y qué grupos salieron. <em>Resultado:</em> Primera parte del mensaje.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="7" data-code-annotation="7">Pide una pregunta corta en español y exactamente tantas opciones como grupos, una por grupo y en el mismo orden. <em>Para qué:</em> Si el número de opciones no coincide con el de grupos, <code>valido</code> lo detectará y usaremos el respaldo (el orden no se revisa: solo se le pide al modelo). <em>Resultado:</em> Segunda parte del mensaje.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="8" data-code-annotation="8">Sigue la instrucción: cada opción con una <code>consulta_acotada</code> en inglés para OpenAlex. <em>Para qué:</em> Las consultas a OpenAlex van en inglés; esa consulta es la que NexuZ usaría después. <em>Resultado:</em> Tercera parte del mensaje.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="9" data-code-annotation="9">Cierra con la regla clave: «No juzgues la calidad de los articulos». <em>Para qué:</em> Es nuestra frase central: NexuZ filtra y acerca, no juzga. Se lo pedimos al modelo explícitamente. <em>Resultado:</em> <code>texto</code> queda completo.</span>
+</dd>
+</dl>
+<p><strong>Bloque: La llamada con límite de tiempo</strong> (líneas 47 a 62 de <code>v3/llm.py</code>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode numberSource python code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode python"><a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-label="1"></a>    <span class="cf">try</span>:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-5-2" class="code-annotation-target"><a href="#annotated-cell-5-2" aria-label="2"></a>        nombres <span class="op">=</span> [m.model <span class="cf">for</span> m <span class="kw">in</span> ollama.<span class="bu">list</span>().models]</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-5-3" class="code-annotation-target"><a href="#annotated-cell-5-3" aria-label="3"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="bu">any</span>(n.startswith(nombre) <span class="cf">for</span> n <span class="kw">in</span> nombres):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-5-4" class="code-annotation-target"><a href="#annotated-cell-5-4" aria-label="4"></a>            <span class="cf">return</span> respaldo(grupos, consulta)  <span class="co"># modelo no instalado</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-5-5" class="code-annotation-target"><a href="#annotated-cell-5-5" aria-label="5"></a>        ex <span class="op">=</span> cf.ThreadPoolExecutor(<span class="dv">1</span>)  <span class="co"># hilo aparte para poder cortar por tiempo</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-5-6" class="code-annotation-target"><a href="#annotated-cell-5-6" aria-label="6"></a>        tarea <span class="op">=</span> ex.submit(ollama.chat, model<span class="op">=</span>nombre, <span class="bu">format</span><span class="op">=</span>ESQUEMA, think<span class="op">=</span><span class="va">False</span>,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-5-7" class="code-annotation-target"><a href="#annotated-cell-5-7" aria-label="7"></a>                          messages<span class="op">=</span>[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: texto}])</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-5-8" class="code-annotation-target"><a href="#annotated-cell-5-8" aria-label="8"></a>        ex.shutdown(wait<span class="op">=</span><span class="va">False</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-5-9" class="code-annotation-target"><a href="#annotated-cell-5-9" aria-label="9"></a>        r <span class="op">=</span> tarea.result(timeout<span class="op">=</span>LIMITE)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-5-10" class="code-annotation-target"><a href="#annotated-cell-5-10" aria-label="10"></a>        datos <span class="op">=</span> json.loads(r.message.content)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="11" onclick="event.preventDefault();">11</a><span id="annotated-cell-5-11" class="code-annotation-target"><a href="#annotated-cell-5-11" aria-label="11"></a>    <span class="cf">except</span> <span class="pp">Exception</span>:</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="12" onclick="event.preventDefault();">12</a><span id="annotated-cell-5-12" class="code-annotation-target"><a href="#annotated-cell-5-12" aria-label="12"></a>        <span class="cf">return</span> respaldo(grupos, consulta)  <span class="co"># Ollama apagado, lento o JSON roto</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="13" onclick="event.preventDefault();">13</a><span id="annotated-cell-5-13" class="code-annotation-target"><a href="#annotated-cell-5-13" aria-label="13"></a>    <span class="cf">if</span> <span class="kw">not</span> valido(datos, grupos):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="14" onclick="event.preventDefault();">14</a><span id="annotated-cell-5-14" class="code-annotation-target"><a href="#annotated-cell-5-14" aria-label="14"></a>        <span class="cf">return</span> respaldo(grupos, consulta)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="15" onclick="event.preventDefault();">15</a><span id="annotated-cell-5-15" class="code-annotation-target"><a href="#annotated-cell-5-15" aria-label="15"></a>    datos[<span class="st">"generado_por_llm"</span>] <span class="op">=</span> <span class="va">True</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="16" onclick="event.preventDefault();">16</a><span id="annotated-cell-5-16" class="code-annotation-target"><a href="#annotated-cell-5-16" aria-label="16"></a>    <span class="cf">return</span> datos</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="1" data-code-annotation="1">Abre un <code>try</code> (en inglés, «intenta»): «intenta esto; si algo falla, salta al <code>except</code>». <em>Para qué:</em> Hablar con Ollama puede fallar de muchas formas. <em>Resultado:</em> Todo lo que sigue hasta la línea 56 queda protegido.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="2" data-code-annotation="2">Le pide a Ollama la lista de modelos instalados y se queda con el nombre de cada uno. <em>Para qué:</em> Antes de gastar tiempo, comprobamos que el modelo exista. <em>Resultado:</em> <code>nombres</code> es una lista; si Ollama está apagado, aquí salta el error. [probado] En esta máquina: <code>['qwen3.5:9b']</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="3" data-code-annotation="3">Si ningún modelo instalado empieza con <code>nombre</code>, entra al <code>if</code>. <em>Para qué:</em> Evita esperar a un modelo que no está. <em>Resultado:</em> Condición verdadera solo cuando falta el modelo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="4" data-code-annotation="4">Devuelve el respaldo y termina la función. <em>Para qué:</em> Sin modelo no hay LLM: seguimos sin él. <em>Resultado:</em> [probado] El demo con un modelo inexistente tarda menos de 0.1 s y marca <code>generado_por_llm: False</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="5" data-code-annotation="5">Crea un ejecutor con 1 hilo (<code>ThreadPoolExecutor(1)</code>): es quien reparte el trabajo, y aquí tiene un solo «ayudante» que trabaja aparte. <em>Para qué:</em> Si llamáramos a Ollama directo, el programa quedaría congelado esperando. Con un hilo aparte podemos cortar la espera. <em>Resultado:</em> <code>ex</code> es el ayudante.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="6">6</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="6" data-code-annotation="6">Le encarga al ayudante <code>ollama.chat</code> con el modelo, el esquema (<code>format=ESQUEMA</code>) y <code>think=False</code> (sin razonamiento largo) [doc]. <em>Para qué:</em> Aquí ocurre la llamada al LLM, obligando la forma de la respuesta. <em>Resultado:</em> <code>tarea</code> es como el comprobante de un pedido: todavía no tienes el resultado, pero ya puedes ir por él después. El programa sigue sin esperar.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="7">7</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="7" data-code-annotation="7">Segunda línea del encargo: el mensaje de la persona (<code>role: user</code>) con el contenido <code>texto</code>. <em>Para qué:</em> Es el prompt armado arriba. <em>Resultado:</em> Completa la llamada.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="8">8</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="8" data-code-annotation="8"><code>ex.shutdown(wait=False)</code>: avisa que no habrá más trabajos y que no espere a terminar. <em>Para qué:</em> Para que el programa no se quede bloqueado aquí [doc]. <em>Resultado:</em> Sigue de inmediato. El hilo no se mata; si se pasa el tiempo, seguirá pensando solo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="9">9</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="9" data-code-annotation="9">Espera el resultado de <code>tarea</code>, pero como máximo <code>LIMITE</code> segundos. <em>Para qué:</em> Esta es la espera con tope: pasado el límite, Python levanta un error (es decir, avisa que algo salió mal). <em>Resultado:</em> Si llega a tiempo, <code>r</code> es la respuesta; si no, salta al <code>except</code>. [probado] Con LIMITE=3 saltó a los 3.0 s.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="10">10</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="10" data-code-annotation="10">Convierte el texto de la respuesta (<code>r.message.content</code>) de JSON a datos de Python. <em>Para qué:</em> Pasamos de texto a diccionarios y listas que el código puede revisar. <em>Resultado:</em> <code>datos</code> es un diccionario; si el JSON está roto, salta el error.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="11">11</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="11" data-code-annotation="11"><code>except Exception</code>: atrapa cualquier error ocurrido dentro del <code>try</code>. <em>Para qué:</em> Así nada del LLM puede tumbar la app. <em>Resultado:</em> Entra aquí si Ollama está apagado, se pasó el tiempo o el JSON está roto.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="12">12</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="12" data-code-annotation="12">Devuelve el respaldo; el comentario enumera los tres casos de falla. <em>Para qué:</em> El usuario siempre recibe una pregunta con opciones. <em>Resultado:</em> Un diccionario con <code>generado_por_llm: False</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="13">13</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="13" data-code-annotation="13">Si la respuesta llegó pero <code>valido</code> dice que no sirve (opciones de menos o consulta vacía), entra al <code>if</code>. <em>Para qué:</em> JSON bien formado no significa respuesta útil. <em>Resultado:</em> Condición verdadera solo con respuestas inservibles.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="14">14</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="14" data-code-annotation="14">Devuelve el respaldo. <em>Para qué:</em> Cae al plan B también por contenido malo. <em>Resultado:</em> El respaldo sale de la función.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="15">15</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="15" data-code-annotation="15">Agrega la marca <code>generado_por_llm = True</code> a la respuesta buena. <em>Para qué:</em> Etiqueta honesta: esta sí la escribió el LLM. <em>Resultado:</em> <code>datos</code> queda con los tres campos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="16">16</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="16" data-code-annotation="16">Devuelve <code>datos</code>. <em>Para qué:</em> Es la salida de la función cuando todo salió bien. <em>Resultado:</em> Un diccionario con <code>pregunta</code>, <code>opciones</code> y <code>generado_por_llm: True</code>.</span>
+</dd>
+</dl>
+<p>En resumen, el camino de <code>preguntar_enfoque</code> es: ¿está el modelo? Si no, respaldo. ¿Respondió a tiempo y con JSON legible? Si no, respaldo. ¿La respuesta es válida? Si no, respaldo. Solo si todo sale bien, la respuesta es del LLM y lo decimos con <code>generado_por_llm: True</code>.</p>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">11.3</span> Pruébalo tú</h2>
+<p>Desde la raíz del proyecto, con el entorno virtual (usa solo la caché de las consultas permitidas; no gasta saldo de OpenAlex):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource powershell number-lines code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="va">$env</span><span class="op">:</span><span class="va">PYTHONIOENCODING</span> <span class="op">=</span> <span class="st">"utf-8"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="op">.</span><span class="fu">venv</span>\Scripts\python<span class="op">.</span><span class="fu">exe</span> produccion\tutorial\ep08\demo<span class="op">.</span><span class="fu">py</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Esto es lo que salió cuando lo corrí [probado]. Los grupos pueden variar si cambias de consulta, pero la forma de la salida será la misma:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>== 1. Los grupos que le damos al LLM ==</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>1. transfer, global, models (3 títulos de ejemplo)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a>2. improve, summer, ground (3 títulos de ejemplo)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a>3. eahx, progress, ventilation (3 títulos de ejemplo)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a>4. pipe, velocity, effect (3 títulos de ejemplo)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-label="6"></a>5. ducts, thermal, potential (3 títulos de ejemplo)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-label="7"></a>6. chimney, solar, heating (3 títulos de ejemplo)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-label="8"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-label="9"></a>== 2. El esquema JSON: la forma que debe tener la respuesta ==</span>
+<span id="cb2-10"><a href="#cb2-10" aria-label="10"></a>["pregunta", "opciones"] -&gt; en cada opción: ["texto", "consulta_acotada"]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-label="11"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-label="12"></a>== 3. El respaldo sin LLM ==</span>
+<span id="cb2-13"><a href="#cb2-13" aria-label="13"></a>¿Cuál de estos temas se acerca más a lo que buscas?</span>
+<span id="cb2-14"><a href="#cb2-14" aria-label="14"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" transfer, global, models</span>
+<span id="cb2-15"><a href="#cb2-15" aria-label="15"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" improve, summer, ground</span>
+<span id="cb2-16"><a href="#cb2-16" aria-label="16"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" eahx, progress, ventilation</span>
+<span id="cb2-17"><a href="#cb2-17" aria-label="17"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" pipe, velocity, effect</span>
+<span id="cb2-18"><a href="#cb2-18" aria-label="18"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" ducts, thermal, potential</span>
+<span id="cb2-19"><a href="#cb2-19" aria-label="19"></a> - "earth-to-air heat exchanger" OR "earth-air heat exchanger" chimney, solar, heating</span>
+<span id="cb2-20"><a href="#cb2-20" aria-label="20"></a>generado_por_llm: False</span>
+<span id="cb2-21"><a href="#cb2-21" aria-label="21"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-label="22"></a>== 4. La validación ==</span>
+<span id="cb2-23"><a href="#cb2-23" aria-label="23"></a>respuesta completa : True</span>
+<span id="cb2-24"><a href="#cb2-24" aria-label="24"></a>falta una opción   : False</span>
+<span id="cb2-25"><a href="#cb2-25" aria-label="25"></a>consulta vacía     : False</span>
+<span id="cb2-26"><a href="#cb2-26" aria-label="26"></a>sin opciones       : False</span>
+<span id="cb2-27"><a href="#cb2-27" aria-label="27"></a></span>
+<span id="cb2-28"><a href="#cb2-28" aria-label="28"></a>== 5. Modelo que no está instalado -&gt; respaldo ==</span>
+<span id="cb2-29"><a href="#cb2-29" aria-label="29"></a>generado_por_llm: False | tardó 0.0 s</span>
+<span id="cb2-30"><a href="#cb2-30" aria-label="30"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-label="31"></a>== 6. Límite de tiempo: Ollama real con solo 3 segundos ==</span>
+<span id="cb2-32"><a href="#cb2-32" aria-label="32"></a>generado_por_llm: False | tardó 3.0 s</span>
+<span id="cb2-33"><a href="#cb2-33" aria-label="33"></a>opciones: 6 | grupos: 6</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Fíjate en el último bloque: puse el límite en 3 segundos y Ollama (real, con <code>qwen3.5:9b</code>) no alcanzó a contestar, así que NexuZ usó el respaldo y marcó <code>generado_por_llm: False</code>. Con el límite normal de 180 segundos el modelo tiene más margen, pero ya ves que la app no depende de que responda.</p>
+</section>
+<section id="resumen" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="resumen"><span class="header-section-number">11.4</span> Resumen</h2>
+<ul>
+<li>Un <strong>LLM</strong> predice texto y puede sugerir; <strong>Ollama</strong> lo corre en tu computadora.</li>
+<li>NexuZ le hace <strong>una sola llamada por sesión</strong>, para que las esperas no arruinen la experiencia.</li>
+<li>El LLM <strong>no juzga</strong> artículos: solo redacta una pregunta de enfoque y consultas acotadas.</li>
+<li>Pedimos la respuesta en <strong>JSON con un esquema</strong>, así el código puede revisarla.</li>
+<li>La llamada corre en un <strong>hilo aparte con límite de 180 segundos</strong>.</li>
+<li>Si el modelo no está, tarda, se rompe o responde mal, entra el <strong>respaldo sin LLM</strong>, marcado con <code>generado_por_llm: False</code>.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">11.5</span> Ejercicio</h2>
+<p>Abre <code>v3/llm.py</code> y localiza la función <code>valido</code>. Imagina que el LLM devuelve 5 opciones pero tú tienes 6 grupos. Sin correr nada, escribe en una hoja qué devolvería <code>valido</code> y qué haría después <code>preguntar_enfoque</code>. Luego compruébalo con el demo: la sección 4 muestra el caso «falta una opción».</p>
+<p><em>Pista:</em> mira la línea 35. Son dos condiciones unidas por <code>and</code>; la primera compara cuántas opciones hay con cuántos grupos. Si da <code>False</code>, la función principal cae en el respaldo.</p>
+</section>
+<section id="archivos-de-este-episodio" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="archivos-de-este-episodio"><span class="header-section-number">11.6</span> Archivos de este episodio</h2>
+<ul>
+<li><a href="https://github.com/zeus0-3/nexuz/blob/main/v3/llm.py"><code>v3/llm.py</code></a></li>
+<li><a href="https://github.com/zeus0-3/nexuz/blob/main/produccion/tutorial/ep08/demo.py"><code>produccion/tutorial/ep08/demo.py</code></a></li>
+</ul>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep07-por-que.html" class="pagination-link" aria-label="¿Por qué apareció este artículo?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ep09-rocchio.html" class="pagination-link" aria-label="Tarjetas y Rocchio: aprender de lo que eliges">
+        <span class="nav-page-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

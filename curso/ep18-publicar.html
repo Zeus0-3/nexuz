@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>21&nbsp; Publicar: git, GitHub, licencias, Pages y Quarto – NexuZ desde cero</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./referencias.html" rel="next">
+<link href="./ep17-evaluar.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-85797823d13c074f06d599944906f588.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-5630e6732664d48c7cde3b526013eeb9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="estilo-libros.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep16-exportar.html">V. Cierre</a></li><li class="breadcrumb-item"><a href="./ep18-publicar.html"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">NexuZ desde cero</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/zeus0-3/nexuz" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Descargar" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Descargar"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Descargar PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./NexuZ-desde-cero.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Descargar ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Antes de programar</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motivacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">¿Por qué NexuZ?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./revision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Lo que ya existe</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">I. Preparación</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep00-bienvenida.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Bienvenida: qué vamos a construir</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep01-herramientas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Herramientas: Python, la terminal, VS Code, venv y pip</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep02-apis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Conseguir las APIs: OpenAlex y Ollama</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">II. Datos</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep03-openalex.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Primera búsqueda en OpenAlex</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep04-cache-fuentes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Caché, saldo agotado (429) y varias fuentes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">III. La inteligencia</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep05-tfidf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Limpiar texto y TF-IDF</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep06-kmeans.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Agrupar con K-means, silhouette y mapa 2D</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep07-por-que.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">¿Por qué apareció este artículo?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep08-llm.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">El LLM local: una sola llamada con respaldo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep09-rocchio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Tarjetas y Rocchio: aprender de lo que eliges</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep10-grafo-mmr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">El mapa de conceptos y la lista MMR</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep11-flujo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Sesiones y el flujo completo</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">IV. La interfaz</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep12-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">El backend: un servidor local con la biblioteca estándar</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep13-html.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Frontend I: HTML, el esqueleto de la página</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep14-css.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Frontend II: CSS y la interfaz de lujo</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep15-javascript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Frontend III: JavaScript, la página que conversa</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
+ <span class="menu-text">V. Cierre</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Alternar sección">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep16-exportar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Exportar a Obsidian, BibTeX y RIS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep17-evaluar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ep18-publicar.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./referencias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Referencias</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#qué-es-git" id="toc-qué-es-git" class="nav-link active" data-scroll-target="#qué-es-git"><span class="header-section-number">21.1</span> ¿Qué es git?</a>
+  <ul class="collapse">
+  <li><a href="#qué-es-github" id="toc-qué-es-github" class="nav-link" data-scroll-target="#qué-es-github"><span class="header-section-number">21.1.1</span> ¿Qué es GitHub?</a></li>
+  <li><a href="#qué-es-una-licencia-y-por-qué-dos" id="toc-qué-es-una-licencia-y-por-qué-dos" class="nav-link" data-scroll-target="#qué-es-una-licencia-y-por-qué-dos"><span class="header-section-number">21.1.2</span> ¿Qué es una licencia y por qué dos?</a></li>
+  <li><a href="#qué-es-github-pages" id="toc-qué-es-github-pages" class="nav-link" data-scroll-target="#qué-es-github-pages"><span class="header-section-number">21.1.3</span> ¿Qué es GitHub Pages?</a></li>
+  <li><a href="#qué-es-quarto" id="toc-qué-es-quarto" class="nav-link" data-scroll-target="#qué-es-quarto"><span class="header-section-number">21.1.4</span> ¿Qué es Quarto?</a></li>
+  </ul></li>
+  <li><a href="#para-qué-lo-usamos-en-nexuz" id="toc-para-qué-lo-usamos-en-nexuz" class="nav-link" data-scroll-target="#para-qué-lo-usamos-en-nexuz"><span class="header-section-number">21.2</span> ¿Para qué lo usamos en NexuZ?</a></li>
+  <li><a href="#el-código-línea-por-línea" id="toc-el-código-línea-por-línea" class="nav-link" data-scroll-target="#el-código-línea-por-línea"><span class="header-section-number">21.3</span> El código, línea por línea</a>
+  <ul class="collapse">
+  <li><a href="#lo-que-nunca-se-sube" id="toc-lo-que-nunca-se-sube" class="nav-link" data-scroll-target="#lo-que-nunca-se-sube"><span class="header-section-number">21.3.1</span> 1. Lo que nunca se sube</a></li>
+  <li><a href="#datos-y-resultados" id="toc-datos-y-resultados" class="nav-link" data-scroll-target="#datos-y-resultados"><span class="header-section-number">21.3.2</span> 2. Datos y resultados</a></li>
+  <li><a href="#producción-pesada" id="toc-producción-pesada" class="nav-link" data-scroll-target="#producción-pesada"><span class="header-section-number">21.3.3</span> 3. Producción pesada</a></li>
+  <li><a href="#libros-y-herramientas" id="toc-libros-y-herramientas" class="nav-link" data-scroll-target="#libros-y-herramientas"><span class="header-section-number">21.3.4</span> 4. Libros y herramientas</a></li>
+  <li><a href="#el-aviso-de-autoría-título-y-dueño" id="toc-el-aviso-de-autoría-título-y-dueño" class="nav-link" data-scroll-target="#el-aviso-de-autoría-título-y-dueño"><span class="header-section-number">21.3.5</span> 5. El aviso de autoría: título y dueño</a></li>
+  <li><a href="#las-dos-licencias" id="toc-las-dos-licencias" class="nav-link" data-scroll-target="#las-dos-licencias"><span class="header-section-number">21.3.6</span> 6. Las dos licencias</a></li>
+  <li><a href="#cómo-dar-crédito" id="toc-cómo-dar-crédito" class="nav-link" data-scroll-target="#cómo-dar-crédito"><span class="header-section-number">21.3.7</span> 7. Cómo dar crédito</a></li>
+  <li><a href="#los-materiales-de-terceros" id="toc-los-materiales-de-terceros" class="nav-link" data-scroll-target="#los-materiales-de-terceros"><span class="header-section-number">21.3.8</span> 8. Los materiales de terceros</a></li>
+  <li><a href="#el-encabezado-de-la-licencia-gpl" id="toc-el-encabezado-de-la-licencia-gpl" class="nav-link" data-scroll-target="#el-encabezado-de-la-licencia-gpl"><span class="header-section-number">21.3.9</span> 9. El encabezado de la licencia GPL</a></li>
+  </ul></li>
+  <li><a href="#pruébalo-tú" id="toc-pruébalo-tú" class="nav-link" data-scroll-target="#pruébalo-tú"><span class="header-section-number">21.4</span> Pruébalo tú</a>
+  <ul class="collapse">
+  <li><a href="#los-comandos-de-subida-solo-de-ejemplo" id="toc-los-comandos-de-subida-solo-de-ejemplo" class="nav-link" data-scroll-target="#los-comandos-de-subida-solo-de-ejemplo"><span class="header-section-number">21.4.1</span> Los comandos de subida (solo de ejemplo)</a></li>
+  </ul></li>
+  <li><a href="#resumen" id="toc-resumen" class="nav-link" data-scroll-target="#resumen"><span class="header-section-number">21.5</span> Resumen</a></li>
+  <li><a href="#ejercicio" id="toc-ejercicio" class="nav-link" data-scroll-target="#ejercicio"><span class="header-section-number">21.6</span> Ejercicio</a></li>
+  <li><a href="#los-archivos-en-github" id="toc-los-archivos-en-github" class="nav-link" data-scroll-target="#los-archivos-en-github"><span class="header-section-number">21.7</span> Los archivos en GitHub</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ep16-exportar.html">V. Cierre</a></li><li class="breadcrumb-item"><a href="./ep18-publicar.html"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ep18" class="quarto-section-identifier"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Publicar: git, GitHub, licencias, Pages y Quarto</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>¡Bienvenida, bienvenido, a un episodio muy especial! En el episodio anterior vimos cómo se mide NexuZ con cinco temas reales calificados a ciegas (los resultados reales aún están [RESULTADOS PENDIENTES]). Ya tenemos una app que funciona y un método honesto para medirla. Ahora toca lo que convierte un proyecto de tu computadora en algo que otras personas pueden ver, usar y aprender: <strong>publicarlo</strong>. Hoy hablamos de git, de GitHub, de licencias, de GitHub Pages y de Quarto. No necesitas haber programado nunca; vamos con calma, paso a paso.</p>
+<p>Una cosa que te ayudará: en este episodio verás algunos <strong>comandos</strong>. Un comando es una instrucción escrita que le das a la computadora, en una ventana de texto llamada <strong>terminal</strong>, en lugar de hacer clic en botones. Por ejemplo, <code>git init</code> significa «git, empieza a guardar el historial de esta carpeta». No tienes que memorizarlos: aquí te explico cada uno, y los que no son para correr hoy te lo digo claramente.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Video del episodio">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Video del episodio
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Próximamente en YouTube <!-- VIDEO: ep18 --></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled" title="Una aclaración antes de empezar">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Una aclaración antes de empezar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Al escribir este capítulo, el repositorio de NexuZ <strong>todavía no se ha publicado</strong>. Los comandos de subida que verás son de <strong>ejemplo</strong>: así se harían, pero aquí no los ejecutamos. Lo que sí corremos, y verás su salida real, es un repositorio de juguete (uno de práctica, con archivos de mentira) en una carpeta temporal, es decir, una carpeta que se borra sola al terminar.</p>
+</div>
+</div>
+<section id="qué-es-git" class="level2" data-number="21.1">
+<h2 data-number="21.1" class="anchored" data-anchor-id="qué-es-git"><span class="header-section-number">21.1</span> ¿Qué es git?</h2>
+<p><strong>git</strong> es un programa que guarda el <strong>historial</strong> de un proyecto. Cada vez que llegas a un punto que quieres recordar, le dices «guarda esta versión» y git toma una foto de todos tus archivos. A esa foto se le llama <strong>commit</strong>. Lleva un mensaje que tú escribes («agregué el mapa»). Lleva también el nombre de quien la hizo, la fecha y un código corto único, como un número de folio (por ejemplo <code>5ceb06a</code>).</p>
+<p>Una analogía: un cuaderno de laboratorio con fotos fechadas. Si algo sale mal, abres la foto de ayer y regresas a ese momento. Y como cada foto dice quién la tomó y cuándo, siempre se sabe cómo llegó el proyecto a donde está.</p>
+<p>Para leer este episodio te servirán estas palabras:</p>
+<ul>
+<li><strong>Repositorio</strong> (o «repo»): la carpeta de un proyecto junto con todo su historial de commits. Se crea con <code>git init</code>.</li>
+<li><strong>Commit</strong>: una foto de la carpeta en un momento. Se hace en dos pasos: <code>git add</code> (eliges qué entra en la foto) y <code>git commit</code> (la tomas, con su mensaje).</li>
+<li><strong>Rama</strong> (<em>branch</em>): una línea de historia, como un camino por el que van tus commits. La principal se llama <code>main</code>.</li>
+<li><strong>Remoto</strong> (<em>remote</em>): una copia del repositorio en otro lugar, como GitHub. El remoto principal suele llamarse <code>origin</code>.</li>
+<li><strong><code>git push</code></strong>: manda tus commits al remoto.</li>
+</ul>
+<section id="qué-es-github" class="level3" data-number="21.1.1">
+<h3 data-number="21.1.1" class="anchored" data-anchor-id="qué-es-github"><span class="header-section-number">21.1.1</span> ¿Qué es GitHub?</h3>
+<p><strong>GitHub</strong> es una página web donde se guardan repositorios de git. git funciona en tu computadora, sin internet. GitHub es el lugar en internet donde dejas una copia. Sirve para compartirla, para que otras personas la descarguen (a eso se le llama <strong>clonar</strong>) y para tener un respaldo. Si git es el cuaderno, GitHub es la repisa pública de la biblioteca donde lo pones. El repositorio de NexuZ está pensado para vivir en <code>https://github.com/zeus0-3/nexuz</code>.</p>
+</section>
+<section id="qué-es-una-licencia-y-por-qué-dos" class="level3" data-number="21.1.2">
+<h3 data-number="21.1.2" class="anchored" data-anchor-id="qué-es-una-licencia-y-por-qué-dos"><span class="header-section-number">21.1.2</span> ¿Qué es una licencia y por qué dos?</h3>
+<p>Cuando publicas algo, quien lo encuentra no sabe qué puede hacer con ello: ¿copiarlo?, ¿modificarlo?, ¿venderlo? <strong>Una licencia</strong> es el texto que lo dice. Y si no pones licencia, por defecto casi nada está permitido: la gente no sabría si puede usarlo sin pedirte permiso. NexuZ usa dos licencias, una para cada tipo de cosa:</p>
+<ul>
+<li><strong>GPL-3.0</strong> (<em>GNU General Public License</em>, versión 3) para el <strong>código</strong>. Dice: puedes usarlo, estudiarlo, modificarlo y compartirlo; pero si compartes una versión modificada, debes <strong>dar crédito</strong> al autor original y <strong>dejarla abierta</strong> con la misma licencia.</li>
+<li><strong>CC BY-SA 4.0</strong> (<em>Creative Commons Atribución–CompartirIgual</em>) para los <strong>libros, guiones, videos y figuras</strong>. «BY» es atribución: da crédito. «SA» es <em>share alike</em>: comparte igual, con la misma licencia.</li>
+</ul>
+<p>¿Por qué esas dos? Porque dicen lo mismo en dos idiomas: <strong>da crédito y deja abierto</strong>. NexuZ nació del aprendizaje, de proyectos abiertos y de bases de datos abiertas como OpenAlex; lo justo es que lo que se construya encima también quede abierto. La GPL está pensada para programas y CC BY-SA para textos e imágenes, por eso se usa cada una donde corresponde. [doc: https://www.gnu.org/licenses/gpl-3.0.html y https://creativecommons.org/licenses/by-sa/4.0/deed.es]</p>
+</section>
+<section id="qué-es-github-pages" class="level3" data-number="21.1.3">
+<h3 data-number="21.1.3" class="anchored" data-anchor-id="qué-es-github-pages"><span class="header-section-number">21.1.3</span> ¿Qué es GitHub Pages?</h3>
+<p><strong>GitHub Pages</strong> es un servicio de GitHub que convierte los archivos de un repositorio en una página web pública, sin que tengas que rentar ni mantener un servidor (una computadora siempre encendida que entrega páginas a quien las pide). Es ideal para páginas «estáticas». Eso quiere decir que ya están completas y no necesitan un programa corriendo detrás, como un cartel impreso. La demo grabada de NexuZ (la carpeta <code>web/demo</code>) y los libros son justo eso. [doc: https://docs.github.com/es/pages]</p>
+</section>
+<section id="qué-es-quarto" class="level3" data-number="21.1.4">
+<h3 data-number="21.1.4" class="anchored" data-anchor-id="qué-es-quarto"><span class="header-section-number">21.1.4</span> ¿Qué es Quarto?</h3>
+<p><strong>Quarto</strong> es una herramienta que toma texto sencillo y lo convierte en un libro. Ese texto está en archivos <code>.qmd</code>, que son <strong>Markdown</strong> (una forma de escribir títulos y negritas con signos simples, como <code>#</code>) con bloques de código. El libro puede salir como página web (HTML), como PDF o como libro electrónico (EPUB). Es lo que estás leyendo ahora: este capítulo es un archivo <code>ep18-publicar.qmd</code>. Con un comando, Quarto arma todo el libro y puede dejarlo publicado en GitHub Pages. [doc: https://quarto.org/docs/publishing/github-pages.html]</p>
+</section>
+</section>
+<section id="para-qué-lo-usamos-en-nexuz" class="level2" data-number="21.2">
+<h2 data-number="21.2" class="anchored" data-anchor-id="para-qué-lo-usamos-en-nexuz"><span class="header-section-number">21.2</span> ¿Para qué lo usamos en NexuZ?</h2>
+<p>Este episodio no cambia el flujo de la app (pregunta → búsqueda → mapa → tarjetas → exportar). Entra <strong>al final de todo</strong>, cuando ya hay algo que mostrar. Fíjate en las cinco piezas y en qué hace cada una:</p>
+<ol type="1">
+<li><strong>git</strong> guarda el historial del código y los libros. NexuZ lleva una etiqueta (<code>v1.0-codigo</code>) que marca la versión congelada del código, como una foto con nombre especial.</li>
+<li><strong><code>.gitignore</code></strong> le dice a git qué <strong>no</strong> guardar: las claves secretas, los datos personales de uso, los videos pesados y los libros ya armados.</li>
+<li><strong><code>LICENSE</code> y <code>NOTICE.md</code></strong> dicen a quién pertenece y qué se puede hacer con él.</li>
+<li><strong>GitHub</strong> guarda la copia pública del repositorio.</li>
+<li><strong>GitHub Pages</strong> publica la demo de la app y <strong>Quarto</strong> arma los libros que se publican allí.</li>
+</ol>
+<p>Y conecta con una regla que viene desde el principio: las claves van solo en <code>.env</code>, y <code>.env</code> <strong>nunca</strong> se sube. Esa protección la hace la línea 2 del <code>.gitignore</code>.</p>
+</section>
+<section id="el-código-línea-por-línea" class="level2" data-number="21.3">
+<h2 data-number="21.3" class="anchored" data-anchor-id="el-código-línea-por-línea"><span class="header-section-number">21.3</span> El código, línea por línea</h2>
+<p>Hoy no hay Python: los tres archivos son texto común, como una nota. Los recorremos en bloques. Cada bloque trae círculos con número, y cada número corresponde a una explicación que va justo debajo. Cuando varias líneas seguidas hacen lo mismo, las agrupamos y el número queda en la <strong>última</strong> línea del grupo. Las líneas en blanco no se anotan. Un detalle: los dos primeros archivos no son programas. Los marcamos como <code>bash</code> y <code>markdown</code> solo para que el libro pueda poner los círculos junto a cada línea; no te preocupes por esos nombres.</p>
+<p>Primero, <code>.gitignore</code> (24 líneas). El nombre empieza con punto y significa «git, ignora esto». Cada línea es una <strong>regla</strong>: un nombre o patrón de archivos que git no debe guardar. Piensa en la lista de cosas que <strong>no</strong> metes a la maleta.</p>
+<section id="lo-que-nunca-se-sube" class="level3" data-number="21.3.1">
+<h3 data-number="21.3.1" class="anchored" data-anchor-id="lo-que-nunca-se-sube"><span class="header-section-number">21.3.1</span> 1. Lo que nunca se sube</h3>
+<p><em>Archivo <code>.gitignore</code>, líneas 1–4.</em> Primero, las reglas que protegen tus secretos y evitan subir basura. Son las cuatro primeras líneas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1"><pre class="sourceCode numberSource bash code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-1" class="code-annotation-target"><a href="#annotated-cell-1-1" aria-label="1"></a><span class="ex">.venv/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-label="2"></a><span class="ex">.env</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-1-3" class="code-annotation-target"><a href="#annotated-cell-1-3" aria-label="3"></a><span class="ex">__pycache__/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-1-4" class="code-annotation-target"><a href="#annotated-cell-1-4" aria-label="4"></a><span class="ex">*.pyc</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="1" data-code-annotation="1">Una regla que dice: ignora la carpeta <code>.venv/</code>. La diagonal final indica que es una carpeta. Ahí vive el «entorno virtual», la caja donde están instaladas las bibliotecas de Python del proyecto (una biblioteca es un paquete de código ya hecho que tomamos prestado). <em>Para qué:</em> Esa carpeta pesa mucho y se puede volver a crear con <code>requirements.txt</code>, la lista de bibliotecas que el proyecto necesita. No tiene caso guardarla. <em>Resultado:</em> git no la verá: no aparecerá en <code>git status</code> (el comando que muestra qué archivos son nuevos o cambiaron) ni se subirá a GitHub.</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="2">Ignora el archivo llamado <code>.env</code>, donde se guardan las claves secretas (por ejemplo, la clave de una API, que es la puerta por la que un programa le pide datos a otro servicio, y que se abre con una contraseña). <em>Para qué:</em> Para que una clave jamás llegue a GitHub, donde cualquiera podría leerla. Regla de oro del proyecto: las claves solo viven en <code>.env</code>. <em>Resultado:</em> Tu <code>.env</code> se queda en tu computadora y no se sube. [probado: la demo lo muestra ignorado por esta línea]</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="3" data-code-annotation="3">Ignora cualquier carpeta llamada <code>__pycache__</code>, donde Python guarda copias ya traducidas de tus scripts (los archivos de código) para arrancar más rápido. <em>Para qué:</em> Son archivos automáticos, sin valor para quien lea el proyecto, que Python regenera solo. <em>Resultado:</em> No se suben. [probado: la demo lo muestra ignorado por esta línea]</span>
+</dd>
+<dt data-target-cell="annotated-cell-1" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="4" data-code-annotation="4">Ignora todo archivo cuyo nombre termine en <code>.pyc</code>. El asterisco <code>*</code> significa «cualquier cosa». <em>Para qué:</em> Es una segunda red de seguridad: atrapa esos archivos traducidos aunque estén fuera de <code>__pycache__</code>. <em>Resultado:</em> Ningún <code>.pyc</code> se sube, esté donde esté.</span>
+</dd>
+</dl>
+</section>
+<section id="datos-y-resultados" class="level3" data-number="21.3.2">
+<h3 data-number="21.3.2" class="anchored" data-anchor-id="datos-y-resultados"><span class="header-section-number">21.3.2</span> 2. Datos y resultados</h3>
+<p><em>Archivo <code>.gitignore</code>, líneas 5–12.</em> Ahora los datos que genera la app al usarla, y la excepción que deja pública la evaluación.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-2"><pre class="sourceCode numberSource bash code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-2-1"><a href="#annotated-cell-2-1" aria-label="1"></a><span class="ex">datos/cache/</span></span>
+<span id="annotated-cell-2-2"><a href="#annotated-cell-2-2" aria-label="2"></a><span class="ex">datos/sesiones/</span></span>
+<span id="annotated-cell-2-3"><a href="#annotated-cell-2-3" aria-label="3"></a><span class="ex">datos/etiquetas/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-2-4" class="code-annotation-target"><a href="#annotated-cell-2-4" aria-label="4"></a><span class="ex">datos/nltk_data/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-2-5" class="code-annotation-target"><a href="#annotated-cell-2-5" aria-label="5"></a><span class="ex">datos/modelo.joblib</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-2-6" class="code-annotation-target"><a href="#annotated-cell-2-6" aria-label="6"></a><span class="ex">resultados/*</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-2-7" class="code-annotation-target"><a href="#annotated-cell-2-7" aria-label="7"></a><span class="ex">!resultados/evaluacion/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-2" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-2-8" class="code-annotation-target"><a href="#annotated-cell-2-8" aria-label="8"></a><span class="ex">respaldo_v1/</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-2" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="4" data-code-annotation="1">Cuatro reglas casi idénticas: ignoran las carpetas <code>datos/cache/</code> (respuestas guardadas de OpenAlex), <code>datos/sesiones/</code> (tus sesiones de uso), <code>datos/etiquetas/</code> (tus marcas de «relevante» o «no relevante») y <code>datos/nltk_data/</code> (los datos de la biblioteca nltk que usa la limpieza de texto). [probado: se leen en <code>pasos/paso6_metricas.py</code> y <code>pasos/paso2_limpiar.py</code>] <em>Para qué:</em> Son datos que genera la app al usarla; cada persona crea los suyos, y algunos son personales. <em>Resultado:</em> Quien clone el repositorio recibe el código sin tus datos de uso. Las cuatro hacen lo mismo.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="5" data-code-annotation="2">Ignora el archivo <code>datos/modelo.joblib</code>, el modelo entrenado que se guarda en disco (el «aprendizaje» del programa, guardado para no repetirlo). <em>Para qué:</em> Lo guarda <code>pasos/paso7_clasificador.py</code> al entrenar con las etiquetas de cada quien, así que se puede volver a generar. Además es un archivo binario, es decir, hecho para la máquina: una persona no puede leerlo. [probado: <code>pasos/paso7_clasificador.py</code>] <em>Resultado:</em> El modelo no se sube.</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="6" data-code-annotation="3">Ignora todo lo que haya dentro de <code>resultados/</code> (el <code>*</code> aquí significa «todo lo de esta carpeta»). <em>Para qué:</em> Esa carpeta se llena de archivos generados que se pueden recrear con los scripts. <em>Resultado:</em> Nada de <code>resultados/</code> se sube, salvo lo que la siguiente línea rescate. [probado: la demo lo muestra]</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="7" data-code-annotation="4">Una regla con signo de exclamación <code>!</code> es una excepción: «esto sí, aunque una regla anterior lo ignore». Aquí rescata <code>resultados/evaluacion/</code>. <em>Para qué:</em> Los resultados de la evaluación son parte del trabajo y de la ciencia abierta: quien quiera revisarlos debe poder verlos. El orden importa: la excepción va después de la regla que ignora. <em>Resultado:</em> Esa subcarpeta sí se sube. [probado: la demo la muestra publicada]</span>
+</dd>
+<dt data-target-cell="annotated-cell-2" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-2" data-code-lines="8" data-code-annotation="5">Ignora la carpeta <code>respaldo_v1/</code>, copia de seguridad de la primera versión. <em>Para qué:</em> Es una copia vieja de trabajo; el historial de git ya hace ese papel. <em>Resultado:</em> No se sube.</span>
+</dd>
+</dl>
+</section>
+<section id="producción-pesada" class="level3" data-number="21.3.3">
+<h3 data-number="21.3.3" class="anchored" data-anchor-id="producción-pesada"><span class="header-section-number">21.3.3</span> 3. Producción pesada</h3>
+<p><em>Archivo <code>.gitignore</code>, líneas 13–18.</em> Los videos y audios pesan mucho, así que se quedan fuera.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-3"><pre class="sourceCode numberSource bash code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-3-1" class="code-annotation-target"><a href="#annotated-cell-3-1" aria-label="1"></a><span class="co"># producción pesada (videos y grabaciones se regeneran con los scripts)</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-3-2" class="code-annotation-target"><a href="#annotated-cell-3-2" aria-label="2"></a><span class="ex">produccion/**/salida/</span></span>
+<span id="annotated-cell-3-3"><a href="#annotated-cell-3-3" aria-label="3"></a><span class="ex">*.mp4</span></span>
+<span id="annotated-cell-3-4"><a href="#annotated-cell-3-4" aria-label="4"></a><span class="ex">*.webm</span></span>
+<span id="annotated-cell-3-5"><a href="#annotated-cell-3-5" aria-label="5"></a><span class="ex">*.wav</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-3" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-3-6" class="code-annotation-target"><a href="#annotated-cell-3-6" aria-label="6"></a><span class="ex">*.m4a</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-3" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="1" data-code-annotation="1">Una línea que empieza con <code>#</code> es un comentario: git la ignora y solo la leen las personas. Dice que la producción pesada (videos y grabaciones) se regenera con los scripts. <em>Para qué:</em> Dejar la razón escrita ayuda a quien lea el archivo dentro de seis meses (quizá tú misma o tú mismo). <em>Resultado:</em> No cambia nada para git; explica el grupo de reglas que sigue.</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="2" data-code-annotation="2">Ignora toda carpeta llamada <code>salida/</code> dentro de <code>produccion/</code>, a cualquier profundidad: los dos asteriscos <code>**</code> significan «cualquier cantidad de carpetas intermedias». <em>Para qué:</em> Ahí caen los videos y las grabaciones, que pesan mucho y se rehacen con los scripts. <em>Resultado:</em> Todo <code>produccion/…/salida/</code> queda fuera. [probado: la demo lo muestra ignorado por esta línea]</span>
+</dd>
+<dt data-target-cell="annotated-cell-3" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-3" data-code-lines="6" data-code-annotation="3">Cuatro reglas casi idénticas: ignoran todo archivo que termine en <code>.mp4</code>, <code>.webm</code> (videos) o <code>.wav</code>, <code>.m4a</code> (audios). <em>Para qué:</em> GitHub tiene límites de tamaño por archivo, y los videos se pueden volver a generar; el video final va en YouTube. <em>Resultado:</em> Ningún video ni audio, esté donde esté, se sube. Las cuatro hacen lo mismo.</span>
+</dd>
+</dl>
+</section>
+<section id="libros-y-herramientas" class="level3" data-number="21.3.4">
+<h3 data-number="21.3.4" class="anchored" data-anchor-id="libros-y-herramientas"><span class="header-section-number">21.3.4</span> 4. Libros y herramientas</h3>
+<p><em>Archivo <code>.gitignore</code>, líneas 19–24.</em> Y por último, lo que sale de compilar los libros y de las pruebas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4"><pre class="sourceCode numberSource bash code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-1" class="code-annotation-target"><a href="#annotated-cell-4-1" aria-label="1"></a><span class="ex">node_modules/</span></span>
+<span id="annotated-cell-4-2"><a href="#annotated-cell-4-2" aria-label="2"></a><span class="ex">_book/</span></span>
+<span id="annotated-cell-4-3"><a href="#annotated-cell-4-3" aria-label="3"></a><span class="ex">_site/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-4-4" class="code-annotation-target"><a href="#annotated-cell-4-4" aria-label="4"></a><span class="ex">.quarto/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-4-5" class="code-annotation-target"><a href="#annotated-cell-4-5" aria-label="5"></a><span class="ex">!evaluacion/pozos/</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-4-6" class="code-annotation-target"><a href="#annotated-cell-4-6" aria-label="6"></a><span class="ex">pruebas/salida/</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-4" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="1" data-code-annotation="1">Ignora la carpeta <code>node_modules/</code>, donde Node.js (otra herramienta para correr programas, hecha para JavaScript) guarda las bibliotecas que descarga. <em>Para qué:</em> Es enorme y se reconstruye con un solo comando. <em>Resultado:</em> No se sube.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="4" data-code-annotation="2">Tres reglas casi idénticas: ignoran <code>_book/</code> (el libro terminado de Quarto), <code>_site/</code> (un sitio web terminado) y <code>.quarto/</code> (archivos de trabajo temporales de Quarto). <em>Para qué:</em> Son el resultado de «compilar» los libros, o sea, de armarlos a partir del texto fuente, igual que se hornea un pastel a partir de la receta. Lo importante son los <code>.qmd</code> fuente, de donde se regenera todo. <em>Resultado:</em> Se sube el texto fuente y no el libro armado. [probado: la demo lo muestra para <code>_book/</code>]</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="3">Otra excepción con <code>!</code>: pide que <code>evaluacion/pozos/</code> sí se guarde. <em>Para qué:</em> Los pozos de evaluación son material que hace falta para repetir la evaluación. Hoy ninguna regla anterior ignora esa carpeta, así que esta línea no cambia nada: es una precaución por si algún día una regla general la alcanzara. <em>Resultado:</em> La carpeta se sube de todos modos; la excepción la deja protegida si se agrega una regla general.</span>
+</dd>
+<dt data-target-cell="annotated-cell-4" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-4" data-code-lines="6" data-code-annotation="4">Ignora la carpeta <code>pruebas/salida/</code>. <em>Para qué:</em> Son capturas y grabaciones que generan las pruebas, no código. <em>Resultado:</em> No se sube.</span>
+</dd>
+</dl>
+</section>
+<section id="el-aviso-de-autoría-título-y-dueño" class="level3" data-number="21.3.5">
+<h3 data-number="21.3.5" class="anchored" data-anchor-id="el-aviso-de-autoría-título-y-dueño"><span class="header-section-number">21.3.5</span> 5. El aviso de autoría: título y dueño</h3>
+<p><em>Archivo <code>NOTICE.md</code>, líneas 1–3.</em> Pasamos al segundo archivo, <code>NOTICE.md</code> (el «aviso»): dice de quién es NexuZ y bajo qué reglas se comparte. Está escrito en <strong>Markdown</strong>, un formato de texto sencillo donde <code>#</code> hace títulos, <code>**así**</code> hace negritas y <code>-</code> hace listas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-5"><pre class="sourceCode numberSource markdown code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode markdown"><a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-5-1" class="code-annotation-target"><a href="#annotated-cell-5-1" aria-label="1"></a><span class="fu"># Aviso de autoría y licencias</span></span>
+<span id="annotated-cell-5-2"><a href="#annotated-cell-5-2" aria-label="2"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-5" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-5-3" class="code-annotation-target"><a href="#annotated-cell-5-3" aria-label="3"></a>**NexuZ** © 2026 Zeus Neory López Flores (IER-UNAM).</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-5" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="1" data-code-annotation="1">El título del aviso. En Markdown, el signo <code>#</code> al inicio de una línea crea un título grande. <em>Para qué:</em> Es el primer lugar donde cualquiera que llegue al repositorio entiende de quién es y bajo qué reglas se comparte. <em>Resultado:</em> Se ve como un título al abrir <code>NOTICE.md</code> en GitHub.</span>
+</dd>
+<dt data-target-cell="annotated-cell-5" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-5" data-code-lines="3" data-code-annotation="2">Declara el nombre del proyecto (entre dobles asteriscos, que lo ponen en negritas), el símbolo de derechos de autor, el año y a quien lo escribió, con su institución. <em>Para qué:</em> Dejar claro quién es la autora o el autor es lo que permite pedir crédito después. <em>Resultado:</em> Queda registrado: NexuZ es de Zeus Neory López Flores, 2026.</span>
+</dd>
+</dl>
+</section>
+<section id="las-dos-licencias" class="level3" data-number="21.3.6">
+<h3 data-number="21.3.6" class="anchored" data-anchor-id="las-dos-licencias"><span class="header-section-number">21.3.6</span> 6. Las dos licencias</h3>
+<p><em>Archivo <code>NOTICE.md</code>, líneas 5–10.</em> Aquí está el corazón de las licencias.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-6"><pre class="sourceCode numberSource markdown code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode markdown"><a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-6-1" class="code-annotation-target"><a href="#annotated-cell-6-1" aria-label="1"></a><span class="fu">## Licencias</span></span>
+<span id="annotated-cell-6-2"><a href="#annotated-cell-6-2" aria-label="2"></a><span class="ss">- </span>**Código** (`v3/`, `pasos/`, `web/`, `evaluacion/`, `produccion/` y scripts): **GNU GPL-3.0** (ver <span class="in">`LICENSE`</span>).</span>
+<span id="annotated-cell-6-3"><a href="#annotated-cell-6-3" aria-label="3"></a>  Puedes usarlo, estudiarlo, modificarlo y compartirlo. Si distribuyes una versión modificada, debes</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-6-4" class="code-annotation-target"><a href="#annotated-cell-6-4" aria-label="4"></a>  **dar crédito al autor original** y **publicarla con la misma licencia y su código abierto**.</span>
+<span id="annotated-cell-6-5"><a href="#annotated-cell-6-5" aria-label="5"></a><span class="ss">- </span>**Libros, informe, guiones, videos y figuras** (<span class="in">`libros/`</span>, <span class="in">`informe/`</span>, <span class="in">`produccion/tutorial/`</span>, <span class="in">`presentacion/`</span>):</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-6" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-6-6" class="code-annotation-target"><a href="#annotated-cell-6-6" aria-label="6"></a>  **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Atribución y compartir igual.</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-6" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="1" data-code-annotation="1">Un subtítulo (dos <code>##</code>) que abre la sección de licencias. <em>Para qué:</em> Separa el aviso en partes fáciles de encontrar. <em>Resultado:</em> La sección «Licencias» empieza aquí.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="4" data-code-annotation="2">Las líneas 6 a 8 son un solo punto de lista: el <strong>código</strong> (carpetas <code>v3/</code>, <code>pasos/</code>, <code>web/</code>, <code>evaluacion/</code>, <code>produccion/</code> y los scripts) va con la <strong>GNU GPL-3.0</strong>. Quien reciba el código puede usarlo, estudiarlo, modificarlo y compartirlo; si distribuye una versión modificada, debe dar crédito al autor original y publicarla con la misma licencia y su código abierto. <em>Para qué:</em> Es la idea de «copyleft» (un juego de palabras con <em>copyright</em>): compartir libremente, pero sin que nadie lo cierre después. Es la regla de dar crédito y dejar abierto. <em>Resultado:</em> El código de NexuZ es software libre y sus derivados también lo serán.</span>
+</dd>
+<dt data-target-cell="annotated-cell-6" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-6" data-code-lines="6" data-code-annotation="3">Las líneas 9 y 10 son otro punto de lista: los <strong>libros, el informe, los guiones, los videos y las figuras</strong> (<code>libros/</code>, <code>informe/</code>, <code>produccion/tutorial/</code>, <code>presentacion/</code>) van con <strong>CC BY-SA 4.0</strong>, con un enlace al texto oficial en español. <em>Para qué:</em> CC BY-SA es la versión de la misma idea para contenidos que no son código: «BY» pide atribución (dar crédito) y «SA» (<em>share alike</em>) pide compartir igual, con la misma licencia. <em>Resultado:</em> Puedes copiar y adaptar estos libros si das crédito y compartes tu versión igual de abierta.</span>
+</dd>
+</dl>
+</section>
+<section id="cómo-dar-crédito" class="level3" data-number="21.3.7">
+<h3 data-number="21.3.7" class="anchored" data-anchor-id="cómo-dar-crédito"><span class="header-section-number">21.3.7</span> 7. Cómo dar crédito</h3>
+<p><em>Archivo <code>NOTICE.md</code>, líneas 12–13.</em> Pedir crédito necesita dos cosas: pedirlo y decir cómo.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-7"><pre class="sourceCode numberSource markdown code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode markdown"><a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-7-1" class="code-annotation-target"><a href="#annotated-cell-7-1" aria-label="1"></a><span class="fu">## Cómo dar crédito</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-7" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-7-2" class="code-annotation-target"><a href="#annotated-cell-7-2" aria-label="2"></a><span class="at">&gt; López Flores, Z. N. (2026). *NexuZ: de una pregunta vaga a un mapa de estudio* </span><span class="co">[</span><span class="ot">software</span><span class="co">]</span><span class="at">. IER-UNAM.</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-7" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="1" data-code-annotation="1">Un subtítulo: «Cómo dar crédito». <em>Para qué:</em> Pedir crédito sirve de poco si no dices cómo hacerlo. <em>Resultado:</em> Abre la sección con la fórmula de cita.</span>
+</dd>
+<dt data-target-cell="annotated-cell-7" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-7" data-code-lines="2" data-code-annotation="2">Una cita en bloque (el signo <code>&gt;</code> al inicio) con el formato de una referencia: apellido, iniciales, año, título en cursivas, tipo (software) e institución. <em>Para qué:</em> Para que cualquier persona pueda copiar y pegar la referencia en su propio trabajo. <em>Resultado:</em> Quien use NexuZ tiene una cita lista para copiar.</span>
+</dd>
+</dl>
+</section>
+<section id="los-materiales-de-terceros" class="level3" data-number="21.3.8">
+<h3 data-number="21.3.8" class="anchored" data-anchor-id="los-materiales-de-terceros"><span class="header-section-number">21.3.8</span> 8. Los materiales de terceros</h3>
+<p><em>Archivo <code>NOTICE.md</code>, líneas 15–20.</em> Y nadie trabaja solo: reconocemos lo que usamos de otras personas.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-8"><pre class="sourceCode numberSource markdown code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode markdown"><a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-8-1" class="code-annotation-target"><a href="#annotated-cell-8-1" aria-label="1"></a><span class="fu">## Terceros</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-8-2" class="code-annotation-target"><a href="#annotated-cell-8-2" aria-label="2"></a><span class="ss">- </span>**vis-network** (<span class="in">`web/lib/vis-network.min.js`</span>): doble licencia Apache-2.0 / MIT.</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-8-3" class="code-annotation-target"><a href="#annotated-cell-8-3" aria-label="3"></a><span class="ss">- </span>**OpenAlex**: metadatos bajo CC0 (https://openalex.org).</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-8-4" class="code-annotation-target"><a href="#annotated-cell-8-4" aria-label="4"></a><span class="ss">- </span>**scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama**: ver sus licencias (BSD/MIT/Apache).</span>
+<span id="annotated-cell-8-5"><a href="#annotated-cell-8-5" aria-label="5"></a><span class="ss">- </span>**Inspiración metodológica:** Polaris (Prado, Vanos y Rosales Chavez, 2026, *SoftwareX* 36:103024,</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-8" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-8-6" class="code-annotation-target"><a href="#annotated-cell-8-6" aria-label="6"></a>  doi:10.1016/j.softx.2026.103024, CC BY). No se copió su código.</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-8" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="1" data-code-annotation="1">Un subtítulo: «Terceros». <em>Para qué:</em> Lo que no escribió Zeus tiene sus propias licencias, y hay que decirlo. <em>Resultado:</em> Abre la lista de créditos a otras personas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="2" data-code-annotation="2">Dice que <code>vis-network</code> (la biblioteca que dibuja el grafo, guardada en <code>web/lib/</code>) tiene doble licencia: Apache-2.0 o MIT. <em>Para qué:</em> Si usas algo de otros, respetas su licencia y lo anuncias. <em>Resultado:</em> Queda reconocida esa pieza.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="3" data-code-annotation="3">Dice que los metadatos de OpenAlex (los datos que describen cada artículo: título, autores, resumen) están bajo CC0, es decir, de dominio público: cualquiera puede usarlos sin pedir permiso. <em>Para qué:</em> Es de dónde salen los artículos; conviene decir que su uso es libre. <em>Resultado:</em> Queda reconocida la fuente de datos.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="4" data-code-annotation="4">Remite a las licencias de las bibliotecas de Python que se usan (scikit-learn, numpy, pandas, httpx, nltk, matplotlib, ollama), que son del tipo BSD, MIT o Apache. <em>Para qué:</em> No copiamos sus textos; basta con nombrarlas y mandar a que se lean. <em>Resultado:</em> Todas las bibliotecas quedan nombradas.</span>
+</dd>
+<dt data-target-cell="annotated-cell-8" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-8" data-code-lines="6" data-code-annotation="5">Las líneas 19 y 20 son un solo punto de lista: reconocen a Polaris (Prado, Vanos y Rosales Chavez, 2026, <em>SoftwareX</em>, con su DOI) como inspiración metodológica y aclaran que no se copió su código. <em>Para qué:</em> Dar crédito a quien te inspiró, y decir con honestidad qué sí se tomó (la idea) y qué no (el código). <em>Resultado:</em> Queda registrada la inspiración y la ausencia de copia.</span>
+</dd>
+</dl>
+</section>
+<section id="el-encabezado-de-la-licencia-gpl" class="level3" data-number="21.3.9">
+<h3 data-number="21.3.9" class="anchored" data-anchor-id="el-encabezado-de-la-licencia-gpl"><span class="header-section-number">21.3.9</span> 9. El encabezado de la licencia GPL</h3>
+<p><em>Archivo <code>LICENSE</code>, líneas 1–6.</em> El tercer archivo es <code>LICENSE</code>. Es larguísimo (674 líneas: es el texto legal completo de la GPL-3.0 tal cual lo publica la Free Software Foundation), así que solo leemos su encabezado, las primeras líneas. El resto no se toca.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-9"><pre class="sourceCode numberSource markdown code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode markdown"><a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-9-1" class="code-annotation-target"><a href="#annotated-cell-9-1" aria-label="1"></a><span class="in">                    GNU GENERAL PUBLIC LICENSE</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-label="2"></a><span class="in">                       Version 3, 29 June 2007</span></span>
+<span id="annotated-cell-9-3"><a href="#annotated-cell-9-3" aria-label="3"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-9-4" class="code-annotation-target"><a href="#annotated-cell-9-4" aria-label="4"></a> Copyright (C) 2007 Free Software Foundation, Inc. <span class="ot">&lt;https://fsf.org/&gt;</span></span>
+<span id="annotated-cell-9-5"><a href="#annotated-cell-9-5" aria-label="5"></a> Everyone is permitted to copy and distribute verbatim copies</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-9-6" class="code-annotation-target"><a href="#annotated-cell-9-6" aria-label="6"></a> of this license document, but changing it is not allowed.</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="1" data-code-annotation="1">El título del archivo: «GNU General Public License» (Licencia Pública General de GNU). <em>Para qué:</em> Es el nombre oficial de la licencia, en inglés, tal como la publica la Free Software Foundation. <em>Resultado:</em> Con solo leer esta línea sabes de qué licencia se trata.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="2" data-code-annotation="2">La versión de la licencia: la 3, del 29 de junio de 2007. Por eso se escribe «GPL-3.0». <em>Para qué:</em> Existen versiones distintas y conviene decir cuál aplica. <em>Resultado:</em> El proyecto queda bajo la versión 3.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="4" data-code-annotation="3">El derecho de autor del <em>texto de la licencia</em>: es de la Free Software Foundation, con su enlace. <em>Para qué:</em> No es el derecho de NexuZ (ese está en <code>NOTICE.md</code>), sino el del documento de licencia que se copió completo. <em>Resultado:</em> Aclara de quién es el texto que sigue.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="6" data-code-annotation="4">Las líneas 5 y 6 dicen una sola cosa: todos pueden copiar y repartir copias exactas de este documento, pero no se permite cambiarlo. <em>Para qué:</em> El texto de la licencia debe ser idéntico en todos los proyectos para que signifique lo mismo en todos lados. <em>Resultado:</em> Por eso este archivo se copia tal cual y no se edita.</span>
+</dd>
+</dl>
+</section>
+</section>
+<section id="pruébalo-tú" class="level2" data-number="21.4">
+<h2 data-number="21.4" class="anchored" data-anchor-id="pruébalo-tú"><span class="header-section-number">21.4</span> Pruébalo tú</h2>
+<p>Como el repositorio de NexuZ aún no se publica, probamos con uno <strong>de juguete</strong> en una carpeta temporal que se borra al terminar. El demo es un pequeño programa que escribí para este episodio. Copia el <code>.gitignore</code> real y crea archivos de mentira (unos se publican, otros no). Después hace un commit de verdad. No toca el repositorio de NexuZ ni usa internet, así que no puedes romper nada. Escribe esto en la terminal, desde la carpeta principal del proyecto (la «raíz»):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="ex">.venv\Scripts\python.exe</span> produccion<span class="dt">\t</span>utorial<span class="dt">\e</span>p18<span class="dt">\d</span>emo.py</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Esta es la salida real (copiada de <code>produccion/tutorial/ep18/salida.txt</code>; el código corto del commit puede variar en tu computadora):</p>
+<pre><code>== 1. Los tres archivos del episodio ==
+.gitignore: 24 líneas
+NOTICE.md: 20 líneas
+LICENSE: 674 líneas
+Primera línea útil de LICENSE: GNU GENERAL PUBLIC LICENSE
+
+== 2. git init en una carpeta de juguete ==
+Initialized empty Git repository in &lt;carpeta temporal&gt;/juguete/.git/
+
+== 3. git status: lo que git ve como nuevo (lo ignorado no aparece) ==
+?? .gitignore
+?? README.md
+?? nexuz.py
+?? resultados/evaluacion/final.csv
+
+== 4. git check-ignore -v: qué línea de .gitignore ignora cada archivo ==
+.env                                       -&gt; .gitignore:2:.env
+__pycache__/nexuz.cpython-312.pyc          -&gt; .gitignore:3:__pycache__/
+datos/cache/consulta.json                  -&gt; .gitignore:5:datos/cache/
+libros/curso/_book/index.html              -&gt; .gitignore:20:_book/
+produccion/ep01/salida/video.mp4           -&gt; .gitignore:14:produccion/**/salida/
+resultados/borrador.txt                    -&gt; .gitignore:10:resultados/*
+resultados/evaluacion/final.csv            -&gt; NO se ignora (se publica)
+
+== 5. git add + git commit + git log ==
+[main (root-commit) 5ceb06a]
+5ceb06a Demo NexuZ 2026-01-01 Primer commit: README, código y .gitignore
+Archivos que quedaron guardados en el commit:
+.gitignore
+README.md
+nexuz.py
+resultados/evaluacion/final.csv
+
+== 6. Comandos de subida (solo de ejemplo, NO se ejecutan; el repo aún no se publica) ==
+$ git remote add origin https://github.com/zeus0-3/nexuz.git
+$ git branch -M main
+$ git push -u origin main</code></pre>
+<p>Si la salida se ve larga, no te asustes: no hay que entender cada línea. Fíjate solo en tres cosas:</p>
+<ul>
+<li><code>.env</code> queda ignorado por la <strong>línea 2</strong> del <code>.gitignore</code>: tu clave secreta no se publicaría.</li>
+<li><code>resultados/borrador.txt</code> se ignora por la línea 10 (<code>resultados/*</code>), pero <code>resultados/evaluacion/final.csv</code> <strong>sí se publica</strong>, gracias a la excepción de la línea 11.</li>
+<li>El commit solo guardó cuatro archivos: justo los que no estaban ignorados.</li>
+</ul>
+<section id="los-comandos-de-subida-solo-de-ejemplo" class="level3" data-number="21.4.1">
+<h3 data-number="21.4.1" class="anchored" data-anchor-id="los-comandos-de-subida-solo-de-ejemplo"><span class="header-section-number">21.4.1</span> Los comandos de subida (solo de ejemplo)</h3>
+<p>Cuando Zeus decida publicar, los comandos serán de esta forma. <strong>No los ejecutes todavía</strong>: el repositorio no existe en GitHub.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-12"><pre class="sourceCode numberSource bash code-annotation-code number-lines code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-12-1" class="code-annotation-target"><a href="#annotated-cell-12-1" aria-label="1"></a><span class="fu">git</span> remote add origin https://github.com/zeus0-3/nexuz.git</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-12-2" class="code-annotation-target"><a href="#annotated-cell-12-2" aria-label="2"></a><span class="fu">git</span> branch <span class="at">-M</span> main</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-12" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-12-3" class="code-annotation-target"><a href="#annotated-cell-12-3" aria-label="3"></a><span class="fu">git</span> push <span class="at">-u</span> origin main</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-12" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="1" data-code-annotation="1">Le dice a git dónde está el remoto y lo bautiza <code>origin</code>. <em>Para qué:</em> para que sepa a qué dirección mandar el historial. <em>Resultado:</em> tu repositorio local queda enlazado con el de GitHub.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="2" data-code-annotation="2">Renombra la rama actual a <code>main</code>. <em>Para qué:</em> para que coincida con la rama principal de GitHub. <em>Resultado:</em> la rama se llama <code>main</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-12" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-12" data-code-lines="3" data-code-annotation="3">Manda tus commits al remoto; <code>-u</code> recuerda la conexión. <em>Para qué:</em> subir el historial a internet. <em>Resultado:</em> el código aparece en GitHub y, la próxima vez, basta escribir <code>git push</code>. [doc: https://docs.github.com/es/get-started]</span>
+</dd>
+</dl>
+<p>Para los libros, Quarto trae su propio comando de publicación, <code>quarto publish gh-pages</code>, que arma el libro y lo deja en GitHub Pages. [doc: https://quarto.org/docs/publishing/github-pages.html] También es de ejemplo: aún no lo corremos.</p>
+</section>
+</section>
+<section id="resumen" class="level2" data-number="21.5">
+<h2 data-number="21.5" class="anchored" data-anchor-id="resumen"><span class="header-section-number">21.5</span> Resumen</h2>
+<ul>
+<li><strong>git</strong> guarda el historial del proyecto en <em>commits</em>, fotos con mensaje, autor y fecha.</li>
+<li><strong>GitHub</strong> guarda una copia pública del repositorio; <strong><code>git push</code></strong> la sube.</li>
+<li><strong><code>.gitignore</code></strong> lista lo que git no debe guardar: claves (<code>.env</code>), datos de uso, videos, libros armados. Las líneas con <code>!</code> son excepciones; las que empiezan con <code>#</code>, comentarios.</li>
+<li><strong>GPL-3.0</strong> protege el código y <strong>CC BY-SA 4.0</strong> los contenidos; las dos dicen: da crédito y deja abierto.</li>
+<li><strong><code>NOTICE.md</code></strong> dice de quién es NexuZ, cómo citarlo y qué hay de terceros; <strong><code>LICENSE</code></strong> es el texto legal completo de la GPL-3.0.</li>
+<li><strong>GitHub Pages</strong> publica la demo y los libros; <strong>Quarto</strong> arma los libros.</li>
+<li>Los comandos de subida de este capítulo son de ejemplo: el repositorio aún no se publica.</li>
+</ul>
+</section>
+<section id="ejercicio" class="level2" data-number="21.6">
+<h2 data-number="21.6" class="anchored" data-anchor-id="ejercicio"><span class="header-section-number">21.6</span> Ejercicio</h2>
+<p>Un ejercicio sencillo, para que lo pruebes a tu ritmo. Sin tocar el <code>.gitignore</code> de NexuZ, adivina: ¿se subiría a GitHub un archivo llamado <code>datos/sesiones/ayer.json</code>? ¿Y uno llamado <code>resultados/evaluacion/notas.md</code>? Luego compruébalo con el demo.</p>
+<p><em>Pista:</em> mira las líneas 6, 10 y 11 del <code>.gitignore</code>. Copia <code>demo.py</code> con otro nombre, agrega esos dos archivos con <code>crear(repo, "…", "x")</code> junto a los demás, y mira cuáles aparecen en la lista de <code>git status</code>.</p>
+</section>
+<section id="los-archivos-en-github" class="level2" data-number="21.7">
+<h2 data-number="21.7" class="anchored" data-anchor-id="los-archivos-en-github"><span class="header-section-number">21.7</span> Los archivos en GitHub</h2>
+<ul>
+<li><a href="https://github.com/zeus0-3/nexuz/blob/main/.gitignore"><code>.gitignore</code></a></li>
+<li><a href="https://github.com/zeus0-3/nexuz/blob/main/NOTICE.md"><code>NOTICE.md</code></a></li>
+<li><a href="https://github.com/zeus0-3/nexuz/blob/main/LICENSE"><code>LICENSE</code></a></li>
+</ul>
+<hr>
+<p><em>Código bajo GPL-3.0, contenidos bajo CC BY-SA 4.0. © 2026 Zeus Neory López Flores.</em></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./ep17-evaluar.html" class="pagination-link" aria-label="Evaluar con honestidad: P@10, nDCG@10 y el clasificador">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Evaluar con honestidad: P@10, nDCG@10 y el clasificador</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./referencias.html" class="pagination-link" aria-label="Referencias">
+        <span class="nav-page-text">Referencias</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

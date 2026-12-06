@@ -1,0 +1,7 @@
+/* Estilo común de los libros NexuZ: letra legible y bloques de código claros. */
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; src: url(fuentes/AtkinsonHyperlegible-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; src: url(fuentes/AtkinsonHyperlegible-700.woff2) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; src: url(fuentes/JetBrainsMono-400.woff2) format("woff2"); }
+body { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; font-size: 1.05rem; }
+code, pre { font-family: "JetBrains Mono", Consolas, monospace; }
+.callout-tip .callout-title-container::before { content: ""; }

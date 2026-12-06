@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>K-means (animación)</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee}
+canvas{position:absolute;left:0;top:0}
+#tit{position:absolute;left:1080px;top:70px;width:760px;font-size:56px;font-weight:700;color:#a78bfa}
+#paso{position:absolute;left:1080px;top:190px;width:760px;font-size:42px;line-height:1.3}
+#form{position:absolute;left:1080px;top:520px;width:760px;font-family:JBMono,monospace;font-size:34px;color:#4fc1ff;line-height:1.4}
+#sil{position:absolute;left:1080px;top:700px;width:720px;padding:28px 32px;border:3px solid #3ddc97;border-radius:18px;font-size:40px;line-height:1.3;background:#15171d;opacity:0}
+#sil b{color:#3ddc97}
+#it{position:absolute;left:1080px;top:960px;font-family:JBMono,monospace;font-size:34px;color:#9a9aab}
+</style></head><body>
+<div id="esc"><canvas id="c" width="1920" height="1080"></canvas>
+<div id="tit">K-means</div><div id="paso"></div><div id="form"></div><div id="sil"></div><div id="it"></div></div>
+<script>
+const P=[[0.288,-0.183],[0.418,0.017],[0.338,-0.083],[0.334,-0.231],[0.289,-0.081],[0.173,0.139],[0.222,0.422],[0.289,-0.07],[0.15,0.055],[0.147,0.132],[0.236,-0.092],[0.218,0.109],[0.274,-0.041],[0.258,-0.019],[0.227,0.438],[0.321,0.025],[0.341,0.112],[0.274,0.118],[0.223,0.12],[0.309,0.144],[0.351,0.035],[0.418,-0.097],[0.307,-0.065],[0.269,-0.065],[0.301,-0.016],[0.359,-0.273],[0.322,0.096],[0.305,0.073],[0.283,0.156],[0.211,0.042],[0.221,0.082],[0.329,-0.311],[0.262,0.09],[0.333,-0.107],[0.259,-0.104],[0.061,-0.132],[0.351,-0.16],[0.215,-0.064],[0.32,0.195],[0.246,0.053],[0.224,-0.053],[0.123,-0.008],[0.329,0.086],[0.237,-0.036],[0.28,0.437],[0.282,-0.049],[0.355,-0.106],[0.305,-0.157],[0.204,0.062],[0.224,0.364],[0.284,0.12],[0.295,-0.07],[0.402,-0.249],[0.273,-0.035],[0.291,0.006],[0.36,0.082],[0.21,-0.016],[0.329,-0.096],[0.247,-0.129],[0.274,0.001],[0.311,-0.019],[0.267,-0.045],[0.267,-0.07],[0.336,-0.029],[0.305,0.087],[0.232,0.039],[0.255,0.097],[0.258,-0.121],[0.316,0.157],[0.236,-0.027],[0.304,0.172],[0.375,0.033],[0.191,-0.059],[0.276,0.158],[0.243,-0.129],[0.336,-0.112],[0.332,0.008],[0.322,0.074],[0.303,0.198],[0.337,-0.012],[0.251,-0.079],[0.309,-0.198],[0.29,-0.051],[0.276,0.182],[0.278,-0.054],[0.227,-0.108],[0.19,-0.058],[0.342,-0.158],[0.287,-0.001],[0.29,0.094],[0.287,0.044],[0.171,-0.082],[0.24,0.069],[0.321,-0.286],[0.268,0.167],[0.292,0.062],[0.288,0.035],[0.281,-0.179],[0.321,0.109],[0.315,0.047]], K=3, X0=80, Y0=80, W=900, H=920;
+// Normaliza el mapa 2D al área de dibujo (cada eje por separado)
+const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
+const mnx=Math.min(...xs), mxx=Math.max(...xs), mny=Math.min(...ys), mxy=Math.max(...ys);
+const Q=P.map(p=>[(p[0]-mnx)/(mxx-mnx), (p[1]-mny)/(mxy-mny)]);
+const COL=["#a78bfa","#4fc1ff","#3ddc97"], GRIS="#6b6d7a";
+// Centros iniciales: K puntos elegidos con una semilla fija
+let s=7; const rnd=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+let C=[]; const usados=new Set();
+while(C.length<K){const i=Math.floor(rnd()*Q.length); if(!usados.has(i)){usados.add(i);C.push(Q[i].slice());}}
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+const asigna=c=>Q.map(p=>{let b=0;for(let k=1;k<K;k++)if(d2(p,c[k])<d2(p,c[b]))b=k;return b;});
+// Itera hasta estabilizar
+const pasos=[]; let lab=null;
+for(let it=0;it<30;it++){
+  const nuevo=asigna(C), igual=lab&&nuevo.every((v,i)=>v===lab[i]);
+  const antes=C.map(c=>c.slice());
+  const dest=C.map((c,k)=>{const m=Q.filter((_,i)=>nuevo[i]===k);return m.length?[m.reduce((a,p)=>a+p[0],0)/m.length,m.reduce((a,p)=>a+p[1],0)/m.length]:c.slice();});
+  pasos.push({ant:lab,lab:nuevo,c0:antes,c1:dest,igual:!!igual});
+  lab=nuevo; if(igual)break; C=dest;
+}
+// Línea de tiempo (ms)
+const T_PUNTOS=2800, T_CENTROS=3000, T_FIN=4500;
+const n=pasos.length, tIt=Math.min(3600,Math.max(2400,(34000-T_PUNTOS-T_CENTROS-T_FIN)/n));
+const T0=T_PUNTOS+T_CENTROS, DUR=Math.round(T0+n*tIt+T_FIN);
+window.ANIM_DURACION_MS=DUR;
+const cv=document.getElementById('c'), g=cv.getContext('2d');
+const px=p=>X0+p[0]*W, py=p=>Y0+(1-p[1])*H;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t), cl=t=>Math.max(0,Math.min(1,t));
+const $=id=>document.getElementById(id);
+function centro(p,col,esc,borde){
+  const x=px(p),y=py(p),r=30*esc; if(r<=0)return;
+  g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#0e0f13";g.fill();
+  g.lineWidth=7;g.strokeStyle=col;g.stroke();
+  g.beginPath();g.moveTo(x-r*.55,y);g.lineTo(x+r*.55,y);g.moveTo(x,y-r*.55);g.lineTo(x,y+r*.55);g.lineWidth=6;g.stroke();
+}
+function texto(paso,form,it,sil){
+  $('paso').innerHTML=paso;$('form').innerHTML=form;$('it').textContent=it;
+  $('sil').style.opacity=sil;
+}
+function dibuja(t){
+  g.clearRect(0,0,1920,1080);
+  g.fillStyle="#15171d";g.beginPath();g.roundRect(X0-30,Y0-30,W+60,H+60,24);g.fill();
+  let paso="",form="",itx="",sil=0;
+  const ap=ease(t/T_PUNTOS);
+  // Estado de color y centros según la fase
+  let etiq=new Array(P.length).fill(-1), flash=new Array(P.length).fill(0), cs=null, esc=0, tgt=null;
+  if(t<T_PUNTOS){paso="Tenemos puntos en el mapa. Cada uno es un artículo, todavía sin grupo.";}
+  else if(t<T0){
+    cs=pasos[0].c0; esc=ease((t-T_PUNTOS)/900);
+    paso="Elegimos <b>k = "+K+"</b> centros al azar. Un centro es un punto que representa a su grupo.";
+    form="k = "+K+"  (número de grupos)";
+  }else{
+    const i=Math.min(n-1,Math.floor((t-T0)/tIt)), f=(t-T0-i*tIt)/tIt, st=pasos[i];
+    esc=1; itx="vuelta "+(i+1);
+    const fa=cl(f/0.5), fm=cl((f-0.55)/0.4);
+    if(i>0||f>0){etiq=(st.ant||new Array(P.length).fill(-1)).slice();}
+    if(f<0.55){
+      cs=st.c0;
+      paso="<b>Paso 1.</b> Cada punto se pinta del color del centro más cercano.";
+      form="grupo(punto) = centro más cercano";
+      // barrido de izquierda a derecha por posición x
+      const ord=Q.map((p,j)=>[p[0],j]).sort((a,b)=>a[0]-b[0]);
+      ord.forEach(([_,j],r)=>{const tj=r/P.length;
+        if(tj<=fa){etiq[j]=st.lab[j]; flash[j]=cl(1-(fa-tj)*6);} });
+    }else{
+      etiq=st.lab.slice();
+      const m=ease(fm);
+      cs=st.c0.map((c,k)=>[c[0]+(st.c1[k][0]-c[0])*m,c[1]+(st.c1[k][1]-c[1])*m]);
+      if(st.igual){paso="Ya ningún punto cambia de grupo ni se mueve un centro: <b>se estabilizó</b>.";form="sin cambios = fin";}
+      else{paso="<b>Paso 2.</b> Cada centro se mueve al promedio de sus puntos.";form="centro = promedio de sus puntos";}
+    }
+    if(t>=T0+n*tIt-tIt*0.45||(i===n-1&&f>0.55)){
+      if(i===n-1&&f>0.55){paso="Ya ningún punto cambia de grupo ni se mueve un centro: <b>se estabilizó</b>.";form="sin cambios = fin";}
+    }
+    if(t>T0+n*tIt){etiq=pasos[n-1].lab.slice();cs=pasos[n-1].c1;
+      paso="Repetimos los pasos 1 y 2 hasta que nada cambie. Quedan "+K+" grupos de artículos parecidos.";
+      form="repetir hasta estabilizar";itx="";
+      sil=ease((t-T0-n*tIt-600)/700);}
+  }
+  $('sil').innerHTML="<b>silhouette:</b> se elige el <i>k</i> con mayor valor";
+  // líneas de asignación
+  if(cs)P.forEach((_,j)=>{if(flash[j]>0&&etiq[j]>=0){g.globalAlpha=flash[j]*.8;g.strokeStyle=COL[etiq[j]];g.lineWidth=3;g.beginPath();g.moveTo(px(Q[j]),py(Q[j]));g.lineTo(px(cs[etiq[j]]),py(cs[etiq[j]]));g.stroke();g.globalAlpha=1;}});
+  Q.forEach((p,j)=>{
+    const a=ap*(ap<1&&false?1:1);
+    g.globalAlpha=ap;g.beginPath();g.arc(px(p),py(p),13+flash[j]*6,0,7);
+    g.fillStyle=etiq[j]>=0?COL[etiq[j]]:GRIS;g.fill();g.globalAlpha=1;});
+  if(cs)cs.forEach((c,k)=>centro(c,etiq.some(e=>e>=0)||t>=T0?COL[k]:"#ffffff",esc));
+  texto(paso,form,itx,sil);
+}
+function ajusta(){const e=$('esc'),s=Math.min(innerWidth/1920,innerHeight/1080);
+  e.style.transform="scale("+s+")";e.style.left=(innerWidth-1920*s)/2+"px";e.style.top=(innerHeight-1080*s)/2+"px";}
+addEventListener('resize',ajusta);ajusta();
+const pausa=new URLSearchParams(location.search).get('pausa')==='1';
+const t_ini_param=new URLSearchParams(location.search).get('t');
+Promise.all([document.fonts.load('700 40px Atkinson'),document.fonts.load('400 40px Atkinson'),document.fonts.load('400 34px JBMono')]).catch(()=>{}).then(()=>{
+  if(t_ini_param!==null){dibuja(+t_ini_param);window.ANIM_LISTA=true;return;}
+  if(pausa){dibuja(DUR);window.ANIM_LISTA=true;return;}
+  const t0=performance.now();window.ANIM_LISTA=true;
+  (function loop(){const t=performance.now()-t0;dibuja(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(loop);})();
+});
+</script></body></html>
