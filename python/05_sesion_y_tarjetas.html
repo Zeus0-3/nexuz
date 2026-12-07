@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 5 · La sesión: consulta inicial, tarjetas y rondas · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 05_sesion_y_tarjetas.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="05_sesion_y_tarjetas.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 5 · La sesión: consulta inicial, tarjetas y rondas</h1>
+<p><b>Qué hace:</b> Guarda la sesión, arma la consulta (acotada + centro del grupo + pistas), elige las tarjetas de cada ronda y lleva la cuenta de lo que la persona deja o tira.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Tarjetas y rondas).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>v3/sesion.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–13</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>v3, parte <span class="d">1.</span> Busca en OpenAlex con los filtros del paso <span class="d">1</span> y guarda la sesión.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> json
+<span class="n">3</span><span class="k">from</span> datetime <span class="k">import</span> datetime
+<span class="n">4</span>
+<span class="n">5</span><span class="k">from</span> pasos <span class="k">import</span> RAIZ
+<span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> fuentes
+<span class="n">7</span><span class="k">from</span> v3.fuentes <span class="k">import</span> doab, doaj, openalex, pago, semanticscholar, unpaywall  <span class="c"># noqa: F401  (se cargan para getattr)</span>
+<span class="n">8</span>
+<span class="n">9</span>SESIONES = RAIZ / <span class="s">&quot;datos&quot;</span> / <span class="s">&quot;sesiones&quot;</span>
+<span class="n">10</span><span class="c"># Lo que cambia cada intención en la búsqueda. Las demás solo reordenan en la parte 2.</span>
+<span class="n">11</span>INTENCIONES = {<span class="s">&quot;ya_lo_hizo&quot;</span>: {<span class="s">&quot;sort&quot;</span>: <span class="s">&quot;cited_by_count:desc&quot;</span>}, <span class="s">&quot;como_lo_hicieron&quot;</span>: {<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;article|review&quot;</span>}}</pre>
+<div class="celda-md"><h3><code>buscar</code> · líneas 14–24</h3>
+<p>Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache.</p></div>
+<pre class="codigo"><span class="n">14</span><span class="k">def</span> buscar(s, n=<span class="d">100</span>):
+<span class="n">15</span>    <span class="s">&quot;&quot;&quot;</span>Busca en OpenAlex (y en DOAB/DOAJ si el usuario las encendió). Usa la caché de datos/cache.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">16</span>    intencion = INTENCIONES.get(s.get(<span class="s">&quot;intencion&quot;</span>), {})
+<span class="n">17</span>    f = {**s, <span class="s">&quot;tipo_intencion&quot;</span>: intencion.get(<span class="s">&quot;tipo&quot;</span>), <span class="s">&quot;sort&quot;</span>: intencion.get(<span class="s">&quot;sort&quot;</span>)}
+<span class="n">18</span>    registros = fuentes.openalex.buscar(s[<span class="s">&quot;pregunta&quot;</span>], f, n)
+<span class="n">19</span>    <span class="k">for</span> nombre <span class="k">in</span> s.get(<span class="s">&quot;fuentes_extra&quot;</span>, []):   <span class="c"># apagadas por defecto</span>
+<span class="n">20</span>        <span class="k">try</span>:   <span class="c"># si una fuente falla, las demás siguen</span>
+<span class="n">21</span>            registros += getattr(fuentes, nombre).buscar(s[<span class="s">&quot;pregunta&quot;</span>], f, n)
+<span class="n">22</span>        <span class="k">except</span> Exception <span class="k">as</span> error:
+<span class="n">23</span>            s.setdefault(<span class="s">&quot;avisos_fuentes&quot;</span>, []).append(f<span class="s">&quot;{nombre} no respondió: {type(error).__name__}&quot;</span>)
+<span class="n">24</span>    <span class="k">return</span> unpaywall.corregir_acceso(registros)   <span class="c"># solo actúa si hay UNPAYWALL_EMAIL en .env</span></pre>
+<div class="celda-md"><h3><code>nueva</code> · líneas 27–35</h3>
+<p>Busca y guarda la sesión en datos/sesiones/ para el historial.</p></div>
+<pre class="codigo"><span class="n">27</span><span class="k">def</span> nueva(s):
+<span class="n">28</span>    <span class="s">&quot;&quot;&quot;</span>Busca y guarda la sesión en datos/sesiones/ para el historial.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">29</span>    s[<span class="s">&quot;registros&quot;</span>] = buscar(s)
+<span class="n">30</span>    s[<span class="s">&quot;pago&quot;</span>], s[<span class="s">&quot;avisos&quot;</span>] = pago.buscar(s[<span class="s">&quot;pregunta&quot;</span>])   <span class="c"># [] si no hay claves en .env</span>
+<span class="n">31</span>    s[<span class="s">&quot;avisos&quot;</span>] += s.pop(<span class="s">&quot;avisos_fuentes&quot;</span>, [])
+<span class="n">32</span>    s[<span class="s">&quot;paso&quot;</span>] = <span class="s">&quot;buscado&quot;</span>
+<span class="n">33</span>    s[<span class="s">&quot;id&quot;</span>] = datetime.now().strftime(<span class="s">&quot;%Y%m%d-%H%M%S&quot;</span>)
+<span class="n">34</span>    s[<span class="s">&quot;fecha&quot;</span>] = datetime.now().strftime(<span class="s">&quot;%d/%m/%Y %H:%M&quot;</span>)
+<span class="n">35</span>    <span class="k">return</span> guardar(s)</pre>
+<div class="celda-md"><h3><code>guardar</code> · líneas 38–42</h3>
+<p>Escribe la sesión tal como va (así se puede retomar en cualquier paso).</p></div>
+<pre class="codigo"><span class="n">38</span><span class="k">def</span> guardar(s):
+<span class="n">39</span>    <span class="s">&quot;&quot;&quot;</span>Escribe la sesión tal como va (así se puede retomar en cualquier paso).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">40</span>    SESIONES.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">41</span>    (SESIONES / f<span class="s">&quot;{s[&#x27;id&#x27;]}.json&quot;</span>).write_text(json.dumps(s, ensure_ascii=<span class="k">False</span>), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">42</span>    <span class="k">return</span> s</pre>
+<div class="celda-md"><h3><code>historial</code> · líneas 45–48</h3>
+<p>Lista de sesiones guardadas, la más nueva primero (sin los registros).</p></div>
+<pre class="codigo"><span class="n">45</span><span class="k">def</span> historial():
+<span class="n">46</span>    <span class="s">&quot;&quot;&quot;</span>Lista de sesiones guardadas, la más nueva primero (sin los registros).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">47</span>    todas = [json.loads(p.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>)) <span class="k">for</span> p <span class="k">in</span> sorted(SESIONES.glob(<span class="s">&quot;*.json&quot;</span>), reverse=<span class="k">True</span>)]
+<span class="n">48</span>    <span class="k">return</span> [{k: v <span class="k">for</span> k, v <span class="k">in</span> s.items() <span class="k">if</span> k <span class="k">in</span> (<span class="s">&quot;id&quot;</span>, <span class="s">&quot;fecha&quot;</span>, <span class="s">&quot;modo&quot;</span>, <span class="s">&quot;pregunta&quot;</span>, <span class="s">&quot;paso&quot;</span>)} <span class="k">for</span> s <span class="k">in</span> todas]</pre>
+<div class="celda-md"><h3><code>abrir</code> · líneas 51–52</h3></div>
+<pre class="codigo"><span class="n">51</span><span class="k">def</span> abrir(id_sesion):
+<span class="n">52</span>    <span class="k">return</span> json.loads((SESIONES / f<span class="s">&quot;{id_sesion}.json&quot;</span>).read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))</pre>
+<div class="celda-md"><h2>Archivo <code>v3/flujo.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–18</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>v3, partes <span class="d">2</span> a <span class="d">5</span>: enfoque, tarjetas, rondas Rocchio y resultado.
+<span class="n">2</span>Todo se hace sobre los mismos ~<span class="d">100</span> documentos de la búsqueda: no gasta saldo de OpenAlex.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">3</span><span class="k">import</span> random
+<span class="n">4</span><span class="k">import</span> re
+<span class="n">5</span>
+<span class="n">6</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">7</span>
+<span class="n">8</span><span class="k">from</span> pasos <span class="k">import</span> paso2_limpiar <span class="k">as</span> p2, paso3_agrupar <span class="k">as</span> p3
+<span class="n">9</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> guardar_etiqueta, ordenes
+<span class="n">10</span><span class="k">from</span> v3 <span class="k">import</span> aprender, conceptos, exportar, llm, sesion
+<span class="n">11</span>
+<span class="n">12</span><span class="c"># Términos de cada intención: entran a la consulta con peso menor (como Rocchio).</span>
+<span class="n">13</span>PISTAS = {<span class="s">&quot;entender&quot;</span>: <span class="s">&quot;introduction overview tutorial review&quot;</span>, <span class="s">&quot;formula&quot;</span>: <span class="s">&quot;equation model derivation method&quot;</span>,
+<span class="n">14</span>          <span class="s">&quot;ejemplos&quot;</span>: <span class="s">&quot;case study application example&quot;</span>, <span class="s">&quot;como_lo_hicieron&quot;</span>: <span class="s">&quot;experimental setup measured simulation&quot;</span>,
+<span class="n">15</span>          <span class="s">&quot;validar&quot;</span>: <span class="s">&quot;validation comparison accuracy error&quot;</span>}
+<span class="n">16</span>MAX_RONDAS = <span class="d">3</span></pre>
+<div class="celda-md"><h3><code>matriz</code> · líneas 19–21</h3></div>
+<pre class="codigo"><span class="n">19</span><span class="k">def</span> matriz(s):
+<span class="n">20</span>    vec, X = p2.vectorizar([p2.texto(r) <span class="k">for</span> r <span class="k">in</span> s[<span class="s">&quot;registros&quot;</span>]])
+<span class="n">21</span>    <span class="k">return</span> vec, X</pre>
+<div class="celda-md"><h3><code>tarjeta</code> · líneas 24–28</h3>
+<p>Lo que ve el usuario en cada tarjeta (sin el &#x27;por qué&#x27;, la ronda 1 es a ciegas).</p></div>
+<pre class="codigo"><span class="n">24</span><span class="k">def</span> tarjeta(r, i):
+<span class="n">25</span>    <span class="s">&quot;&quot;&quot;</span>Lo que ve el usuario en cada tarjeta (sin el <span class="s">&#x27;por qué&#x27;</span>, la ronda <span class="d">1</span> es a ciegas).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">26</span>    <span class="k">return</span> {<span class="s">&quot;i&quot;</span>: i, <span class="s">&quot;titulo&quot;</span>: r[<span class="s">&quot;titulo&quot;</span>], <span class="s">&quot;resumen&quot;</span>: (r.get(<span class="s">&quot;resumen&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>)[:<span class="d">700</span>], <span class="s">&quot;anio&quot;</span>: r.get(<span class="s">&quot;anio&quot;</span>),
+<span class="n">27</span>            <span class="s">&quot;tipo&quot;</span>: r.get(<span class="s">&quot;tipo&quot;</span>), <span class="s">&quot;fuente&quot;</span>: r.get(<span class="s">&quot;fuente&quot;</span>), <span class="s">&quot;enlace&quot;</span>: r.get(<span class="s">&quot;enlace&quot;</span>),
+<span class="n">28</span>            <span class="s">&quot;acceso_abierto&quot;</span>: r.get(<span class="s">&quot;acceso_abierto&quot;</span>)}</pre>
+<div class="celda-md"><h3><code>vista</code> · líneas 31–35</h3>
+<p>Guarda la última pantalla en la sesión (para retomar) y la devuelve.</p></div>
+<pre class="codigo"><span class="n">31</span><span class="k">def</span> vista(s, v):
+<span class="n">32</span>    <span class="s">&quot;&quot;&quot;</span>Guarda la última pantalla en la sesión (para retomar) y la devuelve.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">33</span>    s[<span class="s">&quot;paso&quot;</span>], s[<span class="s">&quot;vista&quot;</span>] = v[<span class="s">&quot;paso&quot;</span>], v
+<span class="n">34</span>    sesion.guardar(s)
+<span class="n">35</span>    <span class="k">return</span> v</pre>
+<div class="celda-md"><h3><code>enfoque</code> · líneas 38–60</h3></div>
+<pre class="codigo"><span class="n">38</span><span class="k">def</span> enfoque(d):
+<span class="n">39</span>    s = sesion.abrir(d[<span class="s">&quot;id&quot;</span>])
+<span class="n">40</span>    <span class="k">if</span> s.get(<span class="s">&quot;vista&quot;</span>) <span class="k">and</span> s[<span class="s">&quot;paso&quot;</span>] != <span class="s">&quot;buscado&quot;</span>:   <span class="c"># ya estaba calculado</span>
+<span class="n">41</span>        <span class="k">return</span> s[<span class="s">&quot;vista&quot;</span>]
+<span class="n">42</span>    s[<span class="s">&quot;registros&quot;</span>] = p2.quitar_repetidos(s[<span class="s">&quot;registros&quot;</span>])
+<span class="n">43</span>    <span class="k">if</span> len(s[<span class="s">&quot;registros&quot;</span>]) &lt; <span class="d">12</span>:
+<span class="n">44</span>        <span class="k">raise</span> ValueError(f<span class="s">&quot;Llegaron solo {len(s[&#x27;registros&#x27;])} documentos. Prueba en inglés o con menos filtros.&quot;</span>)
+<span class="n">45</span>    vec, X = matriz(s)
+<span class="n">46</span>    terminos = p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">47</span>    Xg = p3.sin_consulta(X, vec, terminos) <span class="k">if</span> terminos <span class="k">else</span> X
+<span class="n">48</span>    km, _ = p3.elegir_k(Xg)
+<span class="n">49</span>    etiquetas = p3.nombrar_grupos(km, Xg, vec, terminos)
+<span class="n">50</span>    grupos = [{<span class="s">&quot;etiqueta&quot;</span>: <span class="s">&quot;, &quot;</span>.join(list(dict.fromkeys(<span class="s">&quot; &quot;</span>.join(e).split()))[:<span class="d">3</span>]),   <span class="c"># sin palabras repetidas</span>
+<span class="n">51</span>               <span class="s">&quot;titulos&quot;</span>: [r[<span class="s">&quot;titulo&quot;</span>] <span class="k">for</span> r, g <span class="k">in</span> zip(s[<span class="s">&quot;registros&quot;</span>], km.labels_) <span class="k">if</span> g == k][:<span class="d">3</span>]}
+<span class="n">52</span>              <span class="k">for</span> k, e <span class="k">in</span> enumerate(etiquetas)]
+<span class="n">53</span>    pregunta = (llm.respaldo(grupos, s[<span class="s">&quot;pregunta&quot;</span>]) <span class="k">if</span> d.get(<span class="s">&quot;sin_llm&quot;</span>)
+<span class="n">54</span>                <span class="k">else</span> llm.preguntar_enfoque(grupos, s[<span class="s">&quot;pregunta&quot;</span>], s[<span class="s">&quot;modo&quot;</span>]))
+<span class="n">55</span>    otra = sesion.abrir(s[<span class="s">&quot;id&quot;</span>])
+<span class="n">56</span>    <span class="k">if</span> otra[<span class="s">&quot;paso&quot;</span>] != <span class="s">&quot;buscado&quot;</span>:   <span class="c"># &quot;seguir sin LLM&quot; ganó mientras el LLM pensaba</span>
+<span class="n">57</span>        <span class="k">return</span> otra[<span class="s">&quot;vista&quot;</span>]
+<span class="n">58</span>    s[<span class="s">&quot;grupo_doc&quot;</span>] = km.labels_.tolist()
+<span class="n">59</span>    puntos = [[round(x, <span class="d">3</span>), round(y, <span class="d">3</span>), g] <span class="k">for</span> (x, y), g <span class="k">in</span> zip(p3.mapa_2d(Xg).tolist(), s[<span class="s">&quot;grupo_doc&quot;</span>])]
+<span class="n">60</span>    <span class="k">return</span> vista(s, {<span class="s">&quot;paso&quot;</span>: <span class="s">&quot;enfoque&quot;</span>, <span class="s">&quot;pregunta&quot;</span>: pregunta, <span class="s">&quot;grupos&quot;</span>: grupos, <span class="s">&quot;puntos&quot;</span>: puntos})</pre>
+<div class="celda-md"><h3><code>consulta</code> · líneas 63–70</h3>
+<p>Vector de la consulta: texto acotado + centro del grupo elegido + pistas de la intención.</p></div>
+<pre class="codigo"><span class="n">63</span><span class="k">def</span> consulta(s, vec, X):
+<span class="n">64</span>    <span class="s">&quot;&quot;&quot;</span>Vector de la consulta: texto acotado + centro del grupo elegido + pistas de la intención.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">65</span>    q = vec.transform([s[<span class="s">&quot;acotada&quot;</span>]]).toarray()[<span class="d">0</span>]
+<span class="n">66</span>    miembros = [i <span class="k">for</span> i, g <span class="k">in</span> enumerate(s[<span class="s">&quot;grupo_doc&quot;</span>]) <span class="k">if</span> g == s[<span class="s">&quot;opcion&quot;</span>]]
+<span class="n">67</span>    q = q + <span class="d">0.5</span> * aprender._media(X, miembros) + <span class="d">0.3</span> * vec.transform([PISTAS.get(s.get(<span class="s">&quot;intencion&quot;</span>), <span class="s">&quot;&quot;</span>)]).toarray()[<span class="d">0</span>]
+<span class="n">68</span>    dejados = [i <span class="k">for</span> r <span class="k">in</span> s[<span class="s">&quot;rondas&quot;</span>] <span class="k">for</span> i <span class="k">in</span> r[<span class="s">&quot;dejados&quot;</span>]]
+<span class="n">69</span>    tirados = [i <span class="k">for</span> r <span class="k">in</span> s[<span class="s">&quot;rondas&quot;</span>] <span class="k">for</span> i <span class="k">in</span> r[<span class="s">&quot;tirados&quot;</span>]]
+<span class="n">70</span>    <span class="k">return</span> aprender.rocchio(q, X, dejados, tirados), dejados</pre>
+<div class="celda-md"><h3><code>elegir</code> · líneas 73–93</h3>
+<p>Ronda 1 = pozo a ciegas: top 10 de palabras clave, OpenAlex y NexuZ, revuelto.</p></div>
+<pre class="codigo"><span class="n">73</span><span class="k">def</span> elegir(d):
+<span class="n">74</span>    <span class="s">&quot;&quot;&quot;</span>Ronda <span class="d">1</span> = pozo a ciegas: top <span class="d">10</span> de palabras clave, OpenAlex y NexuZ, revuelto.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">75</span>    s = sesion.abrir(d[<span class="s">&quot;id&quot;</span>])
+<span class="n">76</span>    <span class="k">if</span> d.get(<span class="s">&quot;general&quot;</span>):   <span class="c"># evaluación: la pregunta tal cual, sin acotar a un grupo</span>
+<span class="n">77</span>        s[<span class="s">&quot;opcion&quot;</span>], texto = -<span class="d">1</span>, s[<span class="s">&quot;pregunta&quot;</span>]
+<span class="n">78</span>    <span class="k">else</span>:
+<span class="n">79</span>        s[<span class="s">&quot;opcion&quot;</span>] = int(d[<span class="s">&quot;opcion&quot;</span>])
+<span class="n">80</span>        texto = s[<span class="s">&quot;vista&quot;</span>][<span class="s">&quot;pregunta&quot;</span>][<span class="s">&quot;opciones&quot;</span>][s[<span class="s">&quot;opcion&quot;</span>]][<span class="s">&quot;consulta_acotada&quot;</span>]
+<span class="n">81</span>    s[<span class="s">&quot;acotada&quot;</span>] = re.sub(r<span class="s">&#x27;&quot;|\b(AND|OR|NOT)\b&#x27;</span>, <span class="s">&quot; &quot;</span>, texto)   <span class="c"># el LLM a veces escribe sintaxis booleana</span>
+<span class="n">82</span>    s[<span class="s">&quot;rondas&quot;</span>], vec, X = [], *matriz(s)
+<span class="n">83</span>    q, _ = consulta(s, vec, X)
+<span class="n">84</span>    similitud = (X @ q).tolist()
+<span class="n">85</span>    columnas = [vec.vocabulary_[t] <span class="k">for</span> t <span class="k">in</span> p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])]
+<span class="n">86</span>    por_que = [[c <span class="k">for</span> c <span class="k">in</span> columnas <span class="k">if</span> X[i, c] &gt; <span class="d">0</span>] <span class="k">for</span> i <span class="k">in</span> range(X.shape[<span class="d">0</span>])]
+<span class="n">87</span>    s[<span class="s">&quot;pozo&quot;</span>] = str(aprender.pozo_tarjetas(s[<span class="s">&quot;registros&quot;</span>], similitud, por_que, [s[<span class="s">&quot;acotada&quot;</span>]], s[<span class="s">&quot;pregunta&quot;</span>],
+<span class="n">88</span>                                           f<span class="s">&quot;sesion_{s[&#x27;id&#x27;]}&quot;</span>))
+<span class="n">89</span>    s[<span class="s">&quot;ordenes&quot;</span>] = ordenes(por_que, similitud)   <span class="c"># se guardan para medir P@10 y nDCG@10</span>
+<span class="n">90</span>    indices = sorted({i <span class="k">for</span> o <span class="k">in</span> s[<span class="s">&quot;ordenes&quot;</span>].values() <span class="k">for</span> i <span class="k">in</span> o[:<span class="d">10</span>]})
+<span class="n">91</span>    random.Random(<span class="d">42</span>).shuffle(indices)
+<span class="n">92</span>    s[<span class="s">&quot;vistos&quot;</span>] = indices
+<span class="n">93</span>    <span class="k">return</span> vista(s, {<span class="s">&quot;paso&quot;</span>: <span class="s">&quot;tarjetas&quot;</span>, <span class="s">&quot;ronda&quot;</span>: <span class="d">1</span>, <span class="s">&quot;tarjetas&quot;</span>: [tarjeta(s[<span class="s">&quot;registros&quot;</span>][i], i) <span class="k">for</span> i <span class="k">in</span> indices]})</pre>
+<div class="celda-md"><h3><code>ronda</code> · líneas 96–111</h3>
+<p>Guarda lo dejado/tirado y, con Rocchio, reordena los mismos documentos (10 nuevos).</p></div>
+<pre class="codigo"><span class="n">96</span><span class="k">def</span> ronda(d):
+<span class="n">97</span>    <span class="s">&quot;&quot;&quot;</span>Guarda lo dejado/tirado y, con Rocchio, reordena los mismos documentos (<span class="d">10</span> nuevos).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">98</span>    s = sesion.abrir(d[<span class="s">&quot;id&quot;</span>])
+<span class="n">99</span>    s[<span class="s">&quot;rondas&quot;</span>].append({<span class="s">&quot;dejados&quot;</span>: d[<span class="s">&quot;dejados&quot;</span>], <span class="s">&quot;tirados&quot;</span>: d[<span class="s">&quot;tirados&quot;</span>]})
+<span class="n">100</span>    <span class="k">if</span> len(s[<span class="s">&quot;rondas&quot;</span>]) == <span class="d">1</span>:   <span class="c"># etiquetas del pozo para P@10 y nDCG@10</span>
+<span class="n">101</span>        <span class="k">for</span> i <span class="k">in</span> d[<span class="s">&quot;dejados&quot;</span>] + d[<span class="s">&quot;tirados&quot;</span>]:
+<span class="n">102</span>            guardar_etiqueta(s[<span class="s">&quot;pozo&quot;</span>], s[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;openalex_id&quot;</span>], int(i <span class="k">in</span> d[<span class="s">&quot;dejados&quot;</span>]))
+<span class="n">103</span>    <span class="k">if</span> len(s[<span class="s">&quot;rondas&quot;</span>]) &gt;= MAX_RONDAS <span class="k">or</span> d.get(<span class="s">&quot;terminar&quot;</span>):
+<span class="n">104</span>        <span class="k">return</span> resultado({<span class="s">&quot;id&quot;</span>: s[<span class="s">&quot;id&quot;</span>]}, s)
+<span class="n">105</span>    vec, X = matriz(s)
+<span class="n">106</span>    q, _ = consulta(s, vec, X)
+<span class="n">107</span>    nuevos = [i <span class="k">for</span> i <span class="k">in</span> np.argsort(-(X @ q)) <span class="k">if</span> i <span class="k">not</span> <span class="k">in</span> s[<span class="s">&quot;vistos&quot;</span>]][:<span class="d">10</span>]
+<span class="n">108</span>    s[<span class="s">&quot;vistos&quot;</span>] += [int(i) <span class="k">for</span> i <span class="k">in</span> nuevos]
+<span class="n">109</span>    aviso = aprender.aviso_ronda(X, vec, d[<span class="s">&quot;dejados&quot;</span>], d[<span class="s">&quot;tirados&quot;</span>])
+<span class="n">110</span>    <span class="k">return</span> vista(s, {<span class="s">&quot;paso&quot;</span>: <span class="s">&quot;tarjetas&quot;</span>, <span class="s">&quot;ronda&quot;</span>: len(s[<span class="s">&quot;rondas&quot;</span>]) + <span class="d">1</span>, <span class="s">&quot;aviso&quot;</span>: aviso,
+<span class="n">111</span>                     <span class="s">&quot;tarjetas&quot;</span>: [tarjeta(s[<span class="s">&quot;registros&quot;</span>][i], int(i)) <span class="k">for</span> i <span class="k">in</span> nuevos]})</pre>
+<div class="celda-md"><h3><code>resultado</code> · líneas 114–132</h3>
+<p>Grafo de conceptos (con lo dejado) y lista de lectura MMR de tamaño n.</p></div>
+<pre class="codigo"><span class="n">114</span><span class="k">def</span> resultado(d, s=<span class="k">None</span>):
+<span class="n">115</span>    <span class="s">&quot;&quot;&quot;</span>Grafo de conceptos (con lo dejado) y lista de lectura MMR de tamaño n.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">116</span>    s = s <span class="k">or</span> sesion.abrir(d[<span class="s">&quot;id&quot;</span>])
+<span class="n">117</span>    vec, X = matriz(s)
+<span class="n">118</span>    q, dejados = consulta(s, vec, X)
+<span class="n">119</span>    similitud = X @ q
+<span class="n">120</span>    dejados = dejados <span class="k">or</span> [int(i) <span class="k">for</span> i <span class="k">in</span> np.argsort(-similitud)[:<span class="d">10</span>]]   <span class="c"># si no dejó nada</span>
+<span class="n">121</span>    red = conceptos.grafo(X, vec, dejados, [s[<span class="s">&quot;grupo_doc&quot;</span>][i] <span class="k">for</span> i <span class="k">in</span> dejados], s[<span class="s">&quot;pregunta&quot;</span>],
+<span class="n">122</span>                          int(d.get(<span class="s">&quot;conceptos&quot;</span>, <span class="d">40</span>)))
+<span class="n">123</span>    nombres = vec.get_feature_names_out()
+<span class="n">124</span>    lista = []
+<span class="n">125</span>    <span class="k">for</span> i <span class="k">in</span> aprender.mmr(similitud.tolist(), X, int(d.get(<span class="s">&quot;n&quot;</span>, <span class="d">10</span>))):
+<span class="n">126</span>        aporte = X[i].toarray()[<span class="d">0</span>] * q   <span class="c"># términos que acercan el documento a tu consulta</span>
+<span class="n">127</span>        lista.append({**tarjeta(s[<span class="s">&quot;registros&quot;</span>][i], i),
+<span class="n">128</span>                      <span class="s">&quot;por_que&quot;</span>: [str(nombres[j]) <span class="k">for</span> j <span class="k">in</span> np.argsort(-aporte)[:<span class="d">4</span>] <span class="k">if</span> aporte[j] &gt; <span class="d">0</span>]})
+<span class="n">129</span>    s[<span class="s">&quot;conceptos&quot;</span>] = [n[<span class="s">&quot;label&quot;</span>] <span class="k">for</span> n <span class="k">in</span> red[<span class="s">&quot;nodos&quot;</span>][<span class="d">1</span>:]]
+<span class="n">130</span>    s[<span class="s">&quot;lectura&quot;</span>] = lista
+<span class="n">131</span>    <span class="k">return</span> vista(s, {<span class="s">&quot;paso&quot;</span>: <span class="s">&quot;resultado&quot;</span>, <span class="s">&quot;red&quot;</span>: red, <span class="s">&quot;lista&quot;</span>: lista, <span class="s">&quot;pago&quot;</span>: s.get(<span class="s">&quot;pago&quot;</span>, []),
+<span class="n">132</span>                     <span class="s">&quot;n&quot;</span>: int(d.get(<span class="s">&quot;n&quot;</span>, <span class="d">10</span>)), <span class="s">&quot;conceptos&quot;</span>: int(d.get(<span class="s">&quot;conceptos&quot;</span>, <span class="d">40</span>))})</pre>
+<div class="celda-md"><h3><code>exportar_sesion</code> · líneas 135–138</h3></div>
+<pre class="codigo"><span class="n">135</span><span class="k">def</span> exportar_sesion(d):
+<span class="n">136</span>    s = sesion.abrir(d[<span class="s">&quot;id&quot;</span>])
+<span class="n">137</span>    lectura = [{**s[<span class="s">&quot;registros&quot;</span>][r[<span class="s">&quot;i&quot;</span>]], <span class="s">&quot;abierto&quot;</span>: r[<span class="s">&quot;acceso_abierto&quot;</span>]} <span class="k">for</span> r <span class="k">in</span> s.get(<span class="s">&quot;lectura&quot;</span>, [])]
+<span class="n">138</span>    <span class="k">return</span> {<span class="s">&quot;archivos&quot;</span>: exportar.guardar({**s, <span class="s">&quot;registros&quot;</span>: lectura})}</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

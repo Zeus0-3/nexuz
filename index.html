@@ -38,7 +38,6 @@ footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
 .grupo li a:hover{color:var(--acento)}
 .grupo li a .tipo{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);border:1px solid var(--borde);border-radius:6px;padding:1px 7px;white-space:nowrap}
 .grupo.ancho{grid-column:1/-1}
-.grupo.ancho ul{columns:2;column-gap:28px}
 .grupo.ancho li{break-inside:avoid}
 .grupo li a.todo{font-weight:700;color:var(--acento)}
 @media (max-width:700px){.grupo.ancho ul{columns:1}}
@@ -56,7 +55,7 @@ footer a{color:var(--acento)}
     <a class="pieza" href="manual/"><b>Manual de uso</b><span>Instalar, arrancar, cada paso con capturas, exportar y cómo citar.</span></a>
     <a class="pieza" href="presentacion/"><b>Presentación</b><span>10 minutos, de la problemática a cómo se exportan los resultados, con videos.</span></a>
     <a class="pieza" href="informe/"><b>Informe</b><span>45 páginas: cada técnica explicada paso a paso, con ejemplos y el código real. En línea o en PDF.</span></a>
-    <a class="pieza" href="#python"><b>Código en Python (Jupyter)</b><span>10 cuadernos en el orden del flujo, con cada función separada y explicada. Descárgalos uno a uno.</span></a>
+    <a class="pieza" href="python/"><b>Código en Python (Jupyter)</b><span>10 cuadernos en el orden del flujo, con cada función separada y explicada. Descárgalos uno a uno.</span></a>
     <a class="pieza" href="https://github.com/zeus0-3/nexuz"><b>Código fuente</b><span>Python + HTML/CSS/JS. Doble clic en NexuZ.bat para correrlo en tu PC.</span></a>
   </div>
   <section id="descargas">
@@ -97,18 +96,8 @@ footer a{color:var(--acento)}
       </div>
       <div class="grupo ancho" id="python">
         <h3>Código en Python · cuadernos Jupyter</h3>
-        <p class="nota" style="margin:0 0 10px">El código real de NexuZ en el orden del flujo, separado por función y con su explicación. Para ejecutarlos, abre cada cuaderno desde la carpeta del <a href="https://github.com/zeus0-3/nexuz" style="color:var(--acento)">repositorio</a>.</p>
         <ul>
-          <li><a href="python/01_buscar_en_openalex.ipynb" download>Paso 1 · Buscar en OpenAlex<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/02_limpiar_y_tfidf.ipynb" download>Paso 2 · Limpiar el texto y convertirlo en números (TF-IDF)<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/03_agrupar_kmeans.ipynb" download>Paso 3 · Agrupar con K-means y dibujar el mapa 2D<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/04_pregunta_de_enfoque_llm.ipynb" download>Paso 4 · La única llamada al modelo de lenguaje<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/05_sesion_y_tarjetas.ipynb" download>Paso 5 · La sesión: consulta inicial, tarjetas y rondas<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/06_rocchio_y_mmr.ipynb" download>Paso 6 · Aprender de las tarjetas (Rocchio) y armar la lista (MMR)<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/07_grafo_de_conceptos.ipynb" download>Paso 7 · El grafo de conceptos<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/08_exportar.ipynb" download>Paso 8 · Exportar la lista (.md, .bib, .ris)<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/09_metricas_p10_ndcg.ipynb" download>Paso 9 · Evaluar: P@10 y nDCG@10<span class="tipo">.ipynb</span></a></li>
-          <li><a href="python/10_clasificador_supervisado.ipynb" download>Paso 10 · El clasificador supervisado<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/">Ver los 10 cuadernos, uno por paso del flujo<span class="tipo">página</span></a></li>
           <li><a class="todo" href="python/NexuZ_cuadernos.zip" download>Los 10 cuadernos juntos<span class="tipo">.zip</span></a></li>
         </ul>
       </div>

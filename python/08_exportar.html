@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 8 · Exportar la lista (.md, .bib, .ris) · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 08_exportar.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="08_exportar.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 8 · Exportar la lista (.md, .bib, .ris)</h1>
+<p><b>Qué hace:</b> Escribe la lista de lectura como nota Markdown, BibTeX y RIS para gestores de referencias.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Exportación).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>v3/exportar.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–12</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.
+<span class="n">2</span>La imagen del grafo NO sale de aqui: se baja desde el navegador con
+<span class="n">3</span>red.canvas.frame.canvas.toDataURL(<span class="s">&quot;image/png&quot;</span>) (vis-network).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">4</span><span class="k">import</span> json
+<span class="n">5</span><span class="k">import</span> re
+<span class="n">6</span><span class="k">import</span> sys
+<span class="n">7</span><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="n">8</span>
+<span class="n">9</span>RAIZ = Path(__file__).resolve().parent.parent
+<span class="n">10</span>RESULTADOS = RAIZ / <span class="s">&quot;resultados&quot;</span></pre>
+<div class="celda-md"><h3><code>marca</code> · líneas 13–16</h3></div>
+<pre class="codigo"><span class="n">13</span><span class="k">def</span> marca(r):
+<span class="n">14</span>    <span class="c"># verde = abierto, morado = de pago; None = no se sabe (cache vieja)</span>
+<span class="n">15</span>    abierto = r.get(<span class="s">&quot;abierto&quot;</span>)
+<span class="n">16</span>    <span class="k">return</span> <span class="s">&quot;🟢 abierto&quot;</span> <span class="k">if</span> abierto <span class="k">else</span> (<span class="s">&quot;🟣 de pago&quot;</span> <span class="k">if</span> abierto <span class="k">is</span> <span class="k">False</span> <span class="k">else</span> <span class="s">&quot;⚪ sin dato&quot;</span>)</pre>
+<div class="celda-md"><h3><code>a_markdown</code> · líneas 19–31</h3></div>
+<pre class="codigo"><span class="n">19</span><span class="k">def</span> a_markdown(s):
+<span class="n">20</span>    lineas = [f<span class="s">&quot;# {s.get(&#x27;pregunta&#x27;, &#x27;&#x27;)}&quot;</span>, <span class="s">&quot;&quot;</span>,
+<span class="n">21</span>              f<span class="s">&quot;- Sesion: {s.get(&#x27;id&#x27;)} · modo: {s.get(&#x27;modo&#x27;)} · intencion: {s.get(&#x27;intencion&#x27;)}&quot;</span>, <span class="s">&quot;&quot;</span>]
+<span class="n">22</span>    conceptos = s.get(<span class="s">&quot;conceptos&quot;</span>) <span class="k">or</span> []
+<span class="n">23</span>    <span class="k">if</span> conceptos:
+<span class="n">24</span>        lineas += [<span class="s">&quot;## Conceptos&quot;</span>, <span class="s">&quot;&quot;</span>] + [f<span class="s">&quot;- [[{c}]]&quot;</span> <span class="k">for</span> c <span class="k">in</span> conceptos] + [<span class="s">&quot;&quot;</span>]
+<span class="n">25</span>    lineas += [<span class="s">&quot;## Documentos&quot;</span>, <span class="s">&quot;&quot;</span>]
+<span class="n">26</span>    <span class="k">for</span> r <span class="k">in</span> s.get(<span class="s">&quot;registros&quot;</span>, []):
+<span class="n">27</span>        titulo = r.get(<span class="s">&quot;titulo&quot;</span>) <span class="k">or</span> <span class="s">&quot;(sin titulo)&quot;</span>
+<span class="n">28</span>        enlace = r.get(<span class="s">&quot;enlace&quot;</span>) <span class="k">or</span> r.get(<span class="s">&quot;doi&quot;</span>)
+<span class="n">29</span>        texto = f<span class="s">&quot;[{titulo}]({enlace})&quot;</span> <span class="k">if</span> enlace <span class="k">else</span> titulo
+<span class="n">30</span>        lineas.append(f<span class="s">&quot;- {texto} ({r.get(&#x27;anio&#x27;)}) · {r.get(&#x27;tipo&#x27;) or &#x27;tipo ?&#x27;} · {marca(r)}&quot;</span>)
+<span class="n">31</span>    <span class="k">return</span> <span class="s">&quot;\n&quot;</span>.join(lineas) + <span class="s">&quot;\n&quot;</span></pre>
+<div class="celda-md"><h3><code>clave_bib</code> · líneas 34–37</h3></div>
+<pre class="codigo"><span class="n">34</span><span class="k">def</span> clave_bib(r, i):
+<span class="n">35</span>    autor = (r.get(<span class="s">&quot;autores&quot;</span>) <span class="k">or</span> [<span class="s">&quot;anonimo&quot;</span>])[<span class="d">0</span>] <span class="k">if</span> isinstance(r.get(<span class="s">&quot;autores&quot;</span>), list) <span class="k">else</span> str(r.get(<span class="s">&quot;autores&quot;</span>) <span class="k">or</span> <span class="s">&quot;anonimo&quot;</span>)
+<span class="n">36</span>    apellido = re.sub(r<span class="s">&quot;\W&quot;</span>, <span class="s">&quot;&quot;</span>, autor.split()[-<span class="d">1</span>] <span class="k">if</span> autor.split() <span class="k">else</span> <span class="s">&quot;anonimo&quot;</span>)
+<span class="n">37</span>    <span class="k">return</span> f<span class="s">&quot;{apellido}{r.get(&#x27;anio&#x27;) or &#x27;&#x27;}_{i}&quot;</span></pre>
+<div class="celda-md"><h3><code>a_bibtex</code> · líneas 40–51</h3></div>
+<pre class="codigo"><span class="n">40</span><span class="k">def</span> a_bibtex(registros):
+<span class="n">41</span>    entradas = []
+<span class="n">42</span>    <span class="k">for</span> i, r <span class="k">in</span> enumerate(registros, <span class="d">1</span>):
+<span class="n">43</span>        tipo = <span class="s">&quot;book&quot;</span> <span class="k">if</span> r.get(<span class="s">&quot;tipo&quot;</span>) <span class="k">in</span> (<span class="s">&quot;book&quot;</span>, <span class="s">&quot;book-chapter&quot;</span>) <span class="k">else</span> <span class="s">&quot;article&quot;</span>
+<span class="n">44</span>        autores = r.get(<span class="s">&quot;autores&quot;</span>) <span class="k">or</span> []
+<span class="n">45</span>        autores = <span class="s">&quot; and &quot;</span>.join(autores) <span class="k">if</span> isinstance(autores, list) <span class="k">else</span> str(autores)
+<span class="n">46</span>        campos = {<span class="s">&quot;title&quot;</span>: r.get(<span class="s">&quot;titulo&quot;</span>), <span class="s">&quot;author&quot;</span>: autores, <span class="s">&quot;year&quot;</span>: r.get(<span class="s">&quot;anio&quot;</span>),
+<span class="n">47</span>                  <span class="s">&quot;journal&quot;</span> <span class="k">if</span> tipo == <span class="s">&quot;article&quot;</span> <span class="k">else</span> <span class="s">&quot;publisher&quot;</span>: r.get(<span class="s">&quot;fuente&quot;</span>),
+<span class="n">48</span>                  <span class="s">&quot;doi&quot;</span>: (r.get(<span class="s">&quot;doi&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>).replace(<span class="s">&quot;https://doi.org/&quot;</span>, <span class="s">&quot;&quot;</span>), <span class="s">&quot;url&quot;</span>: r.get(<span class="s">&quot;enlace&quot;</span>)}
+<span class="n">49</span>        cuerpo = <span class="s">&quot;,\n&quot;</span>.join(f<span class="s">&quot;  {k} = {{{v}}}&quot;</span> <span class="k">for</span> k, v <span class="k">in</span> campos.items() <span class="k">if</span> v)
+<span class="n">50</span>        entradas.append(f<span class="s">&quot;@{tipo}{{{clave_bib(r, i)},\n{cuerpo}\n}}&quot;</span>)
+<span class="n">51</span>    <span class="k">return</span> <span class="s">&quot;\n\n&quot;</span>.join(entradas) + <span class="s">&quot;\n&quot;</span></pre>
+<div class="celda-md"><h3><code>a_ris</code> · líneas 54–65</h3>
+<p>Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea.</p></div>
+<pre class="codigo"><span class="n">54</span><span class="k">def</span> a_ris(registros):
+<span class="n">55</span>    <span class="s">&quot;&quot;&quot;</span>Formato RIS (Zotero, Mendeley, EndNote, Rayyan): una etiqueta de dos letras por línea.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">56</span>    bloques = []
+<span class="n">57</span>    <span class="k">for</span> r <span class="k">in</span> registros:
+<span class="n">58</span>        lineas = [<span class="s">&quot;TY  - &quot;</span> + (<span class="s">&quot;BOOK&quot;</span> <span class="k">if</span> r.get(<span class="s">&quot;tipo&quot;</span>) <span class="k">in</span> (<span class="s">&quot;book&quot;</span>, <span class="s">&quot;book-chapter&quot;</span>) <span class="k">else</span> <span class="s">&quot;JOUR&quot;</span>)]
+<span class="n">59</span>        lineas += [f<span class="s">&quot;AU  - {a}&quot;</span> <span class="k">for</span> a <span class="k">in</span> r.get(<span class="s">&quot;autores&quot;</span>) <span class="k">or</span> [] <span class="k">if</span> isinstance(r.get(<span class="s">&quot;autores&quot;</span>), list)]
+<span class="n">60</span>        <span class="k">for</span> etiqueta, valor <span class="k">in</span> [(<span class="s">&quot;TI&quot;</span>, r.get(<span class="s">&quot;titulo&quot;</span>)), (<span class="s">&quot;PY&quot;</span>, r.get(<span class="s">&quot;anio&quot;</span>)), (<span class="s">&quot;JO&quot;</span>, r.get(<span class="s">&quot;fuente&quot;</span>)),
+<span class="n">61</span>                                (<span class="s">&quot;DO&quot;</span>, r.get(<span class="s">&quot;doi&quot;</span>)), (<span class="s">&quot;UR&quot;</span>, r.get(<span class="s">&quot;enlace&quot;</span>)), (<span class="s">&quot;AB&quot;</span>, r.get(<span class="s">&quot;resumen&quot;</span>))]:
+<span class="n">62</span>            <span class="k">if</span> valor:
+<span class="n">63</span>                lineas.append(f<span class="s">&quot;{etiqueta}  - {valor}&quot;</span>)
+<span class="n">64</span>        bloques.append(<span class="s">&quot;\n&quot;</span>.join(lineas + [<span class="s">&quot;ER  - &quot;</span>]))
+<span class="n">65</span>    <span class="k">return</span> <span class="s">&quot;\n\n&quot;</span>.join(bloques) + <span class="s">&quot;\n&quot;</span></pre>
+<div class="celda-md"><h3><code>guardar</code> · líneas 68–74</h3></div>
+<pre class="codigo"><span class="n">68</span><span class="k">def</span> guardar(s):
+<span class="n">69</span>    RESULTADOS.mkdir(exist_ok=<span class="k">True</span>)
+<span class="n">70</span>    base = RESULTADOS / f<span class="s">&quot;sesion_{s.get(&#x27;id&#x27;)}&quot;</span>
+<span class="n">71</span>    base.with_suffix(<span class="s">&quot;.md&quot;</span>).write_text(a_markdown(s), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">72</span>    base.with_suffix(<span class="s">&quot;.bib&quot;</span>).write_text(a_bibtex(s.get(<span class="s">&quot;registros&quot;</span>, [])), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">73</span>    base.with_suffix(<span class="s">&quot;.ris&quot;</span>).write_text(a_ris(s.get(<span class="s">&quot;registros&quot;</span>, [])), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">74</span>    <span class="k">return</span> [str(base.with_suffix(e)) <span class="k">for</span> e <span class="k">in</span> (<span class="s">&quot;.md&quot;</span>, <span class="s">&quot;.bib&quot;</span>, <span class="s">&quot;.ris&quot;</span>)]</pre>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 75–79</p></div>
+<pre class="codigo"><span class="n">75</span>
+<span class="n">76</span>
+<span class="n">77</span><span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
+<span class="n">78</span>    <span class="c"># uso: python v3/exportar.py datos/sesiones/&lt;id&gt;.json</span>
+<span class="n">79</span>    print(guardar(json.loads(Path(sys.argv[<span class="d">1</span>]).read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))))</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 6 · Aprender de las tarjetas (Rocchio) y armar la lista (MMR) · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 06_rocchio_y_mmr.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="06_rocchio_y_mmr.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 6 · Aprender de las tarjetas (Rocchio) y armar la lista (MMR)</h1>
+<p><b>Qué hace:</b> Rocchio mueve la consulta hacia lo dejado y la aleja de lo tirado; MMR arma una lista útil sin repetidos.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Rocchio y MMR).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>v3/aprender.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–6</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">3</span>
+<span class="n">4</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> guardar_pozo, ordenes</pre>
+<div class="celda-md"><h3><code>_media</code> · líneas 7–10</h3>
+<p>Promedio de las filas pedidas (ceros si no hay ninguna).</p></div>
+<pre class="codigo"><span class="n">7</span><span class="k">def</span> _media(X, filas):
+<span class="n">8</span>    <span class="s">&quot;&quot;&quot;</span>Promedio de las filas pedidas (ceros si no hay ninguna).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">9</span>    X = np.asarray(X.todense() <span class="k">if</span> hasattr(X, <span class="s">&quot;todense&quot;</span>) <span class="k">else</span> X, dtype=float)
+<span class="n">10</span>    <span class="k">return</span> X[filas].mean(axis=<span class="d">0</span>) <span class="k">if</span> len(filas) <span class="k">else</span> np.zeros(X.shape[<span class="d">1</span>])</pre>
+<div class="celda-md"><h3><code>rocchio</code> · líneas 13–16</h3>
+<p>Nueva consulta = alfa*q + beta*media(dejados) - gamma*media(tirados); sin negativos.</p></div>
+<pre class="codigo"><span class="n">13</span><span class="k">def</span> rocchio(q, X, dejados, tirados, alfa=<span class="d">1</span>, beta=<span class="d">0.75</span>, gamma=<span class="d">0.15</span>):
+<span class="n">14</span>    <span class="s">&quot;&quot;&quot;</span>Nueva consulta = alfa*q + beta*media(dejados) - gamma*media(tirados); sin negativos.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">15</span>    nueva = alfa * np.asarray(q, dtype=float) + beta * _media(X, dejados) - gamma * _media(X, tirados)
+<span class="n">16</span>    <span class="k">return</span> np.clip(nueva, <span class="d">0</span>, <span class="k">None</span>)</pre>
+<div class="celda-md"><h3><code>mmr</code> · líneas 19–30</h3>
+<p>Elige n indices: parecidos a la consulta pero distintos entre si (coseno).</p></div>
+<pre class="codigo"><span class="n">19</span><span class="k">def</span> mmr(similitud, X, n, lambda_=<span class="d">0.7</span>):
+<span class="n">20</span>    <span class="s">&quot;&quot;&quot;</span>Elige n indices: parecidos a la consulta pero distintos entre si (coseno).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">21</span>    X = np.asarray(X.todense() <span class="k">if</span> hasattr(X, <span class="s">&quot;todense&quot;</span>) <span class="k">else</span> X, dtype=float)
+<span class="n">22</span>    normas = np.linalg.norm(X, axis=<span class="d">1</span>, keepdims=<span class="k">True</span>)
+<span class="n">23</span>    U = X / np.where(normas == <span class="d">0</span>, <span class="d">1</span>, normas)
+<span class="n">24</span>    entre = U @ U.T   <span class="c"># similitud coseno entre documentos</span>
+<span class="n">25</span>    elegidos, resto = [], list(range(len(similitud)))
+<span class="n">26</span>    <span class="k">while</span> resto <span class="k">and</span> len(elegidos) &lt; n:
+<span class="n">27</span>        puntaje = [lambda_ * similitud[i] - (<span class="d">1</span> - lambda_) * max((entre[i][j] <span class="k">for</span> j <span class="k">in</span> elegidos), default=<span class="d">0</span>)
+<span class="n">28</span>                   <span class="k">for</span> i <span class="k">in</span> resto]
+<span class="n">29</span>        elegidos.append(resto.pop(int(np.argmax(puntaje))))
+<span class="n">30</span>    <span class="k">return</span> elegidos</pre>
+<div class="celda-md"><h3><code>aviso_ronda</code> · líneas 33–39</h3>
+<p>Terminos que mas separan lo dejado de lo tirado (media dejados - media tirados).</p></div>
+<pre class="codigo"><span class="n">33</span><span class="k">def</span> aviso_ronda(X, vec, dejados, tirados, k=<span class="d">5</span>):
+<span class="n">34</span>    <span class="s">&quot;&quot;&quot;</span>Terminos que mas separan lo dejado de lo tirado (media dejados - media tirados).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">35</span>    diferencia = _media(X, dejados) - _media(X, tirados)
+<span class="n">36</span>    nombres = vec.get_feature_names_out()
+<span class="n">37</span>    orden = np.argsort(-diferencia)
+<span class="n">38</span>    <span class="k">return</span> {<span class="s">&quot;suben&quot;</span>: [nombres[i] <span class="k">for</span> i <span class="k">in</span> orden[:k] <span class="k">if</span> diferencia[i] &gt; <span class="d">0</span>],
+<span class="n">39</span>            <span class="s">&quot;bajan&quot;</span>: [nombres[i] <span class="k">for</span> i <span class="k">in</span> orden[::-<span class="d">1</span>][:k] <span class="k">if</span> diferencia[i] &lt; <span class="d">0</span>]}</pre>
+<div class="celda-md"><h3><code>pozo_tarjetas</code> · líneas 42–46</h3>
+<p>Arma el pozo ciego de paso6 (top 10 de tres ordenes) para etiquetar 1/0.</p></div>
+<pre class="codigo"><span class="n">42</span><span class="k">def</span> pozo_tarjetas(registros, similitud, por_que, terminos, base, nombre):
+<span class="n">43</span>    <span class="s">&quot;&quot;&quot;</span>Arma el pozo ciego de paso6 (top <span class="d">10</span> de tres ordenes) para etiquetar <span class="d">1</span>/<span class="d">0.</span><span class="s">&quot;&quot;&quot;</span>
+<span class="n">44</span>    r = {<span class="s">&quot;registros&quot;</span>: registros, <span class="s">&quot;terminos&quot;</span>: terminos, <span class="s">&quot;base&quot;</span>: base,
+<span class="n">45</span>         <span class="s">&quot;orden&quot;</span>: ordenes(por_que, similitud)}
+<span class="n">46</span>    <span class="k">return</span> guardar_pozo(r, nombre)</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

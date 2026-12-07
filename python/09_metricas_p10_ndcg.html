@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 9 · Evaluar: P@10 y nDCG@10 · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 09_metricas_p10_ndcg.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="09_metricas_p10_ndcg.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 9 · Evaluar: P@10 y nDCG@10</h1>
+<p><b>Qué hace:</b> Calcula los tres órdenes (palabras clave, OpenAlex, NexuZ) y las métricas a partir de las calificaciones a ciegas.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 7 (Diseño de la evaluación).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>pasos/paso6_metricas.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–13</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">6.</span> Comparar tres formas de ordenar los mismos artículos y medir cuál pone arriba los relevantes.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> random
+<span class="n">3</span><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="n">4</span>
+<span class="n">5</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">6</span><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="n">7</span><span class="k">from</span> sklearn.metrics <span class="k">import</span> ndcg_score
+<span class="n">8</span>
+<span class="n">9</span><span class="k">from</span> pasos <span class="k">import</span> RAIZ
+<span class="n">10</span>
+<span class="n">11</span>ETIQUETAS = RAIZ / <span class="s">&quot;datos&quot;</span> / <span class="s">&quot;etiquetas&quot;</span></pre>
+<div class="celda-md"><h3><code>ordenes</code> · líneas 14–21</h3>
+<p>Índices del mejor al peor. Los registros vienen en el orden de OpenAlex y sorted()</p></div>
+<pre class="codigo"><span class="n">14</span><span class="k">def</span> ordenes(por_que, similitud):
+<span class="n">15</span>    <span class="s">&quot;&quot;&quot;</span>Índices del mejor al peor. Los registros vienen en el orden de OpenAlex y sorted()
+<span class="n">16</span>    respeta ese orden en los empates.
+<span class="n">17</span>    palabras_clave: cuántas palabras de la consulta tiene (como buscar con Ctrl+F).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">18</span>    n = len(similitud)
+<span class="n">19</span>    <span class="k">return</span> {<span class="s">&quot;palabras_clave&quot;</span>: sorted(range(n), key=<span class="k">lambda</span> i: -len(por_que[i])),
+<span class="n">20</span>            <span class="s">&quot;openalex&quot;</span>: list(range(n)),
+<span class="n">21</span>            <span class="s">&quot;nexuz&quot;</span>: sorted(range(n), key=<span class="k">lambda</span> i: -similitud[i])}</pre>
+<div class="celda-md"><h3><code>guardar_pozo</code> · líneas 24–37</h3>
+<p>Junta el top 10 de los tres órdenes y lo revuelve (semilla 42) en un CSV, para poner</p></div>
+<pre class="codigo"><span class="n">24</span><span class="k">def</span> guardar_pozo(r, nombre, k=<span class="d">10</span>):
+<span class="n">25</span>    <span class="s">&quot;&quot;&quot;</span>Junta el top <span class="d">10</span> de los tres órdenes y lo revuelve (semilla <span class="d">42</span>) en un CSV, para poner
+<span class="n">26</span>    <span class="d">1</span> o <span class="d">0</span> en la columna relevante sin saber qué sistema trajo cada artículo.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">27</span>    ruta = ETIQUETAS / f<span class="s">&quot;{nombre}.csv&quot;</span>
+<span class="n">28</span>    <span class="k">if</span> ruta.exists():   <span class="c"># ya puede tener etiquetas: no se toca</span>
+<span class="n">29</span>        <span class="k">return</span> ruta
+<span class="n">30</span>    indices = sorted({i <span class="k">for</span> orden <span class="k">in</span> r[<span class="s">&quot;orden&quot;</span>].values() <span class="k">for</span> i <span class="k">in</span> orden[:k]})
+<span class="n">31</span>    random.Random(<span class="d">42</span>).shuffle(indices)
+<span class="n">32</span>    filas = [{<span class="s">&quot;base&quot;</span>: r[<span class="s">&quot;base&quot;</span>], <span class="s">&quot;terminos&quot;</span>: <span class="s">&quot;;&quot;</span>.join(r[<span class="s">&quot;terminos&quot;</span>]),
+<span class="n">33</span>              <span class="s">&quot;openalex_id&quot;</span>: r[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;openalex_id&quot;</span>], <span class="s">&quot;titulo&quot;</span>: r[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;titulo&quot;</span>],
+<span class="n">34</span>              <span class="s">&quot;enlace&quot;</span>: r[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;enlace&quot;</span>], <span class="s">&quot;relevante&quot;</span>: <span class="s">&quot;&quot;</span>} <span class="k">for</span> i <span class="k">in</span> indices]
+<span class="n">35</span>    ETIQUETAS.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">36</span>    pd.DataFrame(filas).to_csv(ruta, index=<span class="k">False</span>, encoding=<span class="s">&quot;utf-8-sig&quot;</span>)   <span class="c"># utf-8-sig: Excel ve los acentos</span>
+<span class="n">37</span>    <span class="k">return</span> ruta</pre>
+<div class="celda-md"><h3><code>guardar_etiqueta</code> · líneas 40–48</h3>
+<p>Escribe 1 o 0 en el CSV del pozo (lo llama el botón Sí/No) y devuelve todas las</p></div>
+<pre class="codigo"><span class="n">40</span><span class="k">def</span> guardar_etiqueta(pozo, openalex_id=<span class="k">None</span>, relevante=<span class="k">None</span>):
+<span class="n">41</span>    <span class="s">&quot;&quot;&quot;</span>Escribe <span class="d">1</span> o <span class="d">0</span> en el CSV del pozo (lo llama el botón Sí/No) y devuelve todas las
+<span class="n">42</span>    etiquetas en el orden del CSV. Sin openalex_id solo las lee.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">43</span>    ruta = ETIQUETAS / Path(pozo).name
+<span class="n">44</span>    tabla = pd.read_csv(ruta, dtype=str, keep_default_na=<span class="k">False</span>, encoding=<span class="s">&quot;utf-8-sig&quot;</span>)
+<span class="n">45</span>    <span class="k">if</span> openalex_id:
+<span class="n">46</span>        tabla.loc[tabla[<span class="s">&quot;openalex_id&quot;</span>] == openalex_id, <span class="s">&quot;relevante&quot;</span>] = str(relevante)
+<span class="n">47</span>        tabla.to_csv(ruta, index=<span class="k">False</span>, encoding=<span class="s">&quot;utf-8-sig&quot;</span>)
+<span class="n">48</span>    <span class="k">return</span> dict(zip(tabla[<span class="s">&quot;openalex_id&quot;</span>], tabla[<span class="s">&quot;relevante&quot;</span>]))</pre>
+<div class="celda-md"><h3><code>p_en_10</code> · líneas 51–53</h3>
+<p>Fracción de los primeros 10 que son relevantes. Lo no etiquetado cuenta como 0.</p></div>
+<pre class="codigo"><span class="n">51</span><span class="k">def</span> p_en_10(orden, relevantes):
+<span class="n">52</span>    <span class="s">&quot;&quot;&quot;</span>Fracción de los primeros <span class="d">10</span> que son relevantes. Lo no etiquetado cuenta como <span class="d">0.</span><span class="s">&quot;&quot;&quot;</span>
+<span class="n">53</span>    <span class="k">return</span> sum(relevantes.get(i, <span class="d">0</span>) <span class="k">for</span> i <span class="k">in</span> orden[:<span class="d">10</span>]) / <span class="d">10</span></pre>
+<div class="celda-md"><h3><code>ndcg_en_10</code> · líneas 56–63</h3>
+<p>nDCG@10: premia más un relevante en el lugar 1 que en el 10, y lo compara con el orden ideal.</p></div>
+<pre class="codigo"><span class="n">56</span><span class="k">def</span> ndcg_en_10(orden, relevantes):
+<span class="n">57</span>    <span class="s">&quot;&quot;&quot;</span>nDCG@<span class="d">10</span>: premia más un relevante en el lugar <span class="d">1</span> que en el <span class="d">10</span>, y lo compara con el orden ideal.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">58</span>    n = len(orden)
+<span class="n">59</span>    verdad = np.zeros(n)
+<span class="n">60</span>    verdad[list(relevantes)] = list(relevantes.values())
+<span class="n">61</span>    puntaje = np.zeros(n)
+<span class="n">62</span>    puntaje[orden] = np.arange(n, <span class="d">0</span>, -<span class="d">1</span>)   <span class="c"># el primero del orden recibe el puntaje más alto</span>
+<span class="n">63</span>    <span class="k">return</span> float(ndcg_score([verdad], [puntaje], k=<span class="d">10</span>))</pre>
+<div class="celda-md"><h2>Archivo <code>evaluacion/metricas.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–21</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Calcula P@<span class="d">10</span> y nDCG@<span class="d">10</span> de los tres sistemas con las respuestas de los evaluadores.
+<span class="n">2</span>Uso: python -m evaluacion.metricas [carpeta_de_respuestas]
+<span class="n">3</span>Lee evaluacion/respuestas/respuestas_&lt;clave&gt;.csv y escribe tablas y figuras en resultados/evaluacion/.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">4</span><span class="k">import</span> json
+<span class="n">5</span><span class="k">import</span> sys
+<span class="n">6</span><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="n">7</span>
+<span class="n">8</span><span class="k">import</span> matplotlib
+<span class="n">9</span><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="n">10</span>
+<span class="n">11</span>matplotlib.use(<span class="s">&quot;Agg&quot;</span>)   <span class="c"># sin ventana: solo guarda la imagen</span>
+<span class="n">12</span><span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt   <span class="c"># noqa: E402</span>
+<span class="n">13</span>
+<span class="n">14</span><span class="k">from</span> pasos <span class="k">import</span> RAIZ   <span class="c"># noqa: E402</span>
+<span class="n">15</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> ndcg_en_10, p_en_10   <span class="c"># noqa: E402</span>
+<span class="n">16</span><span class="k">from</span> pasos.paso7_clasificador <span class="k">import</span> entrenar   <span class="c"># noqa: E402</span>
+<span class="n">17</span>
+<span class="n">18</span>AQUI = Path(__file__).parent
+<span class="n">19</span>SALIDA = RAIZ / <span class="s">&quot;resultados&quot;</span> / <span class="s">&quot;evaluacion&quot;</span></pre>
+<div class="celda-md"><h3><code>medir</code> · líneas 22–32</h3>
+<p>Una fila por sistema. Los artículos se vuelven posiciones de la lista de 100 de ese tema.</p></div>
+<pre class="codigo"><span class="n">22</span><span class="k">def</span> medir(pozo, respuestas):
+<span class="n">23</span>    <span class="s">&quot;&quot;&quot;</span>Una fila por sistema. Los artículos se vuelven posiciones de la lista de <span class="d">100</span> de ese tema.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">24</span>    lugar = {a: i <span class="k">for</span> i, a <span class="k">in</span> enumerate(pozo[<span class="s">&quot;ordenes&quot;</span>][<span class="s">&quot;openalex&quot;</span>])}
+<span class="n">25</span>    relevantes = {lugar[a]: int(v) <span class="k">for</span> a, v <span class="k">in</span> zip(respuestas[<span class="s">&quot;openalex_id&quot;</span>], respuestas[<span class="s">&quot;relevante&quot;</span>]) <span class="k">if</span> a <span class="k">in</span> lugar}
+<span class="n">26</span>    filas = []
+<span class="n">27</span>    <span class="k">for</span> sistema, ids <span class="k">in</span> pozo[<span class="s">&quot;ordenes&quot;</span>].items():
+<span class="n">28</span>        orden = [lugar[a] <span class="k">for</span> a <span class="k">in</span> ids]
+<span class="n">29</span>        filas.append({<span class="s">&quot;tema&quot;</span>: pozo[<span class="s">&quot;clave&quot;</span>], <span class="s">&quot;sistema&quot;</span>: sistema, <span class="s">&quot;juzgados&quot;</span>: len(relevantes),
+<span class="n">30</span>                      <span class="s">&quot;relevantes&quot;</span>: sum(relevantes.values()), <span class="s">&quot;p10&quot;</span>: p_en_10(orden, relevantes),
+<span class="n">31</span>                      <span class="s">&quot;ndcg10&quot;</span>: round(ndcg_en_10(orden, relevantes), <span class="d">3</span>)})
+<span class="n">32</span>    <span class="k">return</span> filas</pre>
+<div class="celda-md"><h3><code>figura</code> · líneas 35–43</h3>
+<p>Barras de P@10 y nDCG@10 promedio por sistema.</p></div>
+<pre class="codigo"><span class="n">35</span><span class="k">def</span> figura(tabla):
+<span class="n">36</span>    <span class="s">&quot;&quot;&quot;</span>Barras de P@<span class="d">10</span> y nDCG@<span class="d">10</span> promedio por sistema.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">37</span>    promedio = tabla.groupby(<span class="s">&quot;sistema&quot;</span>)[[<span class="s">&quot;p10&quot;</span>, <span class="s">&quot;ndcg10&quot;</span>]].mean().reindex([<span class="s">&quot;palabras_clave&quot;</span>, <span class="s">&quot;openalex&quot;</span>, <span class="s">&quot;nexuz&quot;</span>])
+<span class="n">38</span>    eje = promedio.plot.bar(rot=<span class="d">0</span>, figsize=(<span class="d">7</span>, <span class="d">4</span>), color=[<span class="s">&quot;#7c8aa5&quot;</span>, <span class="s">&quot;#a78bfa&quot;</span>])
+<span class="n">39</span>    eje.set_ylim(<span class="d">0</span>, <span class="d">1</span>)
+<span class="n">40</span>    eje.set_ylabel(<span class="s">&quot;promedio en los temas&quot;</span>)
+<span class="n">41</span>    eje.set_title(<span class="s">&quot;P@10 y nDCG@10 por sistema&quot;</span>)
+<span class="n">42</span>    plt.tight_layout()
+<span class="n">43</span>    plt.savefig(SALIDA / <span class="s">&quot;metricas.png&quot;</span>, dpi=<span class="d">200</span>)</pre>
+<div class="celda-md"><h3><code>main</code> · líneas 46–70</h3></div>
+<pre class="codigo"><span class="n">46</span><span class="k">def</span> main(carpeta):
+<span class="n">47</span>    filas, textos, y, conteos = [], [], [], []
+<span class="n">48</span>    <span class="k">for</span> archivo <span class="k">in</span> sorted(Path(carpeta).glob(<span class="s">&quot;respuestas_*.csv&quot;</span>)):
+<span class="n">49</span>        respuestas = pd.read_csv(archivo, dtype=str, encoding=<span class="s">&quot;utf-8-sig&quot;</span>)
+<span class="n">50</span>        respuestas = respuestas[respuestas[<span class="s">&quot;relevante&quot;</span>].isin([<span class="s">&quot;0&quot;</span>, <span class="s">&quot;1&quot;</span>])]
+<span class="n">51</span>        pozo = json.loads((AQUI / <span class="s">&quot;pozos&quot;</span> / f<span class="s">&quot;{respuestas[&#x27;tema&#x27;].iloc[0]}.json&quot;</span>).read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))
+<span class="n">52</span>        filas += medir(pozo, respuestas)
+<span class="n">53</span>        texto = {t[<span class="s">&quot;openalex_id&quot;</span>]: f<span class="s">&quot;{t[&#x27;titulo&#x27;]} {t[&#x27;resumen&#x27;]}&quot;</span> <span class="k">for</span> t <span class="k">in</span> pozo[<span class="s">&quot;tarjetas&quot;</span>]}
+<span class="n">54</span>        textos += [texto[a] <span class="k">for</span> a <span class="k">in</span> respuestas[<span class="s">&quot;openalex_id&quot;</span>]]
+<span class="n">55</span>        y += respuestas[<span class="s">&quot;relevante&quot;</span>].astype(int).tolist()
+<span class="n">56</span>        conteos.append({<span class="s">&quot;tema&quot;</span>: pozo[<span class="s">&quot;clave&quot;</span>], <span class="s">&quot;consulta&quot;</span>: pozo[<span class="s">&quot;consulta&quot;</span>], <span class="s">&quot;total_api&quot;</span>: pozo[<span class="s">&quot;total_api&quot;</span>],
+<span class="n">57</span>                        <span class="s">&quot;total_web&quot;</span>: <span class="s">&quot;&quot;</span>, <span class="s">&quot;evaluador&quot;</span>: respuestas[<span class="s">&quot;evaluador&quot;</span>].iloc[<span class="d">0</span>]})
+<span class="n">58</span>    <span class="k">if</span> <span class="k">not</span> filas:
+<span class="n">59</span>        <span class="k">raise</span> SystemExit(f<span class="s">&quot;No hay respuestas en {carpeta}.&quot;</span>)
+<span class="n">60</span>    SALIDA.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">61</span>    tabla = pd.DataFrame(filas)
+<span class="n">62</span>    tabla.to_csv(SALIDA / <span class="s">&quot;metricas_por_tema.csv&quot;</span>, index=<span class="k">False</span>)
+<span class="n">63</span>    tabla.groupby(<span class="s">&quot;sistema&quot;</span>)[[<span class="s">&quot;p10&quot;</span>, <span class="s">&quot;ndcg10&quot;</span>]].agg([<span class="s">&quot;mean&quot;</span>, <span class="s">&quot;std&quot;</span>]).round(<span class="d">3</span>).to_csv(SALIDA / <span class="s">&quot;metricas_promedio.csv&quot;</span>)
+<span class="n">64</span>    pd.DataFrame(conteos).to_csv(SALIDA / <span class="s">&quot;conteos.csv&quot;</span>, index=<span class="k">False</span>)   <span class="c"># total_web se llena a mano en openalex.org</span>
+<span class="n">65</span>    figura(tabla)
+<span class="n">66</span>    print(tabla.to_string(index=<span class="k">False</span>))
+<span class="n">67</span>    <span class="k">if</span> len(y) &gt;= <span class="d">10</span> <span class="k">and</span> min(y.count(<span class="d">0</span>), y.count(<span class="d">1</span>)) &gt;= <span class="d">3</span>:
+<span class="n">68</span>        resumen, si, no = entrenar(textos, y)
+<span class="n">69</span>        resumen.to_csv(SALIDA / <span class="s">&quot;clasificador.csv&quot;</span>)
+<span class="n">70</span>        print(resumen, <span class="s">&quot;\nempujan a relevante:&quot;</span>, <span class="s">&quot;, &quot;</span>.join(si), <span class="s">&quot;\nempujan a no relevante:&quot;</span>, <span class="s">&quot;, &quot;</span>.join(no))</pre>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 71–74</p></div>
+<pre class="codigo"><span class="n">71</span>
+<span class="n">72</span>
+<span class="n">73</span><span class="k">if</span> __name__ == <span class="s">&quot;__main__&quot;</span>:
+<span class="n">74</span>    main(sys.argv[<span class="d">1</span>] <span class="k">if</span> len(sys.argv) &gt; <span class="d">1</span> <span class="k">else</span> AQUI / <span class="s">&quot;respuestas&quot;</span>)</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

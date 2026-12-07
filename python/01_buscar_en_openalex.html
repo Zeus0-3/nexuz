@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 1 · Buscar en OpenAlex · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 01_buscar_en_openalex.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="01_buscar_en_openalex.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 1 · Buscar en OpenAlex</h1>
+<p><b>Qué hace:</b> Pide a OpenAlex hasta 100 artículos para la pregunta, rearma cada resumen desde el índice invertido, guarda las respuestas en caché y anota cada consulta en la bitácora.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 4 (Datos: OpenAlex).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>pasos/paso1_buscar.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–18</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">1.</span> Buscar artículos en OpenAlex y guardar una copia local (caché) para no pagar dos veces.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> hashlib
+<span class="n">3</span><span class="k">import</span> json
+<span class="n">4</span><span class="k">import</span> os
+<span class="n">5</span><span class="k">from</span> datetime <span class="k">import</span> date
+<span class="n">6</span>
+<span class="n">7</span><span class="k">import</span> httpx
+<span class="n">8</span><span class="k">from</span> dotenv <span class="k">import</span> load_dotenv
+<span class="n">9</span>
+<span class="n">10</span><span class="k">from</span> pasos <span class="k">import</span> RAIZ
+<span class="n">11</span>
+<span class="n">12</span>load_dotenv(RAIZ / <span class="s">&quot;.env&quot;</span>)
+<span class="n">13</span>CLAVE = os.getenv(<span class="s">&quot;OPENALEX_API_KEY&quot;</span>, <span class="s">&quot;&quot;</span>)   <span class="c"># opcional; sin clave hay 0.10 USD diarios por red</span>
+<span class="n">14</span>CACHE = RAIZ / <span class="s">&quot;datos&quot;</span> / <span class="s">&quot;cache&quot;</span>
+<span class="n">15</span>URL = <span class="s">&quot;https://api.openalex.org/works&quot;</span>
+<span class="n">16</span>CAMPOS = <span class="s">&quot;id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index&quot;</span></pre>
+<div class="celda-md"><h3><code>reconstruir_resumen</code> · líneas 19–24</h3>
+<p>OpenAlex manda el resumen como {palabra: [posiciones]}. Se ordena por posición y se une.</p></div>
+<pre class="codigo"><span class="n">19</span><span class="k">def</span> reconstruir_resumen(indice):
+<span class="n">20</span>    <span class="s">&quot;&quot;&quot;</span>OpenAlex manda el resumen como {palabra: [posiciones]}. Se ordena por posición y se une.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">21</span>    <span class="k">if</span> <span class="k">not</span> indice:
+<span class="n">22</span>        <span class="k">return</span> <span class="s">&quot;&quot;</span>
+<span class="n">23</span>    pares = [(pos, palabra) <span class="k">for</span> palabra, posiciones <span class="k">in</span> indice.items() <span class="k">for</span> pos <span class="k">in</span> posiciones]
+<span class="n">24</span>    <span class="k">return</span> <span class="s">&quot; &quot;</span>.join(palabra <span class="k">for</span> pos, palabra <span class="k">in</span> sorted(pares))</pre>
+<div class="celda-md"><h3><code>convertir</code> · líneas 27–43</h3>
+<p>Deja solo los campos que usa NexuZ.</p></div>
+<pre class="codigo"><span class="n">27</span><span class="k">def</span> convertir(obra, posicion):
+<span class="n">28</span>    <span class="s">&quot;&quot;&quot;</span>Deja solo los campos que usa NexuZ.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">29</span>    lugar = obra.get(<span class="s">&quot;primary_location&quot;</span>) <span class="k">or</span> {}
+<span class="n">30</span>    revista = lugar.get(<span class="s">&quot;source&quot;</span>) <span class="k">or</span> {}
+<span class="n">31</span>    doi = (obra.get(<span class="s">&quot;doi&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>).replace(<span class="s">&quot;https://doi.org/&quot;</span>, <span class="s">&quot;&quot;</span>).lower()
+<span class="n">32</span>    <span class="k">return</span> {
+<span class="n">33</span>        <span class="s">&quot;openalex_id&quot;</span>: obra[<span class="s">&quot;id&quot;</span>],
+<span class="n">34</span>        <span class="s">&quot;doi&quot;</span>: doi,
+<span class="n">35</span>        <span class="s">&quot;titulo&quot;</span>: obra.get(<span class="s">&quot;display_name&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>,
+<span class="n">36</span>        <span class="s">&quot;autores&quot;</span>: [a[<span class="s">&quot;author&quot;</span>][<span class="s">&quot;display_name&quot;</span>] <span class="k">for</span> a <span class="k">in</span> obra.get(<span class="s">&quot;authorships&quot;</span>, [])[:<span class="d">10</span>]],
+<span class="n">37</span>        <span class="s">&quot;anio&quot;</span>: obra.get(<span class="s">&quot;publication_year&quot;</span>),
+<span class="n">38</span>        <span class="s">&quot;fuente&quot;</span>: revista.get(<span class="s">&quot;display_name&quot;</span>),
+<span class="n">39</span>        <span class="s">&quot;idioma&quot;</span>: obra.get(<span class="s">&quot;language&quot;</span>),
+<span class="n">40</span>        <span class="s">&quot;enlace&quot;</span>: lugar.get(<span class="s">&quot;landing_page_url&quot;</span>) <span class="k">or</span> (f<span class="s">&quot;https://doi.org/{doi}&quot;</span> <span class="k">if</span> doi <span class="k">else</span> obra[<span class="s">&quot;id&quot;</span>]),
+<span class="n">41</span>        <span class="s">&quot;resumen&quot;</span>: reconstruir_resumen(obra.get(<span class="s">&quot;abstract_inverted_index&quot;</span>)),
+<span class="n">42</span>        <span class="s">&quot;posicion_openalex&quot;</span>: posicion,   <span class="c"># 1 = el primero que dio OpenAlex</span>
+<span class="n">43</span>    }</pre>
+<div class="celda-md"><h3><code>buscar</code> · líneas 46–72</h3>
+<p>Trae hasta n artículos con resumen, en páginas de 100. Si ya se buscó, lee la caché.</p></div>
+<pre class="codigo"><span class="n">46</span><span class="k">def</span> buscar(consulta, n=<span class="d">300</span>):
+<span class="n">47</span>    <span class="s">&quot;&quot;&quot;</span>Trae hasta n artículos con resumen, en páginas de <span class="d">100.</span> Si ya se buscó, lee la caché.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">48</span>    nombre = hashlib.sha1(f<span class="s">&quot;{consulta}|{n}&quot;</span>.encode(<span class="s">&quot;utf-8&quot;</span>)).hexdigest()
+<span class="n">49</span>    ruta = CACHE / f<span class="s">&quot;{nombre}.json&quot;</span>
+<span class="n">50</span>    <span class="k">if</span> ruta.exists():
+<span class="n">51</span>        <span class="k">return</span> json.loads(ruta.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))[<span class="s">&quot;registros&quot;</span>]
+<span class="n">52</span>
+<span class="n">53</span>    registros = []
+<span class="n">54</span>    <span class="k">for</span> pagina <span class="k">in</span> range(<span class="d">1</span>, n // <span class="d">100</span> + <span class="d">1</span>):
+<span class="n">55</span>        parametros = {<span class="s">&quot;search.title_and_abstract&quot;</span>: consulta, <span class="s">&quot;filter&quot;</span>: <span class="s">&quot;has_abstract:true&quot;</span>,
+<span class="n">56</span>                      <span class="s">&quot;per_page&quot;</span>: <span class="d">100</span>, <span class="s">&quot;page&quot;</span>: pagina, <span class="s">&quot;select&quot;</span>: CAMPOS}
+<span class="n">57</span>        <span class="k">if</span> CLAVE:
+<span class="n">58</span>            parametros[<span class="s">&quot;api_key&quot;</span>] = CLAVE
+<span class="n">59</span>        respuesta = httpx.get(URL, params=parametros, timeout=<span class="d">30</span>)
+<span class="n">60</span>        <span class="k">if</span> respuesta.status_code != <span class="d">200</span>:
+<span class="n">61</span>            <span class="k">raise</span> SystemExit(f<span class="s">&quot;OpenAlex respondió con el código {respuesta.status_code}. &quot;</span>
+<span class="n">62</span>                             <span class="s">&quot;Si es 429, se acabó el saldo del día.&quot;</span>)
+<span class="n">63</span>        obras = respuesta.json()[<span class="s">&quot;results&quot;</span>]
+<span class="n">64</span>        inicio = len(registros)
+<span class="n">65</span>        registros += [convertir(obra, inicio + i + <span class="d">1</span>) <span class="k">for</span> i, obra <span class="k">in</span> enumerate(obras)]
+<span class="n">66</span>        <span class="k">if</span> len(obras) &lt; <span class="d">100</span>:   <span class="c"># ya no hay más páginas</span>
+<span class="n">67</span>            <span class="k">break</span>
+<span class="n">68</span>
+<span class="n">69</span>    CACHE.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">70</span>    guardado = {<span class="s">&quot;consulta&quot;</span>: consulta, <span class="s">&quot;fecha&quot;</span>: date.today().isoformat(), <span class="s">&quot;registros&quot;</span>: registros}
+<span class="n">71</span>    ruta.write_text(json.dumps(guardado, ensure_ascii=<span class="k">False</span>), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">72</span>    <span class="k">return</span> registros</pre>
+<div class="celda-md"><h2>Archivo <code>v3/fuentes/openalex.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–9</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>OpenAlex: fuente principal (abierta y de pago, la marca la da open_access.is_oa).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">from</span> pasos.paso1_buscar <span class="k">import</span> CLAVE, URL, reconstruir_resumen
+<span class="n">3</span>
+<span class="n">4</span><span class="k">from</span> . <span class="k">import</span> pedir
+<span class="n">5</span>
+<span class="n">6</span>CAMPOS = <span class="s">&quot;id,doi,display_name,publication_year,authorships,primary_location,language,abstract_inverted_index,type,open_access&quot;</span>
+<span class="n">7</span>TIPOS = {<span class="s">&quot;articulo&quot;</span>: <span class="s">&quot;article|review&quot;</span>, <span class="s">&quot;libro&quot;</span>: <span class="s">&quot;book|book-chapter&quot;</span>, <span class="s">&quot;tesis&quot;</span>: <span class="s">&quot;dissertation&quot;</span>}</pre>
+<div class="celda-md"><h3><code>armar_filtro</code> · líneas 10–26</h3>
+<p>Filtro de OpenAlex. A los libros no se les exige resumen (muchos no lo traen).</p></div>
+<pre class="codigo"><span class="n">10</span><span class="k">def</span> armar_filtro(f):
+<span class="n">11</span>    <span class="s">&quot;&quot;&quot;</span>Filtro de OpenAlex. A los libros no se les exige resumen (muchos no lo traen).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">12</span>    partes = [] <span class="k">if</span> f.get(<span class="s">&quot;tipo&quot;</span>) == <span class="s">&quot;libro&quot;</span> <span class="k">else</span> [<span class="s">&quot;has_abstract:true&quot;</span>]
+<span class="n">13</span>    <span class="k">if</span> f.get(<span class="s">&quot;desde&quot;</span>):
+<span class="n">14</span>        partes.append(f<span class="s">&quot;from_publication_date:{f[&#x27;desde&#x27;]}-01-01&quot;</span>)
+<span class="n">15</span>    <span class="k">if</span> f.get(<span class="s">&quot;hasta&quot;</span>):
+<span class="n">16</span>        partes.append(f<span class="s">&quot;to_publication_date:{f[&#x27;hasta&#x27;]}-12-31&quot;</span>)
+<span class="n">17</span>    <span class="k">if</span> f.get(<span class="s">&quot;idioma&quot;</span>):
+<span class="n">18</span>        partes.append(f<span class="s">&quot;language:{f[&#x27;idioma&#x27;]}&quot;</span>)
+<span class="n">19</span>    <span class="k">if</span> f.get(<span class="s">&quot;pais&quot;</span>):
+<span class="n">20</span>        partes.append(f<span class="s">&quot;authorships.institutions.country_code:{f[&#x27;pais&#x27;]}&quot;</span>)
+<span class="n">21</span>    <span class="k">if</span> f.get(<span class="s">&quot;abierto&quot;</span>):
+<span class="n">22</span>        partes.append(<span class="s">&quot;open_access.is_oa:true&quot;</span>)
+<span class="n">23</span>    tipo = TIPOS.get(f.get(<span class="s">&quot;tipo&quot;</span>)) <span class="k">or</span> f.get(<span class="s">&quot;tipo_intencion&quot;</span>)   <span class="c"># manda el tipo elegido por el usuario</span>
+<span class="n">24</span>    <span class="k">if</span> tipo:
+<span class="n">25</span>        partes.append(f<span class="s">&quot;type:{tipo}&quot;</span>)
+<span class="n">26</span>    <span class="k">return</span> <span class="s">&quot;,&quot;</span>.join(partes)</pre>
+<div class="celda-md"><h3><code>convertir</code> · líneas 29–41</h3></div>
+<pre class="codigo"><span class="n">29</span><span class="k">def</span> convertir(obra, posicion):
+<span class="n">30</span>    lugar = obra.get(<span class="s">&quot;primary_location&quot;</span>) <span class="k">or</span> {}
+<span class="n">31</span>    doi = (obra.get(<span class="s">&quot;doi&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>).replace(<span class="s">&quot;https://doi.org/&quot;</span>, <span class="s">&quot;&quot;</span>).lower()
+<span class="n">32</span>    <span class="k">return</span> {
+<span class="n">33</span>        <span class="s">&quot;openalex_id&quot;</span>: obra[<span class="s">&quot;id&quot;</span>], <span class="s">&quot;doi&quot;</span>: doi, <span class="s">&quot;titulo&quot;</span>: obra.get(<span class="s">&quot;display_name&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>,
+<span class="n">34</span>        <span class="s">&quot;autores&quot;</span>: [a[<span class="s">&quot;author&quot;</span>][<span class="s">&quot;display_name&quot;</span>] <span class="k">for</span> a <span class="k">in</span> obra.get(<span class="s">&quot;authorships&quot;</span>, [])[:<span class="d">10</span>]],
+<span class="n">35</span>        <span class="s">&quot;anio&quot;</span>: obra.get(<span class="s">&quot;publication_year&quot;</span>), <span class="s">&quot;fuente&quot;</span>: (lugar.get(<span class="s">&quot;source&quot;</span>) <span class="k">or</span> {}).get(<span class="s">&quot;display_name&quot;</span>),
+<span class="n">36</span>        <span class="s">&quot;idioma&quot;</span>: obra.get(<span class="s">&quot;language&quot;</span>),
+<span class="n">37</span>        <span class="s">&quot;enlace&quot;</span>: lugar.get(<span class="s">&quot;landing_page_url&quot;</span>) <span class="k">or</span> (f<span class="s">&quot;https://doi.org/{doi}&quot;</span> <span class="k">if</span> doi <span class="k">else</span> obra[<span class="s">&quot;id&quot;</span>]),
+<span class="n">38</span>        <span class="s">&quot;resumen&quot;</span>: reconstruir_resumen(obra.get(<span class="s">&quot;abstract_inverted_index&quot;</span>)),
+<span class="n">39</span>        <span class="s">&quot;tipo&quot;</span>: obra.get(<span class="s">&quot;type&quot;</span>), <span class="s">&quot;acceso_abierto&quot;</span>: bool((obra.get(<span class="s">&quot;open_access&quot;</span>) <span class="k">or</span> {}).get(<span class="s">&quot;is_oa&quot;</span>)),
+<span class="n">40</span>        <span class="s">&quot;posicion_openalex&quot;</span>: posicion, <span class="s">&quot;procedencia&quot;</span>: <span class="s">&quot;openalex&quot;</span>,
+<span class="n">41</span>    }</pre>
+<div class="celda-md"><h3><code>buscar</code> · líneas 44–50</h3></div>
+<pre class="codigo"><span class="n">44</span><span class="k">def</span> buscar(consulta, filtros, n=<span class="d">100</span>):
+<span class="n">45</span>    parametros = {<span class="s">&quot;search.title_and_abstract&quot;</span>: consulta, <span class="s">&quot;filter&quot;</span>: armar_filtro(filtros),
+<span class="n">46</span>                  <span class="s">&quot;per_page&quot;</span>: n, <span class="s">&quot;select&quot;</span>: CAMPOS}
+<span class="n">47</span>    <span class="k">if</span> filtros.get(<span class="s">&quot;sort&quot;</span>):
+<span class="n">48</span>        parametros[<span class="s">&quot;sort&quot;</span>] = filtros[<span class="s">&quot;sort&quot;</span>]
+<span class="n">49</span>    datos = pedir(<span class="s">&quot;openalex&quot;</span>, URL, parametros, {<span class="s">&quot;api_key&quot;</span>: CLAVE} <span class="k">if</span> CLAVE <span class="k">else</span> <span class="k">None</span>)
+<span class="n">50</span>    <span class="k">return</span> [convertir(o, i + <span class="d">1</span>) <span class="k">for</span> i, o <span class="k">in</span> enumerate(datos.get(<span class="s">&quot;results&quot;</span>, []))]</pre>
+<div class="celda-md"><h2>Archivo <code>v3/fuentes/__init__.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–14</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Fuentes de búsqueda. Cada una tiene buscar(consulta, filtros, n) y devuelve registros con las mismas llaves.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> csv
+<span class="n">3</span><span class="k">import</span> hashlib
+<span class="n">4</span><span class="k">import</span> json
+<span class="n">5</span><span class="k">from</span> datetime <span class="k">import</span> datetime
+<span class="n">6</span>
+<span class="n">7</span><span class="k">import</span> httpx
+<span class="n">8</span>
+<span class="n">9</span><span class="k">from</span> pasos <span class="k">import</span> RAIZ
+<span class="n">10</span><span class="k">from</span> pasos.paso1_buscar <span class="k">import</span> CACHE
+<span class="n">11</span>
+<span class="n">12</span>REGISTRO = RAIZ / <span class="s">&quot;datos&quot;</span> / <span class="s">&quot;registro.csv&quot;</span></pre>
+<div class="celda-md"><h3><code>SinSaldo</code> · líneas 15–16</h3>
+<p>La fuente respondió 429: se acabó la cuota. No se reintenta.</p></div>
+<pre class="codigo"><span class="n">15</span><span class="k">class</span> SinSaldo(RuntimeError):
+<span class="n">16</span>    <span class="s">&quot;&quot;&quot;</span>La fuente respondió <span class="d">429</span>: se acabó la cuota. No se reintenta.<span class="s">&quot;&quot;&quot;</span></pre>
+<div class="celda-md"><h3><code>anotar</code> · líneas 19–27</h3>
+<p>Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado.</p></div>
+<pre class="codigo"><span class="n">19</span><span class="k">def</span> anotar(nombre, parametros, total, estado):
+<span class="n">20</span>    <span class="s">&quot;&quot;&quot;</span>Bitácora de búsquedas (idea de Polaris): fecha, fuente, consulta, total y estado.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">21</span>    nueva = <span class="k">not</span> REGISTRO.exists()
+<span class="n">22</span>    REGISTRO.parent.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">23</span>    <span class="k">with</span> REGISTRO.open(<span class="s">&quot;a&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>, newline=<span class="s">&quot;&quot;</span>) <span class="k">as</span> f:
+<span class="n">24</span>        <span class="k">if</span> nueva:
+<span class="n">25</span>            csv.writer(f).writerow([<span class="s">&quot;fecha&quot;</span>, <span class="s">&quot;fuente&quot;</span>, <span class="s">&quot;consulta&quot;</span>, <span class="s">&quot;total&quot;</span>, <span class="s">&quot;estado&quot;</span>])
+<span class="n">26</span>        consulta = json.dumps(parametros, ensure_ascii=<span class="k">False</span>)
+<span class="n">27</span>        csv.writer(f).writerow([datetime.now().isoformat(timespec=<span class="s">&quot;seconds&quot;</span>), nombre, consulta, total, estado])</pre>
+<div class="celda-md"><h3><code>pedir</code> · líneas 30–47</h3>
+<p>GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan.</p></div>
+<pre class="codigo"><span class="n">30</span><span class="k">def</span> pedir(nombre, url, parametros, secreto=<span class="k">None</span>, cabeceras=<span class="k">None</span>):
+<span class="n">31</span>    <span class="s">&quot;&quot;&quot;</span>GET con caché en datos/cache. La clave (secreto) no entra en el hash; las respuestas vacías no se guardan.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">32</span>    hash_ = hashlib.sha1(json.dumps([nombre, url, parametros], sort_keys=<span class="k">True</span>).encode()).hexdigest()
+<span class="n">33</span>    ruta = CACHE / f<span class="s">&quot;{nombre}_{hash_}.json&quot;</span>
+<span class="n">34</span>    <span class="k">if</span> ruta.exists():
+<span class="n">35</span>        <span class="k">return</span> json.loads(ruta.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))
+<span class="n">36</span>    r = httpx.get(url, params={**parametros, **(secreto <span class="k">or</span> {})}, headers=cabeceras, timeout=<span class="d">30</span>)
+<span class="n">37</span>    <span class="k">if</span> r.status_code == <span class="d">429</span>:
+<span class="n">38</span>        anotar(nombre, parametros, <span class="s">&quot;&quot;</span>, <span class="s">&quot;sin_saldo&quot;</span>)
+<span class="n">39</span>        <span class="k">raise</span> SinSaldo(f<span class="s">&quot;{nombre}: se acabó la cuota de hoy (429). Intenta más tarde o usa la caché.&quot;</span>)
+<span class="n">40</span>    r.raise_for_status()
+<span class="n">41</span>    datos = r.json()
+<span class="n">42</span>    total = datos.get(<span class="s">&quot;meta&quot;</span>, {}).get(<span class="s">&quot;count&quot;</span>, <span class="s">&quot;&quot;</span>) <span class="k">if</span> isinstance(datos, dict) <span class="k">else</span> len(datos)
+<span class="n">43</span>    anotar(nombre, parametros, total, <span class="s">&quot;ok&quot;</span>)
+<span class="n">44</span>    <span class="k">if</span> datos:
+<span class="n">45</span>        CACHE.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+<span class="n">46</span>        ruta.write_text(json.dumps(datos, ensure_ascii=<span class="k">False</span>), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="n">47</span>    <span class="k">return</span> datos</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

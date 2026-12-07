@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Código en Python · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / Código en Python</div>
+<h1>Código en Python</h1>
+<p class="lema">El código real de NexuZ en 10 cuadernos de Jupyter, en el orden en que trabaja la aplicación: de la búsqueda en OpenAlex a la evaluación. Cada función va en su propia celda, con su nombre, sus líneas y su explicación.</p>
+<div class="barra"><a class="boton principal" href="NexuZ_cuadernos.zip" download>⬇ Descargar los 10 cuadernos (.zip)</a><a class="boton" href="https://github.com/zeus0-3/nexuz">Repositorio en GitHub</a><a class="boton" href="../informe/">Leer el informe</a></div>
+<div class="como"><b>Cómo ejecutarlos.</b> Descarga el repositorio, instala las dependencias con <code>pip install -r requirements.txt</code> y abre los cuadernos desde la carpeta raíz del proyecto (así funcionan los <code>import</code> de <code>pasos/</code> y <code>v3/</code>). Para solo leer el código, usa «Ver código».</div>
+<div class="rejilla">
+<article class="tarj"><div class="num">PASO 1</div><h2>Buscar en OpenAlex</h2><p>Pide a OpenAlex hasta 100 artículos para la pregunta, rearma cada resumen desde el índice invertido, guarda las respuestas en caché y anota cada consulta en la bitácora.</p><div class="datos"><span class="chip">pasos/paso1_buscar.py</span><span class="chip">v3/fuentes/openalex.py</span><span class="chip">v3/fuentes/__init__.py</span><span class="chip f">9 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 4 (Datos: OpenAlex).</p><div class="acciones"><a href="01_buscar_en_openalex.html">👁 Ver código</a><a class="bajar" href="01_buscar_en_openalex.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 2</div><h2>Limpiar el texto y convertirlo en números (TF-IDF)</h2><p>Une título y resumen, quita repetidos y palabras vacías, y convierte cada artículo en una fila de la matriz TF-IDF.</p><div class="datos"><span class="chip">pasos/paso2_limpiar.py</span><span class="chip f">5 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 4 (Limpieza y TF-IDF).</p><div class="acciones"><a href="02_limpiar_y_tfidf.html">👁 Ver código</a><a class="bajar" href="02_limpiar_y_tfidf.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 3</div><h2>Agrupar con K-means y dibujar el mapa 2D</h2><p>Prueba k de 3 a 6, elige con silhouette (sin grupos de menos de 5), nombra cada grupo y proyecta a 2D.</p><div class="datos"><span class="chip">pasos/paso3_agrupar.py</span><span class="chip f">5 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 5 (Agrupación, etiquetas y mapa).</p><div class="acciones"><a href="03_agrupar_kmeans.html">👁 Ver código</a><a class="bajar" href="03_agrupar_kmeans.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 4</div><h2>La única llamada al modelo de lenguaje</h2><p>Arma el prompt con los grupos, llama una sola vez al modelo local (Ollama) con límite de tiempo, valida la respuesta y, si algo falla, usa el respaldo fijo.</p><div class="datos"><span class="chip">v3/llm.py</span><span class="chip f">3 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 5 (Pregunta de enfoque).</p><div class="acciones"><a href="04_pregunta_de_enfoque_llm.html">👁 Ver código</a><a class="bajar" href="04_pregunta_de_enfoque_llm.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 5</div><h2>La sesión: consulta inicial, tarjetas y rondas</h2><p>Guarda la sesión, arma la consulta (acotada + centro del grupo + pistas), elige las tarjetas de cada ronda y lleva la cuenta de lo que la persona deja o tira.</p><div class="datos"><span class="chip">v3/sesion.py</span><span class="chip">v3/flujo.py</span><span class="chip f">14 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 6 (Tarjetas y rondas).</p><div class="acciones"><a href="05_sesion_y_tarjetas.html">👁 Ver código</a><a class="bajar" href="05_sesion_y_tarjetas.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 6</div><h2>Aprender de las tarjetas (Rocchio) y armar la lista (MMR)</h2><p>Rocchio mueve la consulta hacia lo dejado y la aleja de lo tirado; MMR arma una lista útil sin repetidos.</p><div class="datos"><span class="chip">v3/aprender.py</span><span class="chip f">5 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 6 (Rocchio y MMR).</p><div class="acciones"><a href="06_rocchio_y_mmr.html">👁 Ver código</a><a class="bajar" href="06_rocchio_y_mmr.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 7</div><h2>El grafo de conceptos</h2><p>Construye la red de conceptos que aparecen juntos en los artículos que la persona dejó.</p><div class="datos"><span class="chip">v3/conceptos.py</span><span class="chip f">1 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 6 (Grafo de conceptos).</p><div class="acciones"><a href="07_grafo_de_conceptos.html">👁 Ver código</a><a class="bajar" href="07_grafo_de_conceptos.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 8</div><h2>Exportar la lista (.md, .bib, .ris)</h2><p>Escribe la lista de lectura como nota Markdown, BibTeX y RIS para gestores de referencias.</p><div class="datos"><span class="chip">v3/exportar.py</span><span class="chip f">6 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 6 (Exportación).</p><div class="acciones"><a href="08_exportar.html">👁 Ver código</a><a class="bajar" href="08_exportar.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 9</div><h2>Evaluar: P@10 y nDCG@10</h2><p>Calcula los tres órdenes (palabras clave, OpenAlex, NexuZ) y las métricas a partir de las calificaciones a ciegas.</p><div class="datos"><span class="chip">pasos/paso6_metricas.py</span><span class="chip">evaluacion/metricas.py</span><span class="chip f">8 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 7 (Diseño de la evaluación).</p><div class="acciones"><a href="09_metricas_p10_ndcg.html">👁 Ver código</a><a class="bajar" href="09_metricas_p10_ndcg.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+<article class="tarj"><div class="num">PASO 10</div><h2>El clasificador supervisado</h2><p>Entrena una regresión logística sobre TF-IDF con las tarjetas calificadas y la compara contra una línea base.</p><div class="datos"><span class="chip">pasos/paso7_clasificador.py</span><span class="chip f">2 funciones</span></div><p style="font-size:14px;margin-bottom:14px">Se explica en el informe: Sección 7 (Clasificador supervisado).</p><div class="acciones"><a href="10_clasificador_supervisado.html">👁 Ver código</a><a class="bajar" href="10_clasificador_supervisado.ipynb" download>⬇ Descargar .ipynb</a></div></article>
+</div>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>

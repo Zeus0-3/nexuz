@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paso 3 · Agrupar con K-means y dibujar el mapa 2D · NexuZ</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../app/fuentes/AtkinsonHyperlegible-400.woff2)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../app/fuentes/AtkinsonHyperlegible-700.woff2)}
+@font-face{font-family:Mono;src:url(../app/fuentes/JetBrainsMono-400.woff2)}
+:root{--fondo:#0d0b14;--tarjeta:#16131f;--borde:#2a2438;--texto:#ece8f5;--suave:#a39cb5;--acento:#a78bfa;--acento-2:#4fc1ff;--verde:#5fd38d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#241a3d 0,var(--fondo) 60%);color:var(--texto);
+  font:18px/1.6 Atkinson,system-ui,sans-serif;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:48px 24px 40px}
+a{color:var(--acento)}
+.migas{font-family:Mono,monospace;font-size:14px;color:var(--suave)}
+.migas a{color:var(--acento-2);text-decoration:none}
+h1{font-size:clamp(34px,5vw,52px);margin:10px 0 6px;letter-spacing:-.5px;
+  background:linear-gradient(90deg,var(--acento),var(--acento-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lema{color:var(--suave);font-size:19px;margin:0 0 26px;max-width:820px}
+.barra{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 30px}
+.boton{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--borde);
+  background:var(--tarjeta);color:var(--texto);text-decoration:none;font-weight:700;font-size:16px;transition:border-color .2s,transform .2s}
+.boton:hover{border-color:var(--acento);transform:translateY(-2px)}
+.boton.principal{background:linear-gradient(90deg,#6d4fd8,#2f8fd0);border-color:transparent}
+.como{border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);padding:16px 20px;margin:0 0 30px;font-size:16px;color:var(--suave)}
+.como b{color:var(--texto)}
+.como code,.tarj code{font-family:Mono,monospace;font-size:13.5px;color:var(--acento-2)}
+.rejilla{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.rejilla{grid-template-columns:1fr}}
+.tarj{position:relative;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:22px 22px 18px;
+  display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.tarj:hover{border-color:var(--acento);transform:translateY(-3px)}
+.num{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);letter-spacing:1px}
+.tarj h2{font-size:21px;line-height:1.3;margin:4px 0 8px}
+.tarj p{margin:0 0 12px;color:var(--suave);font-size:16px}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{font-family:Mono,monospace;font-size:12.5px;border:1px solid var(--borde);border-radius:7px;padding:2px 8px;color:var(--texto)}
+.chip.f{color:var(--verde)}
+.acciones{margin-top:auto;display:flex;gap:10px}
+.acciones a{flex:1;text-align:center;padding:8px 10px;border-radius:10px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid var(--borde);color:var(--texto)}
+.acciones a.bajar{background:#241c3a;border-color:#3b2f5c}
+.acciones a:hover{border-color:var(--acento)}
+footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+/* vista del código */
+.celda-md{margin:26px 0 8px}
+.celda-md h1{font-size:34px}
+.celda-md h2{font-size:24px;margin:34px 0 6px;color:var(--acento)}
+.celda-md h3{font-size:19px;margin:22px 0 4px;font-family:Mono,monospace;color:var(--acento-2)}
+.celda-md p{margin:6px 0;color:var(--suave)}
+.celda-md code{font-family:Mono,monospace;font-size:15px;color:var(--acento-2)}
+pre.codigo{margin:0 0 6px;background:#100d18;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;overflow-x:auto;
+  font:14px/1.55 Mono,monospace;color:#e6e1f2}
+pre.codigo .n{display:inline-block;width:2.6em;margin-right:12px;text-align:right;color:#5b5370;user-select:none}
+pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6788;font-style:italic}pre.codigo .d{color:#ff9e64}
+</style>
+</head>
+<body>
+<main>
+<div class="migas"><a href="../">NexuZ</a> / <a href="./">Código en Python</a> / 03_agrupar_kmeans.ipynb</div>
+<div class="barra" style="margin-top:16px"><a class="boton principal" href="03_agrupar_kmeans.ipynb" download>⬇ Descargar este cuaderno (.ipynb)</a><a class="boton" href="./">← Todos los cuadernos</a></div>
+<div class="celda-md"><h1>Paso 3 · Agrupar con K-means y dibujar el mapa 2D</h1>
+<p><b>Qué hace:</b> Prueba k de 3 a 6, elige con silhouette (sin grupos de menos de 5), nombra cada grupo y proyecta a 2D.</p>
+<p><b>Dónde se explica:</b> informe de NexuZ, Sección 5 (Agrupación, etiquetas y mapa).</p>
+<p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h2>Archivo <code>pasos/paso3_agrupar.py</code></h2></div>
+<div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–8</p></div>
+<pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">3.</span> Agrupar con K-means, elegir k con la silhouette y nombrar cada grupo.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">2</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">3</span><span class="k">from</span> sklearn.cluster <span class="k">import</span> KMeans
+<span class="n">4</span><span class="k">from</span> sklearn.decomposition <span class="k">import</span> TruncatedSVD
+<span class="n">5</span><span class="k">from</span> sklearn.metrics <span class="k">import</span> silhouette_score
+<span class="n">6</span><span class="k">from</span> sklearn.preprocessing <span class="k">import</span> normalize</pre>
+<div class="celda-md"><h3><code>terminos_consulta</code> · líneas 9–17</h3>
+<p>Palabras de la consulta que están en el vocabulario, también en plural o singular</p></div>
+<pre class="codigo"><span class="n">9</span><span class="k">def</span> terminos_consulta(vec, consulta):
+<span class="n">10</span>    <span class="s">&quot;&quot;&quot;</span>Palabras de la consulta que están en el vocabulario, también en plural o singular
+<span class="n">11</span>    (OpenAlex trae <span class="s">&quot;agrivoltaics&quot;</span> aunque busques <span class="s">&quot;agrivoltaic&quot;</span>).<span class="s">&quot;&quot;&quot;</span>
+<span class="n">12</span>    terminos = []
+<span class="n">13</span>    <span class="k">for</span> p <span class="k">in</span> vec.build_analyzer()(consulta):
+<span class="n">14</span>        <span class="k">for</span> v <span class="k">in</span> [p, p + <span class="s">&quot;s&quot;</span>, p + <span class="s">&quot;es&quot;</span>, p.removesuffix(<span class="s">&quot;s&quot;</span>), p.removesuffix(<span class="s">&quot;es&quot;</span>)]:
+<span class="n">15</span>            <span class="k">if</span> v <span class="k">in</span> vec.vocabulary_ <span class="k">and</span> v <span class="k">not</span> <span class="k">in</span> terminos:
+<span class="n">16</span>                terminos.append(v)
+<span class="n">17</span>    <span class="k">return</span> terminos</pre>
+<div class="celda-md"><h3><code>sin_consulta</code> · líneas 20–25</h3>
+<p>Copia de X con las columnas de la consulta en cero. Casi todos los artículos las</p></div>
+<pre class="codigo"><span class="n">20</span><span class="k">def</span> sin_consulta(X, vec, terminos):
+<span class="n">21</span>    <span class="s">&quot;&quot;&quot;</span>Copia de X con las columnas de la consulta en cero. Casi todos los artículos las
+<span class="n">22</span>    tienen, así que no ayudan a separarlos. Luego cada renglón vuelve a medir <span class="d">1.</span><span class="s">&quot;&quot;&quot;</span>
+<span class="n">23</span>    mascara = np.ones(X.shape[<span class="d">1</span>])
+<span class="n">24</span>    mascara[[vec.vocabulary_[t] <span class="k">for</span> t <span class="k">in</span> terminos]] = <span class="d">0</span>
+<span class="n">25</span>    <span class="k">return</span> normalize(X.multiply(mascara).tocsr())</pre>
+<div class="celda-md"><h3><code>elegir_k</code> · líneas 28–40</h3>
+<p>Prueba k de 3 a 6 y se queda con la mayor silhouette sin grupos de menos de 5 artículos.</p></div>
+<pre class="codigo"><span class="n">28</span><span class="k">def</span> elegir_k(Xg, k_min=<span class="d">3</span>, k_max=<span class="d">6</span>, tam_min=<span class="d">5</span>):
+<span class="n">29</span>    <span class="s">&quot;&quot;&quot;</span>Prueba k de <span class="d">3</span> a <span class="d">6</span> y se queda con la mayor silhouette sin grupos de menos de <span class="d">5</span> artículos.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">30</span>    tabla, modelos = [], {}
+<span class="n">31</span>    <span class="k">for</span> k <span class="k">in</span> range(k_min, k_max + <span class="d">1</span>):
+<span class="n">32</span>        km = KMeans(n_clusters=k, n_init=<span class="d">10</span>, random_state=<span class="d">42</span>).fit(Xg)
+<span class="n">33</span>        modelos[k] = km
+<span class="n">34</span>        tabla.append({<span class="s">&quot;k&quot;</span>: k,
+<span class="n">35</span>                      <span class="s">&quot;silhouette&quot;</span>: float(silhouette_score(Xg, km.labels_, metric=<span class="s">&quot;cosine&quot;</span>)),
+<span class="n">36</span>                      <span class="s">&quot;inercia&quot;</span>: float(km.inertia_),
+<span class="n">37</span>                      <span class="s">&quot;grupo_mas_chico&quot;</span>: int(np.bincount(km.labels_).min())})
+<span class="n">38</span>    validos = [f <span class="k">for</span> f <span class="k">in</span> tabla <span class="k">if</span> f[<span class="s">&quot;grupo_mas_chico&quot;</span>] &gt;= tam_min] <span class="k">or</span> tabla
+<span class="n">39</span>    mejor = max(validos, key=<span class="k">lambda</span> f: f[<span class="s">&quot;silhouette&quot;</span>])
+<span class="n">40</span>    <span class="k">return</span> modelos[mejor[<span class="s">&quot;k&quot;</span>]], tabla</pre>
+<div class="celda-md"><h3><code>nombrar_grupos</code> · líneas 43–53</h3>
+<p>Los n términos que el grupo tiene más que el promedio, sin palabras de la consulta.</p></div>
+<pre class="codigo"><span class="n">43</span><span class="k">def</span> nombrar_grupos(km, Xg, vec, terminos, n=<span class="d">5</span>):
+<span class="n">44</span>    <span class="s">&quot;&quot;&quot;</span>Los n términos que el grupo tiene más que el promedio, sin palabras de la consulta.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">45</span>    nombres = vec.get_feature_names_out()
+<span class="n">46</span>    media = np.asarray(Xg.mean(axis=<span class="d">0</span>)).ravel()
+<span class="n">47</span>    palabras_consulta = set(<span class="s">&quot; &quot;</span>.join(terminos).split())
+<span class="n">48</span>    etiquetas = []
+<span class="n">49</span>    <span class="k">for</span> centro <span class="k">in</span> km.cluster_centers_:
+<span class="n">50</span>        orden = np.argsort(media - centro)   <span class="c"># primero lo que más supera al promedio</span>
+<span class="n">51</span>        buenos = [str(nombres[j]) <span class="k">for</span> j <span class="k">in</span> orden[:<span class="d">50</span>] <span class="k">if</span> <span class="k">not</span> set(nombres[j].split()) &amp; palabras_consulta]
+<span class="n">52</span>        etiquetas.append(buenos[:n])
+<span class="n">53</span>    <span class="k">return</span> etiquetas</pre>
+<div class="celda-md"><h3><code>mapa_2d</code> · líneas 56–59</h3>
+<p>Dos coordenadas por artículo para dibujarlo. Es como el PCA de clase, pero acepta</p></div>
+<pre class="codigo"><span class="n">56</span><span class="k">def</span> mapa_2d(Xg):
+<span class="n">57</span>    <span class="s">&quot;&quot;&quot;</span>Dos coordenadas por artículo para dibujarlo. Es como el PCA de clase, pero acepta
+<span class="n">58</span>    matrices dispersas. Al pasar a <span class="d">2</span> dimensiones se pierde información.<span class="s">&quot;&quot;&quot;</span>
+<span class="n">59</span>    <span class="k">return</span> TruncatedSVD(n_components=<span class="d">2</span>, random_state=<span class="d">42</span>).fit_transform(Xg)</pre>
+</main>
+<footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · código GPL-3.0</footer>
+</body>
+</html>
