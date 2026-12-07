@@ -75,6 +75,80 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Calcula los tres órdenes (palabras clave, OpenAlex, NexuZ) y las métricas a partir de las calificaciones a ciegas.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 7 (Diseño de la evaluación).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Aquí mides qué tan bien ordena NexuZ. Primero armas los tres órdenes de la búsqueda de geotermia (palabras clave, OpenAlex y NexuZ). Luego ves P@10 y nDCG@10 con un ejemplo de juguete. Al final lees la comparativa automática OpenAlex contra NexuZ en los 5 temas.</p>
+<p>Todo corre sin internet, con la sesión guardada de geotermia.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la pone como punto de partida. Debes ver la ruta de la carpeta <code>NexuZ</code>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Los tres órdenes de la misma lista</h2>
+<p>Abres la sesión de geotermia (100 artículos) y rehaces lo que hace la ronda 1: la matriz TF-IDF, el parecido de cada artículo con la consulta (<code>similitud</code>) y qué palabras de la consulta tiene cada uno (<code>por_que</code>). Con eso, <code>ordenes()</code> devuelve tres listas de los mismos 100 artículos:</p>
+<p>- <code>palabras_clave</code>: primero los que tienen más palabras de la consulta (como Ctrl+F).
+- <code>openalex</code>: el orden en que llegaron, así que es 0, 1, 2, 3...
+- <code>nexuz</code>: del más parecido al menos parecido.</p>
+<p>Qué mirar: el top 10 de NexuZ empieza con el artículo 40, y comparte con OpenAlex solo a 4, 5, 7, 8 y 9. No se guarda nada: <code>s</code> vive solo en memoria.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> sesion, flujo
+<span class="n">7</span><span class="k">from</span> pasos <span class="k">import</span> paso3_agrupar <span class="k">as</span> p3
+<span class="n">8</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> ordenes
+<span class="n">9</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">10</span>s[<span class="s">&quot;rondas&quot;</span>] = []   <span class="c"># como en la ronda 1, sin ajustes de Rocchio</span>
+<span class="n">11</span>vec, X = flujo.matriz(s)
+<span class="n">12</span>q, _ = flujo.consulta(s, vec, X)
+<span class="n">13</span>similitud = (X @ q).tolist()
+<span class="n">14</span>columnas = [vec.vocabulary_[t] <span class="k">for</span> t <span class="k">in</span> p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])]
+<span class="n">15</span>por_que = [[c <span class="k">for</span> c <span class="k">in</span> columnas <span class="k">if</span> X[i, c] &gt; <span class="d">0</span>] <span class="k">for</span> i <span class="k">in</span> range(X.shape[<span class="d">0</span>])]
+<span class="n">16</span><span class="k">for</span> nombre, lista <span class="k">in</span> ordenes(por_que, similitud).items():
+<span class="n">17</span>    print(f<span class="s">&quot;{nombre:15} top 10: {lista[:10]}&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 3. P@10 y nDCG@10 con un juguete</h2>
+<p>Las calificaciones de aquí son <b>de juguete</b> (inventadas a propósito). Hay una lista de 30 artículos y dos casos, cada uno con 3 relevantes:</p>
+<p>- Lista A: los relevantes están en los lugares 1, 2 y 3.
+- Lista B: los relevantes están en los lugares 8, 9 y 10.</p>
+<p><code>p_en_10</code> cuenta cuántos relevantes hay entre los primeros 10 y divide entre 10. <code>ndcg_en_10</code> además premia que estén arriba.</p>
+<p>Qué mirar: las dos listas sacan <b>P@10 = 0.30</b>, pero la A saca <b>nDCG@10 = 1.00</b> y la B solo <b>0.42</b>. Por eso se usan las dos métricas.</p></div>
+<pre class="codigo"><span class="n">18</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> p_en_10, ndcg_en_10
+<span class="n">19</span>lista = list(range(<span class="d">30</span>))        <span class="c"># JUGUETE: 30 artículos, ya en su orden</span>
+<span class="n">20</span>arriba = {<span class="d">0</span>: <span class="d">1</span>, <span class="d">1</span>: <span class="d">1</span>, <span class="d">2</span>: <span class="d">1</span>}    <span class="c"># relevantes en los lugares 1, 2 y 3</span>
+<span class="n">21</span>abajo = {<span class="d">7</span>: <span class="d">1</span>, <span class="d">8</span>: <span class="d">1</span>, <span class="d">9</span>: <span class="d">1</span>}     <span class="c"># relevantes en los lugares 8, 9 y 10</span>
+<span class="n">22</span><span class="k">for</span> nombre, rel <span class="k">in</span> [(<span class="s">&quot;Lista A (1-3) &quot;</span>, arriba), (<span class="s">&quot;Lista B (8-10)&quot;</span>, abajo)]:
+<span class="n">23</span>    print(f<span class="s">&quot;{nombre}: P@10 = {p_en_10(lista, rel):.2f} · nDCG@10 = {ndcg_en_10(lista, rel):.2f}&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 4. La comparativa automática en geotermia</h2>
+<p>Las calificaciones humanas (alguien diciendo Sí o No a cada artículo) <b>no se hicieron en esta entrega</b>. Por eso hay una comparativa automática, en <code>evaluacion/comparativa.py</code>, que no necesita evaluadores. Su función <code>medir()</code> toma los 10 primeros de un orden y calcula:</p>
+<p>- <code>subtemas</code>: cuántos grupos de K-means distintos cubre (más es más variado).
+- <code>redundancia</code>: qué tanto se parecen entre sí (menos es mejor).
+- <code>parecido</code>: qué tanto se parecen a la pregunta (más es mejor).
+- <code>terminos</code>: qué fracción de las palabras de la pregunta tienen, en promedio.</p>
+<p>Qué mirar: en geotermia NexuZ cubre <b>6</b> subtemas contra <b>4</b> de OpenAlex, y su parecido con la pregunta es <b>0.171</b> contra <b>0.139</b>. Los dos top 10 comparten <b>5</b> artículos.</p></div>
+<pre class="codigo"><span class="n">24</span><span class="k">import</span> json, re
+<span class="n">25</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">26</span><span class="k">from</span> evaluacion <span class="k">import</span> comparativa
+<span class="n">27</span>pozo = json.load(open(<span class="s">&quot;evaluacion/pozos/geotermia.json&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>))
+<span class="n">28</span>qv = vec.transform([re.sub(r<span class="s">&#x27;&quot;|\b(AND|OR|NOT)\b&#x27;</span>, <span class="s">&quot; &quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])]).toarray()[<span class="d">0</span>]
+<span class="n">29</span>indice = {r[<span class="s">&quot;openalex_id&quot;</span>]: i <span class="k">for</span> i, r <span class="k">in</span> enumerate(s[<span class="s">&quot;registros&quot;</span>])}
+<span class="n">30</span>tops = {k: [indice[a] <span class="k">for</span> a <span class="k">in</span> pozo[<span class="s">&quot;ordenes&quot;</span>][k][:<span class="d">10</span>]] <span class="k">for</span> k <span class="k">in</span> (<span class="s">&quot;openalex&quot;</span>, <span class="s">&quot;nexuz&quot;</span>)}
+<span class="n">31</span><span class="k">for</span> k, top <span class="k">in</span> tops.items():
+<span class="n">32</span>    print(k, comparativa.medir(top, X.toarray(), qv / np.linalg.norm(qv), s[<span class="s">&quot;grupo_doc&quot;</span>], por_que, len(columnas)))
+<span class="n">33</span>print(<span class="s">&quot;artículos en común:&quot;</span>, len(set(tops[<span class="s">&quot;openalex&quot;</span>]) &amp; set(tops[<span class="s">&quot;nexuz&quot;</span>])))</pre>
+<div class="celda-md"><h2>Paso 5. La tabla de los 5 temas</h2>
+<p>Para medir los 5 temas de una vez se corre, desde la raíz del proyecto:</p>
+<p><code>.venv\Scripts\python -m evaluacion.comparativa</code></p>
+<p>Eso llama a <code>main()</code>, repite el paso 4 en cada pozo y escribe <code>resultados/evaluacion/comparativa.csv</code>. Aquí no lo vuelves a escribir: solo lees el que ya está.</p>
+<p>Qué mirar: en los 5 temas el parecido con la pregunta es mayor en NexuZ (por ejemplo 0.108 contra 0.038 en pigmentos), y la fila de geotermia es la misma del paso 4. El <code>solape</code> va de 1 a 5 artículos en común.</p></div>
+<pre class="codigo"><span class="n">34</span><span class="k">import</span> pandas <span class="k">as</span> pd
+<span class="n">35</span>tabla = pd.read_csv(<span class="s">&quot;resultados/evaluacion/comparativa.csv&quot;</span>)
+<span class="n">36</span>cols = [<span class="s">&quot;tema&quot;</span>, <span class="s">&quot;solape&quot;</span>, <span class="s">&quot;subtemas_openalex&quot;</span>, <span class="s">&quot;subtemas_nexuz&quot;</span>, <span class="s">&quot;parecido_openalex&quot;</span>, <span class="s">&quot;parecido_nexuz&quot;</span>]
+<span class="n">37</span>corto = tabla[cols].rename(columns=<span class="k">lambda</span> c: c.replace(<span class="s">&quot;_openalex&quot;</span>, <span class="s">&quot;_OA&quot;</span>).replace(<span class="s">&quot;_nexuz&quot;</span>, <span class="s">&quot;_NX&quot;</span>))
+<span class="n">38</span>print(corto.to_string(index=<span class="k">False</span>))</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- <code>ordenes()</code> acomoda los mismos artículos de tres formas: palabras clave, OpenAlex y NexuZ.
+- P@10 cuenta relevantes en el top 10; nDCG@10 además premia que estén arriba (1.00 contra 0.42 en el juguete).
+- Sin calificaciones humanas, la comparativa automática mide subtemas, redundancia y parecido con la pregunta.
+- Las calificaciones humanas no se hicieron en esta entrega: P@10 y nDCG@10 reales quedan pendientes.</p>
+<p>Se explica completo en el informe, sección 7 (Diseño de la evaluación).</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>pasos/paso6_metricas.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–13</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">6.</span> Comparar tres formas de ordenar los mismos artículos y medir cuál pone arriba los relevantes.<span class="s">&quot;&quot;&quot;</span>

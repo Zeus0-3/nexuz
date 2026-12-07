@@ -2415,9 +2415,8 @@ window.Quarto = {
   </ul></li>
   <li><a href="#sec-resultados" id="toc-sec-resultados" class="nav-link" data-scroll-target="#sec-resultados"><span class="header-section-number">8</span> Resultados</a>
   <ul class="collapse">
-  <li><a href="#cómo-leer-las-tablas" id="toc-cómo-leer-las-tablas" class="nav-link" data-scroll-target="#cómo-leer-las-tablas"><span class="header-section-number">8.1</span> Cómo leer las tablas</a></li>
-  <li><a href="#sec-resultados-generados" id="toc-sec-resultados-generados" class="nav-link" data-scroll-target="#sec-resultados-generados"><span class="header-section-number">8.2</span> Resultados de la evaluación</a></li>
-  <li><a href="#resultado-cualitativo-la-aplicación-funcionando" id="toc-resultado-cualitativo-la-aplicación-funcionando" class="nav-link" data-scroll-target="#resultado-cualitativo-la-aplicación-funcionando"><span class="header-section-number">8.3</span> Resultado cualitativo: la aplicación funcionando</a></li>
+  <li><a href="#comparativa-openalex-vs-nexuz" id="toc-comparativa-openalex-vs-nexuz" class="nav-link" data-scroll-target="#comparativa-openalex-vs-nexuz"><span class="header-section-number">8.1</span> Comparativa OpenAlex vs NexuZ</a></li>
+  <li><a href="#resultado-cualitativo-la-aplicación-funcionando" id="toc-resultado-cualitativo-la-aplicación-funcionando" class="nav-link" data-scroll-target="#resultado-cualitativo-la-aplicación-funcionando"><span class="header-section-number">8.2</span> Resultado cualitativo: la aplicación funcionando</a></li>
   </ul></li>
   <li><a href="#sec-limitaciones" id="toc-sec-limitaciones" class="nav-link" data-scroll-target="#sec-limitaciones"><span class="header-section-number">9</span> Limitaciones</a>
   <ul class="collapse">
@@ -2472,7 +2471,7 @@ window.Quarto = {
 <div>
   <div class="abstract">
     <div class="block-title">Resumen</div>
-    <p>Cuando alguien empieza a estudiar un tema nuevo, una búsqueda académica en línea le devuelve cientos de resultados sin un orden que ayude a decidir por dónde empezar. Este informe presenta NexuZ, una aplicación local que convierte una pregunta vaga en un mapa de estudio y en una lista de lectura corta. El sistema consulta OpenAlex, limpia los textos, los representa con TF-IDF, los agrupa con K-means y usa una sola llamada a un modelo de lenguaje local para proponer una pregunta de enfoque. Después muestra tarjetas en tres rondas, aprende de las respuestas con realimentación de Rocchio y arma una lista de lectura diversa. La idea central es que NexuZ filtra y acerca: no juzga la calidad de los artículos. Se describen los datos, los métodos, el diseño de una evaluación a ciegas con cinco temas reales, sus limitaciones y las conclusiones del proyecto.</p>
+    <p>Cuando alguien empieza a estudiar un tema nuevo, una búsqueda académica en línea le devuelve cientos de resultados sin un orden que ayude a decidir por dónde empezar. Este informe presenta NexuZ, una aplicación local que convierte una pregunta vaga en un mapa de estudio y en una lista de lectura corta. El sistema consulta OpenAlex, limpia los textos, los representa con TF-IDF, los agrupa con K-means y usa una sola llamada a un modelo de lenguaje local para proponer una pregunta de enfoque. Después muestra tarjetas en tres rondas, aprende de las respuestas con realimentación de Rocchio y arma una lista de lectura diversa. La idea central es que NexuZ filtra y acerca: no juzga la calidad de los artículos. Se describen los datos, los métodos, una comparativa automática con el orden de OpenAlex en cinco temas reales, sus limitaciones y las conclusiones del proyecto.</p>
   </div>
 </div>
 
@@ -2503,7 +2502,7 @@ window.Quarto = {
 </ul>
 <p>Para llegar ahí, NexuZ sigue seis pasos: busca en OpenAlex; convierte cada texto en una lista de números con TF-IDF <span class="citation" data-cites="salton1988">(<a href="#ref-salton1988" role="doc-biblioref">Salton y Buckley 1988</a>)</span>; agrupa los artículos con K-means <span class="citation" data-cites="macqueen1967">(<a href="#ref-macqueen1967" role="doc-biblioref">MacQueen 1967</a>)</span>; hace <strong>una sola</strong> llamada a un modelo de lenguaje local para redactar una pregunta de enfoque; muestra tarjetas en tres rondas y aprende de lo que la persona deja o descarta (Rocchio <span class="citation" data-cites="rocchio1971">(<a href="#ref-rocchio1971" role="doc-biblioref">Rocchio 1971</a>)</span>); y arma la lista final con MMR <span class="citation" data-cites="carbonell1998">(<a href="#ref-carbonell1998" role="doc-biblioref">Carbonell y Goldstein 1998</a>)</span>. Cada paso se explica en la metodología.</p>
 <p><strong>Tema.</strong> Recuperación y organización de literatura científica con técnicas de aprendizaje automático: representación de textos con TF-IDF, agrupamiento con K-means y un modelo de lenguaje local.</p>
-<p><strong>Finalidad.</strong> Construir y evaluar NexuZ para comprobar, con calificaciones humanas hechas a ciegas, si ayuda a encontrar lo relevante.</p>
+<p><strong>Finalidad.</strong> Construir NexuZ y compararlo con el orden de OpenAlex en cinco temas reales.</p>
 <div class="nota" title="Idea central">
 <p>NexuZ filtra y acerca: no juzga la calidad ni la veracidad de ningún artículo. Todos sus pasos miden <strong>parecido entre textos</strong>; la decisión de qué vale la pena leer siempre es de la persona.</p>
 </div>
@@ -2518,13 +2517,10 @@ window.Quarto = {
 <ul>
 <li><strong><a href="#sec-objetivo" class="quarto-xref">Sección 2</a> y <a href="#sec-alcance" class="quarto-xref">Sección 3</a>:</strong> qué quiero lograr y qué queda dentro y fuera del proyecto.</li>
 <li><strong><a href="#sec-metodo-datos" class="quarto-xref">Sección 4</a> a <a href="#sec-aprender" class="quarto-xref">Sección 6</a>:</strong> la metodología, paso a paso: datos y TF-IDF, grupos y pregunta de enfoque, tarjetas, Rocchio, grafo y lista de lectura con exportación.</li>
-<li><strong><a href="#sec-evaluacion" class="quarto-xref">Sección 7</a>:</strong> cómo evalúo NexuZ a ciegas contra otros dos sistemas.</li>
+<li><strong><a href="#sec-evaluacion" class="quarto-xref">Sección 7</a>:</strong> cómo se evalúa NexuZ frente a otros sistemas.</li>
 <li><strong><a href="#sec-resultados" class="quarto-xref">Sección 8</a> a <a href="#sec-conclusiones" class="quarto-xref">Sección 10</a>:</strong> resultados, limitaciones y conclusiones.</li>
 <li><strong><a href="#sec-anexos" class="quarto-xref">Sección 11</a>:</strong> material de apoyo.</li>
 </ul>
-<div class="aviso" title="Resultados">
-<p>Los resultados numéricos se incluyen solo cuando existen en <code>resultados/</code>. [RESULTADOS PENDIENTES]</p>
-</div>
 </section>
 </section>
 <section id="sec-objetivo" class="level1" data-number="2">
@@ -2557,7 +2553,7 @@ window.Quarto = {
 <li><strong>P@10</strong> (precisión en 10): de los 10 primeros artículos de cada sistema, qué fracción es relevante;</li>
 <li><strong>nDCG@10</strong>: lo mismo, pero da más puntos si los relevantes están más arriba en la lista.</li>
 </ul>
-<p>Los resultados se reportan en <a href="#sec-resultados" class="quarto-xref">Sección 8</a>. [RESULTADOS PENDIENTES]</p></li>
+<p>En esta entrega la comparación con OpenAlex se hace con medidas automáticas (<a href="#sec-resultados" class="quarto-xref">Sección 8</a>); la calificación humana queda como trabajo futuro.</p></li>
 </ol>
 </section>
 <section id="cómo-se-comprueba-cada-objetivo" class="level2" data-number="2.3">
@@ -2754,7 +2750,7 @@ Figura 1: Flujo de NexuZ en seis pasos (cuadro de la animación <code>produccio
 </section>
 <section id="fuera-del-alcance" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="fuera-del-alcance"><span class="header-section-number">3.3</span> Fuera del alcance</h2>
-<p>Dejé fuera, a propósito, las cuentas de usuario, los servicios en la nube, la lectura de textos completos y cualquier juicio sobre la calidad de los artículos. La evaluación se limita a cinco temas con un evaluador por tema, por lo que sus conclusiones no se generalizan a otros campos. [RESULTADOS PENDIENTES]</p>
+<p>Dejé fuera, a propósito, las cuentas de usuario, los servicios en la nube, la lectura de textos completos y cualquier juicio sobre la calidad de los artículos. La evaluación se limita a cinco temas con un evaluador por tema, por lo que sus conclusiones no se generalizan a otros campos.</p>
 </section>
 </section>
 <section id="sec-metodo-datos" class="level1" data-number="4">
@@ -4889,6 +4885,9 @@ ER  -</code></pre>
 </section>
 <section id="sec-evaluacion" class="level1" data-number="7">
 <h1 data-number="7"><span class="header-section-number">7</span> Metodología de evaluación y clasificador supervisado</h1>
+<div class="aviso" title="En esta entrega">
+<p>Esta sección documenta el protocolo de calificación humana a ciegas. En esta entrega no se hizo la calificación con evaluadores: los resultados (<a href="#sec-resultados" class="quarto-xref">Sección 8</a>) son una comparativa automática entre OpenAlex y NexuZ. El protocolo queda listo como trabajo futuro.</p>
+</div>
 <p>Esta sección describe cómo mido si NexuZ ayuda a encontrar lo relevante y la técnica supervisada que aprende de esas calificaciones. Los resultados numéricos se reportan en <a href="#sec-resultados" class="quarto-xref">Sección 8</a>; aquí solo documento el diseño y los parámetros, cada uno con su archivo de origen en el código congelado.</p>
 <section id="diseño-de-la-evaluación" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="diseño-de-la-evaluación"><span class="header-section-number">7.1</span> Diseño de la evaluación</h2>
@@ -5360,64 +5359,165 @@ z = b + \sum_j w_j\, x_j, \qquad p = \frac{1}{1 + e^{-z}}
 </section>
 <section id="sec-resultados" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> Resultados</h1>
-<p>Esta sección reúne lo que medí y lo que observé al probar NexuZ. Hay dos tipos de resultado:</p>
-<ul>
-<li><strong>Cuantitativo:</strong> números que salen de la evaluación a ciegas con cinco temas, explicada en <a href="#sec-evaluacion" class="quarto-xref">Sección 7</a>. No los escribo a mano: los produce <code>informe/generar_resultados.py</code> a partir de los archivos de <code>resultados/evaluacion/</code> y aparecen más abajo.</li>
-<li><strong>Cualitativo:</strong> capturas de la aplicación funcionando de principio a fin.</li>
-</ul>
-<section id="cómo-leer-las-tablas" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="cómo-leer-las-tablas"><span class="header-section-number">8.1</span> Cómo leer las tablas</h2>
-<p>Las tablas de la evaluación se generan solas. Esta guía dice qué muestra cada una y cómo interpretarla:</p>
-<table class="caption-top table" data-anchos="24,40,36">
+<p>Esta sección compara el orden de <strong>OpenAlex</strong> con el orden de <strong>NexuZ</strong> en los cinco temas reales, con medidas automáticas calculadas sobre la matriz TF-IDF de cada sesión guardada (<code>evaluacion/comparativa.py</code>, salida en <code>resultados/evaluacion/comparativa.csv</code>) [probado]. Para cada tema se toman los 10 primeros artículos de cada sistema.</p>
+<section id="comparativa-openalex-vs-nexuz" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="comparativa-openalex-vs-nexuz"><span class="header-section-number">8.1</span> Comparativa OpenAlex vs NexuZ</h2>
+<table class="caption-top table">
 <colgroup>
-<col style="width: 24%">
-<col style="width: 40%">
-<col style="width: 36%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Tabla</th>
-<th>Qué muestra</th>
-<th>Cómo leerla</th>
+<th>Medida</th>
+<th>Qué mide</th>
+<th>Mejor si</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Métricas por tema</td>
-<td>Una fila por tema y sistema: artículos calificados, cuántos fueron relevantes, P@10 y nDCG@10</td>
-<td>Compara los tres sistemas <strong>dentro de cada tema</strong>: P@10 dice cuántos relevantes hay entre los 10 primeros; nDCG@10, además, si están arriba</td>
+<td>Solape</td>
+<td>Cuántos de los 10 primeros comparten los dos sistemas</td>
+<td>— (describe)</td>
 </tr>
 <tr class="even">
-<td>Promedio y desviación</td>
-<td>Media y desviación estándar de P@10 y nDCG@10 de cada sistema en los cinco temas</td>
-<td>Con solo cinco temas, la <strong>desviación importa tanto como la media</strong>: si es grande, el sistema funciona muy distinto según el tema</td>
+<td>Subtemas</td>
+<td>Cuántos grupos de K-means distintos aparecen en los 10 primeros</td>
+<td>es más alto</td>
 </tr>
 <tr class="odd">
-<td>Clasificador</td>
-<td>Qué tan bien aprende un modelo supervisado a distinguir relevantes, contra uno «tonto» que siempre responde lo más frecuente</td>
-<td>Solo vale si supera al tonto; se calcula si hay al menos 10 respuestas y 3 de cada clase</td>
+<td>Redundancia</td>
+<td>Coseno medio entre cada par de los 10 primeros</td>
+<td>es más bajo</td>
 </tr>
 <tr class="even">
-<td>Conteos</td>
-<td>Cuántos artículos declara OpenAlex para cada consulta</td>
-<td>Dimensiona cuánto queda fuera de los 100 que NexuZ procesa (en geotermia, 421 en total)</td>
+<td>Parecido</td>
+<td>Coseno medio entre los 10 primeros y la pregunta</td>
+<td>es más alto</td>
+</tr>
+<tr class="odd">
+<td>Términos</td>
+<td>Fracción de los términos de la pregunta que contiene, en promedio, cada artículo</td>
+<td>es más alto</td>
 </tr>
 </tbody>
 </table>
-<div class="aviso" title="Resultados pendientes">
-<p>[RESULTADOS PENDIENTES: la figura y las tablas se generan con <code>evaluacion/metricas.py</code> y se incluyen desde <code>05_resultados_generado.qmd</code>; retirar este aviso cuando existan los datos.]</p>
+<div id="tbl-comparativa" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-comparativa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla 4: Comparativa de los 10 primeros artículos de OpenAlex (OA) y NexuZ (NX) en los cinco temas. En negritas, el mejor valor de cada par.
+</figcaption>
+<div aria-describedby="tbl-comparativa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table" data-anchos="30,7,9,9,9,9,9,9,9" data-letra="footnotesize">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tema</th>
+<th style="text-align: center;">Solape</th>
+<th style="text-align: center;">Subtemas OA</th>
+<th style="text-align: center;">Subtemas NX</th>
+<th style="text-align: center;">Redund. OA</th>
+<th style="text-align: center;">Redund. NX</th>
+<th style="text-align: center;">Parecido OA</th>
+<th style="text-align: center;">Parecido NX</th>
+<th style="text-align: center;">Términos NX/OA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Disconfort térmico en oficinas</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0.075</td>
+<td style="text-align: center;"><strong>0.057</strong></td>
+<td style="text-align: center;">0.089</td>
+<td style="text-align: center;"><strong>0.111</strong></td>
+<td style="text-align: center;">0.90 / 0.82</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Energía eólica en México</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;"><strong>0.059</strong></td>
+<td style="text-align: center;">0.066</td>
+<td style="text-align: center;">0.057</td>
+<td style="text-align: center;"><strong>0.102</strong></td>
+<td style="text-align: center;">0.73 / 0.58</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Geotermia (tierra-aire)</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: center;">0.105</td>
+<td style="text-align: center;"><strong>0.090</strong></td>
+<td style="text-align: center;">0.139</td>
+<td style="text-align: center;"><strong>0.171</strong></td>
+<td style="text-align: center;">0.77 / 0.72</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LLM para revisiones sistemáticas</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;"><strong>0.082</strong></td>
+<td style="text-align: center;">0.090</td>
+<td style="text-align: center;">0.093</td>
+<td style="text-align: center;"><strong>0.149</strong></td>
+<td style="text-align: center;">0.83 / 0.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Secado solar y pigmentos</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0.057</td>
+<td style="text-align: center;"><strong>0.054</strong></td>
+<td style="text-align: center;">0.038</td>
+<td style="text-align: center;"><strong>0.108</strong></td>
+<td style="text-align: center;">0.43 / 0.41</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Promedio</strong></td>
+<td style="text-align: center;">2.8</td>
+<td style="text-align: center;">3.8</td>
+<td style="text-align: center;"><strong>4.2</strong></td>
+<td style="text-align: center;">0.076</td>
+<td style="text-align: center;"><strong>0.071</strong></td>
+<td style="text-align: center;">0.083</td>
+<td style="text-align: center;"><strong>0.128</strong></td>
+<td style="text-align: center;">0.73 / 0.66</td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>La figura <code>metricas.png</code> resumirá el promedio de P@10 y nDCG@10 por sistema.</p>
-<div class="nota" title="Cómo leer los resultados">
-<p>Los resultados deben leerse como una comparación sobre cinco temas y no como una prueba general de superioridad: NexuZ filtra y acerca, no juzga.</p>
+</figure>
+</div>
+<p><strong>Qué dice la <a href="#tbl-comparativa" class="quarto-xref">Tabla 4</a>:</strong></p>
+<ol type="1">
+<li><strong>Los dos sistemas proponen listas distintas:</strong> en promedio comparten solo 2.8 de sus 10 primeros artículos.</li>
+<li><strong>NexuZ acerca más a la pregunta en los cinco temas:</strong> su parecido medio es 0.128 contra 0.083 de OpenAlex, y sus artículos contienen más términos de la pregunta (0.73 contra 0.66). Esto es esperable, porque NexuZ ordena justo por ese parecido; lo que muestra es que el orden de OpenAlex no lo hace.</li>
+<li><strong>Variedad:</strong> NexuZ cubre igual o más subtemas (en geotermia, los 6 grupos contra 4) y su redundancia es menor en tres de los cinco temas (0.071 contra 0.076 en promedio).</li>
+</ol>
+<div class="aviso" title="Lo que esta comparativa no mide">
+<p>Estas medidas son automáticas: dicen cuánto se parece cada lista a la pregunta y qué tan variada es, <strong>no si los artículos le sirven a una persona</strong>. NexuZ filtra y acerca, no juzga: medir la relevancia con calificaciones humanas (P@10 y nDCG@10, <a href="#sec-evaluacion" class="quarto-xref">Sección 7</a>) queda como trabajo futuro.</p>
 </div>
 </section>
-<section id="sec-resultados-generados" class="level2" data-number="8.2">
-<h2 data-number="8.2" class="anchored" data-anchor-id="sec-resultados-generados"><span class="header-section-number">8.2</span> Resultados de la evaluación</h2>
-<p><strong>[RESULTADOS PENDIENTES: faltan las respuestas de los evaluadores]</strong></p>
-</section>
-<section id="resultado-cualitativo-la-aplicación-funcionando" class="level2" data-number="8.3">
-<h2 data-number="8.3" class="anchored" data-anchor-id="resultado-cualitativo-la-aplicación-funcionando"><span class="header-section-number">8.3</span> Resultado cualitativo: la aplicación funcionando</h2>
+<section id="resultado-cualitativo-la-aplicación-funcionando" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="resultado-cualitativo-la-aplicación-funcionando"><span class="header-section-number">8.2</span> Resultado cualitativo: la aplicación funcionando</h2>
 <p>Las siguientes capturas (<a href="#fig-inicio" class="quarto-xref">Figura 7</a> a <a href="#fig-exportado" class="quarto-xref">Figura 11</a>) provienen de un recorrido real de la aplicación en el navegador (<code>pruebas/recorrido_app.py</code>). Siguen el flujo de la metodología: pregunta, grupos con pregunta de enfoque, tarjetas en rondas, lista de lectura y exportación. Todos los parámetros son los del código congelado (tabla de <a href="#sec-objetivo" class="quarto-xref">Sección 2</a>).</p>
 <div class="quarto-layout-panel" data-layout="[[1,1],[1,1],[-1,2,-1]]">
 <div class="quarto-layout-row">
@@ -5523,8 +5623,8 @@ Figura 11: Exportación de la lista en .md, .bib y .ris.
 </tr>
 <tr class="even">
 <td style="text-align: center;">2</td>
-<td>Un evaluador por tema (en uno, yo mismo)</td>
-<td>La relevancia es un juicio individual</td>
+<td>Sin calificación humana todavía</td>
+<td>La comparativa mide parecido, no utilidad</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">3</td>
@@ -5562,7 +5662,7 @@ Figura 11: Exportación de la lista en .md, .bib y .ris.
 <section id="detalle" class="level2" data-number="9.2">
 <h2 data-number="9.2" class="anchored" data-anchor-id="detalle"><span class="header-section-number">9.2</span> Detalle</h2>
 <p><strong>1. Pocos temas y sin significancia estadística.</strong> La evaluación abarca solo cinco temas. Con tan pocos casos no se puede aplicar una prueba estadística que diga si una diferencia es real o casualidad. Por eso describo las diferencias entre los tres sistemas sin declararlas significativas, y no las generalizo a otros campos.</p>
-<p><strong>2. Un evaluador por tema.</strong> Cada tema lo calificó a ciegas una sola persona, así que no pude medir si dos personas estarían de acuerdo. En el tema de modelos de lenguaje para revisiones sistemáticas, el evaluador soy yo. Califiqué a ciegas, sin saber qué sistema trajo cada artículo, pero no soy un evaluador externo.</p>
+<p><strong>2. Sin calificación humana todavía.</strong> La comparativa de <a href="#sec-resultados" class="quarto-xref">Sección 8</a> es automática: mide cuánto se parece cada lista a la pregunta y qué tan variada es, no si los artículos le sirven a una persona. Medir eso requiere calificaciones a ciegas, que quedan como trabajo futuro.</p>
 <p><strong>3. Grupos débiles e inestables.</strong> La silhouette mide de −1 a 1 qué tan separados quedan los grupos; cerca de 0 significa que se traslapan. En mi sesión de geotermia el mejor valor fue <strong>0.0096</strong> con k = 6 [probado]. Además, <strong>el número de grupos elegido cambia con la semilla</strong>, el número que fija el punto de partida aleatorio de K-means [probado, <code>estudio/experimentos/kmeans.py</code>]:</p>
 <table class="caption-top table" data-anchos="16,14,14,14,14,28">
 <colgroup>
@@ -5682,12 +5782,12 @@ Figura 11: Exportación de la lista en .md, .bib y .ris.
 <tr class="even">
 <td>4. Afinar y priorizar</td>
 <td>Tres rondas de tarjetas, ajuste con Rocchio <span class="citation" data-cites="rocchio1971">(<a href="#ref-rocchio1971" role="doc-biblioref">Rocchio 1971</a>)</span>, lista final sin repetidos con MMR <span class="citation" data-cites="carbonell1998">(<a href="#ref-carbonell1998" role="doc-biblioref">Carbonell y Goldstein 1998</a>)</span> y exportación a <code>.md</code>, <code>.bib</code> y <code>.ris</code>.</td>
-<td><span class="pb">Hecho</span>; su utilidad real la dice la evaluación [RESULTADOS PENDIENTES]</td>
+<td><span class="pb">Hecho</span>; su utilidad real la dice la evaluación</td>
 </tr>
 <tr class="odd">
 <td>5. Evaluar</td>
-<td>Listos los 5 temas, las tarjetas para calificar a ciegas y el cálculo de P@10 y nDCG@10 <span class="citation" data-cites="jarvelin2002">(<a href="#ref-jarvelin2002" role="doc-biblioref">Järvelin y Kekäläinen 2002</a>)</span>.</td>
-<td><span class="pc">Pendiente</span>: [RESULTADOS PENDIENTES]</td>
+<td>Comparativa automática con OpenAlex en 5 temas: NexuZ acerca más a la pregunta en los cinco (parecido 0.128 contra 0.083). La calificación humana (P@10, nDCG@10 <span class="citation" data-cites="jarvelin2002">(<a href="#ref-jarvelin2002" role="doc-biblioref">Järvelin y Kekäläinen 2002</a>)</span>) queda pendiente.</td>
+<td><span class="pc">Parcial</span></td>
 </tr>
 </tbody>
 </table>
@@ -5697,13 +5797,13 @@ Figura 11: Exportación de la lista en .md, .bib y .ris.
 <li><strong>Todo se puede revisar.</strong> Cada parámetro del método está fijado en un archivo concreto del código congelado, así que cualquiera puede reproducir y auditar el trabajo.</li>
 </ol>
 <div class="aviso" title="Lo que este documento no afirma">
-<p>Todavía no afirmo que NexuZ mejore la búsqueda frente a las palabras clave o frente al orden de OpenAlex: esa comparación la resuelven las calificaciones de los evaluadores. [RESULTADOS PENDIENTES]</p>
+<p>La comparativa muestra que NexuZ acerca más a la pregunta que el orden de OpenAlex, pero no afirmo que sus artículos sean más útiles: eso solo lo puede decir una calificación humana.</p>
 </div>
 </section>
 <section id="trabajo-futuro" class="level2" data-number="10.2">
 <h2 data-number="10.2" class="anchored" data-anchor-id="trabajo-futuro"><span class="header-section-number">10.2</span> Trabajo futuro</h2>
 <ul>
-<li>Completar la evaluación con los cinco temas y reportar P@10 y nDCG@10 de los tres sistemas, con su interpretación. [RESULTADOS PENDIENTES]</li>
+<li>Calificar a ciegas los cinco temas con personas y reportar P@10 y nDCG@10.</li>
 <li>Ampliar la evaluación con más temas y más de un evaluador por tema, para estimar el acuerdo entre ellos.</li>
 <li>Probar representaciones que capten significado, no solo palabras (por ejemplo, vectores de oraciones), frente a TF-IDF; eso resolvería parte de los problemas de idioma y de «New Mexico» (<a href="#sec-limitaciones" class="quarto-xref">Sección 9</a>).</li>
 <li>Comparar con Polaris <span class="citation" data-cites="prado2026">(<a href="#ref-prado2026" role="doc-biblioref">Prado et al. 2026</a>)</span>, que recupera de varias bases pero, según su resumen, no filtra ni prioriza: NexuZ ataca ese paso siguiente.</li>

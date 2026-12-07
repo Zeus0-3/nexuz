@@ -75,6 +75,59 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Prueba k de 3 a 6, elige con silhouette (sin grupos de menos de 5), nombra cada grupo y proyecta a 2D.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 5 (Agrupación, etiquetas y mapa).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a tomar los 100 artículos de una búsqueda real (geotermia: intercambiadores de calor tierra-aire), separarlos en grupos con K-means, ponerle nombre a cada grupo y sacar dos coordenadas por artículo para dibujar el mapa. No necesitas internet: todo sale de una sesión guardada.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y se para ahí, para que Python encuentre <code>pasos/</code> y <code>v3/</code>. Debes ver la ruta de la carpeta <code>NexuZ</code>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Abrir la sesión y armar la matriz</h2>
+<p>Abrimos la sesión de geotermia y convertimos cada artículo (título + resumen) en un renglón de números con TF-IDF, igual que en el paso 2. Mira lo impreso: <b>100 artículos</b> y <b>1945 términos</b>. Esa es la tabla que K-means va a agrupar.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> sesion
+<span class="n">7</span><span class="k">from</span> pasos <span class="k">import</span> paso2_limpiar <span class="k">as</span> p2, paso3_agrupar <span class="k">as</span> p3
+<span class="n">8</span>
+<span class="n">9</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">10</span>vec, X = p2.vectorizar([p2.texto(r) <span class="k">for</span> r <span class="k">in</span> s[<span class="s">&quot;registros&quot;</span>]])
+<span class="n">11</span>print(<span class="s">&quot;Búsqueda:&quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">12</span>print(<span class="s">&quot;Artículos:&quot;</span>, X.shape[<span class="d">0</span>], <span class="s">&quot;· términos:&quot;</span>, X.shape[<span class="d">1</span>])</pre>
+<div class="celda-md"><h2>Paso 3. Quitar las palabras de la búsqueda</h2>
+<p>Casi todos los artículos dicen «earth», «air», «heat» y «exchanger», así que esas palabras no sirven para separarlos. <code>terminos_consulta</code> las encuentra (también en plural) y <code>sin_consulta</code> pone sus columnas en cero. Debes ver <b>10 términos</b>, entre ellos <code>heat exchanger</code>.</p></div>
+<pre class="codigo"><span class="n">13</span>terminos = p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">14</span>Xg = p3.sin_consulta(X, vec, terminos)
+<span class="n">15</span>print(<span class="s">&quot;Términos que se ponen en cero:&quot;</span>, len(terminos))
+<span class="n">16</span>print(terminos)</pre>
+<div class="celda-md"><h2>Paso 4. Probar k de 3 a 6 y elegir con la silhouette</h2>
+<p><code>elegir_k</code> corre K-means con 3, 4, 5 y 6 grupos. Para cada uno mide la <b>silhouette</b> (qué tan separados quedan los grupos: más alto es mejor) y el tamaño del grupo más chico. Se queda con la silhouette más alta, pero solo entre los que no tienen grupos de menos de 5 artículos.</p>
+<p>Qué mirar: k=6 tiene la silhouette más alta (<b>0.0096</b>) y su grupo más chico tiene 6 artículos, así que gana. Los tamaños quedan <b>11, 20, 13, 40, 10 y 6</b>. Fíjate que las silhouettes son muy bajas: con textos los grupos se enciman mucho.</p></div>
+<pre class="codigo"><span class="n">17</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">18</span>
+<span class="n">19</span>km, tabla = p3.elegir_k(Xg)
+<span class="n">20</span><span class="k">for</span> f <span class="k">in</span> tabla:
+<span class="n">21</span>    print(f<span class="s">&quot;k={f[&#x27;k&#x27;]}: silhouette {f[&#x27;silhouette&#x27;]:.4f} · grupo más chico {f[&#x27;grupo_mas_chico&#x27;]}&quot;</span>)
+<span class="n">22</span>print(<span class="s">&quot;k elegido:&quot;</span>, km.n_clusters)
+<span class="n">23</span>print(<span class="s">&quot;Artículos por grupo:&quot;</span>, np.bincount(km.labels_).tolist())</pre>
+<div class="celda-md"><h2>Paso 5. Ponerle nombre a cada grupo</h2>
+<p><code>nombrar_grupos</code> busca las 5 palabras que cada grupo usa <b>más que el promedio</b>, sin las de la búsqueda. Así cada grupo se describe solo. Por ejemplo, el grupo 5 (6 artículos) sale como <code>chimney, solar chimney, heating system...</code>: son los artículos que combinan el intercambiador con una chimenea solar. El grupo 3, el más grande (40), habla de <code>pipe, velocity, effect, inlet, outlet</code>.</p></div>
+<pre class="codigo"><span class="n">24</span>nombres = p3.nombrar_grupos(km, Xg, vec, terminos)
+<span class="n">25</span>tamanos = np.bincount(km.labels_)
+<span class="n">26</span><span class="k">for</span> k, palabras <span class="k">in</span> enumerate(nombres):
+<span class="n">27</span>    print(f<span class="s">&quot;grupo {k} ({tamanos[k]} art.):&quot;</span>, <span class="s">&quot;, &quot;</span>.join(palabras))</pre>
+<div class="celda-md"><h2>Paso 6. Sacar el mapa 2D</h2>
+<p>Para dibujar los artículos en la pantalla, <code>mapa_2d</code> resume los 1945 números de cada artículo en solo <b>2 coordenadas</b> (x, y). Qué mirar: la forma pasa de <b>(100, 1945)</b> a <b>(100, 2)</b>, y cada punto lleva su grupo para pintarlo de un color. Al comprimir tanto se pierde información, por eso en el mapa los grupos se ven encimados.</p></div>
+<pre class="codigo"><span class="n">28</span>xy = p3.mapa_2d(Xg)
+<span class="n">29</span>print(<span class="s">&quot;Forma de entrada:&quot;</span>, Xg.shape, <span class="s">&quot;→ forma de salida:&quot;</span>, xy.shape)
+<span class="n">30</span>primeros = [[round(float(x), <span class="d">3</span>), round(float(y), <span class="d">3</span>), int(g)] <span class="k">for</span> (x, y), g <span class="k">in</span> zip(xy[:<span class="d">3</span>], km.labels_[:<span class="d">3</span>])]
+<span class="n">31</span>print(<span class="s">&quot;Primeros 3 puntos (x, y, grupo):&quot;</span>, primeros)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- Antes de agrupar se quitan las palabras de la búsqueda, porque todos los artículos las tienen.
+- K-means se prueba con k de 3 a 6 y gana la silhouette más alta sin grupos de menos de 5 artículos (aquí k=6, con grupos de 11, 20, 13, 40, 10 y 6).
+- Cada grupo se nombra con las palabras que usa más que el promedio.
+- El mapa 2D es solo para dibujar: comprime mucho y por eso los grupos se enciman.</p>
+<p>Se explica completo en el informe, sección 5.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>pasos/paso3_agrupar.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–8</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">3.</span> Agrupar con K-means, elegir k con la silhouette y nombrar cada grupo.<span class="s">&quot;&quot;&quot;</span>

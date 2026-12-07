@@ -75,6 +75,55 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Construye la red de conceptos que aparecen juntos en los artículos que la persona dejó.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Grafo de conceptos).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a dibujar el mapa de conceptos de una búsqueda real (geotermia: intercambiador de calor tierra-aire). Tomas los 10 artículos más parecidos a la pregunta, llamas a <code>grafo()</code> y miras cuántos conceptos y nexos salen y cuáles son los principales. Todo sin red.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la deja como punto de partida. Debes ver la ruta de la carpeta NexuZ.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Abrir la sesión y armar la matriz</h2>
+<p>Abres la sesión guardada de geotermia y conviertes sus artículos en la matriz TF-IDF (una fila por artículo, una columna por término). Mira lo impreso: <b>100 documentos</b> y <b>1945 términos</b>.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">7</span><span class="k">from</span> v3 <span class="k">import</span> sesion, flujo, conceptos
+<span class="n">8</span>
+<span class="n">9</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">10</span>vec, X = flujo.matriz(s)
+<span class="n">11</span>print(<span class="s">&quot;Pregunta:&quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">12</span>print(<span class="s">&quot;Matriz:&quot;</span>, X.shape[<span class="d">0</span>], <span class="s">&quot;documentos ×&quot;</span>, X.shape[<span class="d">1</span>], <span class="s">&quot;términos&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 3. Elegir los documentos del mapa</h2>
+<p>El mapa se hace con los artículos que la persona dejó. En esta sesión no hubo rondas, así que haces lo mismo que <code>flujo.py</code>: tomas los <b>10 más parecidos</b> a la consulta. Mira los números de fila y los tres títulos: hablan del intercambiador de calor tierra-aire.</p></div>
+<pre class="codigo"><span class="n">13</span>q, dejados = flujo.consulta(s, vec, X)
+<span class="n">14</span>similitud = X @ q
+<span class="n">15</span>dejados = dejados <span class="k">or</span> [int(i) <span class="k">for</span> i <span class="k">in</span> np.argsort(-similitud)[:<span class="d">10</span>]]
+<span class="n">16</span>print(<span class="s">&quot;Documentos elegidos:&quot;</span>, dejados)
+<span class="n">17</span><span class="k">for</span> i <span class="k">in</span> dejados[:<span class="d">3</span>]:
+<span class="n">18</span>    print(<span class="s">&quot; -&quot;</span>, s[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;titulo&quot;</span>][:<span class="d">70</span>])</pre>
+<div class="celda-md"><h2>Paso 4. Llamar a grafo()</h2>
+<p><code>grafo()</code> cuenta en cuántos de esos 10 artículos sale cada término y se queda con los 40 más frecuentes. Cada término es un nodo; el nodo 0 es tu pregunta. Mira lo impreso: <b>41 nodos</b> (40 conceptos + la consulta) y <b>154 nexos</b>: 40 unen cada concepto con la consulta y 114 unen conceptos que salen juntos en al menos 2 artículos.</p></div>
+<pre class="codigo"><span class="n">19</span>grupos = [s[<span class="s">&quot;grupo_doc&quot;</span>][i] <span class="k">for</span> i <span class="k">in</span> dejados]
+<span class="n">20</span>red = conceptos.grafo(X, vec, dejados, grupos, s[<span class="s">&quot;pregunta&quot;</span>], n_max=<span class="d">40</span>)
+<span class="n">21</span>a_consulta = sum(<span class="d">1</span> <span class="k">for</span> e <span class="k">in</span> red[<span class="s">&quot;nexos&quot;</span>] <span class="k">if</span> e[<span class="s">&quot;desde&quot;</span>] == <span class="d">0</span>)
+<span class="n">22</span>print(<span class="s">&quot;Nodos:&quot;</span>, len(red[<span class="s">&quot;nodos&quot;</span>]), <span class="s">&quot;· nexos:&quot;</span>, len(red[<span class="s">&quot;nexos&quot;</span>]))
+<span class="n">23</span>print(<span class="s">&quot;Nexos a la consulta:&quot;</span>, a_consulta, <span class="s">&quot;· entre conceptos:&quot;</span>, len(red[<span class="s">&quot;nexos&quot;</span>]) - a_consulta)</pre>
+<div class="celda-md"><h2>Paso 5. Los 5 conceptos principales</h2>
+<p>Los nodos ya vienen ordenados del más frecuente al menos. <code>tamano</code> dice en cuántos de los 10 artículos aparece y <code>grupo</code> es el tema (de K-means) donde más sale. Mira: <b>air, earth, earth air, air heat y exchanger</b> salen en los 10 artículos y todos caen en el grupo 1.</p></div>
+<pre class="codigo"><span class="n">24</span><span class="k">for</span> n <span class="k">in</span> red[<span class="s">&quot;nodos&quot;</span>][<span class="d">1</span>:<span class="d">6</span>]:
+<span class="n">25</span>    print(f<span class="s">&quot;{n[&#x27;label&#x27;]:&lt;12} en {n[&#x27;tamano&#x27;]} de 10 artículos · grupo {n[&#x27;grupo&#x27;]}&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 6. Los nexos más fuertes</h2>
+<p>Cada nexo entre conceptos guarda en <code>juntos</code> cuántos artículos comparten. Mira: los tres más fuertes unen <b>air</b> con <b>earth</b>, <b>earth air</b> y <b>air heat</b>, y los comparten los 10 artículos. En la página, esos nexos salen más cortos y los conceptos quedan pegados.</p></div>
+<pre class="codigo"><span class="n">26</span>nombre = {n[<span class="s">&quot;id&quot;</span>]: n[<span class="s">&quot;label&quot;</span>] <span class="k">for</span> n <span class="k">in</span> red[<span class="s">&quot;nodos&quot;</span>]}
+<span class="n">27</span>entre = [e <span class="k">for</span> e <span class="k">in</span> red[<span class="s">&quot;nexos&quot;</span>] <span class="k">if</span> e[<span class="s">&quot;desde&quot;</span>] &gt; <span class="d">0</span>]
+<span class="n">28</span><span class="k">for</span> e <span class="k">in</span> sorted(entre, key=<span class="k">lambda</span> e: -e[<span class="s">&quot;juntos&quot;</span>])[:<span class="d">3</span>]:
+<span class="n">29</span>    print(f<span class="s">&quot;{nombre[e[&#x27;desde&#x27;]]} — {nombre[e[&#x27;hasta&#x27;]]}: {e[&#x27;juntos&#x27;]} artículos en común&quot;</span>)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- El mapa sale solo de los artículos que se dejaron (o de los 10 más parecidos si no se dejó ninguno).
+- Un nodo es un término TF-IDF; su tamaño es en cuántos artículos aparece.
+- Un nexo une dos conceptos que salen juntos en 2 o más artículos; cada concepto se une solo con sus 3 compañeros más fuertes para que no salga una maraña.</p>
+<p>Se explica completo en el informe, sección 6.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>v3/conceptos.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–4</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Mapa de conceptos: nodos = terminos TF-IDF, nexos = documentos que comparten.<span class="s">&quot;&quot;&quot;</span>

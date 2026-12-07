@@ -75,6 +75,75 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Pide a OpenAlex hasta 100 artículos para la pregunta, rearma cada resumen desde el índice invertido, guarda las respuestas en caché y anota cada consulta en la bitácora.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 4 (Datos: OpenAlex).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a ver, sin conectarte a internet, cómo NexuZ arma la pregunta para OpenAlex, dónde guarda la respuesta (la caché) y cómo rearma cada resumen. Usamos la búsqueda real de geotermia que ya quedó guardada.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la deja lista para importar <code>pasos/</code> y <code>v3/</code>. Debes ver la ruta de la carpeta <b>NexuZ</b>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Armar el filtro</h2>
+<p><code>armar_filtro</code> convierte lo que eliges (tipo, años, idioma, país, acceso abierto) en un texto de condiciones separadas por comas; la coma significa «y además». Mira las dos líneas: la de geotermia (tipo «artículo») da <code>has_abstract:true,type:article|review</code>; la segunda añade años, idioma, país y acceso abierto. Fíjate que con tipo «libro» desaparece <code>has_abstract:true</code>.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3.fuentes <span class="k">import</span> openalex <span class="k">as</span> oa
+<span class="n">7</span>
+<span class="n">8</span>print(<span class="s">&quot;Geotermia:&quot;</span>, oa.armar_filtro({<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;articulo&quot;</span>}))
+<span class="n">9</span>print(<span class="s">&quot;Con más filtros:&quot;</span>, oa.armar_filtro({<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;articulo&quot;</span>, <span class="s">&quot;desde&quot;</span>: <span class="d">2015</span>, <span class="s">&quot;hasta&quot;</span>: <span class="d">2024</span>,
+<span class="n">10</span>                                          <span class="s">&quot;idioma&quot;</span>: <span class="s">&quot;es&quot;</span>, <span class="s">&quot;pais&quot;</span>: <span class="s">&quot;MX&quot;</span>, <span class="s">&quot;abierto&quot;</span>: <span class="k">True</span>}))
+<span class="n">11</span>print(<span class="s">&quot;Libros:&quot;</span>, oa.armar_filtro({<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;libro&quot;</span>}))</pre>
+<div class="celda-md"><h2>Paso 3. Los parámetros y el nombre del archivo de caché</h2>
+<p>Con el filtro, <code>buscar</code> arma cuatro parámetros. Antes de ir a internet, <code>pedir</code> saca una «huella» (hash SHA-1) de esos parámetros y busca <code>datos/cache/openalex_&lt;huella&gt;.json</code>. Aquí no llamamos a <code>buscar</code>: solo calculamos la huella igual que <code>pedir</code>. Debes ver la huella <code>f111664e...</code> y <b>Ya está guardada: True</b>; por eso esta búsqueda ya no cuesta nada.</p></div>
+<pre class="codigo"><span class="n">12</span><span class="k">import</span> hashlib, json
+<span class="n">13</span><span class="k">from</span> v3 <span class="k">import</span> sesion
+<span class="n">14</span><span class="k">from</span> v3.fuentes <span class="k">import</span> CACHE
+<span class="n">15</span>
+<span class="n">16</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)          <span class="c"># la sesión de geotermia</span>
+<span class="n">17</span>parametros = {<span class="s">&quot;search.title_and_abstract&quot;</span>: s[<span class="s">&quot;pregunta&quot;</span>], <span class="s">&quot;filter&quot;</span>: oa.armar_filtro({<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;articulo&quot;</span>}),
+<span class="n">18</span>              <span class="s">&quot;per_page&quot;</span>: <span class="d">100</span>, <span class="s">&quot;select&quot;</span>: oa.CAMPOS}
+<span class="n">19</span>huella = hashlib.sha1(json.dumps([<span class="s">&quot;openalex&quot;</span>, oa.URL, parametros], sort_keys=<span class="k">True</span>).encode()).hexdigest()
+<span class="n">20</span>ruta = CACHE / f<span class="s">&quot;openalex_{huella}.json&quot;</span>
+<span class="n">21</span>print(<span class="s">&quot;Pregunta:&quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">22</span>print(<span class="s">&quot;Archivo:&quot;</span>, ruta.name, <span class="s">&quot;| Ya está guardada:&quot;</span>, ruta.exists())</pre>
+<div class="celda-md"><h2>Paso 4. Abrir la respuesta guardada</h2>
+<p>La caché es la respuesta de OpenAlex tal cual, en JSON. En <code>meta</code> viene cuántas obras cumplen y en <code>results</code> las que mandó. Mira los números: <b>421</b> obras cumplían, llegaron <b>100</b> (una página) y la primera es «Design of earth–air heat exchanger system».</p></div>
+<pre class="codigo"><span class="n">23</span>respuesta = json.loads(ruta.read_text(encoding=<span class="s">&quot;utf-8&quot;</span>))
+<span class="n">24</span>obras = respuesta[<span class="s">&quot;results&quot;</span>]
+<span class="n">25</span>print(<span class="s">&quot;Obras que cumplen:&quot;</span>, respuesta[<span class="s">&quot;meta&quot;</span>][<span class="s">&quot;count&quot;</span>])
+<span class="n">26</span>print(<span class="s">&quot;Obras recibidas:&quot;</span>, len(obras))
+<span class="n">27</span>print(<span class="s">&quot;Primera:&quot;</span>, obras[<span class="d">0</span>][<span class="s">&quot;display_name&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 5. Rearmar el resumen desde el índice invertido</h2>
+<p>OpenAlex manda el resumen «desarmado»: cada palabra con la lista de posiciones donde sale. <code>reconstruir_resumen</code> ordena por posición y une. Primero un juguete: debe salir <b>el gato come el pescado</b>. Luego el resumen real de la primera obra: el índice trae <b>118</b> palabras distintas y el texto rearmado empieza con «The earth–air heat exchanger (EAHE) is a promising technique...».</p></div>
+<pre class="codigo"><span class="n">28</span>juguete = {<span class="s">&quot;el&quot;</span>: [<span class="d">0</span>, <span class="d">3</span>], <span class="s">&quot;gato&quot;</span>: [<span class="d">1</span>], <span class="s">&quot;come&quot;</span>: [<span class="d">2</span>], <span class="s">&quot;pescado&quot;</span>: [<span class="d">4</span>]}
+<span class="n">29</span>print(<span class="s">&quot;Juguete:&quot;</span>, oa.reconstruir_resumen(juguete))
+<span class="n">30</span>
+<span class="n">31</span>indice = obras[<span class="d">0</span>][<span class="s">&quot;abstract_inverted_index&quot;</span>]
+<span class="n">32</span>print(<span class="s">&quot;Palabras distintas en el índice:&quot;</span>, len(indice))
+<span class="n">33</span>print(<span class="s">&quot;Resumen rearmado:&quot;</span>, oa.reconstruir_resumen(indice)[:<span class="d">100</span>], <span class="s">&quot;...&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 6. Convertir cada obra en un registro de NexuZ</h2>
+<p><code>convertir</code> deja solo los campos que usa NexuZ, con nombres en español. Mira las llaves (de <code>openalex_id</code> a <code>procedencia</code>) y los datos de la primera obra: año <b>2015</b>, acceso abierto <b>True</b> y posición <b>1</b> en la lista de OpenAlex.</p></div>
+<pre class="codigo"><span class="n">34</span>registros = [oa.convertir(o, i + <span class="d">1</span>) <span class="k">for</span> i, o <span class="k">in</span> enumerate(obras)]
+<span class="n">35</span>r = registros[<span class="d">0</span>]
+<span class="n">36</span>print(<span class="s">&quot;Registros:&quot;</span>, len(registros))
+<span class="n">37</span>print(<span class="s">&quot;Llaves:&quot;</span>, list(r))
+<span class="n">38</span>print(<span class="s">&quot;Año:&quot;</span>, r[<span class="s">&quot;anio&quot;</span>], <span class="s">&quot;| Acceso abierto:&quot;</span>, r[<span class="s">&quot;acceso_abierto&quot;</span>], <span class="s">&quot;| Posición:&quot;</span>, r[<span class="s">&quot;posicion_openalex&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 7. Leer la bitácora de búsquedas</h2>
+<p>Cada vez que NexuZ sí va a internet, <code>anotar</code> escribe una línea en <code>datos/registro.csv</code>: fecha, fuente, consulta, total y estado. Hay <b>10</b> búsquedas anotadas. Mira la primera de geotermia: fecha <b>2026-12-05T21:31:35</b>, total <b>421</b> y estado <b>ok</b>. Las lecturas de caché no se anotan, porque no gastan.</p></div>
+<pre class="codigo"><span class="n">39</span><span class="k">import</span> csv
+<span class="n">40</span><span class="k">from</span> v3.fuentes <span class="k">import</span> REGISTRO
+<span class="n">41</span>
+<span class="n">42</span>filas = list(csv.DictReader(REGISTRO.open(encoding=<span class="s">&quot;utf-8&quot;</span>)))
+<span class="n">43</span>geo = next(f <span class="k">for</span> f <span class="k">in</span> filas <span class="k">if</span> <span class="s">&quot;earth-to-air&quot;</span> <span class="k">in</span> f[<span class="s">&quot;consulta&quot;</span>])
+<span class="n">44</span>print(<span class="s">&quot;Búsquedas anotadas:&quot;</span>, len(filas))
+<span class="n">45</span>print(<span class="s">&quot;Geotermia:&quot;</span>, geo[<span class="s">&quot;fecha&quot;</span>], <span class="s">&quot;|&quot;</span>, geo[<span class="s">&quot;fuente&quot;</span>], <span class="s">&quot;| total&quot;</span>, geo[<span class="s">&quot;total&quot;</span>], <span class="s">&quot;|&quot;</span>, geo[<span class="s">&quot;estado&quot;</span>])</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- <code>armar_filtro</code> traduce tus elecciones a condiciones de OpenAlex unidas por comas.
+- Cada búsqueda deja su respuesta en <code>datos/cache/</code>; si repites la misma búsqueda, se lee de ahí y no gasta.
+- El resumen llega como índice invertido y <code>reconstruir_resumen</code> lo vuelve a armar ordenando por posición.
+- <code>convertir</code> deja cada obra como un registro con llaves en español.
+- La bitácora <code>datos/registro.csv</code> guarda cada consulta real con su total y su estado.</p>
+<p>Se explica completo en el informe, sección 4.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>pasos/paso1_buscar.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–18</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">1.</span> Buscar artículos en OpenAlex y guardar una copia local (caché) para no pagar dos veces.<span class="s">&quot;&quot;&quot;</span>

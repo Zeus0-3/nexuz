@@ -75,6 +75,74 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Entrena una regresión logística sobre TF-IDF con las tarjetas calificadas y la compara contra una línea base.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 7 (Clasificador supervisado).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Aquí enseñas a la computadora qué es relevante a partir de ejemplos con etiqueta 1 (sí) o 0 (no). Armas la misma tubería de <code>paso7_clasificador.py</code> (TF-IDF + regresión logística) y la comparas con una línea base que no aprende nada.</p>
+<p>Como las calificaciones de los evaluadores no se hicieron en esta entrega, usas un <b>juguete</b> de 14 textos inventados.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la pone como punto de partida. Debes ver la ruta de la carpeta <code>NexuZ</code>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Un juguete de textos con etiqueta</h2>
+<p>Son 14 títulos cortos <b>inventados</b> para este cuaderno (no son artículos reales). La pregunta imaginaria es sobre intercambiadores de calor tierra-aire. Los 5 primeros se marcan como relevantes (1) y los 9 restantes como no relevantes (0), porque en una búsqueda real casi siempre hay menos relevantes. En NexuZ real, estas etiquetas salen de los botones Sí/No.</p>
+<p>Qué mirar: hay <b>5</b> relevantes y <b>9</b> no relevantes. Lo mínimo que pide el código es 3 de cada clase.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="c"># JUGUETE: textos y etiquetas inventados, no vienen de OpenAlex ni de evaluadores</span>
+<span class="n">7</span>textos = [<span class="s">&quot;earth air heat exchanger cooling building&quot;</span>, <span class="s">&quot;buried pipe heat exchanger soil temperature&quot;</span>,
+<span class="n">8</span>          <span class="s">&quot;earth air heat exchanger ventilation house&quot;</span>, <span class="s">&quot;soil temperature pipe cooling performance&quot;</span>,
+<span class="n">9</span>          <span class="s">&quot;earth tube cooling soil building&quot;</span>,
+<span class="n">10</span>          <span class="s">&quot;solar panel efficiency dust&quot;</span>, <span class="s">&quot;wind turbine blade noise&quot;</span>, <span class="s">&quot;solar drying fruit pigment&quot;</span>,
+<span class="n">11</span>          <span class="s">&quot;wind farm power forecast&quot;</span>, <span class="s">&quot;solar panel power forecast&quot;</span>, <span class="s">&quot;turbine blade fruit drying noise&quot;</span>,
+<span class="n">12</span>          <span class="s">&quot;office thermal comfort survey&quot;</span>, <span class="s">&quot;office comfort wind power&quot;</span>, <span class="s">&quot;pigment drying survey&quot;</span>]
+<span class="n">13</span>y = [<span class="d">1</span>, <span class="d">1</span>, <span class="d">1</span>, <span class="d">1</span>, <span class="d">1</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>, <span class="d">0</span>]
+<span class="n">14</span>print(<span class="s">&quot;textos:&quot;</span>, len(textos), <span class="s">&quot;· relevantes (1):&quot;</span>, y.count(<span class="d">1</span>), <span class="s">&quot;· no relevantes (0):&quot;</span>, y.count(<span class="d">0</span>))</pre>
+<div class="celda-md"><h2>Paso 3. Armar la tubería</h2>
+<p>Es la misma línea que está dentro de <code>entrenar()</code> en <code>paso7_clasificador.py</code>: primero <code>crear_vectorizador()</code> convierte cada texto en un vector TF-IDF (el mismo de todo NexuZ), y luego una regresión logística aprende un peso por palabra. <code>class_weight=&quot;balanced&quot;</code> evita que gane solo la clase con más ejemplos.</p>
+<p>La <b>línea base</b> es un clasificador «tonto» que siempre responde la clase más común (aquí, 0).</p>
+<p>Qué mirar: la tubería tiene dos piezas, <code>tfidfvectorizer</code> y <code>logisticregression</code>.</p></div>
+<pre class="codigo"><span class="n">15</span><span class="k">from</span> sklearn.pipeline <span class="k">import</span> make_pipeline
+<span class="n">16</span><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+<span class="n">17</span><span class="k">from</span> sklearn.dummy <span class="k">import</span> DummyClassifier
+<span class="n">18</span><span class="k">from</span> pasos.paso2_limpiar <span class="k">import</span> crear_vectorizador
+<span class="n">19</span><span class="k">from</span> pasos <span class="k">import</span> paso7_clasificador <span class="k">as</span> p7   <span class="c"># trae METRICAS y apaga el aviso del tonto</span>
+<span class="n">20</span>modelo = make_pipeline(crear_vectorizador(), LogisticRegression(class_weight=<span class="s">&quot;balanced&quot;</span>, max_iter=<span class="d">1000</span>))
+<span class="n">21</span>tonto = DummyClassifier(strategy=<span class="s">&quot;most_frequent&quot;</span>)
+<span class="n">22</span>print(<span class="s">&quot;piezas de la tubería:&quot;</span>, [nombre <span class="k">for</span> nombre, _ <span class="k">in</span> modelo.steps])
+<span class="n">23</span>print(<span class="s">&quot;métricas que se miden:&quot;</span>, p7.METRICAS)</pre>
+<div class="celda-md"><h2>Paso 4. Evaluar contra la línea base</h2>
+<p>Igual que <code>entrenar()</code>: se parten los 14 textos en 5 pedazos, con un relevante en cada uno (validación cruzada). Cada vez se entrena con 4 pedazos y se prueba con el que quedó fuera, así nunca se califica con textos que ya vio.</p>
+<p>- <code>precision</code>: de los que dijo «relevante», cuántos sí lo eran.
+- <code>recall</code>: de los relevantes, cuántos encontró.
+- <code>f1</code>: un promedio de las dos.</p>
+<p>Qué mirar: la regresión logística saca <b>1.000</b> en las tres; el tonto saca <b>0.000</b> porque nunca dice «relevante». El 1.000 es porque el juguete es fácil (los temas no comparten palabras): con datos reales no esperes eso. Aquí solo sirve para ver cómo funciona.</p></div>
+<pre class="codigo"><span class="n">24</span><span class="k">import</span> numpy <span class="k">as</span> np, pandas <span class="k">as</span> pd
+<span class="n">25</span><span class="k">from</span> sklearn.model_selection <span class="k">import</span> StratifiedKFold, cross_validate
+<span class="n">26</span>pliegues = StratifiedKFold(n_splits=min(<span class="d">5</span>, np.bincount(y).min()), shuffle=<span class="k">True</span>, random_state=<span class="d">42</span>)
+<span class="n">27</span>tabla = {}
+<span class="n">28</span><span class="k">for</span> nombre, m <span class="k">in</span> [(<span class="s">&quot;regresion_logistica&quot;</span>, modelo), (<span class="s">&quot;tonto&quot;</span>, tonto)]:
+<span class="n">29</span>    cv = cross_validate(m, textos, y, cv=pliegues, scoring=p7.METRICAS)
+<span class="n">30</span>    tabla[nombre] = {s: f<span class="s">&quot;{cv[&#x27;test_&#x27; + s].mean():.3f} ± {cv[&#x27;test_&#x27; + s].std():.3f}&quot;</span> <span class="k">for</span> s <span class="k">in</span> p7.METRICAS}
+<span class="n">31</span>print(pd.DataFrame(tabla))</pre>
+<div class="celda-md"><h2>Paso 5. Entrenar con todo y ver qué aprendió</h2>
+<p>Al final <code>entrenar()</code> ajusta el modelo con todos los textos y lo guarda en <code>datos/modelo.joblib</code>. Aquí <b>no</b> llamas a <code>entrenar()</code> para no reemplazar ese archivo con el juguete: haces el mismo <code>fit</code> solo en memoria y lees los pesos.</p>
+<p>Qué mirar: las palabras con peso positivo empujan a «relevante» (<code>soil</code>, <code>cooling</code>, <code>earth</code>...) y las de peso negativo a «no relevante» (<code>solar</code>, <code>drying</code>, <code>wind</code>...). Un título nuevo sobre tubos enterrados sale con <b>0.59</b> de probabilidad y uno sobre paneles solares con <b>0.32</b>.</p></div>
+<pre class="codigo"><span class="n">32</span>modelo.fit(textos, y)
+<span class="n">33</span>pesos = modelo[-<span class="d">1</span>].coef_[<span class="d">0</span>]                     <span class="c"># peso de cada término en la decisión</span>
+<span class="n">34</span>nombres = modelo[<span class="d">0</span>].get_feature_names_out()
+<span class="n">35</span>orden = np.argsort(pesos)
+<span class="n">36</span>print(<span class="s">&quot;empujan a relevante:   &quot;</span>, <span class="s">&quot;, &quot;</span>.join(nombres[orden[::-<span class="d">1</span>][:<span class="d">5</span>]]))
+<span class="n">37</span>print(<span class="s">&quot;empujan a no relevante:&quot;</span>, <span class="s">&quot;, &quot;</span>.join(nombres[orden[:<span class="d">5</span>]]))
+<span class="n">38</span>nuevos = [<span class="s">&quot;buried pipe cooling of a house&quot;</span>, <span class="s">&quot;solar panel dust cleaning&quot;</span>]   <span class="c"># también de juguete</span>
+<span class="n">39</span><span class="k">for</span> t, p <span class="k">in</span> zip(nuevos, modelo.predict_proba(nuevos)[:, <span class="d">1</span>]):
+<span class="n">40</span>    print(f<span class="s">&quot;P(relevante) = {p:.2f} · {t}&quot;</span>)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- La tubería es TF-IDF (<code>crear_vectorizador()</code>) + regresión logística con clases balanceadas.
+- Se evalúa con validación cruzada y se compara contra un clasificador tonto que siempre dice la clase más común.
+- Los pesos dicen qué palabras empujan a «relevante» y cuáles a «no relevante».
+- Todo aquí es de juguete: con las calificaciones reales se llamaría a <code>entrenar(textos, y)</code>, que además guarda el modelo.</p>
+<p>Se explica completo en el informe, sección 7 (Clasificador supervisado).</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>pasos/paso7_clasificador.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–21</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">7</span> (técnica extra). Clasificación supervisada: aprender de las etiquetas <span class="d">1</span> y <span class="d">0</span> qué es relevante.<span class="s">&quot;&quot;&quot;</span>

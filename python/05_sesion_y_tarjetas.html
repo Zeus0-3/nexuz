@@ -75,6 +75,78 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Guarda la sesión, arma la consulta (acotada + centro del grupo + pistas), elige las tarjetas de cada ronda y lleva la cuenta de lo que la persona deja o tira.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Tarjetas y rondas).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a abrir una sesión guardada (la de geotermia), armar la consulta inicial y ver qué tarjetas salen en la ronda 1. No se busca en internet ni se guarda nada: solo se repiten los cálculos.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y se mueve ahí. Debes ver la ruta de la carpeta <b>NexuZ</b>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Abrir la sesión guardada</h2>
+<p>Cada búsqueda se guarda como un archivo en <code>datos/sesiones/</code>. <code>sesion.abrir</code> lo lee sin tocar OpenAlex.</p>
+<p>Qué mirar: la pregunta es sobre el <b>intercambiador de calor tierra-aire</b>, hay <b>100</b> artículos, y <code>opcion = -1</code> quiere decir que se usó la pregunta tal cual (sin acotarla a un grupo). La sesión se quedó en el paso <code>tarjetas</code>.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> sesion
+<span class="n">7</span>
+<span class="n">8</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">9</span>print(<span class="s">&quot;Pregunta:&quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">10</span>print(<span class="s">&quot;Artículos:&quot;</span>, len(s[<span class="s">&quot;registros&quot;</span>]))
+<span class="n">11</span>print(<span class="s">&quot;Consulta acotada:&quot;</span>, s[<span class="s">&quot;acotada&quot;</span>].split())
+<span class="n">12</span>print(<span class="s">&quot;Opción elegida:&quot;</span>, s[<span class="s">&quot;opcion&quot;</span>], <span class="s">&quot;· intención:&quot;</span>, s.get(<span class="s">&quot;intencion&quot;</span>), <span class="s">&quot;· paso:&quot;</span>, s[<span class="s">&quot;paso&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 3. Armar la matriz TF-IDF</h2>
+<p><code>flujo.matriz</code> convierte los 100 artículos en una tabla de números: una fila por artículo y una columna por palabra (o par de palabras).</p>
+<p>Qué mirar: la tabla mide <b>100 × 1945</b>. También ves cuántos artículos quedaron en cada grupo de K-means: el grupo 3 es el más grande, con <b>40</b>.</p></div>
+<pre class="codigo"><span class="n">13</span><span class="k">from</span> collections <span class="k">import</span> Counter
+<span class="n">14</span><span class="k">from</span> v3 <span class="k">import</span> flujo
+<span class="n">15</span>
+<span class="n">16</span>vec, X = flujo.matriz(s)
+<span class="n">17</span>print(<span class="s">&quot;Matriz X:&quot;</span>, X.shape[<span class="d">0</span>], <span class="s">&quot;artículos ×&quot;</span>, X.shape[<span class="d">1</span>], <span class="s">&quot;términos&quot;</span>)
+<span class="n">18</span>print(<span class="s">&quot;Artículos por grupo:&quot;</span>, dict(sorted(Counter(s[<span class="s">&quot;grupo_doc&quot;</span>]).items())))</pre>
+<div class="celda-md"><h2>Paso 4. La consulta inicial</h2>
+<p><code>flujo.consulta</code> arma el vector de la consulta con tres piezas: <b>texto acotado + 0.5 · centro del grupo elegido + 0.3 · PISTAS de la intención</b>. Le pasamos <code>rondas</code> vacías porque aún no hay tarjetas dejadas ni tiradas.</p>
+<p>Qué mirar: en esta sesión no se eligió grupo ni intención, así que el centro y las pistas suman cero y la consulta tiene solo <b>8</b> términos (el más pesado es <code>exchanger earth</code>, 0.611). Si eliges el grupo 3 y la intención <code>entender</code>, la consulta pasa a tener <b>1457</b> términos con peso.</p></div>
+<pre class="codigo"><span class="n">19</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">20</span>
+<span class="n">21</span>q, _ = flujo.consulta({**s, <span class="s">&quot;rondas&quot;</span>: []}, vec, X)
+<span class="n">22</span>nombres = vec.get_feature_names_out()
+<span class="n">23</span>print(<span class="s">&quot;Términos con peso:&quot;</span>, int((q &gt; <span class="d">0</span>).sum()))
+<span class="n">24</span>print({nombres[j]: round(float(q[j]), <span class="d">3</span>) <span class="k">for</span> j <span class="k">in</span> np.nonzero(q)[<span class="d">0</span>]})
+<span class="n">25</span>
+<span class="n">26</span>q3, _ = flujo.consulta({**s, <span class="s">&quot;opcion&quot;</span>: <span class="d">3</span>, <span class="s">&quot;intencion&quot;</span>: <span class="s">&quot;entender&quot;</span>, <span class="s">&quot;rondas&quot;</span>: []}, vec, X)
+<span class="n">27</span>print(<span class="s">&quot;Con grupo 3 + intención &#x27;entender&#x27;:&quot;</span>, int((q3 &gt; <span class="d">0</span>).sum()), <span class="s">&quot;términos con peso&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 5. Los tres órdenes de la ronda 1</h2>
+<p>La ronda 1 compara tres formas de ordenar los mismos 100 artículos:</p>
+<p>- <b>palabras_clave</b>: cuántas palabras de la pregunta tiene cada artículo (como Ctrl+F).
+- <b>openalex</b>: el orden en que llegaron de OpenAlex.
+- <b>nexuz</b>: el parecido con la consulta (<code>X @ q</code>).</p>
+<p>La celda repite el cálculo de <code>flujo.elegir</code> <b>sin guardar</b>. Qué mirar: el primero de NexuZ es el artículo <b>40</b>, y los tres órdenes salen <b>iguales</b> a los que guardó la sesión (<code>True</code>).</p></div>
+<pre class="codigo"><span class="n">28</span><span class="k">from</span> pasos <span class="k">import</span> paso3_agrupar <span class="k">as</span> p3
+<span class="n">29</span><span class="k">from</span> pasos.paso6_metricas <span class="k">import</span> ordenes
+<span class="n">30</span>
+<span class="n">31</span>similitud = (X @ q).tolist()
+<span class="n">32</span>columnas = [vec.vocabulary_[t] <span class="k">for</span> t <span class="k">in</span> p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])]
+<span class="n">33</span>por_que = [[c <span class="k">for</span> c <span class="k">in</span> columnas <span class="k">if</span> X[i, c] &gt; <span class="d">0</span>] <span class="k">for</span> i <span class="k">in</span> range(X.shape[<span class="d">0</span>])]
+<span class="n">34</span>o = ordenes(por_que, similitud)
+<span class="n">35</span><span class="k">for</span> nombre, orden <span class="k">in</span> o.items():
+<span class="n">36</span>    print(f<span class="s">&quot;{nombre:15s} {orden[:10]}  igual a la sesión: {orden[:10] == s[&#x27;ordenes&#x27;][nombre][:10]}&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 6. Las tarjetas a ciegas</h2>
+<p>Se juntan los 10 primeros de cada orden, se quitan los repetidos y se revuelven (semilla 42), para que la persona no sepa qué sistema trajo cada tarjeta.</p>
+<p>Qué mirar: salen <b>23</b> tarjetas (no 30, porque varios artículos se repiten entre órdenes), en el mismo orden que vio la persona. La primera es una revisión de 2019 sobre cómo mejorar el intercambiador.</p></div>
+<pre class="codigo"><span class="n">37</span><span class="k">import</span> random
+<span class="n">38</span>
+<span class="n">39</span>indices = sorted({i <span class="k">for</span> orden <span class="k">in</span> o.values() <span class="k">for</span> i <span class="k">in</span> orden[:<span class="d">10</span>]})
+<span class="n">40</span>random.Random(<span class="d">42</span>).shuffle(indices)
+<span class="n">41</span>print(len(indices), <span class="s">&quot;tarjetas:&quot;</span>, indices)
+<span class="n">42</span>print(<span class="s">&quot;Igual a lo que vio la persona:&quot;</span>, indices == s[<span class="s">&quot;vistos&quot;</span>])
+<span class="n">43</span>t = flujo.tarjeta(s[<span class="s">&quot;registros&quot;</span>][indices[<span class="d">0</span>]], indices[<span class="d">0</span>])
+<span class="n">44</span>print(<span class="s">&quot;Primera tarjeta:&quot;</span>, t[<span class="s">&quot;titulo&quot;</span>], <span class="s">&quot;·&quot;</span>, t[<span class="s">&quot;anio&quot;</span>], <span class="s">&quot;·&quot;</span>, t[<span class="s">&quot;tipo&quot;</span>])</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- Una sesión guardada se abre con <code>sesion.abrir</code> y se trabaja sin red.
+- La consulta inicial = texto acotado + 0.5 · centro del grupo + 0.3 · pistas de la intención.
+- La ronda 1 mezcla el top 10 de tres órdenes (palabras clave, OpenAlex y NexuZ) y los muestra a ciegas.</p>
+<p>Se explica completo en el informe, sección 6 (Tarjetas y rondas).</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>v3/sesion.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–13</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>v3, parte <span class="d">1.</span> Busca en OpenAlex con los filtros del paso <span class="d">1</span> y guarda la sesión.<span class="s">&quot;&quot;&quot;</span>

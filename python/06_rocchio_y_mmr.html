@@ -75,6 +75,65 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Rocchio mueve la consulta hacia lo dejado y la aleja de lo tirado; MMR arma una lista útil sin repetidos.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Rocchio y MMR).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a ver cómo NexuZ aprende de las tarjetas que dejas o tiras (<b>Rocchio</b>) y cómo arma la lista final sin repetidos (<b>MMR</b>). Primero con un juguete de 3 palabras y luego con la sesión real de geotermia. No se escribe ningún archivo.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y se mueve ahí. Debes ver la ruta de la carpeta <b>NexuZ</b>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Rocchio con un juguete de 3 palabras</h2>
+<p>Imagina solo tres palabras: <b>suelo, tubo, chimenea</b>. La consulta es <code>q = [0.6, 0.8, 0]</code>. Dejas un artículo <code>[0.4, 0.8, 0]</code> y tiras otro <code>[0, 0.6, 0.8]</code>.</p>
+<p>La fórmula es: <b>nueva = 1 · q + 0.75 · media(dejados) − 0.15 · media(tirados)</b>, y los negativos se cambian por cero.</p>
+<p>Qué mirar: sin el recorte, chimenea quedaría en <b>−0.12</b>; con el recorte la nueva consulta es <b>[0.9, 1.31, 0]</b>. Sube tubo (lo que dejaste) y chimenea no entra.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">7</span><span class="k">from</span> v3 <span class="k">import</span> aprender
+<span class="n">8</span>
+<span class="n">9</span>q = [<span class="d">0.6</span>, <span class="d">0.8</span>, <span class="d">0</span>]
+<span class="n">10</span>J = np.array([[<span class="d">0.4</span>, <span class="d">0.8</span>, <span class="d">0</span>],    <span class="c"># artículo dejado</span>
+<span class="n">11</span>              [<span class="d">0</span>, <span class="d">0.6</span>, <span class="d">0.8</span>]])   <span class="c"># artículo tirado</span>
+<span class="n">12</span>print(<span class="s">&quot;Sin recortar:&quot;</span>, np.round(np.array(q) + <span class="d">0.75</span> * J[<span class="d">0</span>] - <span class="d">0.15</span> * J[<span class="d">1</span>], <span class="d">2</span>).tolist())
+<span class="n">13</span>print(<span class="s">&quot;aprender.rocchio:&quot;</span>, aprender.rocchio(q, J, dejados=[<span class="d">0</span>], tirados=[<span class="d">1</span>]).tolist())</pre>
+<div class="celda-md"><h2>Paso 3. Abrir la sesión real y su consulta inicial</h2>
+<p>Abrimos la sesión de geotermia, armamos la matriz TF-IDF y la consulta inicial con <code>flujo.consulta</code> (con <code>rondas</code> vacías, porque aún no hay tarjetas).</p>
+<p>Qué mirar: la matriz mide <b>100 × 1945</b> y la consulta tiene <b>8</b> términos con peso.</p></div>
+<pre class="codigo"><span class="n">14</span><span class="k">from</span> v3 <span class="k">import</span> sesion, flujo
+<span class="n">15</span>
+<span class="n">16</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">17</span>vec, X = flujo.matriz(s)
+<span class="n">18</span>q0, _ = flujo.consulta({**s, <span class="s">&quot;rondas&quot;</span>: []}, vec, X)
+<span class="n">19</span>print(<span class="s">&quot;Matriz X:&quot;</span>, X.shape, <span class="s">&quot;· términos con peso en q0:&quot;</span>, int((q0 &gt; <span class="d">0</span>).sum()))</pre>
+<div class="celda-md"><h2>Paso 4. Rocchio sobre la sesión real</h2>
+<p>En la sesión guardada nadie dejó ni tiró tarjetas, así que aquí lo <b>simulamos</b> (igual que en <code>estudio/experimentos/rocchio.py</code>): dejamos los artículos 2 y 93 (diseño del tubo) y tiramos el 18 (acoplado a un sistema fotovoltaico).</p>
+<p>Qué mirar: la consulta pasa de 8 a <b>201</b> términos con peso. Las 10 tarjetas nuevas de la ronda 2 empiezan con <b>25, 81, 10</b>, y <code>aviso_ronda</code> dice qué palabras suben (<code>air velocity</code>, <code>eahe system</code>…) y cuáles bajan (<code>photovoltaic</code>, <code>coupling</code>…).</p></div>
+<pre class="codigo"><span class="n">20</span>q1 = aprender.rocchio(q0, X, dejados=[<span class="d">2</span>, <span class="d">93</span>], tirados=[<span class="d">18</span>])
+<span class="n">21</span>print(<span class="s">&quot;Términos con peso: antes&quot;</span>, int((q0 &gt; <span class="d">0</span>).sum()), <span class="s">&quot;· después&quot;</span>, int((q1 &gt; <span class="d">0</span>).sum()))
+<span class="n">22</span>
+<span class="n">23</span>nuevas = [int(i) <span class="k">for</span> i <span class="k">in</span> np.argsort(-(X @ q1)) <span class="k">if</span> i <span class="k">not</span> <span class="k">in</span> s[<span class="s">&quot;vistos&quot;</span>]][:<span class="d">10</span>]
+<span class="n">24</span>print(<span class="s">&quot;Tarjetas nuevas de la ronda 2:&quot;</span>, nuevas)
+<span class="n">25</span>
+<span class="n">26</span>aviso = aprender.aviso_ronda(X, vec, [<span class="d">2</span>, <span class="d">93</span>], [<span class="d">18</span>])
+<span class="n">27</span>print(<span class="s">&quot;Suben:&quot;</span>, aviso[<span class="s">&quot;suben&quot;</span>])
+<span class="n">28</span>print(<span class="s">&quot;Bajan:&quot;</span>, aviso[<span class="s">&quot;bajan&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 5. MMR: la lista final sin repetidos</h2>
+<p>MMR elige los artículos uno por uno con: <b>λ · parecido a la consulta − (1 − λ) · parecido con lo ya elegido</b>. Con <b>λ = 1</b> solo cuenta el parecido; con <b>λ = 0.7</b> (lo que usa NexuZ) también castiga repetir lo mismo.</p>
+<p>Qué mirar: con λ = 0.7 salen 2 artículos (el 5 y el 4) y entran otros 2 (el 11 y el 91). La <b>redundancia</b> (parecido promedio entre los artículos de la lista) baja de <b>0.090</b> a <b>0.077</b>.</p></div>
+<pre class="codigo"><span class="n">29</span><span class="k">from</span> itertools <span class="k">import</span> combinations
+<span class="n">30</span>
+<span class="n">31</span>similitud = (X @ q0).tolist()
+<span class="n">32</span>U = X.toarray() / np.linalg.norm(X.toarray(), axis=<span class="d">1</span>, keepdims=<span class="k">True</span>)
+<span class="n">33</span><span class="k">for</span> lam <span class="k">in</span> (<span class="d">1</span>, <span class="d">0.7</span>):
+<span class="n">34</span>    lista = aprender.mmr(similitud, X, <span class="d">10</span>, lambda_=lam)
+<span class="n">35</span>    redundancia = np.mean([U[a] @ U[b] <span class="k">for</span> a, b <span class="k">in</span> combinations(lista, <span class="d">2</span>)])
+<span class="n">36</span>    print(f<span class="s">&quot;lambda = {lam}: {lista} · redundancia {redundancia:.3f}&quot;</span>)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- Rocchio acerca la consulta a lo que dejas y la aleja de lo que tiras; los negativos se recortan a cero.
+- Con dos tarjetas dejadas y una tirada, la consulta de geotermia pasó de 8 a 201 términos y trajo 10 tarjetas nuevas.
+- MMR con λ = 0.7 cambia 2 de 10 artículos y deja una lista menos repetida.</p>
+<p>Se explica completo en el informe, sección 6 (Rocchio y MMR).</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>v3/aprender.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–6</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Aprender de las tarjetas que Zeus deja o tira: Rocchio, MMR y pozo para medir.<span class="s">&quot;&quot;&quot;</span>

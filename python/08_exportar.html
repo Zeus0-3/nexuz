@@ -75,6 +75,46 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Escribe la lista de lectura como nota Markdown, BibTeX y RIS para gestores de referencias.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 6 (Exportación).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a convertir 3 artículos de la búsqueda de geotermia en los tres formatos que entrega NexuZ: una nota Markdown (para Obsidian), BibTeX y RIS (para Zotero, Mendeley o EndNote). Solo los muestras en pantalla: no se escribe ningún archivo.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la deja como punto de partida. Debes ver la ruta de la carpeta NexuZ.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Elegir 3 artículos de la sesión</h2>
+<p>Abres la sesión guardada y tomas los 3 artículos más parecidos a la pregunta. Igual que hace <code>exportar_sesion()</code> en <code>flujo.py</code>, copias <code>acceso_abierto</code> al campo <code>abierto</code>, que es el que lee <code>exportar</code>. Mira la marca de cada uno: el primero sale <b>abierto</b> y los otros dos <b>de pago</b>.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">import</span> numpy <span class="k">as</span> np
+<span class="n">7</span><span class="k">from</span> v3 <span class="k">import</span> sesion, flujo, exportar
+<span class="n">8</span>
+<span class="n">9</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">10</span>vec, X = flujo.matriz(s)
+<span class="n">11</span>q, _ = flujo.consulta(s, vec, X)
+<span class="n">12</span>elegidos = [int(i) <span class="k">for</span> i <span class="k">in</span> np.argsort(-(X @ q))[:<span class="d">3</span>]]
+<span class="n">13</span>tres = [{**s[<span class="s">&quot;registros&quot;</span>][i], <span class="s">&quot;abierto&quot;</span>: s[<span class="s">&quot;registros&quot;</span>][i][<span class="s">&quot;acceso_abierto&quot;</span>]} <span class="k">for</span> i <span class="k">in</span> elegidos]
+<span class="n">14</span><span class="k">for</span> r <span class="k">in</span> tres:
+<span class="n">15</span>    print(exportar.marca(r), <span class="s">&quot;·&quot;</span>, r[<span class="s">&quot;titulo&quot;</span>][:<span class="d">60</span>])</pre>
+<div class="celda-md"><h2>Paso 3. La nota Markdown</h2>
+<p><code>a_markdown()</code> arma la nota: la pregunta como título, una línea con la sesión y el modo, y la lista de documentos con enlace, año, tipo y marca de acceso. Mira que cada título es un enlace (<code>[título](enlace)</code>) que Obsidian abre con un clic. Esta sesión no guardó conceptos, por eso no sale la sección «Conceptos».</p></div>
+<pre class="codigo"><span class="n">16</span>nota = exportar.a_markdown({**s, <span class="s">&quot;registros&quot;</span>: tres})
+<span class="n">17</span>print(nota)</pre>
+<div class="celda-md"><h2>Paso 4. Las entradas BibTeX</h2>
+<p><code>a_bibtex()</code> escribe una entrada <code>@article</code> por artículo. La clave sale del apellido del primer autor, el año y el número: por ejemplo <b>Abhirag2019_1</b>. Mira el segundo: no trae revista ni DOI, y esos campos simplemente no aparecen (no se inventan).</p></div>
+<pre class="codigo"><span class="n">18</span>bib = exportar.a_bibtex(tres)
+<span class="n">19</span>print(bib)</pre>
+<div class="celda-md"><h2>Paso 5. Las entradas RIS</h2>
+<p><code>a_ris()</code> usa una etiqueta de dos letras por línea: <code>TY</code> tipo, <code>AU</code> autor, <code>TI</code> título, <code>PY</code> año, <code>JO</code> revista, <code>DO</code> DOI, <code>UR</code> enlace, <code>AB</code> resumen, y <code>ER</code> cierra cada entrada. El resumen es largo, así que aquí lo recortas a 60 letras solo para verlo; el archivo real lo lleva completo.</p></div>
+<pre class="codigo"><span class="n">20</span>cortos = [{**r, <span class="s">&quot;resumen&quot;</span>: (r.get(<span class="s">&quot;resumen&quot;</span>) <span class="k">or</span> <span class="s">&quot;&quot;</span>)[:<span class="d">60</span>] + <span class="s">&quot;…&quot;</span>} <span class="k">for</span> r <span class="k">in</span> tres]
+<span class="n">21</span>ris = exportar.a_ris(cortos)
+<span class="n">22</span>print(ris)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- Los tres formatos salen de los mismos registros: <code>a_markdown()</code>, <code>a_bibtex()</code> y <code>a_ris()</code> devuelven texto.
+- Si un dato falta (revista, DOI), el campo se omite en vez de inventarse.
+- En la app, <code>guardar()</code> escribe ese mismo texto en <code>resultados/sesion_&lt;id&gt;.md</code>, <code>.bib</code> y <code>.ris</code>; aquí no lo llamas para no crear archivos.</p>
+<p>Se explica completo en el informe, sección 6.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>v3/exportar.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–12</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Exporta una sesion: nota Markdown (Obsidian), BibTeX y RIS. Guarda en resultados/.

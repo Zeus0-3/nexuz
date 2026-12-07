@@ -269,32 +269,39 @@ AB  - Earth-to-air heat exchanger is…</pre>
 <!-- @@/cap4@@ -->
 <!-- @@cap5@@ -->
 <!-- Capítulo 5: ¿Funciona? (7:34–9:12). Diseño: ../DISENO_DEFINITIVO.md, láminas 18–20.
-     OJO: #tabla-resultados lo llena generar_resultados.py (ruta fija a este archivo; corta en el primer </div>): no anidar div dentro. -->
-<section class="slide" data-title="A ciegas, un solo pozo" data-notes="[7:34–8:04 · 30 s] ¿Funciona? Lo evalúo con cinco temas reales y un evaluador por tema. [probado: evaluacion/temas.json] Junto los diez primeros de tres sistemas: palabras clave, el orden de OpenAlex y NexuZ. Los revuelvo con semilla fija en un solo pozo; en geotermia quedaron 23 tarjetas. [probado: evaluacion/pozos/geotermia.json] Quien califica no sabe qué sistema trajo cada artículo: solo responde si le sirve o no. (Solo si preguntan, recalculado de geotermia.json: NexuZ ∩ OpenAlex = 5, NexuZ ∩ palabras clave = 2, palabras clave ∩ OpenAlex = 1, unión = 23. Decir «un evaluador por tema», no «cinco expertos externos»: el de LLM es Zeus.)">
+     7-dic 16:10: la lámina Resultados ya NO usa #tabla-resultados: muestra la comparativa automática (evaluacion/comparativa.py). -->
+<section class="slide" data-title="A ciegas, un solo pozo" data-notes="[7:34–8:04 · 30 s] ¿Funciona? Lo comparo contra el orden de OpenAlex en cinco temas reales: geotermia, eólica en México, disconfort térmico, LLM para revisiones sistemáticas y secado solar. [probado: evaluacion/temas.json] Tomo los diez primeros artículos de cada sistema y los mido con la misma matriz TF-IDF de cada sesión guardada. [probado: evaluacion/comparativa.py] Son medidas automáticas: no hubo calificación humana en esta entrega.">
   <div class="eyebrow a">5 · ¿Funciona?</div>
-  <h2 class="a" style="--d:1">Un pozo, <em>a ciegas</em></h2>
+  <h2 class="a" style="--d:1">OpenAlex <em>vs</em> NexuZ</h2>
   <div class="cols" style="align-items:center;gap:50px">
     <ul style="flex:1;min-width:0">
-      <li class="a" style="--d:2">5 temas reales, un evaluador por tema</li>
-      <li class="a" style="--d:3">Top 10 de tres sistemas, revueltos</li>
-      <li class="a" style="--d:4">Palabras clave · OpenAlex · NexuZ</li>
+      <li class="a" style="--d:2">5 temas reales, sesiones guardadas</li>
+      <li class="a" style="--d:3">Los 10 primeros de cada sistema</li>
+      <li class="a" style="--d:4">Medidas automáticas sobre TF-IDF</li>
     </ul>
-    <img class="a" style="--d:2;flex:none;width:860px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_calificar.png" alt="Página para calificar artículos a ciegas: Sí me sirve o No me sirve">
+    <img class="a" style="--d:2;flex:none;width:860px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_calificar.png" alt="Tarjetas de la ronda 1 de NexuZ">
   </div>
 </section>
-<section class="slide" data-title="Dos métricas" data-notes="[8:04–8:32 · 28 s] Mido con dos métricas estándar, solo sobre la ronda uno. [doc] Precisión en 10: de los diez primeros, cuántos le sirven a quien califica. nDCG en 10: además premia que los buenos estén arriba. Y un control que tomé de Polaris: comparar el conteo de la API con el que muestra la página web de OpenAlex para la misma consulta. La API reporta 421 en geotermia y 233 en eólica. [probado] El conteo de la web (total_web en conteos.csv) se llena a mano: si no existe al presentar, di «la comparación con la web está pendiente». No inventar el número. [RESULTADOS PENDIENTES]">
+<section class="slide" data-title="Dos métricas" data-notes="[8:04–8:32 · 28 s] Mido cuatro cosas de cada lista de diez. Parecido: cuánto se parece cada artículo a la pregunta, con coseno. Subtemas: cuántos grupos de K-means distintos aparecen. Redundancia: cuánto se parecen los artículos entre sí; menos es mejor. Y solape: cuántos artículos comparten los dos sistemas. [doc: evaluacion/comparativa.py]">
   <div class="eyebrow a">Cómo se mide</div>
-  <h2 class="a" style="--d:1">Dos <em>métricas</em></h2>
+  <h2 class="a" style="--d:1">Cuatro <em>medidas</em></h2>
   <div class="cols">
-    <div class="card a" style="--d:2"><p><b>P@10</b><br>¿Cuántos de los 10 primeros sirven?</p></div>
-    <div class="card a" style="--d:3"><p><b>nDCG@10</b><br>¿Están los buenos arriba?</p></div>
+    <div class="card a" style="--d:2"><p><b>Parecido</b><br>¿Se acerca a la pregunta?</p></div>
+    <div class="card a" style="--d:3"><p><b>Subtemas</b><br>¿Cubre más enfoques?</p></div>
+    <div class="card a" style="--d:4"><p><b>Redundancia</b><br>¿Se repite? (menos es mejor)</p></div>
+    <div class="card a" style="--d:5"><p><b>Solape</b><br>¿Cuántos comparten?</p></div>
   </div>
-  <p class="tenue a" style="--d:4;margin-top:36px;font-size:32px">Control: conteo de la API vs. la web de OpenAlex (práctica tomada de Polaris) · solo ronda 1</p>
 </section>
-<section class="slide" data-title="Resultados" data-notes="[8:32–9:12 · 40 s] Estos son los resultados de la evaluación a ciegas. [RESULTADOS PENDIENTES: leer de la tabla el P@10 y el nDCG@10 promedio de cada sistema y decir cuál quedó arriba; no escribir ni inventar ningún número.] Son cinco temas y un evaluador por tema: es una comparación descriptiva, no una prueba de superioridad. SI NO HAY TABLA: «Las calificaciones de los evaluadores siguen llegando; el diseño de la evaluación está completo y la tabla se llena sola con un script.»">
-  <div class="eyebrow a">Resultados</div>
+<section class="slide" data-title="Resultados" data-notes="[8:32–9:12 · 40 s] Resultados en los cinco temas. [probado: resultados/evaluacion/comparativa.csv] NexuZ acerca más a la pregunta en los cinco: parecido 0.128 contra 0.083 de OpenAlex. Cubre igual o más subtemas: 4.2 contra 3.8, y en geotermia los seis grupos contra cuatro. La redundancia es un poco menor: 0.071 contra 0.076. Y comparten solo 2.8 de diez artículos: proponen listas distintas. Ojo, dilo honesto: NexuZ ordena justo por parecido, así que eso es esperable; y estas medidas no dicen si los artículos le sirven a una persona. Eso se mide con calificación humana a ciegas, P@10 y nDCG@10, que queda como trabajo futuro.">
+  <div class="eyebrow a">Resultados · 5 temas</div>
   <h2 class="a" style="--d:1">Los <em>números</em></h2>
-  <div id="tabla-resultados" class="a mono" style="--d:2">[RESULTADOS PENDIENTES]</div>
+  <div class="cols">
+    <div class="card a" style="--d:2"><p><b>Parecido</b><br>OpenAlex 0.083<br><b>NexuZ 0.128</b><br><span class="tenue">mejor en 5 de 5</span></p></div>
+    <div class="card a" style="--d:3"><p><b>Subtemas</b><br>OpenAlex 3.8<br><b>NexuZ 4.2</b><br><span class="tenue">geotermia: 6 vs 4</span></p></div>
+    <div class="card a" style="--d:4"><p><b>Redundancia</b><br>OpenAlex 0.076<br><b>NexuZ 0.071</b><br><span class="tenue">menos es mejor</span></p></div>
+    <div class="card a" style="--d:5"><p><b>Solape</b><br>2.8 de 10<br><span class="tenue">listas distintas</span></p></div>
+  </div>
+  <p class="tenue a" style="--d:6;margin-top:30px;font-size:28px">Mide parecido y variedad, no utilidad: la calificación humana (P@10, nDCG@10) es trabajo futuro.</p>
 </section>
 <!-- @@/cap5@@ -->
 <!-- @@cap6@@ -->

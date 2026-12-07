@@ -75,6 +75,70 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Arma el prompt con los grupos, llama una sola vez al modelo local (Ollama) con límite de tiempo, valida la respuesta y, si algo falla, usa el respaldo fijo.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 5 (Pregunta de enfoque).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a ver qué le manda NexuZ al modelo de lenguaje (el texto exacto del prompt) y qué pasa cuando el modelo no está: el <b>respaldo</b>, que arma la pregunta de enfoque sin modelo. No necesitas Ollama ni internet: en ningún paso se llama de verdad al modelo.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda de abajo busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y se para ahí, para que Python encuentre <code>pasos/</code> y <code>v3/</code>. Debes ver la ruta de la carpeta <code>NexuZ</code>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Armar los grupos de geotermia</h2>
+<p>El modelo no lee los 100 artículos: solo recibe los grupos de K-means (paso 3). Aquí los armamos con la sesión guardada de geotermia, igual que lo hace <code>v3/flujo.py</code>: cada grupo lleva una <b>etiqueta</b> de 3 palabras y hasta <b>3 títulos</b> de ejemplo. Debes ver <b>6 grupos</b>, del <code>transfer, global, models</code> al <code>chimney, solar, heating</code>.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> sesion, llm
+<span class="n">7</span><span class="k">from</span> pasos <span class="k">import</span> paso2_limpiar <span class="k">as</span> p2, paso3_agrupar <span class="k">as</span> p3
+<span class="n">8</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">9</span>registros = p2.quitar_repetidos(s[<span class="s">&quot;registros&quot;</span>])
+<span class="n">10</span>vec, X = p2.vectorizar([p2.texto(r) <span class="k">for</span> r <span class="k">in</span> registros])
+<span class="n">11</span>terminos = p3.terminos_consulta(vec, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">12</span>Xg = p3.sin_consulta(X, vec, terminos)
+<span class="n">13</span>km, _ = p3.elegir_k(Xg)
+<span class="n">14</span>grupos = [{<span class="s">&quot;etiqueta&quot;</span>: <span class="s">&quot;, &quot;</span>.join(list(dict.fromkeys(<span class="s">&quot; &quot;</span>.join(e).split()))[:<span class="d">3</span>]),
+<span class="n">15</span>           <span class="s">&quot;titulos&quot;</span>: [r[<span class="s">&quot;titulo&quot;</span>] <span class="k">for</span> r, g <span class="k">in</span> zip(registros, km.labels_) <span class="k">if</span> g == k][:<span class="d">3</span>]}
+<span class="n">16</span>          <span class="k">for</span> k, e <span class="k">in</span> enumerate(p3.nombrar_grupos(km, Xg, vec, terminos))]
+<span class="n">17</span>print(<span class="s">&quot;\n&quot;</span>.join(f<span class="s">&quot;{i+1}. {g[&#x27;etiqueta&#x27;]}  ({len(g[&#x27;titulos&#x27;])} títulos)&quot;</span> <span class="k">for</span> i, g <span class="k">in</span> enumerate(grupos)))</pre>
+<div class="celda-md"><h2>Paso 3. Qué modelos usa y cuánto espera</h2>
+<p><code>MODELOS</code> dice qué modelo local se pide: el <b>rápido</b> es <code>gemma3:4b</code> y el <b>cuidadoso</b> (el que se usa por omisión) es <code>qwen3.5:9b</code>. <code>LIMITE</code> es lo más que NexuZ espera la respuesta: <b>180 segundos</b>. Si el modelo tarda más, no se queda colgado: usa el respaldo.</p></div>
+<pre class="codigo"><span class="n">18</span>print(<span class="s">&quot;Modelos:&quot;</span>, llm.MODELOS)
+<span class="n">19</span>print(<span class="s">&quot;Espera máxima:&quot;</span>, llm.LIMITE, <span class="s">&quot;segundos&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 4. Ver el prompt exacto que entra al modelo</h2>
+<p>Para ver el texto sin llamar al modelo, cambiamos Ollama por uno <b>de mentira</b>: dice que el modelo está instalado, guarda el prompt que le llega y luego falla a propósito. Así corre la función real <code>preguntar_enfoque</code> de principio a fin.</p>
+<p>Qué mirar: se pide el modelo <code>qwen3.5:9b</code> y el prompt mide <b>1874 caracteres</b>. Dice quién busca (<code>Un cientifico</code>), la búsqueda, los <b>6 grupos</b> con sus títulos y la instrucción de dar <b>exactamente 6 opciones</b>, una por grupo, sin juzgar los artículos. Como el modelo «falló», al final sale <code>¿Lo escribió el modelo? False</code>: entró el respaldo.</p></div>
+<pre class="codigo"><span class="n">20</span><span class="k">from</span> types <span class="k">import</span> SimpleNamespace <span class="k">as</span> NS
+<span class="n">21</span>capturado = {}
+<span class="n">22</span><span class="k">def</span> chat_de_mentira(model, format, think, messages):
+<span class="n">23</span>    capturado[<span class="s">&quot;modelo&quot;</span>], capturado[<span class="s">&quot;texto&quot;</span>] = model, messages[<span class="d">0</span>][<span class="s">&quot;content&quot;</span>]
+<span class="n">24</span>    <span class="k">raise</span> TimeoutError(<span class="s">&quot;aquí no llamamos al modelo&quot;</span>)
+<span class="n">25</span>
+<span class="n">26</span>real, llm.ollama = llm.ollama, NS(list=<span class="k">lambda</span>: NS(models=[NS(model=<span class="s">&quot;qwen3.5:9b&quot;</span>)]), chat=chat_de_mentira)
+<span class="n">27</span>r = llm.preguntar_enfoque(grupos, s[<span class="s">&quot;pregunta&quot;</span>], s[<span class="s">&quot;modo&quot;</span>])
+<span class="n">28</span>llm.ollama = real   <span class="c"># dejamos el Ollama de verdad como estaba</span>
+<span class="n">29</span>print(<span class="s">&quot;Modelo pedido:&quot;</span>, capturado[<span class="s">&quot;modelo&quot;</span>], <span class="s">&quot;· caracteres del prompt:&quot;</span>, len(capturado[<span class="s">&quot;texto&quot;</span>]))
+<span class="n">30</span>print(capturado[<span class="s">&quot;texto&quot;</span>])
+<span class="n">31</span>print(<span class="s">&quot;¿Lo escribió el modelo?&quot;</span>, r[<span class="s">&quot;generado_por_llm&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 5. El respaldo: la pregunta sin modelo</h2>
+<p><code>respaldo</code> no necesita a nadie: hace una pregunta fija y una opción por grupo. Cada opción usa la etiqueta del grupo como texto, y su <code>consulta_acotada</code> es la búsqueda original más esa etiqueta. Debes ver la pregunta «¿Cuál de estos temas se acerca más a lo que buscas?», <b>6 opciones</b> y <code>generado_por_llm: False</code>.</p></div>
+<pre class="codigo"><span class="n">32</span>resp = llm.respaldo(grupos, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">33</span>print(resp[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">34</span><span class="k">for</span> o <span class="k">in</span> resp[<span class="s">&quot;opciones&quot;</span>]:
+<span class="n">35</span>    print(<span class="s">&quot;  -&quot;</span>, o[<span class="s">&quot;texto&quot;</span>])
+<span class="n">36</span>print(<span class="s">&quot;Consulta acotada de la opción 1:&quot;</span>, resp[<span class="s">&quot;opciones&quot;</span>][<span class="d">0</span>][<span class="s">&quot;consulta_acotada&quot;</span>])
+<span class="n">37</span>print(<span class="s">&quot;generado_por_llm:&quot;</span>, resp[<span class="s">&quot;generado_por_llm&quot;</span>])</pre>
+<div class="celda-md"><h2>Paso 6. Revisar una respuesta con valido()</h2>
+<p>Cuando el modelo sí contesta, <code>valido</code> revisa que haya <b>una opción por grupo</b> y que ninguna <code>consulta_acotada</code> esté vacía. Si no pasa, NexuZ usa el respaldo. Qué mirar: el respaldo completo da <code>True</code>; si falta una opción o una consulta está en blanco, da <code>False</code>.</p></div>
+<pre class="codigo"><span class="n">38</span>en_blanco = {<span class="s">&quot;opciones&quot;</span>: [dict(o) <span class="k">for</span> o <span class="k">in</span> resp[<span class="s">&quot;opciones&quot;</span>]]}
+<span class="n">39</span>en_blanco[<span class="s">&quot;opciones&quot;</span>][<span class="d">2</span>][<span class="s">&quot;consulta_acotada&quot;</span>] = <span class="s">&quot;   &quot;</span>
+<span class="n">40</span>print(<span class="s">&quot;Respaldo completo (6 de 6):   &quot;</span>, llm.valido(resp, grupos))
+<span class="n">41</span>print(<span class="s">&quot;Le falta una opción (5 de 6): &quot;</span>, llm.valido({<span class="s">&quot;opciones&quot;</span>: resp[<span class="s">&quot;opciones&quot;</span>][:<span class="d">5</span>]}, grupos))
+<span class="n">42</span>print(<span class="s">&quot;Una consulta en blanco:       &quot;</span>, llm.valido(en_blanco, grupos))</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- Al modelo solo le llegan los grupos: una etiqueta y 3 títulos por grupo, no los 100 artículos.
+- Se hace <b>una sola llamada</b>, con un modelo local y un límite de 180 segundos.
+- <code>valido</code> revisa que la respuesta traiga una opción por grupo y ninguna consulta vacía.
+- Si Ollama está apagado, tarda, rompe el formato o contesta mal, entra el <code>respaldo</code> y NexuZ sigue funcionando.</p>
+<p>Se explica completo en el informe, sección 5.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>v3/llm.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–23</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Una sola llamada al LLM por sesion: propone como acotar la busqueda.<span class="s">&quot;&quot;&quot;</span>

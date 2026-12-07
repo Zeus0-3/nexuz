@@ -75,6 +75,68 @@ pre.codigo .k{color:#c792ea}pre.codigo .s{color:#9ece6a}pre.codigo .c{color:#6f6
 <p><b>Qué hace:</b> Une título y resumen, quita repetidos y palabras vacías, y convierte cada artículo en una fila de la matriz TF-IDF.</p>
 <p><b>Dónde se explica:</b> informe de NexuZ, Sección 4 (Limpieza y TF-IDF).</p>
 <p>Este cuaderno contiene el <b>código real</b> de NexuZ, copiado tal cual y separado por función. Para ejecutarlo, descarga el repositorio (<a href="https://github.com/Zeus0-3/nexuz">https://github.com/Zeus0-3/nexuz</a>), instala las dependencias (<code>pip install -r requirements.txt</code>) y abre el cuaderno desde la carpeta raíz, para que funcionen los <code>import</code> de <code>pasos/</code> y <code>v3/</code>.</p></div>
+<div class="celda-md"><h1>Cómo usarlo paso a paso</h1>
+<p>Vas a tomar los 100 artículos de la búsqueda de geotermia, limpiar su texto y convertir cada uno en una fila de números (la matriz TF-IDF). Todo corre sin internet, con la sesión que ya quedó guardada.</p></div>
+<div class="celda-md"><h2>Paso 1. Preparar</h2>
+<p>La celda busca la carpeta del proyecto (la que tiene <code>requirements.txt</code>) y la deja lista para importar <code>pasos/</code> y <code>v3/</code>. Debes ver la ruta de la carpeta <b>NexuZ</b>.</p></div>
+<pre class="codigo"><span class="n">1</span><span class="k">import</span> os, sys
+<span class="n">2</span><span class="k">while</span> <span class="k">not</span> os.path.exists(<span class="s">&quot;requirements.txt&quot;</span>) <span class="k">and</span> os.getcwd() != os.path.dirname(os.getcwd()):
+<span class="n">3</span>    os.chdir(<span class="s">&quot;..&quot;</span>)
+<span class="n">4</span>sys.path.insert(<span class="d">0</span>, os.getcwd())
+<span class="n">5</span>print(<span class="s">&quot;Carpeta del proyecto:&quot;</span>, os.getcwd())</pre>
+<div class="celda-md"><h2>Paso 2. Abrir la sesión de geotermia</h2>
+<p>La sesión guarda la pregunta y los artículos que mandó OpenAlex. Debes ver la pregunta <code>&quot;earth-to-air heat exchanger&quot; OR &quot;earth-air heat exchanger&quot;</code> y <b>100</b> registros.</p></div>
+<pre class="codigo"><span class="n">6</span><span class="k">from</span> v3 <span class="k">import</span> sesion
+<span class="n">7</span><span class="k">from</span> pasos <span class="k">import</span> paso2_limpiar <span class="k">as</span> p2
+<span class="n">8</span>
+<span class="n">9</span>s = sesion.abrir(<span class="s">&quot;20261205-213135&quot;</span>)
+<span class="n">10</span>print(<span class="s">&quot;Pregunta:&quot;</span>, s[<span class="s">&quot;pregunta&quot;</span>])
+<span class="n">11</span>print(<span class="s">&quot;Registros:&quot;</span>, len(s[<span class="s">&quot;registros&quot;</span>]))</pre>
+<div class="celda-md"><h2>Paso 3. Unir título y resumen con <code>texto()</code></h2>
+<p><code>texto()</code> pega el título y el resumen, y borra lo que no es lenguaje: etiquetas como <code>&lt;p&gt;</code>, fórmulas como <code>$x$</code>, órdenes de LaTeX como <code>\infty</code> y la nota de derechos que empieza con ©. En el juguete mira cómo solo quedan las palabras «Calor», «El» y «sube» (con espacios donde había basura). El primer artículo real queda con <b>1194</b> caracteres.</p></div>
+<pre class="codigo"><span class="n">12</span>juguete = {<span class="s">&quot;titulo&quot;</span>: <span class="s">&quot;Calor&quot;</span>, <span class="s">&quot;resumen&quot;</span>: <span class="s">&quot;&lt;p&gt;El $x$ sube \\infty.&lt;/p&gt; © 2020 Elsevier&quot;</span>}
+<span class="n">13</span>print(<span class="s">&quot;Juguete:&quot;</span>, repr(p2.texto(juguete)))
+<span class="n">14</span>
+<span class="n">15</span>primero = p2.texto(s[<span class="s">&quot;registros&quot;</span>][<span class="d">0</span>])
+<span class="n">16</span>print(<span class="s">&quot;Artículo 1:&quot;</span>, len(primero), <span class="s">&quot;caracteres&quot;</span>)
+<span class="n">17</span>print(primero[:<span class="d">90</span>], <span class="s">&quot;...&quot;</span>)</pre>
+<div class="celda-md"><h2>Paso 4. Quitar repetidos</h2>
+<p><code>quitar_repetidos</code> se queda con el primero de cada artículo que repita id, DOI o título (sin importar mayúsculas ni signos). En el juguete hay 3 registros y el tercero repite el DOI del primero: quedan <b>2</b>. En geotermia no había repetidos: entran <b>100</b> y salen <b>100</b>.</p></div>
+<pre class="codigo"><span class="n">18</span>juguete = [{<span class="s">&quot;openalex_id&quot;</span>: <span class="s">&quot;W1&quot;</span>, <span class="s">&quot;doi&quot;</span>: <span class="s">&quot;10.1/a&quot;</span>, <span class="s">&quot;titulo&quot;</span>: <span class="s">&quot;Heat exchanger&quot;</span>},
+<span class="n">19</span>           {<span class="s">&quot;openalex_id&quot;</span>: <span class="s">&quot;W2&quot;</span>, <span class="s">&quot;doi&quot;</span>: <span class="s">&quot;&quot;</span>, <span class="s">&quot;titulo&quot;</span>: <span class="s">&quot;Soil temperature&quot;</span>},
+<span class="n">20</span>           {<span class="s">&quot;openalex_id&quot;</span>: <span class="s">&quot;W3&quot;</span>, <span class="s">&quot;doi&quot;</span>: <span class="s">&quot;10.1/a&quot;</span>, <span class="s">&quot;titulo&quot;</span>: <span class="s">&quot;Otra versión&quot;</span>}]
+<span class="n">21</span>print(<span class="s">&quot;Juguete:&quot;</span>, len(juguete), <span class="s">&quot;-&gt;&quot;</span>, len(p2.quitar_repetidos(juguete)))
+<span class="n">22</span>
+<span class="n">23</span>registros = p2.quitar_repetidos(s[<span class="s">&quot;registros&quot;</span>])
+<span class="n">24</span>print(<span class="s">&quot;Geotermia:&quot;</span>, len(s[<span class="s">&quot;registros&quot;</span>]), <span class="s">&quot;-&gt;&quot;</span>, len(registros))</pre>
+<div class="celda-md"><h2>Paso 5. Palabras vacías y cómo se corta el texto</h2>
+<p>Antes de contar, NexuZ quita las <b>palabras vacías</b> (stopwords): «the», «de», «study»... Son <b>433</b> (NLTK en inglés y español, más las de dominio). Además corta el texto en palabras de 3 letras o más, sin números, y forma pares de palabras vecinas. Mira la frase: «The», «of», «an», «in», «using», «2023» y «CO2» desaparecen, y aparecen pares como «heat exchanger».</p></div>
+<pre class="codigo"><span class="n">25</span>print(<span class="s">&quot;Palabras vacías:&quot;</span>, len(p2.lista_stopwords()))
+<span class="n">26</span>
+<span class="n">27</span>corta = p2.crear_vectorizador().build_analyzer()
+<span class="n">28</span>print(corta(<span class="s">&quot;The design of an earth-air heat exchanger in 2023, using CO2 data.&quot;</span>))</pre>
+<div class="celda-md"><h2>Paso 6. Construir la matriz TF-IDF</h2>
+<p><code>vectorizar</code> aprende el vocabulario de los 100 textos y convierte cada artículo en una fila. Mira la forma: <b>100 × 1945</b> (100 artículos, 1945 términos entre palabras y pares que salen en al menos 2 artículos). Solo el <b>5.1 %</b> de las casillas tiene valor: cada artículo usa pocas palabras del total. Cada fila mide <b>1.0</b> de largo, para que los artículos largos no ganen solo por ser largos.</p></div>
+<pre class="codigo"><span class="n">29</span>textos = [p2.texto(r) <span class="k">for</span> r <span class="k">in</span> registros]
+<span class="n">30</span>vec, X = p2.vectorizar(textos)
+<span class="n">31</span>
+<span class="n">32</span>print(<span class="s">&quot;Forma de la matriz:&quot;</span>, X.shape)
+<span class="n">33</span>print(f<span class="s">&quot;Casillas con valor: {100 * X.nnz / (X.shape[0] * X.shape[1]):.1f} %&quot;</span>)
+<span class="n">34</span>print(<span class="s">&quot;Largo de la fila 1:&quot;</span>, round(float((X[<span class="d">0</span>].multiply(X[<span class="d">0</span>]).sum()) ** <span class="d">0.5</span>), <span class="d">4</span>))</pre>
+<div class="celda-md"><h2>Paso 7. Qué tan rara es una palabra (IDF)</h2>
+<p>El IDF premia las palabras raras. «heat» sale en <b>99</b> de 100 artículos y su IDF es <b>1.01</b> (casi no distingue a nadie). «greenhouse» sale solo en <b>13</b> y su IDF es <b>2.98</b>: pesa casi el triple. La cuenta es ln(101 / (1 + artículos donde sale)) + 1.</p></div>
+<pre class="codigo"><span class="n">35</span><span class="k">for</span> palabra <span class="k">in</span> [<span class="s">&quot;heat&quot;</span>, <span class="s">&quot;greenhouse&quot;</span>]:
+<span class="n">36</span>    j = vec.vocabulary_[palabra]
+<span class="n">37</span>    sale_en = int((X[:, j] &gt; <span class="d">0</span>).sum())
+<span class="n">38</span>    print(f<span class="s">&quot;{palabra}: sale en {sale_en} de 100 -&gt; IDF {vec.idf_[j]:.2f}&quot;</span>)</pre>
+<div class="celda-md"><h2>Qué aprendiste</h2>
+<p>- <code>texto()</code> junta título y resumen y quita etiquetas, fórmulas y la nota de derechos.
+- <code>quitar_repetidos</code> evita contar dos veces el mismo artículo (mismo id, DOI o título).
+- Las palabras vacías y los números no entran; sí entran los pares de palabras.
+- La matriz TF-IDF de geotermia mide 100 × 1945 y casi toda está vacía.
+- Una palabra que sale en todos lados («heat») pesa poco; una rara («greenhouse») pesa más.</p>
+<p>Se explica completo en el informe, sección 4.</p></div>
+<div class="celda-md"><h1>El código completo, función por función</h1></div>
 <div class="celda-md"><h2>Archivo <code>pasos/paso2_limpiar.py</code></h2></div>
 <div class="celda-md"><p><b>Encabezado e importaciones</b> · líneas 1–22</p></div>
 <pre class="codigo"><span class="n">1</span><span class="s">&quot;&quot;&quot;</span>Paso <span class="d">2.</span> Limpiar los textos, quitar artículos repetidos y convertirlos en vectores TF-IDF.<span class="s">&quot;&quot;&quot;</span>
