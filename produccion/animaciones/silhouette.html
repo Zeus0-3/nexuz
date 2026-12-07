@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Silhouette (animación)</title>
+<style>
+@font-face{font-family:Atkinson;font-weight:400;src:url(../../web/fuentes/AtkinsonHyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../web/fuentes/AtkinsonHyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
+@font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee}
+canvas{position:absolute;left:0;top:0}
+#panel{display:none}
+.t{position:absolute;opacity:0;will-change:transform,opacity}
+#tit{left:1080px;top:64px;width:780px;font-size:56px;font-weight:700;color:#a78bfa;line-height:1.15}
+#tit .sub{font-size:36px;font-weight:400;color:#c9c9d6;margin-top:6px}
+#paso{left:1080px;top:214px;width:760px;font-size:40px;line-height:1.3}
+#form{left:1080px;top:384px;width:760px;font-family:JBMono,monospace;font-size:34px;color:#4fc1ff;line-height:1.4}
+#vals{left:1080px;top:446px;width:760px;font-family:JBMono,monospace;font-size:36px;color:#e8e8ee;line-height:1.45}
+#vals .ex{font-family:Atkinson,sans-serif;font-size:34px;color:#9a9aab;margin-left:28px}
+#vals .l{font-weight:600}
+#letrero{left:1080px;top:384px;width:760px;box-sizing:border-box;padding:20px 28px;border:3px solid rgba(255,180,84,.8);border-radius:16px;background:rgba(255,180,84,.07);font-size:36px;line-height:1.3;color:#fff}
+#letrero .h{font-size:34px;font-weight:700;color:#ffb454;margin-bottom:6px;letter-spacing:.02em}
+#preg{left:1080px;top:628px;width:760px;box-sizing:border-box;padding:24px 30px;border:3px solid rgba(167,139,250,.75);border-radius:18px;background:#15171d}
+#preg .q{font-size:40px;font-weight:700;line-height:1.3;color:#ffffff}
+#preg .r{font-size:36px;line-height:1.3;color:#e8e8ee;margin-top:14px}
+#preg .r b{color:#3ddc97}
+#preg .bar{height:8px;border-radius:4px;background:linear-gradient(90deg,#a78bfa,#4fc1ff);margin-top:16px;width:0;box-shadow:0 0 12px rgba(167,139,250,.6)}
+/* Modo capa (?capa=1): fondo transparente, todo dentro de un panel de 760x540 centrado */
+body.capa,html.capa{background:transparent}
+body.capa #esc{background:transparent}
+body.capa #fondo,body.capa #tit{display:none}
+body.capa #panel{display:block;position:absolute;left:580px;top:270px;width:760px;height:540px;box-sizing:border-box;background:rgba(18,20,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+body.capa #paso{left:604px;top:282px;width:712px;font-size:30px;line-height:1.25}
+body.capa #form{left:972px;top:380px;width:344px;font-size:30px;line-height:1.25}
+body.capa #vals{left:972px;top:432px;width:344px;font-size:30px;line-height:1.3}
+body.capa #letrero{left:972px;top:380px;width:344px;font-size:30px;line-height:1.25;padding:12px 16px;border-width:2px}
+body.capa #letrero .h{font-size:30px}
+body.capa #preg{left:972px;top:572px;width:344px;padding:0;border:0;background:none;border-radius:0}
+body.capa #preg.arriba{top:380px}
+body.capa #preg .q{font-size:30px;line-height:1.25}
+body.capa #preg .bar{height:5px;margin-top:8px}
+body.capa #preg .r{font-size:30px;line-height:1.25;margin-top:6px}
+</style></head><body>
+<div id="esc"><canvas id="fondo" width="1920" height="1080"></canvas><div id="panel"></div><canvas id="c" width="1920" height="1080"></canvas>
+<div id="tit" class="t"></div><div id="paso" class="t"></div><div id="form" class="t"></div><div id="vals" class="t"></div>
+<div id="letrero" class="t"></div><div id="preg" class="t"><div class="q"></div><div class="bar"></div><div class="r"></div></div></div>
+<script>
+// ================= Ajustes =================
+// Datos de juguete [supuesto, solo ilustrativos]: 3 montones claros (espiral con ruido de semilla fija) + 1 punto en la frontera.
+const CENTROS=[[2.4,7.2],[7.6,7.4],[5.0,2.6]], POR_GRUPO=10, RADIO=1.55, PUNTO_FRONTERA=[4.95,7.25];
+const KS=[2,3,4,5];                         // k que se prueban en «elegir_k»
+// Sesión real de geotermia de NexuZ [probado]: silhouette por k y tamaños de los 6 grupos elegidos. No cambiar.
+const GEO=[[3,0.0067],[4,0.0079],[5,0.0027],[6,0.0096]], GEO_K=6, GEO_GRUPOS=[11,20,13,40,10,6];
+// Duración de cada momento (ms). Los tiempos internos van en EV (relativos al inicio de su momento).
+const MOM=[["casa",13500],["a_b",14000],["frontera",12500],["elegir_k",14000],["geotermia",14500]];
+const EV={
+  casa:{cascada:300, paso:70, prota:1900, etiq:2400, q:3800, r:6800, zIn:6800, zHold:7600, zOut:9000, zFin:9800, morph:9600, morphDur:1000, resto:10200},
+  a_b:{zIn:300, zHold:1200, lA:900, cA:2000, lB:4600, cB:5600, sIg:7000, q:8300, r:11300, z2:12000, zOut:12800, zFin:13700},
+  frontera:{zIn:200, zHold:1000, lA:800, cA:1700, lB:3000, cB:3900, sIg:4600, q:5600, r:8600, z2:9300, zOut:11200, zFin:12100},
+  elegir_k:{enc:1200, graf:600, k0:1600, kPaso:1500, q:8000, r:11000, z2:11700, zOut:13000, zFin:13800},
+  geotermia:{fuera:700, burb:900, barras:1600, bPaso:500, elegido:3800, letrero:4600, paso2:7000, q:7800, r:10800, z2:11700},
+};
+const COLS=["#a78bfa","#4fc1ff","#3ddc97","#ffb454","#ff7eb6"], GEOCOL="#ffb454", VERDE="#3ddc97";
+const BCOLS=["#a78bfa","#4fc1ff","#3ddc97","#ffb454","#ff7eb6","#f87171"];
+// ================= Modo =================
+const qs=new URLSearchParams(location.search);
+const CAPA=qs.get('capa')==='1';
+if(CAPA){document.documentElement.classList.add('capa');document.body.classList.add('capa');}
+// Área de dibujo (mapa y gráfica) en pantalla completa o en el panel de capa
+const L=CAPA?{X0:618,Y0:380,W:330,H:400,PAD:10,R:0.42,FONDO:"rgba(255,255,255,0.035)",LBL:30,
+              thumb:{s:0.36,x:622,y:384}, klbl:[866,440], chart:{x0:652,x1:944,base:746,hb:200}}
+            :{X0:80,Y0:80,W:900,H:920,PAD:30,R:1,FONDO:"#15171d",LBL:34,
+              thumb:{s:0.4,x:100,y:90}, klbl:[720,250], chart:{x0:170,x1:950,base:878,hb:380}};
+const {X0,Y0,W,H}=L, ESC=Math.min(W,H)/10.6;
+// ================= Datos de juguete =================
+let sd=11; const rnd=()=>(sd=(sd*1103515245+12345)%2147483648)/2147483648;
+const P=[];
+CENTROS.forEach((c,gr)=>{for(let i=0;i<POR_GRUPO;i++){const r=RADIO*Math.sqrt((i+0.5)/POR_GRUPO), an=i*2.39996+gr*1.1;
+  P.push([c[0]+r*Math.cos(an)+(rnd()-.5)*.35, c[1]+r*Math.sin(an)+(rnd()-.5)*.35]);}});
+const FR=P.length; P.push(PUNTO_FRONTERA.slice());
+const N=P.length;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2;
+// ================= K-means determinista (10 arranques con semilla fija, se queda el de menor inercia) =================
+function kmeans(k){
+  let s=42+k; const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+  let mejor=null;
+  for(let rep=0;rep<10;rep++){
+    const ids=[]; while(ids.length<k){const i=Math.floor(r()*N); if(!ids.includes(i))ids.push(i);}
+    let C=ids.map(i=>P[i].slice()), A=null;
+    for(let it=0;it<100;it++){
+      const A2=P.map(p=>{let b=0;for(let j=1;j<k;j++)if(d2(p,C[j])<d2(p,C[b]))b=j;return b;});
+      const igual=A&&A2.every((v,i)=>v===A[i]); A=A2;
+      C=C.map((c,j)=>{const m=P.filter((_,i)=>A[i]===j);return m.length?[m.reduce((u,p)=>u+p[0],0)/m.length,m.reduce((u,p)=>u+p[1],0)/m.length]:c;});
+      if(igual)break;
+    }
+    const iner=P.reduce((u,p,i)=>u+d2(p,C[A[i]]),0);
+    if(!mejor||iner<mejor.iner-1e-12)mejor={A,C,iner};
+  }
+  return mejor;
+}
+// ================= Silhouette de cada punto: a, b y s = (b − a) / max(a, b) =================
+function silhouette(A,k){
+  return P.map((p,i)=>{
+    const prom=j=>{let u=0,n=0;P.forEach((q,t)=>{if(A[t]===j&&t!==i){u+=dist(p,q);n++;}});return n?u/n:null;};
+    const a=prom(A[i]); if(a===null)return {a:0,b:0,s:0,v:-1};
+    let b=Infinity,v=-1; for(let j=0;j<k;j++)if(j!==A[i]){const x=prom(j);if(x!==null&&x<b){b=x;v=j;}}
+    return {a,b,s:(b-a)/Math.max(a,b),v};
+  });
+}
+const RES={};
+for(const k of KS){const m=kmeans(k), S=silhouette(m.A,k);RES[k]={A:m.A,C:m.C,S,media:S.reduce((u,x)=>u+x.s,0)/N};}
+// Colores: con k = 3 cada grupo toma el color del montón (CENTROS) más cercano a su centro;
+// con otro k, el color mayoritario de sus puntos (el grupo más grande lo conserva; los demás, colores extra).
+RES[3].col=RES[3].C.map(c=>{let b=0;CENTROS.forEach((z,g)=>{if(d2(c,z)<d2(c,CENTROS[b]))b=g;});return b;});
+const COL3=i=>RES[3].col[RES[3].A[i]];
+for(const k of KS){if(k===3)continue;const R=RES[k];
+  const tam=R.C.map((_,j)=>R.A.filter(a=>a===j).length);
+  const may=R.C.map((_,j)=>{const c=[0,0,0];R.A.forEach((a,i)=>{if(a===j)c[COL3(i)]++;});return c.indexOf(Math.max(...c));});
+  const orden=R.C.map((_,j)=>j).sort((x,y)=>tam[y]-tam[x]); const usado=new Set(); let extra=3; R.col=[];
+  for(const j of orden){if(!usado.has(may[j])){R.col[j]=may[j];usado.add(may[j]);}else R.col[j]=extra++;}}
+const KG=KS.reduce((b,k)=>RES[k].media>RES[b].media?k:b,KS[0]);   // k ganador por silhouette promedio
+// Punto de «a_b»: el de mayor s con k = 3 (sin contar el de la frontera). Punto de «frontera»: FR.
+const S3=RES[3].S, A3=RES[3].A;
+let P2=-1; S3.forEach((x,i)=>{if(i!==FR&&(P2<0||x.s>S3[P2].s))P2=i;});
+const OWN2=A3[P2], NB2=S3[P2].v, OWNF=A3[FR], NBF=S3[FR].v;
+window.SIL_DATOS={P2,a_b:S3[P2],FR,frontera:S3[FR],medias:Object.fromEntries(KS.map(k=>[k,RES[k].media])),KG,
+  tamK3:RES[3].C.map((_,j)=>A3.filter(a=>a===j).length)};
+if(KG!==3)console.warn("silhouette: ganó k = "+KG+" (se esperaba 3)");
+// Fiesta (momento «casa»): las personas son los puntos de los dos grupos del punto P2 (el suyo y el vecino)
+const FIESTA=P.map((_,i)=>i!==FR&&(A3[i]===OWN2||A3[i]===NB2));
+// ================= Línea de tiempo =================
+window.MOMENTOS={}; let acc=0; for(const [nm,d] of MOM){window.MOMENTOS[nm]=[acc,acc+d];acc+=d;}
+const DUR=acc, A_=nm=>window.MOMENTOS[nm][0], F_=nm=>window.MOMENTOS[nm][1];
+const T1=A_("casa"), T2=A_("a_b"), T3=A_("frontera"), T4=A_("elegir_k"), T5=A_("geotermia");
+const e1=EV.casa, e4=EV.elegir_k, e5=EV.geotermia;
+// ================= Utilidades =================
+const cl=t=>Math.max(0,Math.min(1,t)), lerp=(a,b,t)=>a+(b-a)*t;
+const io=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
+const back=t=>{t=cl(t);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
+const win=(t,a,b,r=300)=>cl((t-a)/r)*cl((b-t)/r);
+const $=id=>document.getElementById(id);
+const f2=v=>v.toFixed(2), f4=v=>v.toFixed(4);
+const bx=p=>X0+W/2+(p[0]-5)*ESC, by=p=>Y0+H/2-(p[1]-5)*ESC;   // datos (0..10) → área
+const corre=(v,t,t0,d=800)=>v*io((t-t0)/d);                 // números que corren
+// Momentos con a, b y s de un punto
+const PM=[{nm:"a_b",i:P2,own:OWN2,nb:NB2,T:T2,FIN:F_("a_b"),e:EV.a_b,d:S3[P2]},
+          {nm:"frontera",i:FR,own:OWNF,nb:NBF,T:T3,FIN:F_("frontera"),e:EV.frontera,d:S3[FR]}];
+const companeros=(i,g)=>P.map((_,j)=>j).filter(j=>j!==i&&A3[j]===g);
+PM.forEach(m=>{m.mA=companeros(m.i,m.own);m.mB=companeros(m.i,m.nb);});
+const centroArea=g=>{const m=P.filter((_,j)=>A3[j]===g);return [bx([m.reduce((u,p)=>u+p[0],0)/m.length,0]),by([0,m.reduce((u,p)=>u+p[1],0)/m.length])];};
+const topeArea=g=>Math.min(...P.filter((_,j)=>A3[j]===g).map(p=>by(p)));
+// ================= Gráfica: geometría =================
+const CH=L.chart, SLOT=(CH.x1-CH.x0)/5, xk=k=>CH.x0+(k-2+0.5)*SLOT, yv=v=>CH.base-v*CH.hb;
+// ================= Cámara interna (coordenadas del área) =================
+function encuadre(pts,maxS){
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const s=Math.max(1,Math.min(maxS,0.78*W/Math.max(x1-x0,1),0.78*H/Math.max(y1-y0,1)));
+  return [s,(x0+x1)/2,(y0+y1)/2];
+}
+const Z1=[1,X0+W/2,Y0+H/2];
+const Zcasa=encuadre([P2,...P.map((_,j)=>j).filter(j=>FIESTA[j]&&A3[j]===OWN2)].map(j=>[bx(P[j]),by(P[j])]),1.7);
+const Zab=encuadre([P2,...PM[0].mA,...PM[0].mB].map(j=>[bx(P[j]),by(P[j])]),1.6);
+const Zp2=[1.9,bx(P[P2]),by(P[P2])];
+const Zfr=encuadre([FR,...PM[1].mA,...PM[1].mB].map(j=>[bx(P[j]),by(P[j])]),1.6);
+const Zf=[2.0,bx(P[FR]),by(P[FR])];
+const Zwin=[1.3,xk(KG),yv(RES[KG].media/2)];
+const Zgeo=[2.0,xk(GEO_K)-SLOT*0.5,CH.base-60];
+const CAM=[[0,...Z1],
+  [T1+e1.zIn,...Z1],[T1+e1.zHold,...Zcasa],[T1+e1.zOut,...Zcasa],[T1+e1.zFin,...Z1],
+  [T2+EV.a_b.zIn,...Z1],[T2+EV.a_b.zHold,...Zab],[T2+EV.a_b.r,...Zab],[T2+EV.a_b.z2,...Zp2],[T2+EV.a_b.zOut,...Zp2],[T2+EV.a_b.zFin,...Z1],
+  [T3+EV.frontera.zIn,...Z1],[T3+EV.frontera.zHold,...Zfr],[T3+EV.frontera.r,...Zfr],[T3+EV.frontera.z2,...Zf],[T3+EV.frontera.zOut,...Zf],[T3+EV.frontera.zFin,...Z1],
+  [T4+e4.r,...Z1],[T4+e4.z2,...Zwin],[T4+e4.zOut,...Zwin],[T4+e4.zFin,...Z1],
+  [T5+e5.r,...Z1],[T5+e5.z2,...Zgeo],[DUR,...Zgeo]];
+function camara(t){
+  let i=0; while(i<CAM.length-2&&t>=CAM[i+1][0])i++;
+  const a=CAM[i],b=CAM[i+1],m=io((t-a[0])/Math.max(1,b[0]-a[0]));
+  const s=lerp(a[1],b[1],m); let fx=lerp(a[2],b[2],m), fy=lerp(a[3],b[3],m);
+  const hx=W/(2*s), hy=H/(2*s);
+  fx=Math.max(X0+hx,Math.min(X0+W-hx,fx)); fy=Math.max(Y0+hy,Math.min(Y0+H-hy,fy));
+  return {s, tx:X0+W/2-fx*s, ty:Y0+H/2-fy*s};
+}
+// Mapa en miniatura (momentos «elegir_k» y «geotermia»)
+function mapaT(t){
+  const th=L.thumb, z={s:th.s,tx:th.x-X0*th.s,ty:th.y-Y0*th.s};
+  if(t<T4)return {s:1,tx:0,ty:0};
+  const m=io((t-T4)/e4.enc);
+  return {s:lerp(1,z.s,m),tx:lerp(0,z.tx,m),ty:lerp(0,z.ty,m)};
+}
+const mapaAlfa=t=>t<T5?1:1-cl((t-T5)/e5.fuera);
+// k con el que se colorea el mapa en el instante t
+function kEn(t){
+  if(t<T4+e4.k0)return 3; if(t>=T4+e4.r)return KG;
+  return KS[Math.min(KS.length-1,Math.floor((t-T4-e4.k0)/e4.kPaso))];
+}
+function destelloK(t){ // pulso cuando el mapa cambia de k
+  let f=0; const cambios=KS.map((_,i)=>T4+e4.k0+i*e4.kPaso).concat([T4+e4.r]);
+  for(const tc of cambios)if(t>=tc)f=Math.max(f,cl(1-(t-tc)/500));
+  return f;
+}
+const colorDe=(i,t)=>{const k=kEn(t),R=RES[k];return COLS[R.col[R.A[i]]];};
+// ================= Textos: [elemento, html, desde, hasta] (ms absolutos) =================
+const SEG=[
+  ["tit","Silhouette<div class='sub'>¿te sientes en casa en tu grupo?</div>",0,DUR+1],
+  ["paso","Una fiesta con dos grupos de amigos. Tú eres el del círculo.",T1+400,T1+e1.morph],
+  ["paso","Cada persona se vuelve un punto. Su color es su grupo.",T1+e1.morph+100,T2],
+  ["paso","<b>a</b> = distancia promedio a tus compañeros.",T2+200,T2+EV.a_b.lB-300],
+  ["paso","<b>b</b> = distancia promedio al grupo vecino más cercano.",T2+EV.a_b.lB-300,T2+EV.a_b.sIg-400],
+  ["paso","Con <b>a</b> y <b>b</b> sale <b>s</b>.",T2+EV.a_b.sIg-400,T3],
+  ["paso","Otro punto, justo entre dos grupos.",T3+200,T3+EV.frontera.sIg],
+  ["paso","Mismo cálculo: <b>a</b>, <b>b</b> y <b>s</b>.",T3+EV.frontera.sIg,T4],
+  ["paso","Promediamos la <b>s</b> de todos los puntos, para k = "+KS.slice(0,-1).join(", ")+" y "+KS[KS.length-1]+".",T4+200,T5],
+  ["paso","Datos reales: la sesión de geotermia de NexuZ.",T5+200,T5+e5.paso2],
+  ["paso","La mayor fue <b>k = "+GEO_K+"</b>: <b>"+f4(GEO.find(g=>g[0]===GEO_K)[1])+"</b>.",T5+e5.paso2,DUR+1],
+  ["form",CAPA?"s = (b − a) / max":"s = (b − a) / max(a, b)",T2+EV.a_b.sIg-400,T4],
+  ["form","silhouette = promedio de las s",T4+e4.graf,T5],
+  ["letrero","<div class='h'>REGLA DE NEXUZ</div>Prueba k de 3 a 6, gana la mayor silhouette, sin grupos de menos de 5.",T5+e5.letrero,DUR+1],
+];
+const PRED=[ // [pregunta, respuesta, t pregunta, t respuesta, fin, clase]
+  ["¿Te sientes más en casa con los tuyos o con el grupo vecino?","Con los tuyos: estás <b>más cerca</b> de ellos.",T1+e1.q,T1+e1.r,T1+e1.morph,"arriba"],
+  ["¿Está en casa?","Sí: <b>s = "+f2(S3[P2].s)+"</b>, cerca de 1.",T2+EV.a_b.q,T2+EV.a_b.r,T3,""],
+  ["¿Cerca de 1 o de 0?","<b>Cerca de 0</b>: está en la frontera (s = "+f2(S3[FR].s)+").",T3+EV.frontera.q,T3+EV.frontera.r,T4,""],
+  ["¿Qué k elegirías?","<b>k = "+KG+"</b>: la barra más alta ("+f2(RES[KG].media)+").",T4+e4.q,T4+e4.r,T5,""],
+  ["¿Qué quiere decir 0.0096?","<b>Casi 0</b>: los temas se traslapan. Por eso NexuZ ofrece los grupos como enfoques para que tú elijas, no como verdad.",T5+e5.q,T5+e5.r,DUR+1,"arriba"],
+];
+const MSEL=window.MOMENTOS[qs.get('momento')]||null;
+const T_MIN=MSEL?MSEL[0]:-1;
+const ENTRA=450, SALE=350;
+function estilo(t,a,b){
+  if(t<a)return null;
+  if(t<b){const p=cl((t-a)/ENTRA);return {o:cl(p*1.8),y:(1-back(p))*26};}
+  if(t<b+SALE){const q=(t-b)/SALE;return {o:1-io(q),y:q<.3?8*(q/.3):8-46*((q-.3)/.7)};}
+  return null;
+}
+const cache={};
+function pon(el,html){const k=el.id+(el.className||'');if(cache[k]!==html){el.innerHTML=html;cache[k]=html;}}
+function aplica(el,st,dim,glow){
+  if(!st){el.style.opacity=0;return;}
+  el.style.opacity=(st.o*dim).toFixed(3);
+  el.style.transform="translateY("+st.y.toFixed(1)+"px)";
+  el.style.textShadow=glow?"0 0 18px "+glow:"none";
+}
+function textos(t,prQ){
+  const dimQ=1-0.6*prQ;
+  for(const id of ["tit","paso","form","letrero"]){
+    let act=null;
+    for(const sg of SEG){if(sg[0]!==id||sg[3]<=T_MIN)continue;
+      if(t>=sg[2]&&t<sg[3]+SALE&&(!act||sg[2]>=act[2]))act=sg;}
+    const el=$(id);
+    if(!act){aplica(el,null);continue;}
+    pon(el,act[1]);
+    let dim=id==="tit"?1:dimQ;
+    if(CAPA&&id==="letrero")dim=1-prQ; // en capa la pregunta ocupa el lugar del letrero
+    aplica(el,estilo(t,act[2],act[3]),dim,null);
+  }
+  const el=$('preg'),qd=el.querySelector('.q'),rd=el.querySelector('.r');
+  let pr=null; for(const p of PRED){if(p[4]<=T_MIN)continue; if(t>=p[2]&&t<p[4]+SALE)pr=p;}
+  if(!pr){aplica(el,null);}
+  else{
+    el.className="t "+pr[5];
+    pon(qd,pr[0]); pon(rd,t>=pr[3]?pr[1]:"");
+    rd.style.display=t>=pr[3]?"block":"none";
+    aplica(el,estilo(t,pr[2],pr[4]),1,null);
+    const pr2=cl((t-pr[3])/ENTRA);
+    qd.style.opacity=t>=pr[3]?(1-0.5*cl(pr2*2)).toFixed(3):"1";
+    rd.style.opacity=cl(pr2*1.8).toFixed(3);
+    rd.style.transform="translateY("+((1-back(pr2))*20).toFixed(1)+"px)";
+    const pulso=t<pr[3]?0.55+0.45*Math.sin(t/260):1; // la pregunta «late» durante la pausa
+    qd.style.textShadow=t<pr[3]?"0 0 "+(10+10*pulso).toFixed(1)+"px rgba(167,139,250,.8)":"none";
+    rd.style.textShadow="0 0 16px rgba(61,220,151,"+(0.55*(1-cl((t-pr[3]-900)/1200))).toFixed(3)+")";
+    // barra de pausa: se llena mientras se piensa la respuesta (~3 s) y se apaga al revelarla
+    const bar=el.querySelector('.bar'), fb=cl((t-pr[2]-ENTRA)/(pr[3]-pr[2]-ENTRA));
+    bar.style.width=(100*fb).toFixed(1)+"%"; bar.style.opacity=(t<pr[3]?1:1-cl((t-pr[3])/300)).toFixed(3);
+    bar.style.display=t<pr[3]+300?"block":"none";
+  }
+}
+// Valores a, b y s (momentos «a_b» y «frontera»): los números salen del cálculo y corren
+function valores(t,prQ){
+  const el=$('vals'); let pm=null;
+  for(const m of PM)if(m.FIN>T_MIN&&t>=m.T&&t<m.FIN+SALE)pm=m;
+  if(!pm){aplica(el,null);return;}
+  const e=pm.e,d=pm.d,cA=COLS[RES[3].col[pm.own]],cB=COLS[RES[3].col[pm.nb]];
+  const sty=st=>st?"opacity:"+st.o.toFixed(3)+";transform:translateY("+st.y.toFixed(1)+"px)":"opacity:0";
+  const L1=estilo(t,pm.T+e.cA,pm.FIN+SALE), L2=estilo(t,pm.T+e.cB,pm.FIN+SALE), L3=estilo(t,pm.T+e.sIg,pm.FIN+SALE);
+  const va=corre(d.a,t,pm.T+e.cA), vb=corre(d.b,t,pm.T+e.cB), mx=Math.max(d.a,d.b);
+  let sTxt;
+  if(t<pm.T+e.r)sTxt=CAPA?"= ?":"= ("+f2(d.b)+" − "+f2(d.a)+") / "+f2(mx)+" = ?";
+  else{const g=0.6*(1-cl((t-pm.T-e.r-900)/1500));
+    sTxt=(CAPA?"= ":"= ("+f2(d.b)+" − "+f2(d.a)+") / "+f2(mx)+" = ")+"<span style='color:"+VERDE+";text-shadow:0 0 18px rgba(61,220,151,"+g.toFixed(2)+")'>"+f2(corre(d.s,t,pm.T+e.r,900))+"</span>";}
+  const h="<div style='"+sty(L1)+"'><span class='l' style='color:"+cA+"'>a</span> = "+f2(va)+(CAPA?"":"<span class='ex'>a los suyos</span>")+"</div>"
+         +"<div style='"+sty(L2)+"'><span class='l' style='color:"+cB+"'>b</span> = "+f2(vb)+(CAPA?"":"<span class='ex'>al grupo vecino</span>")+"</div>"
+         +"<div style='"+sty(L3)+"'><span class='l'>s</span> "+sTxt+"</div>";
+  el.innerHTML=h;
+  aplica(el,t<pm.FIN?{o:1,y:0}:estilo(t,pm.T,pm.FIN),1-0.6*prQ*(1-0.75*cl((t-pm.T-e.r)/400)),null); // con la respuesta, s vuelve a brillar
+}
+// ================= Fondo animado (solo pantalla completa) =================
+const fondo=$('fondo'), gf=fondo.getContext('2d');
+let sf=19; const rf=()=>(sf=(sf*1103515245+12345)%2147483648)/2147483648;
+const MOTAS=Array.from({length:46},()=>({x:rf()*1920,y:rf()*1080,r:1+rf()*2.2,v:6+rf()*12,f:rf()*6.28}));
+const CONFETI=Array.from({length:28},()=>({x:X0+rf()*W,y:Y0+rf()*H,v:18+rf()*26,f:rf()*6.28,c:COLS[Math.floor(rf()*5)],w:6+rf()*6}));
+function dibujaFondo(t){
+  gf.clearRect(0,0,1920,1080); gf.fillStyle="#0e0f13"; gf.fillRect(0,0,1920,1080);
+  const blobs=[[960+380*Math.sin(t/23000*6.28),520+220*Math.cos(t/31000*6.28),"167,139,250",0.10],
+               [700-300*Math.cos(t/27000*6.28),700+160*Math.sin(t/19000*6.28),"79,193,255",0.07]];
+  for(const [x,y,c,a] of blobs){const gr=gf.createRadialGradient(x,y,0,x,y,900);
+    gr.addColorStop(0,"rgba("+c+","+a+")");gr.addColorStop(1,"rgba("+c+",0)");gf.fillStyle=gr;gf.fillRect(0,0,1920,1080);}
+  for(const m of MOTAS){const y=((m.y-m.v*t/1000)%1080+1080)%1080;
+    gf.globalAlpha=0.05+0.07*(0.5+0.5*Math.sin(t/1700+m.f));gf.fillStyle="#c9c3ff";
+    gf.beginPath();gf.arc(m.x+14*Math.sin(t/5000+m.f),y,m.r,0,7);gf.fill();}
+  gf.globalAlpha=1;
+}
+// ================= Dibujo =================
+const cv=$('c'), g=cv.getContext('2d');
+function etiqueta(txt,x,y,a,col,fs){ // píldora de texto en coordenadas de pantalla, dentro del área
+  if(a<=0)return;
+  const fuera=Math.max(X0-L.PAD-x,x-(X0+W+L.PAD),Y0-L.PAD-y,y-(Y0+H+L.PAD),0); a*=cl(1-fuera/60); // ancla fuera del área: se oculta
+  if(a<=0)return;
+  fs=fs||L.LBL; g.font="700 "+fs+"px Atkinson, sans-serif";g.textBaseline="middle";g.textAlign="left";
+  const w=g.measureText(txt).width+28,h=fs+18;
+  x=Math.max(X0-L.PAD+6,Math.min(X0+W+L.PAD-6-w,x-w/2)); y=Math.max(Y0-L.PAD+6+h/2,Math.min(Y0+H+L.PAD-6-h/2,y));
+  g.globalAlpha=a;g.fillStyle="rgba(14,15,19,.9)";g.strokeStyle=col;g.lineWidth=2.5;
+  g.beginPath();g.roundRect(x,y-h/2,w,h,h/2);g.fill();g.stroke();
+  g.fillStyle="#ffffff";g.fillText(txt,x+14,y+1);g.globalAlpha=1;
+}
+function fondoTxt(txt,x,y,a,fs){ // placa oscura detrás de un número
+  if(a<=0)return; g.font="600 "+fs+"px JBMono, monospace"; const w=g.measureText(txt).width+16;
+  g.globalAlpha=a*0.85; g.fillStyle="rgba(14,15,19,1)"; g.beginPath(); g.roundRect(x-w/2,y-fs/2-6,w,fs+12,8); g.fill(); g.globalAlpha=1;
+}
+function texto(txt,x,y,a,col,fs,al,fam){ // texto simple en pantalla
+  if(a<=0)return; g.globalAlpha=a; g.font=(fam||"700 "+fs+"px Atkinson, sans-serif"); g.textBaseline="middle"; g.textAlign=al||"center";
+  g.fillStyle=col; g.fillText(txt,x,y); g.globalAlpha=1; g.textAlign="left";
+}
+// Persona de la fiesta → punto. (x, y): donde queda el punto; morph 0 = persona, 1 = punto
+function persona(x,y,col,esc,morph,sway,rDot){
+  const R=L.R*esc, hy=y-lerp(16*R,0,morph)+sway*(1-morph), rh=lerp(12*R,rDot,morph);
+  if(morph<1){g.save();g.globalAlpha*=1-morph;g.fillStyle=col;g.globalAlpha*=0.8;
+    g.beginPath();g.roundRect(x-15*R,hy+15*R,30*R,30*R*(1-morph),[14*R,14*R,5*R,5*R]);g.fill();g.restore();}
+  g.beginPath();g.arc(x,hy,rh,0,7);g.fillStyle=col;g.fill();
+  return hy;
+}
+function dibuja(t){
+  if(!CAPA)dibujaFondo(t);
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,1920,1080);
+  // marco del área (entra con rebote)
+  const mf=back(t/600), op=cl(t/300);
+  g.save();g.globalAlpha=op;g.translate(X0+W/2,Y0+H/2);g.scale(0.94+0.06*mf,0.94+0.06*mf);g.translate(-X0-W/2,-Y0-H/2);
+  g.fillStyle=L.FONDO;g.beginPath();g.roundRect(X0-L.PAD,Y0-L.PAD,W+2*L.PAD,H+2*L.PAD,CAPA?14:24);g.fill();
+  g.strokeStyle="rgba(255,255,255,0.06)";g.lineWidth=1.5;g.stroke();g.restore();
+  const cam=camara(t), mt=mapaT(t), S=cam.s*mt.s, MA=mapaAlfa(t);
+  const toS=(x,y)=>[x*cam.s+cam.tx,y*cam.s+cam.ty];                         // área → pantalla
+  const mS=p=>toS(bx(p)*mt.s+mt.tx,by(p)*mt.s+mt.ty);                       // datos → pantalla
+  const prQ=PRED.reduce((m,p)=>p[4]<=T_MIN?m:Math.max(m,win(t,p[2],p[4]+SALE,300)),0);
+  g.save();
+  g.beginPath();g.roundRect(X0-L.PAD,Y0-L.PAD,W+2*L.PAD,H+2*L.PAD,CAPA?14:24);g.clip();
+  // ---------- 1) mapa (cámara ∘ miniatura) ----------
+  if(MA>0){
+    g.setTransform(S,0,0,S,cam.s*mt.tx+cam.tx,cam.s*mt.ty+cam.ty);
+    const ga=a=>{g.globalAlpha=a*MA;};
+    const rs=1/Math.sqrt(S);
+    // marco de la miniatura
+    const fm=cl((1-mt.s)/0.3);
+    if(fm>0){ga(fm);g.fillStyle=CAPA?"#1b1e28":"#1b1d26";g.beginPath();g.roundRect(X0-L.PAD,Y0-L.PAD,W+2*L.PAD,H+2*L.PAD,30);g.fill();
+      g.strokeStyle="rgba(255,255,255,0.12)";g.lineWidth=3/S;g.stroke();}
+    // fiesta: luz en el piso bajo cada grupo y confeti
+    const morph=io((t-T1-e1.morph)/e1.morphDur);
+    if(t<T2&&morph<1){
+      for(const gr of [OWN2,NB2]){const [cx,cy]=centroArea(gr), rr=2.1*ESC;
+        const gd=g.createRadialGradient(cx,cy+10*L.R,0,cx,cy+10*L.R,rr);const c=COLS[RES[3].col[gr]];
+        gd.addColorStop(0,c+"2e");gd.addColorStop(1,c+"00");ga((1-morph)*cl((t-T1)/800));g.fillStyle=gd;
+        g.beginPath();g.ellipse(cx,cy+10*L.R,rr,rr*0.8,0,0,7);g.fill();}
+      for(const c of CONFETI){const y=Y0+((c.y-Y0+c.v*t/1000)%H+H)%H, x=c.x+16*Math.sin(t/1400+c.f);
+        ga(0.45*(1-morph)*cl((t-T1-300)/800));g.fillStyle=c.c;g.save();g.translate(x,y);g.rotate(t/600+c.f);
+        g.fillRect(-c.w*L.R/2,-2*L.R,c.w*L.R,4*L.R);g.restore();}
+    }
+    // foco por punto
+    const al=new Array(N).fill(1), halo=new Array(N).fill(0);
+    const fAns1=win(t,T1+e1.r,T1+e1.morph+300);
+    for(let j=0;j<N;j++){
+      let a=1;
+      if(FIESTA[j]&&A3[j]===NB2)a*=1-0.6*fAns1;
+      if(FIESTA[j]&&A3[j]===OWN2)halo[j]=Math.max(halo[j],fAns1);
+      for(const m of PM){const e=m.e, fM=win(t,m.T+e.zIn,m.FIN-150);
+        if(fM<=0)continue;
+        if(j===m.i){halo[j]=Math.max(halo[j],fM);continue;}
+        if(A3[j]!==m.own&&A3[j]!==m.nb)a*=1-0.6*fM;
+        const fa=win(t,m.T+e.lA,m.T+e.lB,250), fb=win(t,m.T+e.lB,m.T+e.q,250), fq=win(t,m.T+e.q,m.FIN-150);
+        if(A3[j]===m.own)halo[j]=Math.max(halo[j],fa*0.8); else if(A3[j]===m.nb)halo[j]=Math.max(halo[j],fb*0.8);
+        if(A3[j]===m.own)a*=1-0.45*fb;
+        a*=1-0.5*fq;
+      }
+      al[j]=a;
+    }
+    // líneas de a (a los suyos) y b (al grupo vecino)
+    for(const m of PM){const e=m.e, fM=win(t,m.T+e.zIn,m.FIN-150);
+      if(fM<=0)continue;
+      const fq=cl((t-m.T-e.r)/400);
+      const tandas=[[m.mA,e.lA,COLS[RES[3].col[m.own]],1-0.65*cl((t-m.T-e.lB)/400)],[m.mB,e.lB,COLS[RES[3].col[m.nb]],1]];
+      for(const [lst,t0,col,k] of tandas)lst.forEach((j,n)=>{
+        const pr=io((t-m.T-t0-n*60)/420); if(pr<=0)return;
+        ga(fM*0.85*k*(1-0.6*fq));g.strokeStyle=col;g.lineWidth=3*L.R*rs;
+        const x0=bx(P[m.i]),y0=by(P[m.i]);g.beginPath();g.moveTo(x0,y0);g.lineTo(lerp(x0,bx(P[j]),pr),lerp(y0,by(P[j]),pr));g.stroke();});
+    }
+    // puntos / personas
+    const kc=kEn(t), fk=destelloK(t), rDot=13*L.R*rs;
+    for(let j=0;j<N;j++){
+      let ta, esPersona=false;
+      const rx=ORDX[j];
+      if(FIESTA[j]){ta=T1+e1.cascada+rx*e1.paso;esPersona=t<T1+e1.morph+e1.morphDur;}
+      else ta=T1+e1.resto+rx*60;
+      if(j===P2)ta=T1+e1.prota;
+      if(t<ta)continue;
+      const pop=back((t-ta)/450), resp=1+0.018*Math.sin(t/4000*6.28+j*0.7);
+      const col=t<T4?COLS[COL3(j)]:colorDe(j,t);
+      ga(cl((t-ta)/200)*al[j]);
+      if(halo[j]>0){g.shadowColor=col;g.shadowBlur=24*halo[j];}
+      const x=bx(P[j]),y=by(P[j]);
+      let hy=y;
+      if(esPersona){
+        const sway=2.5*L.R*Math.sin(t/650+j*1.7);
+        hy=persona(x,y,col,pop*resp*(j===P2?1.18:1)*rs,morph,sway,rDot*pop*resp);
+      }else{
+        let r=rDot*pop*resp*(1+0.3*fk*(t>=T4&&t<T5?1:0));
+        g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill();
+      }
+      g.shadowBlur=0;
+      // anillo del punto protagonista
+      let ani=0;
+      if(j===P2&&t<T2)ani=cl((t-T1-e1.prota)/400)*(1-morph);
+      for(const m of PM)if(j===m.i)ani=Math.max(ani,win(t,m.T,m.FIN-150));
+      if(ani>0.02){ga(ani*(0.65+0.3*Math.sin(t/300)));g.strokeStyle="#ffffff";g.lineWidth=3*L.R*rs;
+        g.beginPath();g.arc(x,hy,(esPersona?14:13)*L.R*rs+10*L.R*rs,0,7);g.stroke();}
+    }
+    g.globalAlpha=1;
+  }
+  // ---------- 2) gráfica y burbujas (cámara, coordenadas del área) ----------
+  g.setTransform(cam.s,0,0,cam.s,cam.tx,cam.ty);
+  const gA=t>=T4?cl((t-T4-e4.graf)/600):0;
+  const gh=t>=T5?io((t-T5)/700):0;                     // barras de juguete → fantasma
+  const fWin=win(t,T4+e4.r,T5+200);
+  const altura=(i)=>{const k=KS[i];return RES[k].media*back((t-T4-e4.k0-i*e4.kPaso)/900);};
+  const geoAlt=(i)=>GEO[i][1]*back((t-T5-e5.barras-i*e5.bPaso)/800);
+  if(gA>0){
+    // ejes y rejilla
+    g.globalAlpha=gA;g.strokeStyle="rgba(255,255,255,0.28)";g.lineWidth=2.5/cam.s;
+    g.beginPath();g.moveTo(CH.x0-10,CH.base);g.lineTo(CH.x1,CH.base);g.stroke();
+    g.setLineDash([10,9]);g.strokeStyle="rgba(255,255,255,0.14)";
+    for(const v of [0.5,1]){g.beginPath();g.moveTo(CH.x0-10,yv(v));g.lineTo(CH.x1,yv(v));g.stroke();}
+    g.setLineDash([]);
+    // barras de juguete (k = 2..5)
+    KS.forEach((k,i)=>{const h=altura(i)*CH.hb; if(h<=0)return;
+      const w=SLOT*0.42*(1-0.25*gh), x=xk(k)-gh*SLOT*0.2-w/2, gana=k===KG;
+      const dim=gana?1:1-0.6*fWin, col=gana&&fWin>0?VERDE:"#a78bfa";
+      g.globalAlpha=gA*dim*(1-0.82*gh);
+      if(gana&&fWin>0){g.shadowColor=VERDE;g.shadowBlur=30*fWin*(1-gh);}
+      g.fillStyle=col;g.beginPath();g.roundRect(x,CH.base-h,w,h,[8,8,0,0]);g.fill();g.shadowBlur=0;
+      if(gh>0){g.globalAlpha=gA*0.55*gh;g.setLineDash([8,6]);g.strokeStyle="#a78bfa";g.lineWidth=2/cam.s;g.stroke();g.setLineDash([]);}
+    });
+    // barras de geotermia (k = 3..6) a la MISMA escala
+    GEO.forEach(([k],i)=>{const v=geoAlt(i); if(t<T5+e5.barras+i*e5.bPaso)return;
+      const h=Math.max(1.5,v*CH.hb), w=SLOT*0.3, x=xk(k)+SLOT*0.22-w/2, el=k===GEO_K;
+      const fq=el?win(t,T5+e5.r,DUR+1000):0;
+      g.globalAlpha=1; if(fq>0){g.shadowColor=VERDE;g.shadowBlur=26*fq*(0.7+0.3*Math.sin(t/300));}
+      g.fillStyle=GEOCOL;g.fillRect(x,CH.base-h,w,h);g.shadowBlur=0;});
+    g.globalAlpha=1;
+  }
+  // burbujas: tamaños reales de los 6 grupos de geotermia (solo pantalla completa)
+  if(!CAPA&&t>=T5+e5.burb){
+    const rr=GEO_GRUPOS.map(n=>66*Math.sqrt(n/40)), gap=26, tot=rr.reduce((u,r)=>u+2*r,0)+gap*(rr.length-1);
+    let x=X0+W/2-tot/2; const yb=Y0+235;
+    texto("Geotermia, k = "+GEO_K+": artículos por grupo",X0+W/2,Y0+70,cl((t-T5-e5.burb)/500),"#e8e8ee",34);
+    rr.forEach((r,i)=>{const ta=T5+e5.burb+200+i*90, pop=back((t-ta)/500); x+=r;
+      if(t>=ta){const resp=1+0.02*Math.sin(t/3600*6.28+i);
+        g.globalAlpha=cl((t-ta)/200);g.fillStyle=BCOLS[i];g.beginPath();g.arc(x,yb,r*pop*resp,0,7);g.fill();
+        texto(String(GEO_GRUPOS[i]),x,yb+2,cl((t-ta-150)/300),"#0e0f13",34);}
+      x+=r+gap;});
+    g.globalAlpha=1;
+  }
+  // ---------- 3) etiquetas en pantalla (tamaño fijo) ----------
+  g.setTransform(1,0,0,1,0,0);
+  if(MA>0&&t<T2){ // fiesta
+    const morph=io((t-T1-e1.morph)/e1.morphDur), fe=cl((t-T1-e1.etiq)/400)*(1-morph);
+    for(const [gr,txt] of [[OWN2,"los tuyos"],[NB2,"grupo vecino"]]){const [cx]=centroArea(gr);
+      const [sx,sy]=toS(cx,topeArea(gr)-50*L.R-L.LBL*0.6);etiqueta(txt,sx,sy,fe*(gr===NB2?1-0.6*win(t,T1+e1.r,T1+e1.morph+300):1),COLS[RES[3].col[gr]]);}
+    const [px,py]=mS(P[P2]), fp=cl((t-T1-e1.prota-300)/400)*(1-morph);
+    const yy=py-(40*L.R+L.LBL*0.7)*Math.sqrt(cam.s);
+    if(t<T1+e1.r)etiqueta("?",px,yy,fp*cl((t-T1-e1.q)/400),"#a78bfa");
+    else etiqueta("¡en casa!",px,yy,fp*cl((t-T1-e1.r)/400),COLS[RES[3].col[OWN2]]);
+  }
+  for(const m of PM){const e=m.e, fM=win(t,m.T+e.zIn,m.FIN-150); if(fM<=0)continue; // píldoras «a» y «b»
+    for(const [gr,txt,t0] of [[m.own,"a",e.cA],[m.nb,"b",e.cB]]){const [cx]=centroArea(gr);
+      const [sx,sy]=toS(cx,topeArea(gr)-30*L.R-L.LBL*0.6);
+      etiqueta(txt,sx,sy,fM*cl((t-m.T-t0+300)/400)*(1-0.5*cl((t-m.T-e.q)/400)),COLS[RES[3].col[gr]]);}}
+  if(gA>0){
+    const fs=L.LBL, mono=w=>w+" "+fs+"px JBMono, monospace";
+    // ejes
+    const yl=CAPA?[0,1]:[0,0.5,1];
+    for(const v of yl){const [sx,sy]=toS(CH.x0-18,yv(v));texto(String(v),sx,sy,gA,"#9a9aab",fs,"right",mono(400));}
+    if(!CAPA){const [sx,sy]=toS(CH.x1,yv(1)-30);texto("1 = todos en casa",sx,sy,gA*(1-0.5*gh)*cl((1.06-cam.s)/0.06),"#9a9aab",fs,"right");}
+    for(let k=2;k<=6;k++){const [sx,sy0]=toS(xk(k),CH.base), sy=sy0+(CAPA?20:42);texto(CAPA?String(k):"k = "+k,sx,sy,gA,"#c9c9d6",fs,"center",mono(600));}
+    // valores de las barras de juguete
+    const kc=kEn(t);
+    KS.forEach((k,i)=>{const ta=T4+e4.k0+i*e4.kPaso; if(t<ta)return;
+      const v=corre(RES[k].media,t,ta,900), gana=k===KG;
+      let a=gA*(1-gh)*(gana?1:1-0.6*fWin);
+      if(CAPA&&!(k===kc&&t<T4+e4.r)&&!(gana&&t>=T4+e4.r))a=0;
+      const [sx,sy]=toS(xk(k),CH.base-altura(i)*CH.hb-(CAPA?20:30));
+      fondoTxt(f2(v),sx,sy,a,fs); texto(f2(v),sx,sy,a,gana&&fWin>0?VERDE:"#ffffff",fs,"center",mono(600));
+      if(gana&&!CAPA){const [gx,gy]=toS(xk(k),CH.base-altura(i)*CH.hb-92);etiqueta("gana",gx,gy,fWin*(1-gh),VERDE);}});
+    // k actual junto a la miniatura
+    if(t<T5+e5.fuera){const [sx,sy]=toS(L.klbl[0],L.klbl[1]); const a=gA*MA*(0.85+0.15*destelloK(t))*cl((1.06-cam.s)/0.06);
+      texto("k = "+kc,sx,sy,a,"#ffffff",CAPA?40:84,"center","600 "+(CAPA?40:84)+"px JBMono, monospace");
+      if(!CAPA){const [gx,gy]=toS(L.klbl[0],L.klbl[1]+80);texto("grupos",gx,gy,a*0.8,"#9a9aab",34,"center");}}
+    // geotermia: valores, «elegido» y leyenda
+    GEO.forEach(([k,val],i)=>{const ta=T5+e5.barras+i*e5.bPaso; if(t<ta)return;
+      const el=k===GEO_K; if(CAPA&&!el)return;
+      const h=Math.max(1.5,geoAlt(i)*CH.hb), fq=el?win(t,T5+e5.r,DUR+1000):0;
+      const [bx_,by_]=toS(xk(k)+SLOT*0.22,CH.base-h);
+      const txt=f4(corre(val,t,ta,800)), aV=cl((t-ta)/300), cV=fq>0?VERDE:GEOCOL;
+      g.font="600 "+fs+"px JBMono, monospace"; const w=g.measureText(txt).width+16;
+      let [sx,sy]=CAPA?[bx_,by_-22]:[toS(xk(k),0)[0],toS(0,CH.base)[1]+92];
+      if(CAPA)sx=Math.min(X0+W-w/2,sx);
+      fondoTxt(txt,sx,sy,aV,fs); texto(txt,sx,sy,aV,cV,fs,"center",mono(600));
+      if(fq>0){g.globalAlpha=0.5*fq*(0.6+0.4*Math.sin(t/300));g.strokeStyle=VERDE;g.lineWidth=3;g.beginPath();g.roundRect(sx-w/2-4,sy-fs/2-10,w+8,fs+20,10);g.stroke();g.globalAlpha=1;}
+      if(el)etiqueta("elegido",CAPA?sx-60:bx_,CAPA?sy-42:by_-44,cl((t-T5-e5.elegido)/400),GEOCOL);});
+    if(!CAPA&&gh>0){const yL=CH.base-CH.hb+70;let [lx,ly]=toS(CH.x1-10,yL);
+      g.globalAlpha=gh;g.font="400 34px Atkinson, sans-serif";g.textBaseline="middle";g.textAlign="right";
+      g.fillStyle="#e8e8ee";g.fillText("geotermia",lx,ly);let w=g.measureText("geotermia").width;
+      g.fillStyle=GEOCOL;g.fillRect(lx-w-40,ly-14,26,28);
+      const x2=lx-w-70;g.fillStyle="#e8e8ee";g.fillText("juguete",x2,ly);const w2=g.measureText("juguete").width;
+      g.strokeStyle="#a78bfa";g.setLineDash([6,5]);g.lineWidth=2;g.strokeRect(x2-w2-40,ly-14,26,28);g.setLineDash([]);
+      g.textAlign="left";g.globalAlpha=1;}
+  }
+  g.restore();
+  textos(t,prQ); valores(t,prQ);
+}
+// Orden de entrada en cascada: de izquierda a derecha
+const ORDX=(()=>{const o=P.map((p,j)=>[p[0],j]).sort((a,b)=>a[0]-b[0]).map(e=>e[1]);const r=new Array(N);o.forEach((j,i)=>r[j]=i);
+  // las personas de la fiesta y el resto se numeran por separado
+  const f=o.filter(j=>FIESTA[j]), n=o.filter(j=>!FIESTA[j]); f.forEach((j,i)=>r[j]=i); n.forEach((j,i)=>r[j]=i); return r;})();
+// ================= Escala a la ventana y arranque =================
+function ajusta(){const el=$('esc'),k=Math.min(innerWidth/1920,innerHeight/1080);
+  el.style.transform="scale("+k+")";el.style.left=(innerWidth-1920*k)/2+"px";el.style.top=(innerHeight-1080*k)/2+"px";}
+addEventListener('resize',ajusta);ajusta();
+const INI=MSEL?MSEL[0]:0, FIN=MSEL?MSEL[1]:DUR;
+window.ANIM_DURACION_MS=FIN-INI;
+window.dibujaEn=ms=>dibuja(INI+ms);
+const pausa=qs.get('pausa')==='1', tParam=qs.get('t');
+Promise.all([document.fonts.load('700 40px Atkinson'),document.fonts.load('400 40px Atkinson'),document.fonts.load('400 34px JBMono'),document.fonts.load('600 34px JBMono')]).catch(()=>{}).then(()=>{
+  if(tParam!==null){dibuja(Math.min(FIN,INI+(+tParam)));window.ANIM_LISTA=true;return;}
+  if(pausa){dibuja(FIN);window.ANIM_LISTA=true;return;}
+  const t0=performance.now();window.ANIM_LISTA=true;
+  (function loop(){const t=performance.now()-t0;dibuja(Math.min(INI+t,FIN));if(INI+t<FIN)requestAnimationFrame(loop);})();
+});
+</script></body></html>

@@ -27,8 +27,26 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'At
 .slide ul{list-style:none}.slide li{margin:14px 0;padding-left:44px;position:relative}
 .slide li::before{content:'';position:absolute;left:0;top:.6em;width:20px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac1),var(--ac2))}
 .eyebrow{font-family:'JBMono',monospace;font-size:var(--t-mini);color:var(--ac2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+#tabla-resultados p.tenue{font-size:32px;font-family:'Atkinson',sans-serif}
 table.res{border-collapse:collapse;font-size:48px;margin:30px 0}table.res td,table.res th{padding:14px 40px;border-bottom:2px solid var(--panel);text-align:left}table.res th{color:var(--ac2)}
 .tenue{color:var(--tenue)}
+/* ---------- láminas con video (1280×720 centrado bajo el título) ---------- */
+.slide.con-video,.slide.compacta{padding-top:60px;padding-bottom:60px}
+.slide.con-video h2,.slide.compacta h2{font-size:72px;margin-bottom:24px}
+figure.video{position:relative;width:1280px;height:720px;margin:0 auto;flex:none}
+figure.video.demo{width:1152px}   /* demo.mp4 es 1440×900 (16:10) */
+figure.video video,figure.video img{display:block;width:100%;height:100%;object-fit:contain;background:#000;border:2px solid #2a2d3a;border-radius:16px;cursor:pointer}
+.slide .pie{font-size:28px;margin-top:12px;text-align:center}
+.solo-pdf{display:none}
+/* en PDF el póster se encoge un poco (1216×684) para dejar la leyenda debajo, sin tapar el cuadro */
+body.pdf figure.video{width:1216px;height:auto}body.pdf figure.video.demo{width:1094px}body.pdf figure.video img{height:684px}
+body.pdf .solo-pdf{display:block;text-align:right;margin-top:6px;font-family:'JBMono',monospace;font-size:28px;color:var(--tenue)}
+/* ---------- lámina de exportación ---------- */
+table.exporta{border-collapse:collapse;font-size:36px;line-height:1.25;flex:1}
+table.exporta th{color:var(--ac2);text-align:left;font-size:32px;padding:0 18px 10px 0;border-bottom:2px solid #2a2d3a}
+table.exporta td{padding:12px 18px 12px 0;border-bottom:2px solid var(--panel);vertical-align:top}
+table.exporta td.mono{color:var(--ac1);white-space:nowrap}
+pre.recorte{flex:1;font-size:28px;line-height:1.35;padding:16px 26px;white-space:pre;overflow:hidden}
 .card{background:var(--panel);border:2px solid #2a2d3a;border-radius:20px;padding:36px 44px}
 .mono,code,pre{font-family:'JBMono',monospace}
 pre{background:#0a0b0e;border:2px solid #2a2d3a;border-radius:16px;padding:30px 40px;font-size:40px;line-height:1.4;color:#d6d8e2}
@@ -67,19 +85,19 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
 <div id="viewport"><div id="stage">
 <!-- @@CAPITULOS@@ -->
 <!-- @@cap0@@ -->
-<!-- Capítulo 0: Apertura (0:00–0:30). Cifras reales: evaluacion/pozos/geotermia.json y eolica.json, campo total_api. -->
-<section class="slide" data-comando="nexuz --pregunta" data-titulo="El punto de <em>partida</em>" data-notes="[0:00–0:05] Hola, soy Zeus. Les cuento de dónde nace NexuZ.">
+<!-- Capítulo 0: Problemática (0:00–0:38). Cifras reales: evaluacion/pozos/geotermia.json y eolica.json, campo total_api. Diseño: ../DISENO_DEFINITIVO.md, láminas 1–3. -->
+<section class="slide" data-comando="nexuz --pregunta" data-titulo="El punto de <em>partida</em>" data-notes="[0:00–0:08 · 8 s] Hola, soy Zeus. Les presento NexuZ, mi proyecto final del curso, y les cuento de dónde nace.">
 </section>
-<section class="slide" id="c0-busca" data-title="El dolor: miles de artículos" data-notes="[0:05–0:20] Buscas un tema, por ejemplo geotermia, y la base de datos te dice: 421 artículos. Cambias de tema, eólica, y son 233. Cifras reales de OpenAlex. [probado]">
-  <div class="eyebrow a">Buscas un tema</div>
+<section class="slide" id="c0-busca" data-title="El dolor: miles de artículos" data-notes="[0:08–0:28 · 20 s] Buscas un tema, por ejemplo geotermia, y la base de datos te dice: 421 artículos. Cambias de tema, eólica en México, y son 233. Son cifras reales de OpenAlex. [probado: evaluacion/pozos/geotermia.json y eolica.json, campo total_api]">
+  <div class="eyebrow a">0 · Problemática</div>
   <pre class="a" style="--d:1;font-size:56px;line-height:1.6"><span style="color:var(--ac1)">$ </span><span id="c0-q1"></span><span class="cur" style="display:inline-block;width:.6em;height:1.1em;background:var(--ac2);vertical-align:-.15em"></span>
 <span class="tenue" id="c0-l1" style="visibility:hidden">artículos encontrados: <b id="c0-n1" style="color:var(--ac2)">0</b></span>
 <span style="color:var(--ac1)">$ </span><span id="c0-q2"></span>
 <span class="tenue" id="c0-l2" style="visibility:hidden">artículos encontrados: <b id="c0-n2" style="color:var(--ac2)">0</b></span></pre>
   <p class="tenue a" style="--d:3;margin-top:28px;font-size:32px">Fuente: OpenAlex, consultas de la evaluación de NexuZ</p>
 </section>
-<section class="slide" data-title="¿Y ahora qué leo?" data-notes="[0:20–0:30] Y entonces viene la pregunta de siempre: ¿y ahora qué leo? NexuZ nace de esa pregunta.">
-  <div class="eyebrow a">El dolor</div>
+<section class="slide" data-title="¿Y ahora qué leo?" data-notes="[0:28–0:38 · 10 s] Y entonces viene la pregunta de siempre: ¿y ahora qué leo? NexuZ nace de esa pregunta.">
+  <div class="eyebrow a" style="text-align:center">El dolor</div>
   <h2 class="a" style="--d:1;font-size:140px;text-align:center">¿Y ahora <em>qué leo</em>?</h2>
   <p class="a tenue" style="--d:3;text-align:center">Miles de resultados. Ni idea por dónde empezar.</p>
 </section>
@@ -104,10 +122,9 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
 </script>
 <!-- @@/cap0@@ -->
 <!-- @@cap1@@ -->
-<!-- Capítulo 1: La necesidad (0:30–1:30). Fuente: _compartido/motivacion.qmd -->
-<section class="slide" data-comando="nexuz --capitulo 1" data-titulo="La <em>necesidad</em>" data-notes="Cortinilla del capítulo 1 (0:30–0:35). Di solo: «Empiezo por contarles por qué hice esto.»"></section>
-<section class="slide" data-title="Revisiones que crecían" data-notes="0:35–0:55. Tres proyectos míos, el mismo problema: escribía una pregunta en un buscador académico y me devolvía cientos de artículos sin orden. No me faltaban artículos; me faltaba una forma de acercarme a ellos. No doy cifras porque no las medí.">
-  <div class="eyebrow a">Mi historia</div>
+<!-- Capítulo 1: La necesidad y el trabajo relacionado (0:38–1:25). Fuente: _compartido/motivacion.qmd. Diseño: ../DISENO_DEFINITIVO.md, láminas 4–5. -->
+<section class="slide" data-title="Revisiones que crecían" data-notes="[0:38–1:00 · 22 s] Tres proyectos míos, el mismo problema: escribía una pregunta en un buscador académico y me devolvía cientos de artículos sin orden. No me faltaban artículos; me faltaba una forma de acercarme a ellos. Y en este curso encontré con qué: TF-IDF, K-means y un modelo de lenguaje local. (No doy cifras de mis revisiones porque no las medí.)">
+  <div class="eyebrow a">1 · La necesidad</div>
   <h2 class="a" style="--d:1">Mis revisiones <em>crecían</em></h2>
   <ul>
     <li class="a" style="--d:2">Cubículo de Alberto</li>
@@ -116,109 +133,71 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
   </ul>
   <p class="tenue a" style="--d:5">Cientos de artículos, sin orden para empezar.</p>
 </section>
-<section class="slide" data-title="Lo juntó con la clase" data-notes="0:55–1:15. En el curso de IA vimos TF-IDF, K-means, aprendizaje supervisado y un modelo de lenguaje local. Lo junté con mis proyectos personales de aprendizaje y automatización. Lo de clase dejó de ser ejercicio de cuaderno y se volvió herramienta.">
-  <div class="eyebrow a">La fusión</div>
-  <h2 class="a" style="--d:1">Lo juntó con <em>lo visto en clase</em></h2>
-  <div class="cols a" style="--d:2">
-    <div class="card">TF-IDF<br>K-means<br>Aprendizaje supervisado<br>LLM local</div>
-    <div class="card">Mis proyectos de aprendizaje y automatización</div>
-  </div>
-</section>
-<section class="slide" data-title="Polaris recupera. ¿Y después?" data-notes="1:15–1:30. Existen trabajos que recuperan de varias bases de datos, como Polaris (Prado, Vanos y Rosales Chavez, 2026): recupera y exporta RIS; según su resumen no describe un paso que filtre o priorice (DOI 10.1016/j.softx.2026.103024). NexuZ trabaja en el paso que sigue. Cierra con: NexuZ filtra y acerca, no juzga.">
+<section class="slide" data-title="Polaris recupera. ¿Y después?" data-notes="[1:00–1:25 · 25 s] Ya existe trabajo relacionado. Polaris, publicado en 2026, recupera literatura de varias bases de datos y la exporta en formato RIS. [doc: DOI 10.1016/j.softx.2026.103024] Según su resumen, no describe un paso que filtre o priorice lo recuperado. [doc] NexuZ trabaja justo en ese paso. Y de Polaris tomé tres ideas: la bitácora de búsquedas, el RIS y validar los conteos. [doc: PREGUNTAS_PROBABLES.md, pregunta 2] CUIDADO: decir «según su resumen no describe…», NO «Polaris no usa IA» (eso es [supuesto]).">
   <div class="eyebrow a">Trabajo relacionado</div>
   <h2 class="a" style="--d:1">Polaris <em>recupera</em>. ¿Y <em>después</em>?</h2>
-  <p class="a" style="--d:2">Su resumen no describe filtrar; NexuZ da ese paso: <em>filtra y acerca, no juzga</em>.</p>
-  <p class="tenue a" style="--d:3">Prado, Vanos y Rosales Chavez, 2026 (<em>SoftwareX</em>)</p>
+  <div class="cols">
+    <div class="card a" style="--d:2"><p><b>Polaris</b> (2026)<br>Recupera de varias bases<br>Exporta RIS</p></div>
+    <div class="card a" style="--d:3"><p><b>NexuZ</b><br>Agrupa, acerca y ordena<br>lo ya recuperado</p></div>
+  </div>
+  <p class="tenue a" style="--d:4;margin-top:36px;font-size:28px">Prado, Vanos y Rosales Chavez, 2026 (<em>SoftwareX</em>)</p>
 </section>
 <!-- @@/cap1@@ -->
 <!-- @@cap2@@ -->
-<!-- Capítulo 2: La idea (1:30–2:30) -->
-<section class="slide" data-comando="nexuz --capitulo 2" data-titulo="La <em>idea</em>" data-notes="Cortinilla del capítulo 2. Tiempo: 1:30. Pasamos de la necesidad a la idea.">
-</section>
-<section class="slide" data-title="Objetivo" data-notes="Objetivo: convertir una pregunta vaga en un mapa de estudio y en una lista de lectura corta. Es lo que Zeus necesitaba en sus revisiones bibliográficas. Tiempo: 1:35 a 2:05.">
-  <div class="eyebrow a">Objetivo</div>
+<!-- Capítulo 2: La idea (1:25–2:35). Diseño: ../DISENO_DEFINITIVO.md, láminas 6–8. Video: assets/video/ (copia de produccion/videos/clips/; no regrabar, ver R8). -->
+<section class="slide" data-title="Objetivo y alcance" data-notes="[1:25–1:50 · 25 s] El objetivo: convertir una pregunta vaga en un mapa de estudio y en una lista de lectura corta. El alcance: el flujo completo, de la pregunta a la exportación, con metadatos de OpenAlex y evaluado con cinco temas reales. [doc: informe/secciones/02_objetivo.qmd y 03_alcance.qmd] Queda fuera juzgar la calidad o la veracidad de un artículo: la decisión sigue siendo de la persona.">
+  <div class="eyebrow a">2 · La idea</div>
   <h2 class="a" style="--d:1">De una pregunta vaga a <em>un mapa y una lista corta</em></h2>
-  <p class="a tenue" style="--d:3">Un mapa de estudio y una lista de lectura</p>
-</section>
-<section class="slide" data-title="Alcance" data-notes="Alcance: el flujo completo, de la pregunta a la exportación, evaluado con cinco temas reales. Fuera del alcance: juzgar la calidad o la veracidad de un artículo. Tiempo: 2:05 a 2:30 aprox.">
-  <div class="eyebrow a">Alcance</div>
-  <h2 class="a" style="--d:1">Todo el flujo, <em>de la pregunta a la exportación</em></h2>
   <ul>
-    <li class="a" style="--d:2">Evaluado con 5 temas reales</li>
-    <li class="a" style="--d:3">No evalúa la calidad de los artículos</li>
+    <li class="a" style="--d:2">Todo el flujo: de la pregunta a la exportación</li>
+    <li class="a" style="--d:3">Evaluado con 5 temas reales</li>
+    <li class="a" style="--d:4">No evalúa la calidad de los artículos</li>
   </ul>
 </section>
-<section class="slide" data-title="Finalidad" data-notes="Finalidad: que quien investiga vea los subtemas de sus resultados y decida hacia cuál acotar su búsqueda. La decisión sigue siendo de la persona.">
-  <div class="eyebrow a">Finalidad</div>
-  <h2 class="a" style="--d:1">Que tú veas los subtemas y <em>decidas hacia dónde ir</em></h2>
+<section class="slide" data-title="Filtra y acerca" data-notes="[1:50–2:05 · 15 s] Por eso la frase central es: NexuZ filtra y acerca, no juzga. Te acerca lo más cercano a tu pregunta; juzgar la calidad le toca a quien lee.">
+  <div class="eyebrow a" style="text-align:center">La idea en una frase</div>
+  <h2 class="a" style="--d:1;font-size:120px;line-height:1.15;text-align:center">NexuZ <em>filtra y acerca</em>,<br>no juzga.</h2>
 </section>
-<section class="slide" data-title="Filtra y acerca" data-notes="Frase central: NexuZ filtra y acerca, no juzga. Te acerca lo más cercano a tu pregunta; juzgar la calidad le toca a quien lee.">
-  <div class="eyebrow a">La idea en una frase</div>
-  <h2 class="a" style="--d:1;font-size:120px;line-height:1.15">NexuZ <em>filtra y acerca</em>,<br>no juzga.</h2>
-</section>
-<section class="slide" data-title="El flujo" data-notes="Aquí corre la animación: seis pasos, de la pregunta a exportar. Se dibuja sola y dura unos 27 segundos; en el video se deja correr completa. Al final aparece la frase.">
+<section class="slide con-video" data-title="El flujo" data-notes="[2:05–2:35 · 30 s] Video animacion_flujo.mp4, tramo 0–27 s (se deja correr completo). Di un paso por cada círculo que aparece, cada ~3 s: Este es todo el flujo, en seis pasos. Escribes tu pregunta. NexuZ busca unos cien artículos en OpenAlex. Los agrupa y te propone un enfoque. Marcas tarjetas en tres rondas. Te entrega un mapa de conceptos y una lista de lectura. Y lo exportas. (Clic en el video lo reinicia.)">
   <div class="eyebrow a">El flujo en 6 pasos</div>
-  <iframe class="a" style="--d:1;width:1536px;height:864px;border:2px solid #2a2d3a;border-radius:16px;display:block;margin:0 auto;background:#0e0f13" src="../produccion/animaciones/flujo.html" title="Animación del flujo de NexuZ" loading="lazy"></iframe>
+  <h2 class="a" style="--d:1">De la pregunta <em>a exportar</em></h2>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_flujo.mp4#t=0,27" data-t="0,27" poster="assets/video/poster_flujo.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
 </section>
 <!-- @@/cap2@@ -->
 <!-- @@cap3@@ -->
-<!-- Capítulo 3: Cómo piensa (2:30-5:00). Guion en ../guion/cap3.md -->
-<section class="slide" data-comando="nexuz --capitulo 3" data-titulo="Cómo <em>piensa</em>" data-notes="Cortinilla. 2:30. Ahora abrimos la caja: cuatro técnicas sencillas y una sola llamada al modelo.">
-</section>
-<section class="slide" data-title="TF-IDF" data-notes="2:35. TF-IDF: contamos cuántas veces aparece cada palabra en un artículo (TF) y la hacemos valer más si casi nadie más la usa (IDF). Así «the» pesa poco y «earth-air» pesa mucho. Fórmula de IDF suavizada de scikit-learn [doc]. El ejemplo de la animación usa 4 títulos reales de la consulta de geotermia con conteo crudo [probado]; la app usa además bigramas y sublinear_tf [supuesto: simplificación].">
-  <div class="eyebrow a">Técnica 1</div>
+<!-- Capítulo 3: Cómo piensa (2:35–5:39). Guion en ../guion/cap3.md. Diseño: ../DISENO_DEFINITIVO.md, láminas 9–14.
+     Videos en assets/video/ (copias de produccion/videos/clips/, versión corta del 6-dic; NO regrabar, ver R8).
+     Tramo: src="...mp4#t=a,b" y data-t="a,b" (el motor de index.html arranca en a y pausa en b; clic reinicia). -->
+<section class="slide con-video" data-title="TF-IDF" data-notes="[2:35–3:10 · 35 s] Video animacion_tfidf.mp4, tramo 3–34 s (si falta tiempo: data-t=&quot;13,34&quot;, solo IDF y peso). Primero convierto cada artículo en números, con TF-IDF. TF cuenta cuántas veces aparece una palabra en el artículo. IDF la hace valer más si pocos artículos la usan. En geotermia, «heat» está en 99 de 100 artículos y pesa 1.01; «greenhouse» está en 13 y pesa 2.98. [probado] El resultado es una tabla de 100 artículos por 1 945 términos, casi toda en ceros: solo 5.1 % tiene valor. [probado] (En el clip se ve heat 99/100 → 1.01; «greenhouse» no sale en este clip, solo se dice.)">
+  <div class="eyebrow a">3 · Cómo piensa · técnica 1</div>
   <h2 class="a" style="--d:1">Palabras que <em>importan</em></h2>
-  <div class="cols" style="align-items:center;gap:50px">
-    <div style="flex:1;min-width:0">
-      <p class="a" style="--d:2">Una palabra pesa más si aparece mucho aquí y poco en el resto.</p>
-      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">peso = TF × IDF</pre>
-    </div>
-    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/tfidf.html" title="tfidf" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
-  </div>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_tfidf.mp4#t=3,34" data-t="3,34" poster="assets/video/poster_tfidf.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
+  <p class="tenue a pie" style="--d:3">Geotermia: 100 artículos × 1&nbsp;945 términos · 5.1&nbsp;% de celdas con valor</p>
 </section>
-<section class="slide" data-title="K-means" data-notes="3:10. K-means: ponemos k centros, cada artículo se une al más cercano, movemos los centros y repetimos hasta que nada cambia. Elegimos k de 3 a 6 con la silhouette [doc: v3/pasos]. La animación usa k = 3 solo para ilustrar; la sesión real eligió 6 [probado].">
-  <div class="eyebrow a">Técnica 2</div>
+<section class="slide con-video" data-title="K-means" data-notes="[3:10–3:42 · 32 s] Video animacion_kmeans.mp4, tramo 0–31 s. Con esos números agrupo. K-means pone k centros, cada artículo se une al más cercano, los centros se mueven a su promedio, y se repite hasta que nada cambia. Pruebo k de 3 a 6 y elijo con la silhouette. [doc: pasos/paso3_agrupar.py] La animación usa k igual a 3 solo para ilustrar; la sesión real de geotermia eligió 6. [probado]">
+  <div class="eyebrow a">3 · Cómo piensa · técnica 2</div>
   <h2 class="a" style="--d:1">Grupos por <em>cercanía</em></h2>
-  <div class="cols" style="align-items:center;gap:50px">
-    <div style="flex:1;min-width:0">
-      <p class="a" style="--d:2">Agrupa los artículos que hablan de lo mismo.</p>
-      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">k = número de grupos</pre>
-    </div>
-    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/kmeans.html" title="kmeans" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
-  </div>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_kmeans.mp4#t=0,31" data-t="0,31" poster="assets/video/poster_kmeans.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
+  <p class="tenue a pie" style="--d:3">La animación usa k = 3 para ilustrar; la sesión de geotermia eligió k = 6</p>
 </section>
-<section class="slide" data-title="Silhouette honesta" data-notes="3:40. Honestidad: la silhouette mide qué tan separados quedan los grupos, de −1 a 1. En texto sale muy baja: en una consulta de prueba (agrivoltaic) salió entre 0.003 y 0.006 [probado: resultados/agrivoltaic_silhouette.csv]. La reportamos tal cual. Los temas se traslapan, así que los grupos son una guía para explorar, no fronteras. Por eso el mapa filtra y acerca, no juzga.">
+<section class="slide con-video" data-title="Silhouette honesta" data-notes="[3:42–4:12 · 30 s] Video animacion_silhouette.mp4, tramo 54–68.5 s (momento «geotermia»); dura 14.5 s y se queda en el último cuadro mientras terminas. Y aquí va lo honesto. La silhouette mide qué tan separados quedan los grupos, de menos uno a uno. En geotermia salió 0.0067 con tres grupos y 0.0096 con seis, que fue el elegido. [probado] Es casi cero: los temas se traslapan. Por eso ofrezco los grupos como enfoques para que tú elijas, no como una verdad.">
   <div class="eyebrow a">Sin maquillaje</div>
   <h2 class="a" style="--d:1">La silhouette en texto sale <em>baja</em></h2>
-  <ul>
-    <li class="a" style="--d:2">Cerca de 0.006 en una consulta de prueba</li>
-    <li class="a" style="--d:3">Los temas se traslapan: lo decimos tal cual</li>
-    <li class="a" style="--d:4">Los grupos guían, no sentencian</li>
-  </ul>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_silhouette.mp4#t=54,68.5" data-t="54,68.5" poster="assets/video/poster_silhouette.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
 </section>
-<section class="slide" data-title="Rocchio" data-notes="4:00. Rocchio: tu consulta es una flecha; lo que marcas «me lo quedo» la jala hacia ese grupo y lo que tiras la empuja lejos. Valores α=1, β=0.75, γ=0.15 [probado: v3/aprender.py]. La consulta q ya incluye 0.5×centro del grupo elegido y 0.3×pistas de intención [probado: v3/flujo.py:65-67]. Las rondas 2 y 3 usan lo dejado y lo tirado.">
-  <div class="eyebrow a">Técnica 3</div>
-  <h2 class="a" style="--d:1">Aprende de <em>tus decisiones</em></h2>
-  <div class="cols" style="align-items:center;gap:50px">
-    <div style="flex:1;min-width:0">
-      <p class="a" style="--d:2">Lo que te quedas acerca la búsqueda; lo que tiras la aleja.</p>
-      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">q' = α·q + β·media(sí) − γ·media(no)</pre>
-    </div>
-    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/rocchio.html" title="rocchio" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
-  </div>
-</section>
-<section class="slide" data-title="MMR" data-notes="4:30. MMR: de la lista de lectura elige uno por uno el que más aporta y castiga al que se parece mucho a los ya elegidos. λ = 0.7 [probado: v3/aprender.py]. Los números de la animación son inventados a propósito y así lo dice el letrero.">
-  <div class="eyebrow a">Técnica 4</div>
-  <h2 class="a" style="--d:1">Lista corta <em>sin repetir</em></h2>
-  <div class="cols" style="align-items:center;gap:50px">
-    <div style="flex:1;min-width:0">
-      <p class="a" style="--d:2">Elige lo relevante y baja lo que se parece a lo ya elegido.</p>
-      <pre class="a mono" style="--d:3;font-size:32px;white-space:pre-wrap;margin-top:30px">puntaje = λ·relevancia − (1−λ)·parecido</pre>
-    </div>
-    <div class="a" style="--d:2;width:960px;height:540px;flex:none;overflow:hidden;border-radius:20px;border:2px solid #2a2d3a"><iframe src="../produccion/animaciones/mmr.html" title="mmr" style="width:1920px;height:1080px;border:0;transform:scale(.5);transform-origin:0 0" loading="lazy"></iframe></div>
-  </div>
-</section>
-<section class="slide" data-title="Una llamada al LLM" data-notes="4:50. Una sola llamada al modelo local (Ollama) por sesión, para redactar la pregunta de enfoque. Si Ollama está apagado, lento o responde algo roto, entra un respaldo sin modelo y la app sigue [probado: v3/llm.py]. Siguiente capítulo: qué se obtuvo. 5:00.">
+<section class="slide" data-title="Una llamada al LLM" data-notes="[4:12–4:37 · 25 s] El modelo de lenguaje entra una sola vez por sesión: local, con Ollama, y solo para redactar la pregunta de enfoque. ¿Por qué una? Porque puede equivocarse: por eso no ordena ni califica artículos. [doc: informe/secciones/06_limitaciones.qmd] Si está apagado, lento o responde algo roto, entra un respaldo sin modelo y la app sigue. [probado: v3/llm.py] (Solo si preguntan: límite de espera de 180 s; modelos gemma3:4b rápido y qwen3.5:9b cuidadoso [doc: 04b_grupos_llm.qmd].)">
   <div class="eyebrow a">Y el modelo</div>
   <h2 class="a" style="--d:1">Una sola llamada al <em>LLM</em></h2>
   <ul>
@@ -227,91 +206,101 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
     <li class="a" style="--d:4">Si falla, entra el respaldo y todo sigue</li>
   </ul>
 </section>
+<section class="slide con-video" data-title="Rocchio" data-notes="[4:37–5:09 · 32 s] Video animacion_rocchio.mp4, tramo 0–32 s (la fórmula ya sale en el clip). Cuando tú decides, NexuZ aprende. Tu consulta es una flecha: lo que marcas «me lo quedo» la jala hacia allá, y lo que tiras la empuja lejos. Es la fórmula de Rocchio, con alfa 1, beta 0.75 y gamma 0.15. [probado: v3/aprender.py] Las rondas dos y tres ya usan esa consulta corregida.">
+  <div class="eyebrow a">3 · Cómo piensa · técnica 3</div>
+  <h2 class="a" style="--d:1">Aprende de <em>tus decisiones</em></h2>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_rocchio.mp4#t=0,32" data-t="0,32" poster="assets/video/poster_rocchio.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
+</section>
+<section class="slide con-video" data-title="MMR" data-notes="[5:09–5:39 · 30 s] Video animacion_mmr.mp4, tramo 0–32 s. Para la lista de lectura uso MMR, con lambda 0.7. [probado: v3/aprender.py] Elige uno por uno el que más aporta y castiga al que se parece mucho a los ya elegidos. Así la lista corta no repite. Los números de esta animación son de juguete, y el letrero lo dice.">
+  <div class="eyebrow a">3 · Cómo piensa · técnica 4</div>
+  <h2 class="a" style="--d:1">Lista corta <em>sin repetir</em></h2>
+  <figure class="video a" style="--d:2">
+    <video src="assets/video/animacion_mmr.mp4#t=0,32" data-t="0,32" poster="assets/video/poster_mmr.jpg" muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
+</section>
 <!-- @@/cap3@@ -->
 <!-- @@cap4@@ -->
-<!-- Capítulo 4: Demostración (5:00–7:00). Capturas reales de pruebas/salida/ y del archivo evaluacion/calificar_geotermia.html. -->
-<section class="slide" data-comando="nexuz --demo" data-titulo="Capítulo 4: <em>la demostración</em>" data-notes="Cortinilla (5:00). «Ahora sí, a verla funcionar.» Si el internet falla, se usa el video de respaldo.">
-</section>
-<section class="slide" data-title="Demo en vivo" data-notes="5:05 Demo en vivo con la pregunta de geotermia (intercambiador tierra-aire). Si algo falla, presiono el video de respaldo (assets/demo.mp4), que es una grabación real de la misma app [probado]. Mientras corre: «Escribo mi pregunta vaga, NexuZ busca en OpenAlex, agrupa y me propone enfoques.»">
-  <div class="eyebrow a">Demo en vivo</div>
+<!-- Capítulo 4: Demostración y exportación (5:39–7:34). Capturas reales de pruebas/salida/. Diseño: ../DISENO_DEFINITIVO.md, láminas 15–17.
+     Ejemplo .bib/.ris: recorte literal de resultados/sesion_20261205-215736.bib y .ris (sesión real de geotermia, la misma de demo_07_exportado.png). -->
+<section class="slide con-video" data-title="Demo en vivo" data-notes="[5:39–6:39 · 60 s] Se pasa el VIDEO grabado (assets/video/demo.mp4, 59.3 s, completo); la app en vivo queda para las preguntas. Narrando encima: Esta es una grabación real de la app con la pregunta de geotermia: intercambiadores de calor tierra-aire. Escribo mi pregunta vaga, NexuZ busca en OpenAlex, agrupa y me pregunta cuál grupo se acerca más a lo que busco: yo elijo, no la máquina. Luego vienen las tarjetas; la primera ronda es a ciegas. «Me lo quedo» o «basura». Y al final tengo mi mapa de estudio y mi lista de lectura. [probado: grabación real de la app] [supuesto: no está medido en qué segundo cae cada pantalla; ensayar una vez con el video.]">
+  <div class="eyebrow a">4 · Demostración</div>
   <h2 class="a" style="--d:1">De una pregunta a <em>un mapa</em></h2>
-  <video class="a" style="--d:2;display:block;margin:20px auto 0;height:620px;border-radius:20px;border:2px solid #2a2d3a" src="assets/demo.mp4" poster="assets/demo_05_ronda1.png" controls muted preload="metadata"></video>
+  <figure class="video demo a" style="--d:2">
+    <video src="assets/video/demo.mp4" poster="assets/demo_05_ronda1.png" controls muted playsinline preload="metadata"></video>
+    <figcaption class="solo-pdf">▶ video en la presentación</figcaption>
+  </figure>
 </section>
-<section class="slide" data-title="Enfoque" data-notes="5:40 NexuZ agrupó unos cien documentos en tres temas y me pregunta cuál se acerca más a lo que busco. Es una pregunta fija con etiquetas de K-means; la llamada al modelo local es una sola por sesión y, si no está, hay respaldo sin LLM. Yo elijo, no la máquina.">
-  <div class="eyebrow a">Paso 1</div>
-  <h2 class="a" style="--d:1">NexuZ te pregunta: <em>¿cuál tema?</em></h2>
-  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_04_enfoque.png" alt="Pantalla de enfoque con tres temas y el mapa de documentos">
-</section>
-<section class="slide" data-title="Tarjetas a ciegas" data-notes="6:00 Luego vienen las tarjetas, en tres rondas. La primera es a ciegas: decido sin saber quién trajo cada documento. «Me lo quedo» o «Basura»; con eso el sistema aprende mis gustos (Rocchio) en las rondas siguientes.">
-  <div class="eyebrow a">Paso 2</div>
-  <h2 class="a" style="--d:1">Tú decides: <em>me lo quedo</em> o basura</h2>
-  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_05_ronda1.png" alt="Tarjeta de la ronda 1 con botones Basura, Saltar, Deshacer y Me lo quedo">
-</section>
-<section class="slide" data-title="Mapa y lista" data-notes="6:20 Al final, un mapa de conceptos y una lista de lectura corta, con la razón de cada artículo. Se exporta a .md, .bib y .ris. NexuZ filtra y acerca, no juzga.">
-  <div class="eyebrow a">Paso 3</div>
+<section class="slide" data-title="Mapa y lista" data-notes="[6:39–6:59 · 20 s] Esto es lo que te llevas: un grafo de conceptos y una lista de lectura de diez artículos. Cada uno trae la razón por la que aparece y una marca de acceso abierto o de pago. [doc: informe/secciones/04c_aprender.qmd y anexo A.2]">
+  <div class="eyebrow a">Paso 5 · Mapa</div>
   <h2 class="a" style="--d:1">Mapa de conceptos y <em>lista corta</em></h2>
   <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_06_resultado.png" alt="Mapa de estudio con grafo de conceptos y lista de lectura">
 </section>
-<section class="slide" data-title="Calificar a ciegas" data-notes="6:40 Y para evaluar sin trampa, un experto califica a ciegas: no sabe qué sistema trajo cada artículo. Una sola pregunta: ¿te serviría para estudiar este tema? Esto prepara el siguiente capítulo, los resultados. No doy números aquí: [RESULTADOS PENDIENTES].">
-  <div class="eyebrow a">Evaluación</div>
-  <h2 class="a" style="--d:1">Un experto califica <em>a ciegas</em></h2>
-  <img class="a" style="--d:2;display:block;margin:10px auto 0;height:640px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_calificar.png" alt="Página para calificar artículos a ciegas: Sí me sirve o No me sirve">
+<section class="slide compacta" data-title="Cómo se exportan los resultados" data-notes="[6:59–7:34 · 35 s] Y la lista no se queda en la app. Con un botón salen tres archivos con el mismo nombre. El Markdown es una nota para Obsidian: tu pregunta, los conceptos como enlaces y los artículos con su liga. El BibTeX es para citar en LaTeX. El RIS es para Zotero, Mendeley o Rayyan, y es el único que lleva el resumen. Y el grafo se baja como imagen PNG desde el navegador. [doc: v3/exportar.py; botones en web/index.html línea 102] [supuesto: «citar en LaTeX» y «pegarlo en tu documento» son usos habituales, el código no los nombra] Los recortes de abajo son reales: resultados/sesion_20261205-215736.bib y .ris, sesión de geotermia, la misma de la captura. [probado] Lo que se exporta es la lista de lectura (v3/flujo.py).">
+  <div class="eyebrow a">Paso 6 · Exportar</div>
+  <h2 class="a" style="--d:1">Tu lista <em>sale de la app</em></h2>
+  <div class="cols a" style="--d:2;gap:40px;align-items:flex-start">
+    <table class="exporta">
+      <tr><th>Archivo</th><th>Qué lleva</th><th>Para qué</th></tr>
+      <tr><td class="mono">.md</td><td>pregunta, conceptos <span class="mono">[[así]]</span>, artículos con liga</td><td>nota en Obsidian</td></tr>
+      <tr><td class="mono">.bib</td><td>título, autores, año, revista, DOI</td><td>citar en LaTeX</td></tr>
+      <tr><td class="mono">.ris</td><td>lo mismo + el resumen</td><td>Zotero&nbsp;· Mendeley&nbsp;· Rayyan</td></tr>
+      <tr><td class="mono">.png</td><td>el grafo de conceptos</td><td>pegarlo en tu documento</td></tr>
+    </table>
+    <img src="assets/demo_07_exportado.png" alt="Pantalla final con los botones Exportar .md, .bib y .ris y Bajar grafo .png" style="flex:none;width:720px;border-radius:14px;border:2px solid #2a2d3a">
+  </div>
+  <div class="cols a" style="--d:3;gap:40px;margin-top:22px">
+<pre class="recorte"><span class="tenue">recorte de sesion_…215736.bib</span>
+@article{Rosa2018_1,
+  title = {Modelling and performance…},
+  author = {Nuno Rosa and Paulo Santos…},
+  doi = {10.1177/1744259117754298}, …</pre>
+<pre class="recorte"><span class="tenue">recorte de sesion_…215736.ris</span>
+TY  - JOUR
+TI  - Modelling and performance…
+DO  - 10.1177/1744259117754298
+AB  - Earth-to-air heat exchanger is…</pre>
+  </div>
+  <p class="tenue a" style="--d:4;margin-top:14px;font-size:28px"><span class="mono">resultados/sesion_&lt;id&gt;.md · .bib · .ris</span> — botones «Exportar .md, .bib y .ris» y «Bajar grafo .png»</p>
 </section>
 <!-- @@/cap4@@ -->
 <!-- @@cap5@@ -->
-<!-- Capítulo 5: ¿Funciona? (7:00–8:30) -->
-<section class="slide" data-comando="nexuz --evaluar" data-titulo="¿<em>Funciona</em>?" data-notes="Cortinilla del capítulo (≈5 s). Decir: «Ahora la pregunta importante: ¿esto de verdad ayuda?»"></section>
-
-<section class="slide" data-title="Cinco temas reales" data-notes="Cinco temas reales, de gente real: geotermia EAHE, eólica en México, disconfort térmico en oficinas, LLM para revisiones sistemáticas y secado solar de pigmentos. Un experto por tema. [probado: evaluacion/temas.json]">
-  <div class="eyebrow a">Diseño de la evaluación</div>
-  <h2 class="a" style="--d:1">Cinco temas, <em>cinco expertos</em></h2>
-  <ul>
-    <li class="a" style="--d:2">Geotermia EAHE · Eólica en México</li>
-    <li class="a" style="--d:3">Disconfort térmico en oficinas</li>
-    <li class="a" style="--d:4">LLM para revisiones · Secado solar</li>
-  </ul>
-</section>
-
-<section class="slide" data-title="A ciegas, un solo pozo" data-notes="Juntamos el top 10 de tres sistemas: palabras clave, orden de OpenAlex y NexuZ. Se revuelven en un solo pozo y cada experto califica sin saber qué sistema trajo cada artículo. [probado: evaluacion/pozos.py]">
-  <div class="eyebrow a">Sin hacer trampa</div>
+<!-- Capítulo 5: ¿Funciona? (7:34–9:12). Diseño: ../DISENO_DEFINITIVO.md, láminas 18–20.
+     OJO: #tabla-resultados lo llena generar_resultados.py (ruta fija a este archivo; corta en el primer </div>): no anidar div dentro. -->
+<section class="slide" data-title="A ciegas, un solo pozo" data-notes="[7:34–8:04 · 30 s] ¿Funciona? Lo evalúo con cinco temas reales y un evaluador por tema. [probado: evaluacion/temas.json] Junto los diez primeros de tres sistemas: palabras clave, el orden de OpenAlex y NexuZ. Los revuelvo con semilla fija en un solo pozo; en geotermia quedaron 23 tarjetas. [probado: evaluacion/pozos/geotermia.json] Quien califica no sabe qué sistema trajo cada artículo: solo responde si le sirve o no. (Solo si preguntan, recalculado de geotermia.json: NexuZ ∩ OpenAlex = 5, NexuZ ∩ palabras clave = 2, palabras clave ∩ OpenAlex = 1, unión = 23. Decir «un evaluador por tema», no «cinco expertos externos»: el de LLM es Zeus.)">
+  <div class="eyebrow a">5 · ¿Funciona?</div>
   <h2 class="a" style="--d:1">Un pozo, <em>a ciegas</em></h2>
-  <ul>
-    <li class="a" style="--d:2">Top 10 de tres sistemas, revueltos</li>
-    <li class="a" style="--d:3">Palabras clave · OpenAlex · NexuZ</li>
-    <li class="a" style="--d:4">El experto no sabe quién trajo qué</li>
-  </ul>
+  <div class="cols" style="align-items:center;gap:50px">
+    <ul style="flex:1;min-width:0">
+      <li class="a" style="--d:2">5 temas reales, un evaluador por tema</li>
+      <li class="a" style="--d:3">Top 10 de tres sistemas, revueltos</li>
+      <li class="a" style="--d:4">Palabras clave · OpenAlex · NexuZ</li>
+    </ul>
+    <img class="a" style="--d:2;flex:none;width:860px;border-radius:16px;border:2px solid #2a2d3a" src="assets/demo_calificar.png" alt="Página para calificar artículos a ciegas: Sí me sirve o No me sirve">
+  </div>
 </section>
-
-<section class="slide" data-title="Dos métricas" data-notes="P@10: de los diez primeros, cuántos le sirven al experto. nDCG@10: además premia que los buenos estén arriba, no al fondo de la lista. Son dos métricas estándar de recuperación de información. [doc]">
+<section class="slide" data-title="Dos métricas" data-notes="[8:04–8:32 · 28 s] Mido con dos métricas estándar, solo sobre la ronda uno. [doc] Precisión en 10: de los diez primeros, cuántos le sirven a quien califica. nDCG en 10: además premia que los buenos estén arriba. Y un control que tomé de Polaris: comparar el conteo de la API con el que muestra la página web de OpenAlex para la misma consulta. La API reporta 421 en geotermia y 233 en eólica. [probado] El conteo de la web (total_web en conteos.csv) se llena a mano: si no existe al presentar, di «la comparación con la web está pendiente». No inventar el número. [RESULTADOS PENDIENTES]">
   <div class="eyebrow a">Cómo se mide</div>
   <h2 class="a" style="--d:1">Dos <em>métricas</em></h2>
   <div class="cols">
     <div class="card a" style="--d:2"><p><b>P@10</b><br>¿Cuántos de los 10 primeros sirven?</p></div>
     <div class="card a" style="--d:3"><p><b>nDCG@10</b><br>¿Están los buenos arriba?</p></div>
   </div>
+  <p class="tenue a" style="--d:4;margin-top:36px;font-size:32px">Control: conteo de la API vs. la web de OpenAlex (práctica tomada de Polaris) · solo ronda 1</p>
 </section>
-
-<section class="slide" data-title="Conteos contra la web" data-notes="Preparamos la validación de que los conteos de la API coincidan con lo que muestra la página web de OpenAlex para la misma consulta, una práctica que Polaris describe en su validación (Prado, Vanos y Rosales Chavez, 2026; DOI 10.1016/j.softx.2026.103024); aquí la adaptamos a OpenAlex. Se llena a mano en conteos.csv. [doc: evaluacion/LEEME.md; aún no corrida]">
-  <div class="eyebrow a">Validación</div>
-  <h2 class="a" style="--d:1">¿La API cuenta <em>igual que la web</em>?</h2>
-  <ul>
-    <li class="a" style="--d:2">Misma consulta, dos lugares</li>
-    <li class="a" style="--d:3">Práctica tomada de Polaris</li>
-  </ul>
-</section>
-
-<section class="slide" data-title="Resultados" data-notes="PENDIENTE: el integrador llena este contenedor con un script cuando existan los resultados. Decir los números reales de la tabla; no inventar ninguno.">
+<section class="slide" data-title="Resultados" data-notes="[8:32–9:12 · 40 s] Estos son los resultados de la evaluación a ciegas. [RESULTADOS PENDIENTES: leer de la tabla el P@10 y el nDCG@10 promedio de cada sistema y decir cuál quedó arriba; no escribir ni inventar ningún número.] Son cinco temas y un evaluador por tema: es una comparación descriptiva, no una prueba de superioridad. SI NO HAY TABLA: «Las calificaciones de los evaluadores siguen llegando; el diseño de la evaluación está completo y la tabla se llena sola con un script.»">
   <div class="eyebrow a">Resultados</div>
   <h2 class="a" style="--d:1">Los <em>números</em></h2>
   <div id="tabla-resultados" class="a mono" style="--d:2">[RESULTADOS PENDIENTES]</div>
 </section>
 <!-- @@/cap5@@ -->
 <!-- @@cap6@@ -->
-<!-- Capítulo 6: Límites y cierre (8:30–10:00) -->
-<section class="slide" data-comando="nexuz --capitulo 6" data-titulo="Límites y <em>cierre</em>" data-notes="[8:30–8:35] Cortinilla del capítulo 6. Di solo: «Antes de terminar, lo que NexuZ todavía no hace.»"></section>
-
-<section class="slide" data-title="Límites honestos" data-notes="[8:35–9:05] Límites honestos. Evalué solo 5 temas y un experto calificó cada uno: es una muestra pequeña. La silhouette (la medida de qué tan separados quedan los grupos) sale baja en texto, así que los grupos son una guía, no una verdad. Dependo de OpenAlex y de que los artículos traigan resumen. La demo usa sesiones precalculadas. [doc] y [probado] en la evaluación; ningún número nuevo.">
-  <div class="eyebrow a">Límites honestos</div>
+<!-- Capítulo 6: Límites y cierre (9:12–10:00). Diseño: ../DISENO_DEFINITIVO.md, láminas 21–24. La lámina «Referencias» (entre los marcadores @@REFS@@) la genera generar_referencias.py. -->
+<section class="slide" data-title="Límites honestos" data-notes="[9:12–9:40 · 28 s] Límites honestos. Evalué solo cinco temas, con un evaluador cada uno: es una muestra pequeña. La silhouette sale baja en texto, así que los grupos son una guía, no una verdad. Dependo de OpenAlex y de que los artículos traigan resumen. Y la demo en línea usa sesiones ya calculadas. [doc: informe/secciones/06_limitaciones.qmd]">
+  <div class="eyebrow a">6 · Límites y cierre</div>
   <h2 class="a" style="--d:1">Lo que <em>todavía no</em> puedo prometer</h2>
   <ul>
     <li class="a" style="--d:2">Pocos temas: solo cinco</li>
@@ -322,7 +311,7 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
   </ul>
 </section>
 
-<section class="slide" data-title="Código abierto y QR" data-notes="[9:05–9:35] Todo es abierto: el código con licencia GPL-3.0 y los contenidos con CC BY-SA 4.0. En el repositorio están los libros del curso «NexuZ desde cero», la demo y este código. Escanea el QR para llegar. (Si el QR es un marcador, di la dirección: github.com/zeus0-3/nexuz.)">
+<section class="slide" data-title="Código abierto y QR" data-notes="[9:40–9:55 · 15 s] Todo es abierto: el código con licencia GPL 3 y los contenidos con Creative Commons. En el repositorio están el código, la demo y el curso «NexuZ desde cero». Escanea el QR para llegar. [doc: LICENSE y NOTICE.md] (Si el QR no se lee, di la dirección: github.com/zeus0-3/nexuz.)">
   <div class="eyebrow a">Código abierto</div>
   <h2 class="a" style="--d:1">Todo es <em>tuyo</em> para usar</h2>
   <div class="cols">
@@ -341,7 +330,7 @@ body.pdf #num,body.pdf #notas,body.pdf #indice{display:none!important}
   </div>
 </section>
 
-<section class="slide" data-comando="nexuz --gracias" data-titulo="<em>Gracias</em>" data-notes="[9:35–10:00] Cierre. Termina de teclear el comando y di: «NexuZ filtra y acerca, no juzga. Gracias.» Quédate en esta diapositiva para preguntas."></section>
+<section class="slide" data-comando="nexuz --gracias" data-titulo="<em>Gracias</em>" data-notes="[9:55–10:00 · 5 s] NexuZ filtra y acerca, no juzga. Gracias. (Quédate en esta lámina para las preguntas; la de Referencias es de respaldo y no se habla.)"></section>
 
 <!-- @@REFS@@ -->
 <section class="slide" data-title="Referencias" data-notes="Diapositiva de respaldo, generada desde _compartido/referencias.bib con presentacion/generar_referencias.py.">
@@ -375,6 +364,21 @@ slides.forEach(function(s){
   s.innerHTML='<div class="ventana"><div class="barra"><i></i><i></i><i></i></div><div class="cuerpo"><span class="prompt">$ </span><span class="cmd"></span><span class="cur"></span>'+
    '<div class="tit">'+(s.getAttribute('data-titulo')||'')+'</div></div></div>'+s.innerHTML;
 });
+/* Videos con tramo: data-t="a,b" (segundos). Al entrar a la lámina arranca en a; al llegar a b se pausa y
+   se queda en ese cuadro; clic en el video lo reinicia desde a. Sin data-t: desde 0 hasta el final.
+   En ?pdf=1 cada video se cambia por su póster (img) y se ve la leyenda .solo-pdf. */
+function tramo(v){var t=(v.getAttribute('data-t')||'').split(',').map(parseFloat);
+  return {a:isNaN(t[0])?0:t[0],b:(t.length>1&&!isNaN(t[1]))?t[1]:null};}
+function arranca(v){var r=tramo(v);v._b=r.b;try{v.currentTime=r.a;}catch(e){}v.play().catch(function(){});}
+function vigila(v){if(v.paused||v._b==null)return;
+  if(v.currentTime>=v._b){v.pause();return;}requestAnimationFrame(function(){vigila(v);});}
+[].slice.call(stage.querySelectorAll('video')).forEach(function(v){
+  if(PDF){var im=document.createElement('img');im.src=v.getAttribute('poster')||'';im.alt='Cuadro fijo del video';
+    v.parentNode.replaceChild(im,v);return;}
+  v.addEventListener('play',function(){vigila(v);});
+  v.addEventListener('timeupdate',function(){if(v._b!=null&&v.currentTime>=v._b)v.pause();});   // respaldo si rAF se frena
+  v.addEventListener('click',function(e){e.stopPropagation();if(!v.hasAttribute('controls'))arranca(v);});
+});
 function teclear(s){
   var cmd=s.querySelector('.cmd'),tit=s.querySelector('.tit');if(!cmd)return;
   var txt=s.getAttribute('data-comando'),i=0;clearInterval(s._iv);
@@ -392,7 +396,7 @@ function go(n){
   // animaciones y video arrancan desde cero al llegar (en PDF: último cuadro de la animación)
   s.querySelectorAll('iframe').forEach(function(f){var b=f.getAttribute('src').split('?')[0];f.src=b+(PDF?'?pausa=1':'?r='+Date.now());});
   document.querySelectorAll('video').forEach(function(v){v.pause();});
-  if(!PDF)s.querySelectorAll('video').forEach(function(v){v.currentTime=0;v.play().catch(function(){});});
+  if(!PDF)s.querySelectorAll('video').forEach(arranca);   // respeta el tramo data-t="a,b" (antes: currentTime=0)
   document.getElementById('num').textContent=(cur+1)+' / '+slides.length;
   document.getElementById('posn').textContent='Diapositiva '+(cur+1)+' de '+slides.length+(s.dataset.title?' · '+s.dataset.title:'');
   document.getElementById('ntxt').textContent=s.getAttribute('data-notes')||'(sin notas)';

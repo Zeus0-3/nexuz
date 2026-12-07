@@ -6,64 +6,262 @@
 @font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
 @font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
 html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
-#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;font-family:Atkinson,sans-serif;color:#e8e8ee;overflow:hidden}
+#fondo{position:absolute;left:0;top:0}
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 #tit{position:absolute;left:0;width:1920px;top:70px;text-align:center;font-size:72px;font-weight:700;color:#a78bfa}
 #sub{position:absolute;left:0;width:1920px;top:170px;text-align:center;font-size:40px;color:#9a9aab}
-#linea{position:absolute;left:60px;top:360px;height:8px;width:1800px;background:#23252e;border-radius:4px}
-#relleno{position:absolute;left:60px;top:360px;height:8px;width:0;background:linear-gradient(90deg,#a78bfa,#4fc1ff);border-radius:4px}
-.p{position:absolute;top:300px;width:275px;opacity:0}
-.num{width:128px;height:128px;margin:0 auto;border-radius:50%;background:#15171d;border:6px solid var(--c);color:var(--c);font-size:64px;font-weight:700;line-height:116px;text-align:center;box-shadow:0 0 0 12px #0e0f13}
+.seg{position:absolute;top:366px;height:8px;background:#23252e;border-radius:4px;overflow:hidden}
+.seg i{position:absolute;left:0;top:0;height:8px;width:0;border-radius:4px}
+.p{position:absolute;top:300px;width:275px}
+.num{box-sizing:border-box;width:140px;height:140px;margin:0 auto;border-radius:50%;background:#15171d;border:6px solid var(--c);color:var(--c);font-size:64px;font-weight:700;line-height:128px;text-align:center}
 .n{margin-top:40px;text-align:center;font-size:48px;font-weight:700;color:var(--c)}
 .d{margin-top:16px;text-align:center;font-size:34px;line-height:1.3}
-.m{margin-top:14px;text-align:center;font-family:JBMono,monospace;font-size:32px;color:#9a9aab}
-#frase{position:absolute;left:0;width:1920px;top:880px;text-align:center;font-size:84px;font-weight:700;opacity:0}
-#frase i{font-style:normal;color:#3ddc97}
+.m{margin-top:14px;text-align:center;font-family:JBMono,monospace;font-size:32px;line-height:1.35;color:#9a9aab}
+.m>span{display:block}
+#frase{position:absolute;left:0;width:1920px;top:880px;text-align:center;font-size:84px;font-weight:700}
+#frase span{display:inline-block;white-space:pre}
+#frase .v{color:#3ddc97}
+#chip{position:absolute;left:960px;top:26px;translate:-50% 0;padding:8px 22px;border-radius:999px;border:2px solid var(--c,#a78bfa);color:var(--c,#a78bfa);font-size:30px;font-weight:700;background:rgba(21,23,29,.85)}
+#hud{position:absolute;left:260px;top:846px;width:1400px;box-sizing:border-box;padding:20px 36px;text-align:center;background:rgba(21,23,29,.88);border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#pred{font-size:30px;font-weight:700;color:#9a9aab;letter-spacing:1px;margin-right:14px}
+#preg{font-size:44px;font-weight:700;line-height:1.25}
+#resp{display:grid;margin-top:10px;font-size:44px;line-height:1.25}
+#resp>span{grid-area:1/1}
+#piensa{color:#9a9aab}
+#resT{font-weight:700;color:var(--c,#3ddc97)}
+#frasec{display:none}
+/* Modo capa (?capa=1): fondo transparente y todo en un panel de 760x540 centrado */
+body.capa,body.capa html{background:transparent}
+body.capa #esc{background:transparent}
+body.capa #fondo,body.capa #tit,body.capa #sub,body.capa #frase{display:none}
+#panel{display:none}
+body.capa #panel{display:block;position:absolute;left:580px;top:270px;width:760px;height:540px;box-sizing:border-box;background:rgba(18,20,28,.92);border:1px solid rgba(255,255,255,.08);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}
+body.capa #vista{position:absolute;left:14px;top:0;width:330px;height:540px;overflow:hidden}
+body.capa #col{position:absolute;left:360px;top:0;width:376px;height:540px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+body.capa #chip{position:static;translate:none;align-self:flex-start;font-size:30px}
+body.capa #hud{position:static;width:auto;padding:0;background:none;border:0;box-shadow:none;text-align:left}
+body.capa #pred{display:block;margin:0 0 6px}
+body.capa #preg{font-size:34px}
+body.capa #resp{font-size:34px;margin-top:14px}
+body.capa #frasec{display:block;font-size:40px;font-weight:700;line-height:1.25}
+body.capa #frasec .v{color:#3ddc97}
 </style></head><body>
 <div id="esc">
-<div id="tit">El flujo de NexuZ</div>
-<div id="sub">De una pregunta vaga a una lista de lectura corta</div>
-<div id="linea"></div><div id="relleno"></div>
-<div id="pasos"></div>
-<div id="frase">NexuZ <i>filtra y acerca</i>, no juzga.</div>
+<canvas id="fondo" width="1920" height="1080"></canvas>
+<div id="cam">
+ <div id="tit">El flujo de NexuZ</div>
+ <div id="sub">De una pregunta vaga a una lista de lectura corta</div>
+ <div id="lineas"></div>
+ <div id="pasos"></div>
+ <div id="frase"></div>
+</div>
+<div id="chip"></div>
+<div id="hud"><div><span id="pred">PREDICE:</span><span id="preg"></span></div>
+ <div id="resp"><span id="piensa">Piénsalo…</span><span id="resT"></span></div></div>
+<div id="frasec">NexuZ <span class="v">filtra y acerca</span>, no juzga.</div>
+<div id="panel"><div id="vista"></div><div id="col"></div></div>
 </div>
 <script>
-// Pasos del flujo: nombre, descripción, detalle técnico y color.
+// ===== Ajustes =====
+// Pasos del flujo: nombre, descripción, detalle técnico (líneas) y color. {100} = número que corre.
 const PASOS=[
- ["Pregunta","Escribes lo que quieres estudiar","tu texto libre","#a78bfa"],
- ["Búsqueda","OpenAlex trae unos 100 artículos","~100 docs","#4fc1ff"],
- ["Enfoque","Agrupa y propone una pregunta","TF-IDF<br>K-means<br>1 llamada LLM","#3ddc97"],
- ["Tarjetas","Marcas lo que te sirve en 3 rondas","Rocchio","#ff6b6b"],
- ["Mapa","Conceptos conectados y qué leer primero","grafo + MMR","#a78bfa"],
- ["Exportar","Te llevas tu lista",".md .bib .ris","#3ddc97"]
+ ["Pregunta","Escribes lo que quieres estudiar",["tu texto libre"],"#a78bfa"],
+ ["Búsqueda","OpenAlex trae unos {100} artículos",["~{100} docs"],"#4fc1ff"],
+ ["Enfoque","Agrupa y propone una pregunta",["TF-IDF","K-means","1 llamada LLM"],"#3ddc97"],
+ ["Tarjetas","Marcas lo que te sirve en 3 rondas",["Rocchio"],"#ff6b6b"],
+ ["Mapa","Conceptos conectados y qué leer primero",["grafo + MMR"],"#a78bfa"],
+ ["Exportar","Te llevas tu lista",[".md .bib .ris"],"#3ddc97"]
 ];
-const T0=1500, PASO=3300, T_LINEA=T0+PASOS.length*PASO-1200, T_FRASE=T_LINEA+1500, DUR=T_FRASE+5500;
-window.ANIM_DURACION_MS=DUR;
-const caja=document.getElementById('pasos'), els=[];
-PASOS.forEach((p,i)=>{
-  const d=document.createElement('div');d.className='p';d.style.left=(60+i*(275+30))+'px';d.style.setProperty('--c',p[3]);
-  d.innerHTML=`<div class="num">${i+1}</div><div class="n">${p[0]}</div><div class="d">${p[1]}</div><div class="m">${p[2]}</div>`;
-  caja.appendChild(d);els.push(d);
-});
-const esc=document.getElementById('esc'),rel=document.getElementById('relleno'),fr=document.getElementById('frase');
-function ajusta(){const k=Math.min(innerWidth/1920,innerHeight/1080);
-  esc.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
-addEventListener('resize',ajusta);ajusta();
-const suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-function dibuja(t){
-  // la línea llena avanza hasta el centro de cada círculo conforme aparece el paso
-  let ancho=0;
-  els.forEach((d,i)=>{
-    const a=suave((t-(T0+i*PASO))/700);
-    d.style.opacity=a;d.style.transform=`translateY(${(1-a)*30}px)`;
-    if(a>0) ancho=(i*(275+30)+137)*1+ (i<PASOS.length-1?(275+30)*suave((t-(T0+i*PASO+900))/(PASO-1000)):0);
-  });
-  rel.style.width=Math.min(ancho+(ancho>0?0:0),1800)+'px';
-  if(t>=T0+(PASOS.length-1)*PASO) rel.style.width=(5*305+137)+'px';
-  const f=suave((t-T_FRASE)/1200);fr.style.opacity=f;fr.style.transform=`translateY(${(1-f)*24}px)`;
+// Predice: pregunta corta y respuesta (solo lo que ya dice el flujo; sin cifras de resultados).
+const PREDICE=[
+ ["¿Tu pregunta tiene que ser perfecta?","No: puede ser vaga. NexuZ te ayuda a enfocarla."],
+ ["¿Cuántos artículos crees que trae OpenAlex?","Unos 100: muchos para leerlos uno por uno."],
+ ["¿Cuántas veces le pregunta NexuZ al LLM?","Una sola vez. Agrupar lo hacen TF-IDF y K-means."],
+ ["¿Qué hace NexuZ con lo que marcas?","Rocchio acerca la búsqueda a lo que te sirve."],
+ ["¿Por qué no leer solo los más parecidos?","Saldrían repetidos. MMR elige relevantes y distintos."],
+ ["¿En qué formatos te llevas tu lista?",".md para leer; .bib y .ris para tu gestor de citas."]
+];
+const NOMBRES=["pregunta","busqueda","enfoque","tarjetas","mapa","exportar"];
+// Tiempos (ms). Cada momento dura MOM; L = instantes dentro del momento.
+const T0=2000, MOM=13000, T_FRASE=T0+PASOS.length*MOM, DUR=T_FRASE+5500;
+const L={linea:[0,700],pop:[350,1050],foco:[1000,1600],zoom:[1000,2200],casc:1450,cuenta:[1700,2600],
+         preg:5200,resp:8700,sale:12000,fin:MOM};
+const ZOOM=1.45;               // escala de la cámara al acercarse (pantalla completa)
+const CAPA_K=[0.94,1.04];      // escala de la cámara dentro del panel (modo capa): lejos, cerca
+
+window.MOMENTOS={};
+NOMBRES.forEach((n,i)=>window.MOMENTOS[n]=[T0+i*MOM,T0+(i+1)*MOM]);
+
+// ===== Parámetros de la URL =====
+const Q=new URLSearchParams(location.search);
+const CAPA=Q.get('capa')==='1';
+const MOM_SEL=window.MOMENTOS[Q.get('momento')]||null;
+const INI=MOM_SEL?MOM_SEL[0]:0, FIN=MOM_SEL?MOM_SEL[1]:DUR;
+window.ANIM_DURACION_MS=FIN-INI;
+if(CAPA){document.body.classList.add('capa');document.documentElement.style.background='transparent';}
+
+// ===== Utilidades (sin azar: semilla fija) =====
+const cl=x=>Math.max(0,Math.min(1,x));
+const tramo=(u,a,b)=>cl((u-a)/(b-a));
+const eob=x=>{x=cl(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);}; // rebote ligero
+const eib=x=>{x=cl(x);const c1=1.70158,c3=c1+1;return c3*x*x*x-c1*x*x;};                          // anticipación
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;};
+const resp=(t,per,fase)=>Math.sin(2*Math.PI*t/per+(fase||0));   // respiración
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}
+function mezcla(h1,h2,a){const p=parseInt(h1.slice(1),16),q=parseInt(h2.slice(1),16);
+  const c=s=>Math.round(((p>>s)&255)*(1-a)+((q>>s)&255)*a);return `rgb(${c(16)},${c(8)},${c(0)})`;}
+let semilla=20261206;
+function azar(){semilla|=0;semilla=semilla+0x6D2B79F5|0;let r=Math.imul(semilla^semilla>>>15,1|semilla);
+  r=r+Math.imul(r^r>>>7,61|r)^r;return((r^r>>>14)>>>0)/4294967296;}
+
+// ===== Construcción =====
+const $=id=>document.getElementById(id);
+const CX=i=>60+i*305+137.5, CY=370, R=70;
+const cajaL=$('lineas'), cajaP=$('pasos'), segs=[], pasos=[];
+// segmentos de línea: 0 = entrada, 1..5 entre pasos, 6 = salida
+for(let j=0;j<=PASOS.length;j++){
+  const x0=j===0?60:CX(j-1)+R, x1=j===PASOS.length?1860:CX(j)-R;
+  const s=document.createElement('div');s.className='seg';s.style.left=x0+'px';s.style.width=(x1-x0)+'px';
+  const f=document.createElement('i');
+  const c0=PASOS[Math.max(0,j-1)][3], c1=PASOS[Math.min(PASOS.length-1,j)][3];
+  f.style.background=`linear-gradient(90deg,${c0},${c1})`;s.appendChild(f);cajaL.appendChild(s);segs.push({s,f});
 }
-const pausa=new URLSearchParams(location.search).get('pausa')==='1';
-const tq=new URLSearchParams(location.search).get('t');
-if(pausa){dibuja(DUR);window.ANIM_LISTA=true;}
-else if(tq!==null){dibuja(+tq);window.ANIM_LISTA=true;}
-else{const t0=performance.now();(function f(){const t=performance.now()-t0;dibuja(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(f);else window.ANIM_LISTA=true;})();}
+const conCuenta=txt=>txt.replace(/\{(\d+)\}/g,'<span class="cnt" data-n="$1">$1</span>');
+PASOS.forEach((p,i)=>{
+  const d=document.createElement('div');d.className='p';d.style.left=(60+i*305)+'px';d.style.setProperty('--c',p[3]);
+  d.innerHTML=`<div class="num">${i+1}</div><div class="n">${p[0]}</div><div class="d">${conCuenta(p[1])}</div>`+
+    `<div class="m">${p[2].map(l=>`<span>${conCuenta(l)}</span>`).join('')}</div>`;
+  cajaP.appendChild(d);
+  const m=d.querySelector('.m');
+  pasos.push({d,num:d.querySelector('.num'),n:d.querySelector('.n'),desc:d.querySelector('.d'),m,
+    partes:[d.querySelector('.n'),d.querySelector('.d'),...m.children],cnt:[...d.querySelectorAll('.cnt')]});
+});
+// frase final, palabra por palabra
+const FRASE=[["NexuZ ",""],["filtra ","v"],["y ","v"],["acerca","v"],[", ",""],["no ",""],["juzga.",""]];
+const palabras=FRASE.map(([w,c])=>{const s=document.createElement('span');s.textContent=w;if(c)s.className=c;$('frase').appendChild(s);return s;});
+// modo capa: la cámara va dentro de la vista del panel y el texto a la columna derecha
+if(CAPA){$('vista').appendChild($('cam'));['chip','hud','frasec'].forEach(id=>$('col').appendChild($(id)));}
+
+// fondo: dos manchas de color que derivan y partículas tenues (semilla fija)
+const ctx=$('fondo').getContext('2d');
+const PART=Array.from({length:46},()=>({x:azar()*1920,y:azar()*1080,v:6+azar()*14,r:1.2+azar()*2.2,a:.06+azar()*.12,f:azar()*6.28}));
+function fondo(t){
+  ctx.fillStyle='#0e0f13';ctx.fillRect(0,0,1920,1080);
+  const manchas=[[960+380*Math.sin(t/17000),330+140*Math.cos(t/13000),'#a78bfa',.10],
+                 [1300-420*Math.cos(t/19000),760+120*Math.sin(t/15000),'#4fc1ff',.07]];
+  manchas.forEach(([x,y,c,a])=>{const g=ctx.createRadialGradient(x,y,0,x,y,900);
+    g.addColorStop(0,rgba(c,a));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);});
+  PART.forEach(p=>{const y=((p.y-p.v*t/1000)%1080+1080)%1080, x=p.x+18*Math.sin(t/4000+p.f);
+    ctx.fillStyle=`rgba(232,232,238,${p.a*(0.7+0.3*Math.sin(t/3000+p.f))})`;
+    ctx.beginPath();ctx.arc(x,y,p.r,0,6.283);ctx.fill();});
+}
+
+function ajusta(){const k=Math.min(innerWidth/1920,innerHeight/1080);
+  $('esc').style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`;}
+addEventListener('resize',ajusta);ajusta();
+
+// ===== Dibujo de un instante t (ms desde el inicio de la animación completa) =====
+function dibuja(t){
+  let k,u;                                   // k = momento activo (-1 intro, 6 cierre); u = ms dentro de él
+  if(t<T0){k=-1;u=t;} else if(t>=T_FRASE){k=PASOS.length;u=t-T_FRASE;} else {k=Math.floor((t-T0)/MOM);u=t-T0-k*MOM;}
+  const act=k>=0&&k<PASOS.length;
+  const foco=act?eio(tramo(u,...L.foco))*(1-eio(tramo(u,L.sale,L.sale+800))):0;
+  const z=act?eio(tramo(u,...L.zoom))*(1-eio(tramo(u,L.sale,L.fin))):0;
+  if(!CAPA) fondo(t);
+
+  // título (intro con rebote) y foco
+  const ti=eob(tramo(t,0,800)), su=eob(tramo(t,150,950));
+  $('tit').style.opacity=tramo(t,0,400)*(1-.6*foco);$('tit').style.transform=`translateY(${(1-ti)*30}px)`;
+  $('sub').style.opacity=tramo(t,150,550)*(1-.6*foco);$('sub').style.transform=`translateY(${(1-su)*30}px)`;
+
+  // línea: cada momento llena el tramo que llega a su paso; el cierre llena la salida
+  segs.forEach((g,j)=>{
+    const a=j<k?1:j>k?0:eio(k===PASOS.length?tramo(u,0,900):tramo(u,...L.linea));
+    g.f.style.width=(a*100)+'%';g.s.style.opacity=1-.6*foco;
+  });
+
+  // pasos
+  pasos.forEach((p,i)=>{
+    const yo=i===k;
+    const aNum=i<k?1:i>k?0:tramo(u,...L.pop);
+    const respira=1+.012*resp(t,4000,i*1.1);
+    p.num.style.opacity=cl(aNum*1.6);
+    p.num.style.transform=`scale(${(0.55+0.45*eob(aNum))*respira})`;
+    p.partes.forEach((e,j)=>{
+      const a=i<k?1:i>k?0:tramo(u,L.casc+j*80,L.casc+j*80+600);
+      e.style.opacity=cl(a*1.5);e.style.transform=`translateY(${(1-eob(a))*34}px)`;
+    });
+    p.cnt.forEach(c=>{const n=+c.dataset.n;
+      c.textContent=i<k?n:i>k?0:Math.round(n*eio(tramo(u,...L.cuenta)));});
+    p.d.style.opacity=CAPA?(i===(k<0?0:Math.min(k,PASOS.length-1))?1:0):(yo?1:1-.6*foco);   // en capa solo se ve el paso del momento
+    // foco: halo que respira en el paso que se explica
+    const h=yo?foco:0, col=PASOS[i][3];
+    p.num.style.boxShadow=h>0?`0 0 ${34+10*resp(t,3500)}px ${rgba(col,.55*h)}, inset 0 0 22px ${rgba(col,.25*h)}`:'none';
+    p.n.style.textShadow=h>0?`0 0 22px ${rgba(col,.6*h)}`:'none';
+    // al revelar la respuesta, el detalle técnico se enciende
+    const g=yo?eio(tramo(u,L.resp,L.resp+600))*(1-tramo(u,L.sale,L.sale+600)):0;
+    p.m.style.color=mezcla('#9a9aab',col,g);p.m.style.textShadow=g>0?`0 0 18px ${rgba(col,.7*g)}`:'none';
+  });
+
+  // cámara interna: se acerca al paso activo y regresa
+  const iz=act?k:(k<0?0:PASOS.length-1);
+  const P=[CX(iz),CAPA?545:300];
+  let s,tx,ty;
+  if(!CAPA){
+    s=(1+(ZOOM-1)*z)*(1+.004*z*resp(t,4500));
+    const qx=P[0]+z*(960-P[0]), qy=P[1]+z*(110-P[1]);   // el borde de arriba del paso queda en y=110
+    tx=qx-s*P[0];ty=qy-s*P[1];
+  } else {
+    s=CAPA_K[0]+(CAPA_K[1]-CAPA_K[0])*z;
+    tx=165-s*P[0];ty=270-s*P[1];
+  }
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+
+  // etiqueta «Paso N de 6»
+  const chip=$('chip');
+  if(act){
+    chip.textContent=`Paso ${k+1} de ${PASOS.length}`;chip.style.setProperty('--c',PASOS[k][3]);
+    const c0=CAPA?0:L.zoom[1]-300;   // en pantalla completa entra ya con la cámara cerca (no tapa el subtítulo)
+    const e=eob(tramo(u,c0,c0+500)), sal=tramo(u,L.sale,L.sale+300);
+    chip.style.opacity=tramo(u,c0,c0+300)*(1-sal);chip.style.transform=`translateY(${(1-e)*-20+eib(sal)*-30}px)`;
+  } else if(CAPA&&k<0){
+    chip.textContent='El flujo de NexuZ';chip.style.setProperty('--c','#a78bfa');
+    chip.style.opacity=tramo(t,0,400);chip.style.transform=`translateY(${(1-ti)*-20}px)`;
+  } else chip.style.opacity=0;
+
+  // Predice: pregunta, ~3 s para pensar, respuesta
+  const hud=$('hud');
+  if(act){
+    $('preg').textContent=PREDICE[k][0];$('resT').innerHTML=PREDICE[k][1].replace(/(\S+-\S+)/g,'<span style="white-space:nowrap">$1</span>');
+    hud.style.setProperty('--c',PASOS[k][3]);
+    const e=eob(tramo(u,L.preg,L.preg+500)), sal=tramo(u,L.sale,L.sale+450);
+    hud.style.opacity=tramo(u,L.preg,L.preg+300)*(1-sal);
+    hud.style.transform=`translateY(${(1-e)*40+eib(sal)*60}px)`;
+    const r=tramo(u,L.resp,L.resp+600);
+    $('piensa').style.opacity=(1-cl(r*2))*(.55+.35*resp(t,1600));
+    $('resT').style.opacity=cl(r*1.6);
+    $('resT').style.transform=`translateY(${(1-eob(r))*18}px) scale(${.92+.08*eob(r)})`;
+  } else hud.style.opacity=0;
+
+  // cierre: la frase entra palabra por palabra (cascada con rebote) y respira
+  const cierre=k===PASOS.length;
+  palabras.forEach((w,j)=>{
+    const a=cierre?tramo(u,700+j*80,700+j*80+650):0;
+    w.style.opacity=cl(a*1.5);w.style.transform=`translateY(${(1-eob(a))*40}px)`;
+    if(w.className==='v')w.style.textShadow=cierre?`0 0 ${20+8*resp(t,3800)}px ${rgba('#3ddc97',.35*cl(a))}`:'none';
+  });
+  const fc=$('frasec'),af=cierre?eob(tramo(u,700,1300)):0;
+  if(CAPA)fc.style.display=cierre?'block':'none';
+  fc.style.opacity=cierre?tramo(u,700,1000):0;fc.style.transform=`translateY(${(1-af)*30}px)`;
+}
+
+// ===== Arranque: ?pausa=1 último cuadro; ?t=<ms> un instante (relativo al momento si hay ?momento=) =====
+window.dibujaEn=ms=>dibuja(INI+ms);
+const tq=Q.get('t');
+if(Q.get('pausa')==='1'){dibuja(FIN);window.ANIM_LISTA=true;}
+else if(tq!==null){dibuja(INI+Math.min(+tq,FIN-INI));window.ANIM_LISTA=true;}
+else{const t0=performance.now();
+  (function f(){const t=performance.now()-t0;dibuja(INI+Math.min(t,FIN-INI));
+    if(t<FIN-INI)requestAnimationFrame(f);else{dibuja(FIN);window.ANIM_LISTA=true;}})();}
 </script></body></html>

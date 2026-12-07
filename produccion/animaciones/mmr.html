@@ -6,17 +6,22 @@
 @font-face{font-family:JBMono;font-weight:400;src:url(../../web/fuentes/JetBrainsMono-400.woff2) format("woff2")}
 @font-face{font-family:JBMono;font-weight:600;src:url(../../web/fuentes/JetBrainsMono-600.woff2) format("woff2")}
 html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
-#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13}
+html.capa,html.capa body{background:transparent}
+#esc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 canvas{position:absolute;left:0;top:0}
 </style></head><body>
 <div id="esc"><canvas id="c" width="1920" height="1080"></canvas></div>
 <script>
-// Ejemplo ilustrativo: relevancias y parecidos inventados solo para mostrar la idea (no son datos medidos)
+const q=new URLSearchParams(location.search);
+const CAPA=q.get("capa")==="1";
+if(CAPA)document.documentElement.classList.add("capa");
+
+// ---------- Datos: ejemplo ilustrativo, relevancias y parecidos inventados (no son datos medidos) ----------
 const LAMBDA=0.7;                       // mismo valor que lambda_ en v3/aprender.py
 const N=["A","B","C","D","E","F"], REL=[0.90,0.88,0.80,0.78,0.70,0.65];
 const S=[[1,.90,.20,.25,.15,.10],[.90,1,.20,.22,.18,.10],[.20,.20,1,.85,.20,.15],[.25,.22,.85,1,.20,.12],[.15,.18,.20,.20,1,.30],[.10,.10,.15,.12,.30,1]];
 const RONDAS=4;
-// MMR real: en cada ronda guarda puntajes y penalizaciones
+// MMR real: en cada ronda guarda puntajes y penalizaciones (misma regla que v3/aprender.py)
 const rondas=[]; let elegidos=[];
 for(let r=0;r<RONDAS;r++){
   const f=[]; for(let i=0;i<6;i++){ if(elegidos.includes(i))continue;
@@ -25,96 +30,360 @@ for(let r=0;r<RONDAS;r++){
   const gana=f.reduce((a,b)=>b.sc>a.sc?b:a).i;
   rondas.push({prev:elegidos.slice(),f,gana}); elegidos=elegidos.concat(gana);
 }
-// Línea de tiempo (ms)
-const T_INI=3000, T_R=6200, T_FIN=4000, DUR=T_INI+RONDAS*T_R+T_FIN;
-window.ANIM_DURACION_MS=DUR;
+const fx=x=>x.toFixed(2), L1=LAMBDA.toFixed(1), L2=(1-LAMBDA).toFixed(1);
+const enR=(r,i)=>rondas[r].f.find(o=>o.i===i);
+const G=rondas.map(R=>R.gana);                              // ganador de cada ronda
+const rival=r=>rondas[r].f.filter(o=>o.i!==G[r]).reduce((a,b)=>REL[b.i]>REL[a.i]?b:a).i;  // el más relevante que pierde
+function castigada(r){const u=rondas[r].prev[rondas[r].prev.length-1];   // la más castigada por el último elegido
+  return rondas[r].f.filter(o=>o.vs===u).reduce((a,b)=>b.pen>a.pen?b:a);}
+const ORD=[0,1,2,3,4,5].sort((a,b)=>REL[b]-REL[a]);
+const FUERA=[0,1,2,3,4,5].filter(i=>!elegidos.includes(i));
+
+// ---------- Momentos y línea de tiempo (ms) ----------
+const M={candidatos:[0,12000],ronda:[12000,24500],penaliza:[24500,37500],lista:[37500,51500]};
+window.MOMENTOS=M;
+const R0=M.ronda[0], P=M.penaliza[0], L=M.lista[0], DUR_TOTAL=M.lista[1];
+const T_FILAS=400, T_REL=800;                               // entrada de filas y conteo de relevancias
+const T_SC=[R0+4100,P+900,L+600,L+6100];                    // cambio de puntajes de cada ronda
+const T_GANA=[R0+9600,P+9500,L+4900,L+10200];               // el ganador de cada ronda entra a la lista
+const Y0=255, DY=128;                                       // filas (pantalla completa)
+const yMedio=fs=>fs.reduce((a,i)=>a+Y0+i*DY,0)/fs.length;
+const c1=castigada(1), c2=castigada(2);
+// Acercamientos: a = empieza a entrar (600 ms), b = empieza a salir (600 ms)
+const ZOOMS=[
+  {a:2300,b:5200,s:1.2,cx:800,cy:620,foco:"filas",filas:null},
+  {a:R0+600,b:R0+3500,s:1.6,cx:1570,cy:330,foco:"panel"},
+  {a:P+2100,b:P+5600,s:1.5,cx:640,cy:yMedio([c1.vs,c1.i]),foco:"filas",filas:[c1.vs,c1.i]},
+  // cy=720 (tope inferior): C y D arriba, franja de abajo libre para la leyenda
+  {a:L+1500,b:L+4300,s:1.5,cx:640,cy:720,foco:"filas",filas:[c2.vs,c2.i]}];
+const calc=o=>L1+"×"+fx(REL[o.i])+" − "+L2+"×"+fx(S[o.i][o.vs])+" = "+fx(o.sc);
+const LEYENDAS=[
+  {a:2600,b:5200,l:[["La barra azul y su número: la relevancia de cada candidato.",0,"#e8e8ee"]]},
+  {a:R0+900,b:R0+3500,l:[["Ronda 1: aún no hay elegidos, así que parecido_máx = 0.",0,"#e8e8ee"],["puntaje = "+L1+" × relevancia",1,"#4fc1ff"]]},
+  {a:P+2400,b:P+5600,arriba:1,l:[[N[c1.i]+" se parece a "+N[c1.vs]+" ("+fx(S[c1.i][c1.vs])+"), que ya está elegido:",0,"#e8e8ee"],[calc(c1),1,"#ff6b6b"]]},
+  {a:L+1800,b:L+4300,l:[[N[c2.i]+" se parece a "+N[c2.vs]+" ("+fx(S[c2.i][c2.vs])+"), que ya está elegido:",0,"#e8e8ee"],[calc(c2),1,"#ff6b6b"]]}];
+// Tarjetas del panel derecho: texto o pregunta (con pausa para pensar y respuesta). b = empieza a salir.
+const r1=rival(1), r3=rival(3);
+const TARJETAS=[
+  {a:5800,b:11700,q:"Si solo contara la relevancia, ¿cuáles dos entrarían primero?",think:[6000,9000],
+    ans:[N[ORD[0]]+" y "+N[ORD[1]]+".","Pero "+N[ORD[1]]+" se parece a "+N[ORD[0]]+" en "+fx(S[ORD[1]][ORD[0]])+": casi repetidos."]},
+  {a:R0+3900,b:R0+6150,txt:"Sin elegidos, puntaje = "+L1+" × relevancia: el orden no cambia."},
+  {a:R0+6400,b:R0+12250,q:"¿Quién gana la ronda 1?",think:[R0+6600,R0+9600],
+    ans:[N[G[0]]+", con "+fx(enR(0,G[0]).sc)+".","Entra a la lista."]},
+  {a:P+200,b:P+6000,txt:N[G[0]]+" ya está en la lista. Ahora cada uno se compara con "+N[G[0]]+"."},
+  {a:P+6300,b:P+12700,q:"¿Quién gana ahora: "+N[r1]+" o "+N[G[1]]+"?",think:[P+6500,P+9500],
+    ans:[N[G[1]]+", con "+fx(enR(1,G[1]).sc)+".",N[r1]+" cayó a "+fx(enR(1,r1).sc)+" por parecerse a "+N[enR(1,r1).vs]+"."]},
+  {a:L+200,b:L+4600,txt:"Ahora cada uno se compara con "+N[G[0]]+" y con "+N[G[1]]+"."},
+  {a:L+4900,b:L+6800,txt:"Gana "+N[G[2]]+" con "+fx(enR(2,G[2]).sc)+". Entra a la lista.",col:"#3ddc97"},
+  {a:L+7000,b:Infinity,q:"Última ronda: ¿entra "+N[r3]+" o "+N[G[3]]+"?",think:[L+7200,L+10200],
+    ans:[N[G[3]]+": "+fx(enR(3,G[3]).sc)+" contra "+fx(enR(3,r3).sc)+" de "+N[r3]+"."],
+    fin:{a:L+11000,l:[[FUERA.map(i=>N[i]).join(" y ")+" quedan fuera: se parecen mucho a "+FUERA.map(i=>N[enR(RONDAS-1,i).vs]).join(" y a ")+".",36,400,"#e8e8ee"],
+                     ["Lista final: "+elegidos.map(i=>N[i]).join(", ")+".",36,700,"#e8e8ee"],["Relevante y variada.",44,700,"#3ddc97"]],
+         lc:[["Lista final: "+elegidos.map(i=>N[i]).join(", ")+".",700,"#e8e8ee"],
+             [FUERA.map(i=>N[i]).join(" y ")+" fuera: se parecen a "+FUERA.map(i=>N[enR(RONDAS-1,i).vs]).join(" y a ")+".",400,"#e8e8ee"],
+             ["Relevante y variada.",700,"#3ddc97"]]}}];
+// Foco: estas filas brillan, las demás bajan a ~40 %
+const FOCOS=[
+  {a:9000,b:11700,filas:[ORD[0],ORD[1]]},
+  {a:R0+9600,b:R0+12250,filas:[G[0]]},
+  {a:P+2100,b:P+5600,filas:[c1.vs,c1.i],fuerte:1},
+  {a:P+9500,b:P+12700,filas:[G[1],r1]},
+  {a:L+1500,b:L+4300,filas:[c2.vs,c2.i],fuerte:1},
+  {a:L+4900,b:L+6800,filas:[G[2]]},
+  {a:L+10200,b:L+11000,filas:[G[3],r3]},
+  {a:L+11000,b:Infinity,filas:elegidos.slice()}];
+const CABECERAS=[[0,"Los candidatos"],[R0,"Ronda 1 de "+RONDAS],[P,"Ronda 2 de "+RONDAS],[L,"Ronda 3 de "+RONDAS],[L+6000,"Ronda 4 de "+RONDAS]];
+
+// ---------- Herramientas ----------
 const cv=document.getElementById('c'), g=cv.getContext('2d');
-const cl=t=>Math.max(0,Math.min(1,t)), ease=t=>{t=cl(t);return t*t*(3-2*t)};
+const cl=t=>Math.max(0,Math.min(1,t));
+const eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};          // cámara y números
+const oBack=t=>{t=cl(t);const a=1.70158,c=a+1;return 1+c*Math.pow(t-1,3)+a*Math.pow(t-1,2)};  // entrada con rebote
+const iBack=t=>{t=cl(t);const a=1.70158,c=a+1;return c*t*t*t-a*t*t};          // salida con anticipación
+const resp=(t,ph,amp)=>1+amp*Math.sin(2*Math.PI*t/4000+ph);                  // respiración (4 s)
 const AZ="#4fc1ff",VE="#3ddc97",RO="#ff6b6b",MO="#a78bfa",TX="#e8e8ee",GR="#9a9aab";
 const ATK="Atkinson, sans-serif", MONO="JBMono, monospace";
-const BX=400, BW=520, Y0=255, DY=128, BH=56;
 function txt(s,x,y,sz,col,fam,w,al){g.font=(w||400)+" "+sz+"px "+fam;g.fillStyle=col;g.textAlign=al||"left";g.textBaseline="middle";g.fillText(s,x,y);}
-function dibuja(t){
-  g.clearRect(0,0,1920,1080); g.fillStyle="#0e0f13"; g.fillRect(0,0,1920,1080);
-  txt("MMR: relevante pero distinto",80,95,64,MO,ATK,700);
-  txt("Ejemplo ilustrativo, los números son inventados",80,160,32,GR,ATK);
-  // ronda actual y fase
-  const tr=t-T_INI, fin=tr>=RONDAS*T_R;
-  const r=fin?RONDAS-1:Math.max(0,Math.floor(tr/T_R)), loc=fin?T_R:Math.max(0,tr-r*T_R);
-  const R=rondas[r];
-  const fA=ease(loc/900), fB=ease((loc-1500)/1800), fC=ease((loc-3700)/700);
-  const intro=t<T_INI;
-  const mostrado=intro?0:1;
-  // filas
-  for(let i=0;i<6;i++){
-    const y=Y0+i*DY, fila=R.f.find(o=>o.i===i), ord=elegidos.indexOf(i);
-    const ya=R.prev.includes(i)||(fin&&elegidos.includes(i)), esGana=i===R.gana&&!fin;
-    const pick=ya||(esGana&&fC>0);
-    const aparece=intro?ease((t-i*250)/700):1;
-    g.globalAlpha=aparece;
-    if(pick){g.strokeStyle=VE;g.lineWidth=4;g.fillStyle="rgba(61,220,151,"+(ya?0.10:0.10*fC)+")";g.beginPath();g.roundRect(60,y-52,1120,104,16);g.fill();
-      g.globalAlpha=aparece*(ya?1:fC);g.stroke();g.globalAlpha=aparece;}
-    txt("Candidato "+N[i],90,y,40,pick?VE:TX,ATK,700);
-    g.fillStyle="#1b1d25";g.fillRect(BX,y-BH/2,BW,BH);
-    const esc=BW/LAMBDA;               // 1.0 de relevancia ocupa BW/0.7
-    if(ya){
-      g.fillStyle=VE;g.fillRect(BX,y-BH/2,LAMBDA*REL[i]*esc,BH);
-      txt("elegido "+(ord+1),BX+BW+25,y,36,VE,ATK,700);
-      txt("",0,0,1,VE,ATK);
-    }else if(fila){
-      const b=fila.base*esc, pen=fila.pen*esc*ease(fB>0?fB:0), sc=b-pen;
-      g.fillStyle="rgba(79,193,255,0.28)";g.fillRect(BX,y-BH/2,b,BH);   // relevancia sin penalizar
-      g.fillStyle=AZ;g.fillRect(BX,y-BH/2,fA*sc+(1-fA)*0,BH);
-      if(fA<1){g.fillStyle=AZ;g.fillRect(BX,y-BH/2,fA*b-(fA*pen),BH);}
-      if(pen>0.5){g.fillStyle=RO;g.fillRect(BX+sc,y-BH/2,pen,BH);}
-      const num=(fila.base-fila.pen*ease(fB)).toFixed(2);
-      txt(num,BX+BW+25,y,36,esGana&&fC>0?VE:TX,MONO,600);
-      if(fila.pen>0&&fB>0.3){g.globalAlpha=aparece*cl((fB-0.3)/0.4);
-        txt("se parece a "+N[fila.vs]+" ("+S[i][fila.vs].toFixed(2)+")",BX,y+46,32,RO,ATK);g.globalAlpha=aparece;}
-    }
-    g.globalAlpha=1;
+function ancho(s,sz,fam,w){g.font=(w||400)+" "+sz+"px "+fam;return g.measureText(s).width;}
+function lineas(s,sz,w,fam,peso){g.font=(peso||400)+" "+sz+"px "+fam;const out=[];let l="";
+  for(const p of s.split(" ")){const t=l?l+" "+p:p;if(g.measureText(t).width>w&&l){out.push(l);l=p;}else l=t;}
+  out.push(l);return out;}
+function entra(t,a,d){return {k:oBack((t-a)/(d||600)),al:cl((t-a)/((d||600)*0.5))};}
+function sale(t,b){const k=cl((t-b)/300);return {dx:-70*iBack(k),al:1-k*k};}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rnd=mulberry(20261206);
+const PART=Array.from({length:46},()=>({x:rnd()*1920,y:rnd()*1080,r:1+rnd()*2.2,vx:(rnd()-.5)*14,vy:-4-rnd()*8,ph:rnd()*6.28}));
+
+// ---------- Estado (igual para pantalla completa y capa) ----------
+function estadoFila(i,t){
+  for(let r=0;r<RONDAS;r++) if(G[r]===i){ if(t>=T_GANA[r]) return {eleg:r,tE:T_GANA[r],v:enR(r,i).sc}; break; }
+  let base=REL[i]*eio((t-T_REL-i*80)/900), ghost=0, pen=0, lab=null, labPrev=null, eLab=1;
+  const k0=eio((t-T_SC[0]-i*70)/900);
+  if(k0>0){ghost=REL[i];base=REL[i]+(LAMBDA*REL[i]-REL[i])*k0;}
+  for(let r=1;r<RONDAS;r++){
+    const o=enR(r,i); if(!o)break;
+    const e=eio((t-T_SC[r]-rondas[r].f.indexOf(o)*80)/900); if(e<=0)break;
+    const pp=r>1?enR(r-1,i).pen:0;
+    pen=pp+(o.pen-pp)*e; labPrev=lab; lab={vs:o.vs,s:S[i][o.vs]}; eLab=e;
   }
-  // panel derecho
-  const X=1290;
-  txt("puntaje = λ·relevancia",X,260,36,AZ,MONO,600);
-  txt("− (1−λ)·parecido_máx",X,310,36,RO,MONO,600);
-  txt("λ = 0.7",X,385,48,MO,MONO,600);
-  g.strokeStyle="#2a2c37";g.lineWidth=2;g.beginPath();g.moveTo(X,440);g.lineTo(1850,440);g.stroke();
-  if(intro){
-    wrap("Cada candidato trae su relevancia: la barra azul.",X,500,560,40,TX);
-  }else if(fin){
-    wrap("Lista final: A, C, E, F. B y D quedaron fuera porque se parecen mucho a A y a C.",X,500,560,40,TX);
-    txt("Relevante y variada.",X,800,44,VE,ATK,700);
-  }else{
-    txt("Ronda "+(r+1)+" de "+RONDAS,X,490,44,MO,ATK,700);
-    const pe=R.f.filter(o=>o.pen>0).reduce((a,b)=>(!a||b.pen>a.pen)?b:a,null);
-    const win=R.f.find(o=>o.i===R.gana);
-    if(loc<1500) wrap("Se calcula el puntaje de cada candidato que falta.",X,550,560,40,TX);
-    else if(loc<3700){
-      if(!pe) wrap("Todavía no hay elegidos, así que no hay penalización.",X,550,560,40,TX);
-      else{ wrap("El Candidato "+N[pe.i]+" se parece mucho a "+N[pe.vs]+", que ya está elegido: su puntaje baja.",X,550,560,40,TX);
-        txt("0.7×"+REL[pe.i].toFixed(2)+" − 0.3×"+S[pe.i][pe.vs].toFixed(2),X,780,36,RO,MONO,600);
-        txt("= "+pe.sc.toFixed(2),X,830,36,RO,MONO,600);}
-    }else{
-      wrap("Gana el Candidato "+N[R.gana]+" con "+win.sc.toFixed(2)+". Entra a la lista.",X,550,560,40,VE);
-      if(R.prev.length>0&&R.f.some(o=>o.pen>0)){const salto=rondas[r].f.reduce((a,b)=>b.sc>a.sc?b:a);}
-    }
-  }
-  // título de progreso
+  return {eleg:-1,v:base-pen,base,ghost,pen,lab,labPrev,eLab};
+}
+function zoomEn(t){
+  for(const Z of ZOOMS) if(t>=Z.a&&t<Z.b+600) return {z:t<Z.b?eio((t-Z.a)/600):1-eio((t-Z.b)/600),Z};
+  return {z:0,Z:null};
+}
+function focos(t){
+  const al=[1,1,1,1,1,1], br=[0,0,0,0,0,0];
+  for(const f of FOCOS){const k=t<f.a?0:(t<f.b?eio((t-f.a)/300):1-eio((t-f.b)/300)); if(k<=0)continue;
+    for(let i=0;i<6;i++){ if(f.filas.includes(i)) br[i]=Math.max(br[i],k); else al[i]=Math.min(al[i],1-(f.fuerte?0.85:0.6)*k);} }
+  return {al,br};
+}
+function leyendaEn(t){
+  for(const Ly of LEYENDAS) if(t>=Ly.a&&t<Ly.b+300){const e=entra(t,Ly.a,500), s=sale(t,Ly.b);return {Ly,k:e.k,al:Math.min(e.al,s.al),dx:s.dx};}
+  return null;
+}
+function tarjetaEn(t){
+  for(const C of TARJETAS) if(t>=C.a&&t<C.b+300){const e=entra(t,C.a,600), s=sale(t,C.b);return {C,dx:40*(1-e.k)+s.dx,al:Math.min(e.al,s.al)};}
+  return null;
+}
+function cabecera(t){let c=CABECERAS[0];for(const h of CABECERAS) if(t>=h[0]) c=h;return c;}
+const etiqueta=(lb,cmp)=>cmp?"≈"+N[lb.vs]+" "+fx(lb.s):"se parece a "+N[lb.vs]+" ("+fx(lb.s)+")";
+
+// ---------- Pantalla completa (1920×1080) ----------
+const BX=400, BW=520, BH=56;              // BW = 1.0 de relevancia
+function fondo(t){
+  g.fillStyle="#0e0f13";g.fillRect(0,0,1920,1080);
+  const blobs=[[960+420*Math.sin(t/9000),540+240*Math.cos(t/11000),"167,139,250",0.08],[1500+300*Math.cos(t/13000),300+200*Math.sin(t/10000),"79,193,255",0.05]];
+  for(const b of blobs){const rg=g.createRadialGradient(b[0],b[1],0,b[0],b[1],900);rg.addColorStop(0,"rgba("+b[2]+","+b[3]+")");rg.addColorStop(1,"rgba("+b[2]+",0)");g.fillStyle=rg;g.fillRect(0,0,1920,1080);}
+  for(const p of PART){const x=((p.x+p.vx*t/1000)%1920+1920)%1920, y=((p.y+p.vy*t/1000)%1080+1080)%1080;
+    g.globalAlpha=0.10+0.07*Math.sin(t/1700+p.ph);g.fillStyle="#b8b2ff";g.beginPath();g.arc(x,y,p.r,0,6.283);g.fill();}
   g.globalAlpha=1;
 }
-function wrap(s,x,y,w,sz,col){
-  g.font="400 "+sz+"px "+ATK;const pal=s.split(" ");let l="",yy=y;
-  for(const p of pal){const t=l?l+" "+p:p; if(g.measureText(t).width>w&&l){txt(l,x,yy,sz,col,ATK);yy+=sz*1.35;l=p;}else l=t;}
-  txt(l,x,yy,sz,col,ATK);
+function filaCompleta(i,t,F,alGrupo,fc){
+  const y=Y0+i*DY, e=entra(t,T_FILAS+i*80,650);
+  g.save(); g.globalAlpha=alGrupo*fc.al[i]*e.al; g.translate(-60*(1-e.k),0);
+  const br=fc.br[i];
+  if(F.eleg>=0){
+    const p=oBack((t-F.tE)/600), sc=(0.92+0.08*p)*resp(t,i,0.012), flash=Math.max(0,1-(t-F.tE)/900);
+    g.save(); g.translate(600,y); g.scale(sc,sc); g.translate(-600,-y);
+    g.shadowColor=VE; g.shadowBlur=18+30*Math.max(br,flash);
+    g.fillStyle="rgba(61,220,151,"+(0.08+0.10*flash)+")"; g.strokeStyle=VE; g.lineWidth=4;
+    g.beginPath(); g.roundRect(60,y-52,1080,104,16); g.fill(); g.stroke(); g.restore();
+  }else if(br>0){
+    g.save(); g.shadowColor=MO; g.shadowBlur=34*br; g.fillStyle="rgba(167,139,250,"+(0.10*br)+")";
+    g.strokeStyle="rgba(167,139,250,"+(0.7*br)+")"; g.lineWidth=2;
+    g.beginPath(); if(F.lab) g.roundRect(60,y-50,1080,116,16); else g.roundRect(60,y-52,1080,104,16); g.fill(); g.stroke(); g.restore();
+  }
+  txt("Candidato "+N[i],90,y,40,F.eleg>=0?VE:TX,ATK,700);
+  g.fillStyle="#1b1d25"; g.fillRect(BX,y-BH/2,BW,BH);
+  if(F.eleg>=0){
+    g.fillStyle=VE; g.fillRect(BX,y-BH/2,F.v*BW,BH);
+    txt("elegido "+(F.eleg+1),BX+BW+25,y,36,VE,ATK,700);
+  }else{
+    if(F.ghost>0){g.fillStyle="rgba(79,193,255,0.20)";g.fillRect(BX,y-BH/2,F.ghost*BW,BH);}
+    g.fillStyle=AZ; g.fillRect(BX,y-BH/2,Math.max(0,F.v)*BW,BH);
+    if(F.pen>0.002){g.fillStyle=RO;g.fillRect(BX+F.v*BW,y-BH/2,F.pen*BW,BH);}
+    txt(fx(Math.max(0,F.v)),BX+BW+25,y,36,TX,MONO,600);
+    etiquetasPen(F,BX,y+44,30,false);
+  }
+  g.restore();
 }
-// Escala el lienzo 1920x1080 a la ventana
+function etiquetasPen(F,x,y,sz,cmp){
+  if(!F.lab)return;
+  const a0=g.globalAlpha, mismo=F.labPrev&&F.labPrev.vs===F.lab.vs;
+  if(F.labPrev&&!mismo&&F.eLab<1){
+    g.globalAlpha=a0*cl(1-2*F.eLab); txt(etiqueta(F.labPrev,cmp),x,y,sz,RO,cmp?MONO:ATK,cmp?600:400);
+    g.globalAlpha=a0*cl(2*F.eLab-1);
+  }else if(!F.labPrev) g.globalAlpha=a0*F.eLab;
+  txt(etiqueta(F.lab,cmp),x,y,sz,RO,cmp?MONO:ATK,cmp?600:400);
+  g.globalAlpha=a0;
+}
+function anilloPensar(t,C,x,y,r,sz){
+  const p=cl((t-C.think[0])/(C.think[1]-C.think[0])), s=resp(t,0,0.04);
+  g.save(); g.translate(x+r,y); g.scale(s,s);
+  g.strokeStyle="rgba(154,154,171,0.35)"; g.lineWidth=6; g.beginPath(); g.arc(0,0,r,0,6.283); g.stroke();
+  g.strokeStyle=MO; g.shadowColor=MO; g.shadowBlur=14; g.beginPath(); g.arc(0,0,r,-Math.PI/2,-Math.PI/2+6.283*p); g.stroke();
+  g.restore();
+  txt("piensa…",x+2*r+20,y,sz,GR,ATK,400);
+}
+function tarjetaCompleta(t,X,y0,w){
+  const T=tarjetaEn(t); if(!T)return;
+  const C=T.C; g.save(); g.globalAlpha*=T.al; g.translate(T.dx,0);
+  if(C.txt){lineas(C.txt,36,w,ATK,400).forEach((l,j)=>txt(l,X,y0+j*48,36,C.col||TX,ATK,400));g.restore();return;}
+  let y=y0;
+  lineas(C.q,36,w,ATK,700).forEach((l,j)=>txt(l,X,y+j*48,36,MO,ATK,700)); y+=lineas(C.q,36,w,ATK,700).length*48+30;
+  if(t<C.think[1]){ if(t>=C.think[0]-200) anilloPensar(t,C,X,y,24,32); }
+  else{
+    const e=entra(t,C.think[1],600), a0=g.globalAlpha;
+    g.save(); g.globalAlpha=a0*e.al; g.translate(0,26*(1-e.k));
+    txt(C.ans[0],X,y,40,VE,ATK,700);
+    let yy=y+56; for(const s of C.ans.slice(1)) for(const l of lineas(s,36,w,ATK,400)){txt(l,X,yy,36,TX,ATK,400);yy+=48;}
+    g.restore(); y=yy+16;
+    if(C.fin&&t>=C.fin.a){
+      C.fin.l.forEach((ln,j)=>{const ej=entra(t,C.fin.a+j*150,600);
+        g.save(); g.globalAlpha=a0*ej.al; g.translate(30*(1-ej.k),0);
+        for(const l of lineas(ln[0],ln[1],w,ATK,ln[2])){txt(l,X,y,ln[1],ln[3],ATK,ln[2]);y+=ln[1]*1.34;}
+        y+=16; g.restore();});
+    }
+  }
+  g.restore();
+}
+function panelCompleto(t,alGrupo,zZ){
+  const X=1290; g.save(); g.globalAlpha=alGrupo;
+  // leyenda (solo candidatos)
+  const eL=entra(t,1500,600), sL=sale(t,R0-300);
+  if(t<R0){g.save();g.globalAlpha*=Math.min(eL.al,sL.al);g.translate(40*(1-eL.k)+sL.dx,0);
+    g.fillStyle=AZ;g.fillRect(X,242,36,36);txt("barra azul = relevancia",X+56,260,36,TX,ATK,400);g.restore();}
+  // fórmula (desde la ronda 1)
+  if(t>=R0+300){
+    const F=[["puntaje = λ·relevancia",260,36,AZ],["− (1−λ)·parecido_máx",310,36,RO],["λ = "+L1,385,48,MO]];
+    F.forEach((f,j)=>{const e=entra(t,R0+300+j*80,600);g.save();g.globalAlpha*=e.al;g.translate(40*(1-e.k),0);
+      let a=1; if(j===1&&zZ.Z&&zZ.Z.foco==="panel") a=1-0.6*zZ.z;      // la resta no aplica en la ronda 1
+      g.globalAlpha*=a;
+      if(j===2){const s=resp(t,1,0.02);g.translate(X,f[1]);g.scale(s,s);g.translate(-X,-f[1]);g.shadowColor=MO;g.shadowBlur=14;}
+      txt(f[0],X,f[1],f[2],f[3],MONO,600);g.restore();});
+    // «→ 0» mientras nadie está elegido
+    if(t<P+300){const e=entra(t,R0+700,600), s=sale(t,P);g.save();g.globalAlpha*=Math.min(e.al,s.al);
+      txt("→ 0",X+ancho("− (1−λ)·parecido_máx",36,MONO,600)+20,310,36,GR,MONO,600);g.restore();}
+  }
+  g.strokeStyle="#2a2c37";g.lineWidth=2;g.beginPath();g.moveTo(X,440);g.lineTo(1850,440);g.stroke();
+  const h=cabecera(t), eh=entra(t,h[0],600);
+  g.save();g.globalAlpha*=eh.al;g.translate(0,20*(1-eh.k));txt(h[1],X,490,44,MO,ATK,700);g.restore();
+  tarjetaCompleta(t,X,560,560);
+  g.restore();
+}
+function arcoParecido(t,fc){
+  const k=fc.br[ORD[0]]*fc.br[ORD[1]]; if(k<=0||t>=R0)return;
+  const ya=Y0+ORD[0]*DY, yb=Y0+ORD[1]*DY, x=1150;
+  g.save(); g.globalAlpha=k; g.strokeStyle=MO; g.lineWidth=4; g.shadowColor=MO; g.shadowBlur=12;
+  g.beginPath(); g.moveTo(x,ya); g.quadraticCurveTo(x+80,(ya+yb)/2,x,yb); g.stroke();
+  txt("≈"+fx(S[ORD[1]][ORD[0]]),x+54,(ya+yb)/2,32,MO,MONO,600); g.restore();
+}
+function leyendaHUD(t){
+  const E=leyendaEn(t); if(!E)return;
+  const ls=E.Ly.l, w=Math.max(...ls.map(l=>ancho(l[0],36,l[1]?MONO:ATK,l[1]?600:400)))+80, h=ls.length*52+36;
+  const up=E.Ly.arriba, y=up?24:1040-h;        // arriba cuando el acercamiento deja libre esa franja
+  g.save(); g.globalAlpha=E.al; g.translate(E.dx,(up?-30:30)*(1-E.k));
+  g.shadowColor="rgba(0,0,0,0.5)"; g.shadowBlur=30; g.fillStyle="rgba(18,20,28,0.94)";
+  g.beginPath(); g.roundRect(960-w/2,y,w,h,18); g.fill(); g.shadowBlur=0;
+  g.strokeStyle="rgba(167,139,250,0.45)"; g.lineWidth=1.5; g.stroke();
+  ls.forEach((l,j)=>txt(l[0],960,y+18+26+j*52,36,l[2],l[1]?MONO:ATK,l[1]?600:400,"center"));
+  g.restore();
+}
+function dibujaCompleto(t){
+  fondo(t);
+  const zZ=zoomEn(t), fc=focos(t);
+  let s=1,cx=960,cy=540;
+  if(zZ.Z){const Z=zZ.Z, hw=960/Z.s, hh=540/Z.s;
+    const tx=Math.max(hw,Math.min(1920-hw,Z.cx)), ty=Math.max(hh,Math.min(1080-hh,Z.cy));
+    s=1+(Z.s-1)*zZ.z; cx=960+(tx-960)*zZ.z; cy=540+(ty-540)*zZ.z;}
+  const alFilas=zZ.Z&&zZ.Z.foco==="panel"?1-zZ.z:1, alPanel=zZ.Z&&zZ.Z.foco==="filas"?1-zZ.z:1;
+  g.save(); g.translate(960,540); g.scale(s,s); g.translate(-cx,-cy);
+  for(let i=0;i<6;i++) filaCompleta(i,t,estadoFila(i,t),alFilas,fc);
+  arcoParecido(t,fc);
+  panelCompleto(t,alPanel,zZ);
+  g.restore();
+  // HUD: título fijo (se aparta durante los acercamientos) y leyenda inferior
+  const hud=1-zZ.z, e1=entra(t,0,700), e2=entra(t,150,700);
+  g.save(); g.globalAlpha=hud*e1.al; g.translate(0,-30*(1-e1.k)); txt("MMR: relevante pero distinto",80,95,64,MO,ATK,700); g.restore();
+  g.save(); g.globalAlpha=hud*e2.al; g.translate(0,-30*(1-e2.k)); txt("Ejemplo ilustrativo, los números son inventados",80,160,32,GR,ATK,400); g.restore();
+  leyendaHUD(t);
+}
+
+// ---------- Modo capa (?capa=1): panel 760×540 centrado, fondo transparente ----------
+const PX=580, PY=270, PW=760, PH=540;
+const cY0=126, cDY=46, cBX=64, cBW=340, cBH=28, ZONA=[104,380];
+function filaCapa(i,t,F,fc){
+  const y=cY0+i*cDY, e=entra(t,T_FILAS+i*80,650);
+  g.save(); g.globalAlpha=fc.al[i]*e.al; g.translate(-40*(1-e.k),0);
+  const br=fc.br[i];
+  if(F.eleg>=0){const p=oBack((t-F.tE)/600), sc=(0.92+0.08*p)*resp(t,i,0.012), flash=Math.max(0,1-(t-F.tE)/900);
+    g.save(); g.translate(333,y); g.scale(sc,sc); g.translate(-333,-y);
+    g.shadowColor=VE; g.shadowBlur=12+20*Math.max(br,flash); g.fillStyle="rgba(61,220,151,"+(0.08+0.10*flash)+")";
+    g.strokeStyle=VE; g.lineWidth=2.5; g.beginPath(); g.roundRect(18,y-21,630,42,10); g.fill(); g.stroke(); g.restore();
+  }else if(br>0){g.save(); g.shadowColor=MO; g.shadowBlur=22*br; g.fillStyle="rgba(167,139,250,"+(0.12*br)+")";
+    g.beginPath(); g.roundRect(18,y-21,630,42,10); g.fill(); g.restore();}
+  txt(N[i],30,y,32,F.eleg>=0?VE:TX,ATK,700);
+  g.fillStyle="#262935"; g.fillRect(cBX,y-cBH/2,cBW,cBH);
+  if(F.eleg>=0){g.fillStyle=VE;g.fillRect(cBX,y-cBH/2,F.v*cBW,cBH);
+    txt(fx(F.v),418,y,30,VE,MONO,600); txt("elegido "+(F.eleg+1),506,y,30,VE,ATK,700);}
+  else{
+    if(F.ghost>0){g.fillStyle="rgba(79,193,255,0.22)";g.fillRect(cBX,y-cBH/2,F.ghost*cBW,cBH);}
+    g.fillStyle=AZ; g.fillRect(cBX,y-cBH/2,Math.max(0,F.v)*cBW,cBH);
+    if(F.pen>0.002){g.fillStyle=RO;g.fillRect(cBX+F.v*cBW,y-cBH/2,F.pen*cBW,cBH);}
+    txt(fx(Math.max(0,F.v)),418,y,30,TX,MONO,600);
+    etiquetasPen(F,506,y,30,true);
+  }
+  g.restore();
+}
+function mensajeCapa(t){
+  const X=30, W=700, LY=[420,462,504];
+  const E=leyendaEn(t), capAl=E?E.al:0;
+  if(E){g.save();g.globalAlpha=E.al;g.translate(E.dx,16*(1-E.k));let n=0;
+    for(const l of E.Ly.l){const ls=l[1]?[l[0]]:lineas(l[0],30,W,ATK,400);
+      for(const s of ls){if(n<3)txt(s,X,LY[n],30,l[2],l[1]?MONO:ATK,l[1]?600:400);n++;}}
+    g.restore();}
+  const T=tarjetaEn(t); if(!T)return;
+  const C=T.C; g.save(); g.globalAlpha=T.al*(1-capAl); g.translate(T.dx,0);
+  let out=[];
+  if(C.txt) out=lineas(C.txt,30,W,ATK,400).map(s=>[s,400,C.col||TX]);
+  else if(t<C.think[1]){out=lineas(C.q,30,W,ATK,700).map(s=>[s,700,MO]);
+    if(t>=C.think[0]-200&&out.length<3){anilloPensar(t,C,X,LY[out.length],15,30);}}
+  else if(C.fin&&t>=C.fin.a) out=C.fin.lc.map(l=>[l[0],l[1],l[2]]);
+  else{const e=entra(t,C.think[1],500);g.globalAlpha*=e.al;g.translate(0,16*(1-e.k));
+    out=[[C.ans[0],700,VE]];for(const s of C.ans.slice(1))for(const l of lineas(s,30,W,ATK,400))out.push([l,400,TX]);}
+  out.slice(0,3).forEach((o,j)=>{
+    if(C.fin&&t>=C.fin.a){const e=entra(t,C.fin.a+j*150,500);g.save();g.globalAlpha*=e.al;g.translate(24*(1-e.k),0);txt(o[0],X,LY[j],30,o[2],ATK,o[1]);g.restore();}
+    else txt(o[0],X,LY[j],30,o[2],ATK,o[1]);});
+  g.restore();
+}
+function dibujaCapa(t){
+  g.save(); g.translate(PX,PY);
+  g.save(); g.shadowColor="rgba(0,0,0,0.45)"; g.shadowBlur=40; g.shadowOffsetY=12;
+  g.fillStyle="rgba(18,20,28,0.92)"; g.beginPath(); g.roundRect(0,0,PW,PH,18); g.fill(); g.restore();
+  g.strokeStyle="rgba(255,255,255,0.08)"; g.lineWidth=1; g.beginPath(); g.roundRect(0.5,0.5,PW-1,PH-1,18); g.stroke();
+  g.save(); g.beginPath(); g.roundRect(0,0,PW,PH,18); g.clip();
+  // cabecera
+  const h=cabecera(t), eh=entra(t,h[0],600);
+  g.save(); g.globalAlpha=eh.al; g.translate(0,12*(1-eh.k)); txt("MMR · "+(t<R0?"candidatos":h[1]),30,40,30,MO,ATK,700); g.restore();
+  txt("números inventados",730,40,30,GR,ATK,400,"right");
+  // fórmula o leyenda
+  const zZ=zoomEn(t);
+  if(t<R0+300){const e=entra(t,1500,600), s=sale(t,R0);g.save();g.globalAlpha=Math.min(e.al,s.al);g.translate(30*(1-e.k)+s.dx,0);
+    g.fillStyle=AZ;g.fillRect(30,68,28,28);txt("barra = relevancia",72,82,30,TX,ATK,400);g.restore();}
+  else{const e=entra(t,R0+300,600);g.save();g.globalAlpha=e.al;g.translate(30*(1-e.k),0);
+    if(zZ.Z&&zZ.Z.foco==="panel"){g.shadowColor=MO;g.shadowBlur=18*zZ.z;}
+    let x=30; for(const p of [[L1+"·relevancia",AZ],[" − ",TX],[L2+"·parecido_máx",RO]]){txt(p[0],x,82,30,p[1],MONO,600);x+=ancho(p[0],30,MONO,600);}
+    g.restore();}
+  // filas (con acercamiento propio dentro de su zona)
+  const fc=focos(t);
+  g.save(); g.beginPath(); g.rect(0,ZONA[0],PW,ZONA[1]-ZONA[0]); g.clip();
+  let s=1,cx=80,cy=(ZONA[0]+ZONA[1])/2;      // punto fijo x=80: A y «elegido» quedan dentro
+  if(zZ.Z&&zZ.Z.foco==="filas"){const Zs=zZ.Z.filas?1.15:1.08, hh=(ZONA[1]-ZONA[0])/2/Zs, mid=(ZONA[0]+ZONA[1])/2;
+    const ty=zZ.Z.filas?zZ.Z.filas.reduce((a,i)=>a+cY0+i*cDY,0)/zZ.Z.filas.length:mid;
+    const tyc=Math.max(ZONA[0]+hh,Math.min(ZONA[1]-hh,ty));
+    s=1+(Zs-1)*zZ.z; cy=mid+(tyc-mid)*zZ.z;}
+  g.translate(80,(ZONA[0]+ZONA[1])/2); g.scale(s,s); g.translate(-cx,-cy);
+  for(let i=0;i<6;i++) filaCapa(i,t,estadoFila(i,t),fc);
+  g.restore();
+  g.strokeStyle="#2a2c37"; g.lineWidth=2; g.beginPath(); g.moveTo(30,390); g.lineTo(730,390); g.stroke();
+  mensajeCapa(t);
+  g.restore(); g.restore();
+}
+
+// ---------- Dibujo, escala y arranque ----------
+function dibuja(t){
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.shadowBlur=0; g.clearRect(0,0,1920,1080);
+  if(CAPA) dibujaCapa(t); else dibujaCompleto(t);
+}
 function ajusta(){const e=Math.min(innerWidth/1920,innerHeight/1080);const d=document.getElementById('esc').style;d.transform="scale("+e+")";d.left=(innerWidth-1920*e)/2+"px";d.top=(innerHeight-1080*e)/2+"px";}
 addEventListener("resize",ajusta);ajusta();
-const q=new URLSearchParams(location.search);
+const MOM=q.get("momento"), RANGO=M[MOM]||[0,DUR_TOTAL], T0=RANGO[0], DUR=RANGO[1]-RANGO[0];
+window.ANIM_DURACION_MS=DUR;                                 // con ?momento= es solo la duración de ese trozo
+window.dibujaEn=ms=>dibuja(T0+Math.max(0,Math.min(DUR,ms)));
 Promise.all([document.fonts.load("700 40px Atkinson"),document.fonts.load("400 40px Atkinson"),document.fonts.load("600 36px JBMono")]).catch(()=>{}).then(()=>{
-  if(q.get("pausa")){dibuja(DUR);}
-  else if(q.get("t")){dibuja(+q.get("t"));}
-  else{const t0=performance.now();(function f(){const t=Math.min(DUR,performance.now()-t0);dibuja(t);if(t<DUR)requestAnimationFrame(f);})();}
+  if(q.get("pausa")) window.dibujaEn(DUR);
+  else if(q.get("t")!==null) window.dibujaEn(+q.get("t"));
+  else{const t0=performance.now();(function f(){const t=Math.min(DUR,performance.now()-t0);dibuja(T0+t);if(t<DUR)requestAnimationFrame(f);})();}
 });
 </script></body></html>

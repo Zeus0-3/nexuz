@@ -24,6 +24,24 @@ a.pieza:hover{transform:translateY(-3px);border-color:var(--acento)}
 a.pieza b{display:block;font-size:21px;margin-bottom:4px}
 a.pieza span{color:var(--suave);font-size:16px}
 footer{color:var(--suave);font-size:14px;padding:24px;text-align:center}
+#descargas{margin-top:56px}
+#descargas h2{font-size:30px;margin:0 0 6px}
+#descargas .nota{color:var(--suave);font-size:16px;margin:0 0 22px}
+.grupos{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+@media (max-width:760px){.grupos{grid-template-columns:1fr}}
+.grupo{border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:20px 22px}
+.grupo h3{margin:0 0 10px;font-size:20px}
+.grupo ul{list-style:none;margin:0;padding:0}
+.grupo li{border-top:1px solid var(--borde)}
+.grupo li:first-child{border-top:0}
+.grupo li a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 4px;color:var(--texto);text-decoration:none;font-size:16px}
+.grupo li a:hover{color:var(--acento)}
+.grupo li a .tipo{font-family:Mono,monospace;font-size:13px;color:var(--acento-2);border:1px solid var(--borde);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.grupo.ancho{grid-column:1/-1}
+.grupo.ancho ul{columns:2;column-gap:28px}
+.grupo.ancho li{break-inside:avoid}
+.grupo li a.todo{font-weight:700;color:var(--acento)}
+@media (max-width:700px){.grupo.ancho ul{columns:1}}
 footer a{color:var(--acento)}
 </style>
 </head>
@@ -36,11 +54,66 @@ footer a{color:var(--acento)}
     <a class="pieza" href="app/?demo"><b>Probar la demo</b><span>Sesiones ya calculadas de 5 temas reales. Para buscar tus temas, instala NexuZ.</span></a>
     <a class="pieza" href="curso/"><b>Curso «NexuZ desde cero»</b><span>19 episodios, línea por línea, para quien nunca ha programado. HTML, PDF y EPUB.</span></a>
     <a class="pieza" href="manual/"><b>Manual de uso</b><span>Instalar, arrancar, cada paso con capturas, exportar y cómo citar.</span></a>
-    <a class="pieza" href="presentacion/"><b>Presentación</b><span>10 minutos en 7 capítulos, con animaciones. </span></a>
-    <a class="pieza" href="pdf/NexuZ_informe.pdf"><b>Informe (PDF)</b><span>Objetivo, alcance, metodología, resultados, limitaciones y conclusiones.</span></a>
+    <a class="pieza" href="presentacion/"><b>Presentación</b><span>10 minutos, de la problemática a cómo se exportan los resultados, con videos.</span></a>
+    <a class="pieza" href="informe/"><b>Informe</b><span>45 páginas: cada técnica explicada paso a paso, con ejemplos y el código real. En línea o en PDF.</span></a>
+    <a class="pieza" href="#python"><b>Código en Python (Jupyter)</b><span>10 cuadernos en el orden del flujo, con cada función separada y explicada. Descárgalos uno a uno.</span></a>
     <a class="pieza" href="https://github.com/zeus0-3/nexuz"><b>Código fuente</b><span>Python + HTML/CSS/JS. Doble clic en NexuZ.bat para correrlo en tu PC.</span></a>
   </div>
-  <p class="term" style="margin-top:28px">$ descargar → <a style="color:var(--acento)" href="pdf/NexuZ_informe.pdf">informe.pdf</a> · <a style="color:var(--acento)" href="pdf/NexuZ_presentacion.pdf">presentacion.pdf</a> · <a style="color:var(--acento)" href="curso/NexuZ-desde-cero.pdf">curso.pdf</a> · <a style="color:var(--acento)" href="curso/NexuZ-desde-cero.epub">curso.epub</a> · <a style="color:var(--acento)" href="manual/Manual-de-NexuZ.pdf">manual.pdf</a></p>
+  <section id="descargas">
+    <div class="term">$ nexuz --descargar</div>
+    <h2>Descargas</h2>
+    <p class="nota">Un clic y se descarga. Todo es del proyecto final; el código es GPL-3.0 y los contenidos, CC BY-SA 4.0.</p>
+    <div class="grupos">
+      <div class="grupo">
+        <h3>Informe</h3>
+        <ul>
+          <li><a href="pdf/NexuZ_informe.pdf" download="NexuZ_informe.pdf">Informe completo (45 páginas)<span class="tipo">PDF</span></a></li>
+          <li><a href="informe/">Leer en línea, con índice<span class="tipo">HTML</span></a></li>
+        </ul>
+      </div>
+      <div class="grupo">
+        <h3>Presentación</h3>
+        <ul>
+          <li><a href="pdf/NexuZ_presentacion.pdf" download="NexuZ_presentacion.pdf">Láminas para imprimir o compartir<span class="tipo">PDF</span></a></li>
+          <li><a href="pdf/NexuZ_presentacion_html.zip" download>Presentación con videos (abre el .html)<span class="tipo">HTML .zip</span></a></li>
+          <li><a href="presentacion/">Verla en línea<span class="tipo">HTML</span></a></li>
+        </ul>
+      </div>
+      <div class="grupo">
+        <h3>Manual de uso</h3>
+        <ul>
+          <li><a href="manual/Manual-de-NexuZ.pdf" download>Manual para imprimir<span class="tipo">PDF</span></a></li>
+          <li><a href="manual/Manual-de-NexuZ.epub" download>Manual para lector de libros<span class="tipo">EPUB</span></a></li>
+          <li><a href="manual/">Leer en línea<span class="tipo">HTML</span></a></li>
+        </ul>
+      </div>
+      <div class="grupo">
+        <h3>Curso «NexuZ desde cero»</h3>
+        <ul>
+          <li><a href="curso/NexuZ-desde-cero.pdf" download>Curso para imprimir<span class="tipo">PDF</span></a></li>
+          <li><a href="curso/NexuZ-desde-cero.epub" download>Curso para lector de libros<span class="tipo">EPUB</span></a></li>
+          <li><a href="curso/">Leer en línea<span class="tipo">HTML</span></a></li>
+        </ul>
+      </div>
+      <div class="grupo ancho" id="python">
+        <h3>Código en Python · cuadernos Jupyter</h3>
+        <p class="nota" style="margin:0 0 10px">El código real de NexuZ en el orden del flujo, separado por función y con su explicación. Para ejecutarlos, abre cada cuaderno desde la carpeta del <a href="https://github.com/zeus0-3/nexuz" style="color:var(--acento)">repositorio</a>.</p>
+        <ul>
+          <li><a href="python/01_buscar_en_openalex.ipynb" download>Paso 1 · Buscar en OpenAlex<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/02_limpiar_y_tfidf.ipynb" download>Paso 2 · Limpiar el texto y convertirlo en números (TF-IDF)<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/03_agrupar_kmeans.ipynb" download>Paso 3 · Agrupar con K-means y dibujar el mapa 2D<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/04_pregunta_de_enfoque_llm.ipynb" download>Paso 4 · La única llamada al modelo de lenguaje<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/05_sesion_y_tarjetas.ipynb" download>Paso 5 · La sesión: consulta inicial, tarjetas y rondas<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/06_rocchio_y_mmr.ipynb" download>Paso 6 · Aprender de las tarjetas (Rocchio) y armar la lista (MMR)<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/07_grafo_de_conceptos.ipynb" download>Paso 7 · El grafo de conceptos<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/08_exportar.ipynb" download>Paso 8 · Exportar la lista (.md, .bib, .ris)<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/09_metricas_p10_ndcg.ipynb" download>Paso 9 · Evaluar: P@10 y nDCG@10<span class="tipo">.ipynb</span></a></li>
+          <li><a href="python/10_clasificador_supervisado.ipynb" download>Paso 10 · El clasificador supervisado<span class="tipo">.ipynb</span></a></li>
+          <li><a class="todo" href="python/NexuZ_cuadernos.zip" download>Los 10 cuadernos juntos<span class="tipo">.zip</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 </main>
 <footer>Proyecto final del curso de Inteligencia Artificial · IER-UNAM · © 2026 Zeus Neory López Flores<br>
 Código <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · contenidos <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a> · datos de <a href="https://openalex.org">OpenAlex</a> (CC0)</footer>

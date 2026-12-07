@@ -6,15 +6,26 @@
 @font-face{font-family:"JBM";src:url("../../web/fuentes/JetBrainsMono-400.woff2");font-weight:400}
 @font-face{font-family:"JBM";src:url("../../web/fuentes/JetBrainsMono-600.woff2");font-weight:600}
 html,body{margin:0;height:100%;background:#0e0f13;overflow:hidden}
+html.capa,html.capa body{background:transparent}
 #c{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:#0e0f13;color:#e8e9ee;font-family:Atkinson,sans-serif;font-size:34px;overflow:hidden}
+html.capa #c{background:transparent}
+#bg{position:absolute;left:0;top:0}
+#vista{position:absolute;overflow:hidden}
+#mundo{position:absolute;left:0;top:0;transform-origin:0 0}
 .a{position:absolute;opacity:0}
 h1{margin:0;font-size:64px;font-weight:700;color:#a78bfa}
 .sub{font-size:38px;color:#e8e9ee}
 .mono{font-family:JBM,monospace}
-.rt{font-size:32px;line-height:1.2;width:700px;left:90px;color:#e8e9ee}
-.ph{font-size:32px;font-weight:700;color:#a78bfa;width:140px;text-align:center;left:0}
-.cell{position:absolute;border-radius:50%;opacity:0;display:flex;align-items:center;justify-content:center;font-family:JBM,monospace;font-weight:600;color:#0e0f13}
-.ln{position:absolute;background:#2a2c36;height:2px}
+.rt{font-size:32px;line-height:1.2;display:flex;align-items:center;color:#e8e9ee}
+.cell{position:absolute;border-radius:50%;opacity:0}
+.lab{position:absolute;font-family:JBM,monospace;font-weight:600;white-space:nowrap;transform:translate(-50%,-50%);opacity:0}
+.ln{position:absolute;background:#2a2c36;height:2px;transform-origin:left center}
+#panel{position:absolute;left:580px;top:270px;width:760px;height:540px;box-sizing:border-box;background:rgba(18,20,28,0.92);border:1px solid rgba(255,255,255,0.08);border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,0.45);overflow:hidden}
+#hud{position:absolute;opacity:0;box-sizing:border-box;border-radius:16px;background:rgba(14,15,19,0.88);border:1px solid rgba(255,255,255,0.08);font-weight:700;color:#e8e9ee}
+html.capa #hud{background:rgba(255,255,255,0.04)}
+.chip{display:inline-block;padding:0 14px;border-radius:10px;margin-right:14px;color:#0e0f13;font-size:0.8em}
+html.capa .chip{font-size:1em;padding:0 10px;margin-right:10px}
+.bar{position:absolute;left:28px;right:28px;bottom:7px;height:5px;border-radius:3px;background:#a78bfa;transform-origin:left center}
 </style></head><body>
 <div id="c"></div>
 <script>
@@ -22,76 +33,219 @@ h1{margin:0;font-size:64px;font-weight:700;color:#a78bfa}
 var D={N:100,pal:["air","heat","soil","humidity","climate","learning"],
 tit:["A Review on Earth to Air Heat Exchanger (EAHE) System","Operational control of earth-to-air heat exchanger using reinforcement learning","Numerical Assessment of Earth to Air Heat Exchanger with Variable Humidity Conditions in Greenhouses","Evaluation of an Earth-to-Air Heat Exchanger for the North-East of Iran with Semi-Arid Climate"],
 tf:[[3,3,1,0,0,0],[3,4,0,0,0,2],[10,7,0,6,0,0],[3,2,0,0,1,0]],df:[99,99,49,10,28,1],idf:[1.01,1.01,1.7,3.22,2.25,4.92]};
-var DUR=34000,PAUSA=/[?&]pausa=1/.test(location.search);
-window.ANIM_DURACION_MS=DUR;
-var c=document.getElementById("c");
-function el(cls,html,x,y,st){var e=document.createElement("div");e.className=cls;e.innerHTML=html||"";e.style.left=x+"px";e.style.top=y+"px";if(st)e.style.cssText+=";"+st;c.appendChild(e);return e}
-var X0=860,CW=160,Y0=290,RH=135,R=62;
-var acc="#a78bfa",azul="#4fc1ff",verde="#3ddc97",rojo="#ff6b6b";
-var titulo=el("a","<h1>TF-IDF: ¿qué palabra distingue a cada documento?</h1>",90,50);
-var sub=el("a","<span class='sub'>Cuatro títulos reales de la caché de geotermia y seis palabras.</span>",90,150);
-var heads=D.pal.map(function(w,j){return el("a mono",w,X0+j*CW-10,Y0-70,"width:"+(CW+20)+"px;text-align:center;font-size:30px;color:"+azul+";font-weight:600")});
-var rows=D.tit.map(function(t,i){return el("a rt",t,90,0)});
-rows.forEach(function(e,i){e.style.top=(Y0+i*RH+RH/2-(D.tit[i].length>70?58:38))+"px"});
-var lines=[];for(var i=0;i<=4;i++){var l=el("a ln","",90,Y0+i*RH-6,"width:1740px");lines.push(l)}
-var cells=[];
-D.tf.forEach(function(fila,i){fila.forEach(function(v,j){
- var cx=X0+j*CW+CW/2-0,cy=Y0+i*RH+RH/2-4,e=el("cell","",cx,cy);e.dataset.i=i;e.dataset.j=j;cells.push(e)})});
-// pie IDF
-var dfl=el("a mono","",90,Y0+4*RH+24,"font-size:32px;color:"+rojo);
-dfl.innerHTML="en cuántos de 100 documentos está";
-var dfv=D.pal.map(function(w,j){return el("a mono",D.df[j]+"/100",X0+j*CW-10,Y0+4*RH+24,"width:"+(CW+20)+"px;text-align:center;font-size:32px;color:"+rojo+";font-weight:600")});
-var idl=el("a mono","",90,Y0+4*RH+76,"font-size:32px;color:"+verde);
-idl.innerHTML="IDF = ln((1+100)/(1+df)) + 1";
-var idv=D.pal.map(function(w,j){return el("a mono",D.idf[j].toFixed(2),X0+j*CW-10,Y0+4*RH+76,"width:"+(CW+20)+"px;text-align:center;font-size:32px;color:"+verde+";font-weight:600")});
-var fase=el("a","",90,975,"font-size:38px;font-weight:700;width:1740px");
+// IDF sin redondear (misma fórmula suavizada); D.idf es su versión a 2 decimales.
+var IDFX=D.df.map(function(df){return Math.log((1+D.N)/(1+df))+1});
 
+// ---- Ajustes de tiempo (ms) ----
+var MOMENTOS={tf:[4200,16800],idf:[16800,29800],peso:[29800,42800]};
+var DUR=42800;
+var Q=new URLSearchParams(location.search);
+var CAPA=Q.get("capa")==="1",PAUSA=Q.get("pausa")==="1",TQ=Q.has("t")?Math.max(0,+Q.get("t")||0):null;
+var M=MOMENTOS[Q.get("momento")],INI=M?M[0]:0,FIN=M?M[1]:DUR;
+window.MOMENTOS=MOMENTOS;
+window.ANIM_DURACION_MS=FIN-INI;
+
+var acc="#a78bfa",azul="#4fc1ff",verde="#3ddc97",rojo="#ff6b6b";
+function rgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function mix(a,b,p){var x=rgb(a),y=rgb(b);return"rgb("+Math.round(x[0]+(y[0]-x[0])*p)+","+Math.round(x[1]+(y[1]-x[1])*p)+","+Math.round(x[2]+(y[2]-x[2])*p)+")"}
+function rgba(h,a){var x=rgb(h);return"rgba("+x[0]+","+x[1]+","+x[2]+","+a+")"}
 function cl(x,a,b){return Math.max(0,Math.min(1,(x-a)/(b-a)))}
-function ea(x){return 1-Math.pow(1-x,3)}
-function vis(e,o){e.style.opacity=o}
-function render(t){
- vis(titulo,ea(cl(t,300,1500)));
- vis(sub,ea(cl(t,1200,2400)));
- heads.forEach(function(e,j){vis(e,ea(cl(t,3000+j*250,3800+j*250)))});
- rows.forEach(function(e,i){vis(e,ea(cl(t,3400+i*350,4300+i*350)))});
- lines.forEach(function(e,i){vis(e,ea(cl(t,3000+i*150,4000+i*150))*.9)});
- // fase 1 TF: 6500-12500 crecen por frecuencia (radio por raíz del valor)
- var tf1=ea(cl(t,7000,11000)), idfp=ea(cl(t,15500,21500)), maxv=0;
- cells.forEach(function(e,n){
-  var i=+e.dataset.i,j=+e.dataset.j,tf=D.tf[i][j],w=tf*D.idf[j];
-  var rtf=R*Math.sqrt(tf/10)*tf1, rf=R*Math.sqrt(w/4.92/5);
-  var r=rtf+(rf-R*Math.sqrt(tf/10))*idfp*(tf1>0?1:0);
-  if(tf==0)r=0;
-  var show=tf>0?1:0;
-  var d=Math.max(0,r)*2;
-  e.style.width=d+"px";e.style.height=d+"px";
-  e.style.marginLeft=(-d/2)+"px";e.style.marginTop=(-d/2)+"px";
-  e.style.opacity=show*cl(tf1,0.02,0.2);
-  var col=idfp<.5?azul:verde;
-  e.style.background=idfp<.5?azul:(D.idf[j]<1.5?rojo:verde);
-  e.style.fontSize="26px";
-  var txt="";
-  if(d>56){txt=idfp<.5?String(tf):(w).toFixed(1)}
-  e.textContent=txt;
- });
- // textos de fase
- var f="",fc=acc;
- if(t<6500){f="";}
- else if(t<14500){f="1 · TF: cuántas veces aparece la palabra en el documento. Más veces, círculo más grande.";fc=azul}
- else if(t<24500){f="2 · IDF: si la palabra está en casi todos los documentos, pesa poco. Si es rara, pesa mucho.";fc=verde}
- else f="3 · Peso = TF × IDF. Lo común se encoge; lo raro y propio de cada documento destaca.";
- fase.textContent=f;fase.style.color=fc;
- var fo=(t<6500)?0:(t<14500?ea(cl(t,6500,7500)):(t<24500?ea(cl(t,14500,15500)):ea(cl(t,24500,25500))));
- vis(fase,fo);
- var pie=ea(cl(t,13500,15000));
- vis(dfl,pie);dfv.forEach(function(e,j){vis(e,ea(cl(t,13800+j*250,15000+j*250)))});
- var pie2=ea(cl(t,16000,17500));
- vis(idl,pie2);idv.forEach(function(e,j){vis(e,ea(cl(t,16200+j*250,17500+j*250)))});
+function eo(x){return 1-Math.pow(1-x,3)}
+function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function eob(x){var c1=1.70158,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}
+function eib(x){var c1=1.70158,c3=c1+1;return c3*x*x*x-c1*x*x}
+function sm(x){return x*x*(3-2*x)}
+
+// ---- Escena ----
+var c=document.getElementById("c");
+function mk(par,cls,html,css){var e=document.createElement("div");if(cls)e.className=cls;if(html)e.innerHTML=html;if(css)e.style.cssText=css;par.appendChild(e);return e}
+var vista,mundo,hud,bg=null,bgx=null,VW,VH;
+if(CAPA){
+ document.documentElement.classList.add("capa");
+ var panel=mk(c,"","","");panel.id="panel";
+ VW=760;VH=430;
+ vista=mk(panel,"","","left:0;top:110px;width:760px;height:430px");
+ hud=mk(panel,"","","left:14px;top:12px;width:732px;font-size:30px;line-height:1.25;padding:10px 18px 16px;transform-origin:center top");
+}else{
+ bg=document.createElement("canvas");bg.width=1920;bg.height=1080;bg.id="bg";c.appendChild(bg);bgx=bg.getContext("2d");
+ VW=1920;VH=1080;
+ vista=mk(c,"","","left:0;top:0;width:1920px;height:1080px");
+ hud=mk(c,"","","left:90px;bottom:24px;max-width:1740px;font-size:36px;line-height:1.3;padding:14px 28px 20px;transform-origin:left bottom");
 }
+vista.id="vista";hud.id="hud";
+mundo=mk(vista,"","","width:"+VW+"px;height:"+VH+"px");mundo.id="mundo";
+
+// Pantalla completa: tabla 4 documentos (filas) × 6 palabras (columnas).
+var X0=860,CW=160,Y0=280,RH=128,R=62,PY=Y0+4*RH+22;
+// Capa: tabla transpuesta 6 palabras (filas) × [df, IDF, D1..D4] (columnas).
+var LX=170,CDF=225,CIDF=315,CD=[420,505,590,675],CY0=46,CRH=62,K=0.46;
+
+var titulo=null,sub=null;
+if(!CAPA){
+ titulo=mk(mundo,"a","<h1>TF-IDF: ¿qué palabra distingue a cada documento?</h1>","left:90px;top:46px");
+ sub=mk(mundo,"a","<span class='sub'>Cuatro títulos reales de la caché de geotermia y seis palabras.</span>","left:90px;top:146px");
+}
+var heads=D.pal.map(function(w,j){return CAPA?
+ mk(mundo,"a mono",w,"left:0;top:"+(CY0+j*CRH)+"px;width:"+LX+"px;height:"+CRH+"px;display:flex;align-items:center;justify-content:flex-end;font-size:30px;font-weight:600;color:"+azul):
+ mk(mundo,"a mono",w,"left:"+(X0+j*CW-10)+"px;top:"+(Y0-66)+"px;width:"+(CW+20)+"px;text-align:center;font-size:30px;font-weight:600;color:"+azul)});
+var rows=D.tit.map(function(tt,i){return CAPA?
+ mk(mundo,"a mono","D"+(i+1),"left:"+(CD[i]-40)+"px;top:4px;width:80px;text-align:center;font-size:30px;font-weight:600;color:#e8e9ee"):
+ mk(mundo,"a rt",tt,"left:90px;top:"+(Y0+i*RH)+"px;height:"+RH+"px;width:740px")});
+var lines=[],k;
+if(CAPA)for(k=0;k<7;k++)lines.push(mk(mundo,"a ln","","left:10px;top:"+(CY0+k*CRH-1)+"px;width:740px"));
+else for(k=0;k<5;k++)lines.push(mk(mundo,"a ln","","left:90px;top:"+(Y0+k*RH-1)+"px;width:1740px"));
+function colCss(j,top){return"left:"+(X0+j*CW-10)+"px;top:"+top+"px;width:"+(CW+20)+"px;text-align:center;font-size:32px"}
+function capCss(x,j){return"left:"+(x-50)+"px;top:"+(CY0+j*CRH)+"px;width:100px;height:"+CRH+"px;display:flex;align-items:center;justify-content:center;font-size:30px"}
+var dfl=CAPA?mk(mundo,"a mono","df","left:"+(CDF-50)+"px;top:4px;width:100px;text-align:center;font-size:30px;font-weight:600;color:"+rojo):
+ mk(mundo,"a mono","en cuántos de 100 documentos está (df)","left:90px;top:"+PY+"px;font-size:32px;color:"+rojo);
+var dfv=D.df.map(function(v,j){return mk(mundo,"a mono","",(CAPA?capCss(CDF,j):colCss(j,PY))+";font-weight:600;color:"+rojo)});
+var idl=CAPA?mk(mundo,"a mono","IDF","left:"+(CIDF-50)+"px;top:4px;width:100px;text-align:center;font-size:30px;font-weight:600;color:"+verde):
+ mk(mundo,"a mono","IDF = ln((1+100)/(1+df)) + 1","left:90px;top:"+(PY+52)+"px;font-size:32px;color:"+verde);
+var idv=D.pal.map(function(v,j){return mk(mundo,"a mono","",(CAPA?capCss(CIDF,j):colCss(j,PY+52))+";font-weight:600;color:"+verde)});
+
+// Círculos: área proporcional a TF (fase 1) y a TF×IDF/4.92 (fase 3).
+var cells=[],kk=0,kp=0,k3=0,FS=CAPA?30:28;
+D.tf.forEach(function(fila,i){fila.forEach(function(tf,j){
+ if(!tf)return;
+ var sc=CAPA?K:1,w=tf*IDFX[j];
+ var o={i:i,j:j,tf:tf,w:w,key:"c"+i+"_"+j,
+  x:CAPA?CD[i]:X0+j*CW+CW/2, y:CAPA?CY0+j*CRH+CRH/2:Y0+i*RH+RH/2,
+  rt:R*Math.sqrt(tf/10)*sc, rw:R*Math.sqrt(w/4.92/5)*sc,
+  pop:4900+(kk++)*90, mor:i===2?38100+(k3++)*150:30200+(kp++)*80,
+  col:IDFX[j]<1.5?rojo:verde};
+ o.e=mk(mundo,"cell","","left:"+o.x+"px;top:"+o.y+"px");
+ o.l=mk(mundo,"lab","","left:"+o.x+"px;top:"+o.y+"px;font-size:"+FS+"px");
+ cells.push(o);
+})});
+function cabe(s,d){return d>=Math.max(s.length*0.6*FS+8,FS*1.15)}
+
+// ---- Foco: lo explicado brilla, lo demás baja a ~40 % ----
+function llaves(f){var s={};f(function(x){s[x]=1});return s}
+var FOCO=[
+ {a:12500,b:16700,i:500,o:700,s:llaves(function(p){p("h0");p("h1");for(var i=0;i<4;i++){p("c"+i+"_0");p("c"+i+"_1")}})},
+ {a:17000,b:26100,i:600,o:400,s:llaves(function(p){p("dl");p("il");for(var j=0;j<6;j++){p("d"+j);p("i"+j);p("h"+j)}})},
+ {a:25700,b:29600,i:400,o:600,s:llaves(function(p){p("h5");p("d5");p("i5");p("c1_5")})},
+ {a:34300,b:42600,i:700,o:800,s:llaves(function(p){["r2","c2_0","c2_1","c2_3","i0","i1","i3","h0","h1","h3"].forEach(p)})}
+];
+var AMT=[],DIM=0;
+function rampa(t,w){return Math.min(cl(t,w.a,w.a+w.i),1-cl(t,w.b-w.o,w.b))}
+function focoCalc(t){var s=0;AMT=FOCO.map(function(w){var a=rampa(t,w);s+=a;return a});DIM=sm(Math.min(1,s))}
+function lit(key){var s=0;for(var n=0;n<FOCO.length;n++)if(AMT[n]>0&&FOCO[n].s[key])s+=AMT[n];return sm(Math.min(1,s))}
+function fade(key){return(1-0.6*Math.max(0,DIM-lit(key)))*(1-0.92*(HID[key]||0))}
+function halo(e,key,col,tb){var L=lit(key);e.style.textShadow=L>0.01?"0 0 "+(16+6*Math.sin(tb/650))+"px "+rgba(col,0.85*L):"none"}
+
+// ---- Cámara interna: acercamiento suave al detalle y regreso ----
+var CAM=[
+ {a:12500,b:16800,i:900,o:800,g:{s:1.25,x:788,y:545,h:["h4","c3_4"]},p:{s:1.18,x:400,y:182,h:["h3","h4"]}},
+ {a:25800,b:29800,i:900,o:800,g:{s:1.28,x:1170,y:612,h:["r0","r1","r2","r3","dl","il"]},p:{s:1.4,x:271,y:276}},
+ {a:34300,b:42800,i:900,o:800,g:{s:1.25,x:768,y:612,h:["h4","c3_4","d4","i4"]},p:{s:1.2,x:333,y:179}}
+];
+// h: llaves que quedarían cortadas en el borde durante ese acercamiento; se desvanecen.
+var CAMA=[],HID={};
+function camCalc(t){HID={};CAMA=CAM.map(function(w){var a=eio(rampa(t,w)),g=CAPA?w.p:w.g;
+ if(a>0&&g.h)g.h.forEach(function(k){HID[k]=Math.max(HID[k]||0,a)});return a})}
+function camara(t){
+ var s=1,x=VW/2,y=VH/2;
+ CAM.forEach(function(w,n){var a=CAMA[n];if(a>0){var g=CAPA?w.p:w.g;s=1+(g.s-1)*a;x=VW/2+(g.x-VW/2)*a;y=VH/2+(g.y-VH/2)*a}});
+ var hx=VW/2/s,hy=VH/2/s;x=Math.max(hx,Math.min(VW-hx,x));y=Math.max(hy,Math.min(VH-hy,y));
+ mundo.style.transform="translate("+VW/2+"px,"+VH/2+"px) scale("+s+") translate("+(-x)+"px,"+(-y)+"px)";
+}
+
+// ---- Letreros: explicación, pregunta (predice) y respuesta ----
+var HUD=[
+ {a:300,b:4000,k:"cap",c:acc,g:"",p:"TF-IDF: ¿qué palabra distingue a cada documento?"},
+ {a:4300,b:9250,k:"cap",c:azul,g:"1 · TF: cuántas veces aparece la palabra en el documento. Más veces, círculo más grande.",p:"1 · TF: cuántas veces sale cada palabra en cada documento (D1–D4)."},
+ {a:9400,b:12450,k:"q",bar:[9500,12500],g:"¿Qué palabras aparecen en los cuatro documentos?",p:"¿Qué palabras salen en los cuatro documentos?"},
+ {a:12500,b:16500,k:"r",g:"air y heat: están en los cuatro. Una palabra que está en todos no distingue a ninguno.",p:"air y heat: en los cuatro. Así no distinguen a ninguno."},
+ {a:16900,b:22600,k:"cap",c:verde,g:"2 · IDF: si la palabra está en casi todos los documentos, pesa poco. Si es rara, pesa mucho.",p:"2 · IDF: df = en cuántos de 100 documentos está. Rara → pesa más."},
+ {a:22700,b:25750,k:"q",bar:[22800,25800],g:"¿Cuál de las seis palabras es la más rara?",p:"¿Cuál de las seis palabras es la más rara?"},
+ {a:25800,b:29500,k:"r",g:"learning: solo en 1 de 100 documentos → IDF 4.92, el más alto.<br>air y heat: en 99 de 100 → IDF 1.01, el más bajo.",p:"learning: en 1 de 100 → IDF 4.92,<br>el más alto."},
+ {a:29900,b:34200,k:"cap",c:acc,g:"3 · Peso = TF × IDF. Lo común se encoge; lo raro y propio de cada documento destaca.",p:"3 · Peso = TF × IDF: lo común se encoge, lo raro destaca."},
+ {a:34350,b:38050,k:"q",bar:[35100,38100],g:"En el documento 3, ¿qué palabra pesará más?",p:"En D3, ¿qué palabra pesará más?"},
+ {a:38100,b:1e12,k:"r",g:"humidity: 6 × 3.22 = 19.3. air: 10 × 1.01 = 10.1.<br>humidity aparece menos que air, pero es rara: pesa casi el doble.",p:"humidity: 6 × 3.22 = 19.3.<br>air: 10 × 1.01 = 10.1."}
+];
+var hudIdx=-1,hudBar=null;
+function hudHtml(s){var tx=CAPA?s.p:s.g;
+ if(s.k==="cap")return"<span style='color:"+s.c+"'>"+tx+"</span>";
+ if(s.k==="q")return"<span class='chip' style='background:"+acc+"'>Predice</span>"+tx+"<div class='bar'></div>";
+ return"<span class='chip' style='background:"+verde+"'>Respuesta</span>"+tx}
+function hudRender(t,tb){
+ var idx=-1;for(var n=0;n<HUD.length;n++){var h=HUD[n];if(t>=h.a&&t<h.b&&(CAPA?h.p:h.g))idx=n}
+ if(idx<0){hud.style.opacity=0;return}
+ var s=HUD[idx];
+ if(idx!==hudIdx){hudIdx=idx;hud.innerHTML=hudHtml(s);hudBar=hud.querySelector(".bar")}
+ var p=cl(t,s.a,s.a+500),b=eob(p),q=cl(t,s.b-350,s.b);
+ hud.style.opacity=Math.min(1,p*2)*(1-q);
+ hud.style.transform="translateY("+((1-b)*30-eib(q)*24)+"px) scale("+(0.96+0.04*b)+")";
+ var gl=s.k==="q"?rgba(acc,0.22+0.12*Math.sin(tb/600)):s.k==="r"?rgba(verde,0.18+0.08*Math.sin(tb/900)):"rgba(0,0,0,0)";
+ hud.style.boxShadow="0 0 28px "+gl;
+ if(hudBar)hudBar.style.transform="scaleX("+(1-cl(t,s.bar[0],s.bar[1]))+")";
+}
+
+// ---- Fondo que respira (solo pantalla completa); semilla fija ----
+var rnd=(function(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})(20261206);
+var PART=[];for(k=0;k<40;k++)PART.push({x:rnd()*1920,y:rnd()*1080,r:1+rnd()*2.2,v:6+rnd()*14,a:0.05+rnd()*0.12,f:rnd()*6.283});
+function mancha(g,x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,a));gr.addColorStop(1,rgba(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+function fondo(tb){
+ if(!bgx)return;var g=bgx;
+ g.fillStyle="#0e0f13";g.fillRect(0,0,1920,1080);
+ mancha(g,700+380*Math.sin(tb/9000),360+160*Math.cos(tb/11000),820,acc,0.09);
+ mancha(g,1350+340*Math.cos(tb/12000),760+140*Math.sin(tb/8500),760,azul,0.06);
+ PART.forEach(function(p){var y=((p.y-tb/1000*p.v)%1080+1080)%1080,x=p.x+18*Math.sin(tb/5000+p.f);
+  g.fillStyle="rgba(232,233,238,"+p.a+")";g.beginPath();g.arc(x,y,p.r,0,6.283);g.fill()});
+}
+
+// ---- Dibujo de un instante ----
+function txt(e,s){if(e._t!==s){e._t=s;e.textContent=s}}
+function entra(e,t,a,d,dy,o,sc){var p=cl(t,a,a+d),b=eob(p);e.style.opacity=Math.min(1,p*2)*o;
+ e.style.transform="translateY("+((1-b)*dy)+"px)"+(sc?" scale("+(sc+(1-sc)*b)+")":"");return p}
+function render(t,tb){
+ if(tb==null)tb=t;
+ fondo(tb);focoCalc(t);camCalc(t);
+ if(titulo){entra(titulo,t,200,800,30,fade("tit"));entra(sub,t,700,800,26,fade("sub"))}
+ lines.forEach(function(e,n){var p=cl(t,1400+n*70,2000+n*70);e.style.opacity=0.9*Math.min(1,p*3)*fade("ln");e.style.transform="scaleX("+eo(p)+")"});
+ heads.forEach(function(e,j){entra(e,t,1600+j*70,700,0,fade("h"+j),0.6);halo(e,"h"+j,azul,tb)});
+ rows.forEach(function(e,i){entra(e,t,1800+i*90,700,24,fade("r"+i));halo(e,"r"+i,"#e8e9ee",tb)});
+ entra(dfl,t,17200,700,24,fade("dl"));halo(dfl,"dl",rojo,tb);
+ dfv.forEach(function(e,j){var a=17400+j*80;entra(e,t,a,700,24,fade("d"+j),0.7);halo(e,"d"+j,rojo,tb);
+  txt(e,Math.round(D.df[j]*eo(cl(t,a,a+900)))+(CAPA?"":"/100"))});
+ entra(idl,t,18700,700,24,fade("il"));halo(idl,"il",verde,tb);
+ idv.forEach(function(e,j){var a=18900+j*80;entra(e,t,a,700,24,fade("i"+j),0.7);halo(e,"i"+j,verde,tb);
+  txt(e,(IDFX[j]*eo(cl(t,a,a+900))).toFixed(2))});
+ cells.forEach(function(o){
+  var pp=cl(t,o.pop,o.pop+700),pm=cl(t,o.mor,o.mor+900);
+  var r=pm>0?o.rt+(o.rw-o.rt)*eob(pm):o.rt*eob(pp);r=Math.max(0,r);
+  var d=2*r,br=1+0.015*Math.sin(tb/4000*6.283+o.i*1.3+o.j*0.7);
+  o.e.style.width=o.e.style.height=d+"px";o.e.style.marginLeft=o.e.style.marginTop=(-r)+"px";
+  o.e.style.transform="scale("+br+")";
+  o.e.style.background=mix(azul,o.col,pm);
+  var f=fade(o.key),L=lit(o.key),op=Math.min(1,pp*3)*f;
+  o.e.style.opacity=op;
+  o.e.style.boxShadow=L>0.01?"0 0 "+(22+8*Math.sin(tb/650))+"px "+(3+2*Math.sin(tb/650))+"px "+rgba(pm>0.5?o.col:azul,0.8*L):"none";
+  var s=pm>0?(o.tf+(o.w-o.tf)*eo(pm)).toFixed(1):String(Math.round(o.tf*eo(cl(t,o.pop,o.pop+800))));
+  var lop=0,below=0,lc="#0e0f13";
+  if(pm===0)lop=cabe(s,d)?1:0;
+  else if(cabe(o.w.toFixed(1),2*o.rw))lop=1;
+  else if(CAPA)lop=1-pm;
+  else{lop=1;below=eo(pm);lc=mix("#0e0f13",o.col,pm)}
+  txt(o.l,s);
+  o.l.style.color=lc;o.l.style.opacity=op*lop;
+  o.l.style.top=(o.y+below*(r+4+FS/2))+"px";
+ });
+ camara(t);hudRender(t,tb);
+}
+
 function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);c.style.transform="scale("+s+")";c.style.left=((innerWidth-1920*s)/2)+"px";c.style.top=((innerHeight-1080*s)/2)+"px"}
 addEventListener("resize",fit);fit();
-if(PAUSA){document.fonts.ready.then(function(){render(DUR)});render(DUR)}
-else{var t0=null;(function loop(ts){if(t0===null)t0=ts;var t=Math.min(ts-t0,DUR);render(t);if(t<DUR)requestAnimationFrame(loop)})(performance.now());
- document.fonts.ready.then(function(){t0=null})}
-window.ANIM_RENDER=render;
+
+// ?t=<ms> dibuja un instante (relativo al inicio del momento); ?pausa=1 queda en el último cuadro (respirando).
+var parado=false,t0=null;
+function cuadro(ts){
+ if(parado)return;if(t0===null)t0=ts;var e=ts-t0;
+ if(PAUSA)render(FIN,FIN+e);else render(INI+Math.min(e,FIN-INI),INI+e);
+ requestAnimationFrame(cuadro);
+}
+if(TQ!==null){var tq=Math.min(INI+TQ,FIN);render(tq);document.fonts.ready.then(function(){render(tq)})}
+else{render(PAUSA?FIN:INI);requestAnimationFrame(cuadro);document.fonts.ready.then(function(){t0=null})}
+window.ANIM_RENDER=function(ms){parado=true;render(Math.min(INI+ms,FIN))};
 </script></body></html>
